@@ -513,6 +513,7 @@ i[class^="suitepicon-"]:before, i[class*=" suitepicon-"]:before {
 .suitepicon-module-campaigntrackers:before {
     content: "\f1a5";
 }
+<<<<<<< HEAD
 .suitepicon-module-case-updates:before {
     content: "\f1a6";
 }
@@ -523,6 +524,18 @@ i[class^="suitepicon-"]:before, i[class*=" suitepicon-"]:before {
     content: "\f1a8";
 }
 .suitepicon-module-companyc:before {
+=======
+.suitepicon-module-cases:before {
+    content: "\f1a6";
+}
+.suitepicon-module-case-updates:before {
+    content: "\f1a7";
+}
+.suitepicon-module-companyc:before {
+    content: "\f1a8";
+}
+.suitepicon-module-company:before {
+>>>>>>> eb29e906cc (Update SuiteP icon font files: modified .ttf, .woff, and .woff2 formats)
     content: "\f1a9";
 }
 .suitepicon-module-contacts:before {
@@ -546,10 +559,17 @@ i[class^="suitepicon-"]:before, i[class*=" suitepicon-"]:before {
 .suitepicon-module-editview:before {
     content: "\f1b0";
 }
+<<<<<<< HEAD
 .suitepicon-module-email-marketing:before {
     content: "\f1b1";
 }
 .suitepicon-module-email-marketing2:before {
+=======
+.suitepicon-module-email-marketing2:before {
+    content: "\f1b1";
+}
+.suitepicon-module-email-marketing:before {
+>>>>>>> eb29e906cc (Update SuiteP icon font files: modified .ttf, .woff, and .woff2 formats)
     content: "\f1b2";
 }
 .suitepicon-module-emails:before {
