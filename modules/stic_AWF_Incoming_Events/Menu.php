@@ -53,16 +53,7 @@ if(ACLController::checkAccess('stic_AWF_Forms', 'edit', true)){
         'stic_AWF_Forms'
     );
 }
-if(ACLController::checkAccess('stic_AWF_Incoming_Events', 'list', true)){
-    $module_menu[]=
-    array(
-        'index.php?module=stic_AWF_Incoming_Events&action=index&return_module=stic_AWF_Incoming_Events&return_action=DetailView',
-        $mod_strings['LNK_LIST'],
-        'View',
-        'stic_AWF_Incoming_Events'
-    );
-}
-if (ACLController::checkAccess('stic_AWF_Forms', 'list', true)) {
+if(ACLController::checkAccess('stic_AWF_Forms', 'list', true)){
     $module_menu[] =
     array(
         'index.php?module=stic_AWF_Forms&action=index&return_module=stic_AWF_Incoming_Events&return_action=index',
@@ -71,7 +62,7 @@ if (ACLController::checkAccess('stic_AWF_Forms', 'list', true)) {
         'stic_AWF_Forms'
     );
 }
-if (ACLController::checkAccess('stic_AWF_Responses', 'list', true)) {
+if(ACLController::checkAccess('stic_AWF_Responses', 'list', true)){
     $module_menu[] =
     array(
         'index.php?module=stic_AWF_Responses&action=index&return_module=stic_AWF_Incoming_Events&return_action=index',
@@ -80,7 +71,7 @@ if (ACLController::checkAccess('stic_AWF_Responses', 'list', true)) {
         'stic_AWF_Responses'
     );
 }
-if (ACLController::checkAccess('stic_AWF_Response_Details', 'list', true)) {
+if(ACLController::checkAccess('stic_AWF_Response_Details', 'list', true)){
     $module_menu[] =
     array(
         'index.php?module=stic_AWF_Response_Details&action=index&return_module=stic_AWF_Incoming_Events&return_action=index',
@@ -89,7 +80,7 @@ if (ACLController::checkAccess('stic_AWF_Response_Details', 'list', true)) {
         'stic_AWF_Response_Details'
     );
 }
-if (ACLController::checkAccess('stic_AWF_Links', 'list', true)) {
+if(ACLController::checkAccess('stic_AWF_Links', 'list', true)){
     $module_menu[] =
     array(
         'index.php?module=stic_AWF_Links&action=index&return_module=stic_AWF_Incoming_Events&return_action=index',
@@ -98,12 +89,21 @@ if (ACLController::checkAccess('stic_AWF_Links', 'list', true)) {
         'stic_AWF_Links'
     );
 }
-if (ACLController::checkAccess('stic_AWF_Deferred_Tickets', 'list', true)) {
+if(ACLController::checkAccess('stic_AWF_Deferred_Tickets', 'list', true)){
     $module_menu[] =
     array(
         'index.php?module=stic_AWF_Deferred_Tickets&action=index&return_module=stic_AWF_Incoming_Events&return_action=index',
         translate('LNK_LIST', 'stic_AWF_Deferred_Tickets'),
         'View',
         'stic_AWF_Deferred_Tickets'
+    );
+}
+if(ACLController::checkAccess('stic_AWF_Incoming_Events', 'list', true)){
+    $module_menu[] =
+    array(
+        'index.php?module=stic_AWF_Incoming_Events&action=index&return_module=stic_AWF_Incoming_Events&return_action=index',
+        translate('LNK_LIST', 'stic_AWF_Incoming_Events'),
+        'View',
+        'stic_AWF_Incoming_Events'
     );
 }
