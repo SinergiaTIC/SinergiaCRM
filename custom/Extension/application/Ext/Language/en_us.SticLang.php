@@ -118,8 +118,8 @@ $app_strings['LBL_EMAIL_SENDING_ALERT_CURRENT_PAGE'] = 'Email sending will only 
 $app_strings['LBL_SECURITYGROUPS_NAME'] = 'Security Group';
 
 // SinergiaDA: CRM links
-$app_strings['LBL_STIC_SDA_LINK_DETAIL'] = 'Link to the detail view';
-$app_strings['LBL_STIC_SDA_LINK_EDIT'] = 'Link to the edit view';
+$app_strings['LBL_STIC_SDA_LINK_DETAIL'] = 'Detail view link';
+$app_strings['LBL_STIC_SDA_LINK_EDIT'] = 'Edit view link';
 
 // SinergiaCRM own modules and SuiteCRM renamed modules
 $app_list_strings['moduleList']['Accounts'] = 'Accounts';
