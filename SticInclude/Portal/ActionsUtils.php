@@ -137,12 +137,6 @@ class SticPortalActionsUtils
 
         $token   = bin2hex(random_bytes(32));
         $expires = SticPortalAuthUtils::futureDb(86400); // UTC, consistent with validateResetToken() UTC_TIMESTAMP() comparison
-        $bean->stic_portal_reset_token_c    = hash('sha256', $token);
-        $bean->stic_portal_reset_expires_c = $expires;
-        $bean->stic_portal_enabled_c = 1; // Auto-enable portal when invitation is sent
-        $bean->new_with_id = false;
-        $bean->process_save_dates = false;
-        $bean->save();
 
         $resetLink = $portalUrl . '/index.php?entryPoint=sticPortalResetConfirm&token=' . urlencode($token) . '&id=' . urlencode($bean->id);
         if (!empty($redirectUri)) {
@@ -211,6 +205,15 @@ class SticPortalActionsUtils
             return array('success' => false, 'error' => 'email failed');
         }
 
+        // Email sent successfully: NOW persist the token so it is only
+        // invalidated when the new link has actually been delivered.
+        $bean->stic_portal_reset_token_c    = hash('sha256', $token);
+        $bean->stic_portal_reset_expires_c = $expires;
+        $bean->stic_portal_enabled_c = 1; // Auto-enable portal when invitation is sent
+        $bean->new_with_id = false;
+        $bean->process_save_dates = false;
+        $bean->save();
+
         // Archive the sent email so it appears in the record's History subpanel
         self::archiveSentEmail($bean, $subject, $bodyHtml, $toList, $ccList, $bccList, $options);
 
@@ -260,12 +263,6 @@ class SticPortalActionsUtils
         }
 
         $token = bin2hex(random_bytes(32));
-        $bean->stic_portal_reset_token_c   = hash('sha256', $token);
-        $bean->stic_portal_reset_expires_c = SticPortalAuthUtils::futureDb(86400); // UTC, consistent with validateResetToken() UTC_TIMESTAMP() comparison
-        $bean->stic_portal_enabled_c = 1; // Auto-enable portal when reset request is sent
-        $bean->new_with_id = false;
-        $bean->process_save_dates = false;
-        $bean->save();
 
         $link = $portalUrl . '/index.php?entryPoint=sticPortalResetConfirm&token=' . urlencode($token) . '&id=' . urlencode($bean->id);
         if (!empty($redirectUri)) $link .= '&redirect_uri=' . urlencode($redirectUri);
@@ -294,6 +291,15 @@ class SticPortalActionsUtils
         if (!$sent) {
             return array('success' => false, 'error' => 'email failed');
         }
+
+        // Email sent successfully: NOW persist the token so it is only
+        // invalidated when the new link has actually been delivered.
+        $bean->stic_portal_reset_token_c   = hash('sha256', $token);
+        $bean->stic_portal_reset_expires_c = SticPortalAuthUtils::futureDb(86400); // UTC, consistent with validateResetToken() UTC_TIMESTAMP() comparison
+        $bean->stic_portal_enabled_c = 1; // Auto-enable portal when reset request is sent
+        $bean->new_with_id = false;
+        $bean->process_save_dates = false;
+        $bean->save();
 
         // Archive the sent email so it appears in the record's History subpanel
         self::archiveSentEmail($bean, $subjectParsed, $bodyHtmlParsed, $toList, $ccList, $bccList, $options);
