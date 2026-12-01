@@ -89,9 +89,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!$isOAuth && $redirect === 'index.php?entryPoint=sticPortalLogin') $redirect .= '&logged_in=1';
                 header('Location: ' . $redirect); exit;
             }
-            $error = ($auth['error_code'] === 'locked' || $auth['error_code'] === 'ip_locked')
-                ? 'Too many failed attempts. If the account exists and exceeded the limit, an email has been sent with instructions.'
-                : 'Invalid credentials.';
+            if ($auth['error_code'] === 'locked' || $auth['error_code'] === 'ip_locked') {
+                $notifyEnabled = SticPortalConfigUtils::get('PORTAL_NOTIFY_ACCOUNT_LOCKED', '0') === '1';
+                $error = $notifyEnabled
+                    ? 'Too many failed attempts. If the account exists and exceeded the limit, an email has been sent with instructions.'
+                    : 'Too many failed attempts. Please try again later or contact support.';
+            } else {
+                $error = 'Invalid credentials.';
+            }
         }
     }
 }

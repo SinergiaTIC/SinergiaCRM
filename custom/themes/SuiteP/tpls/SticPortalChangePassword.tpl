@@ -155,11 +155,21 @@
           contain a number.{/if}{if $PW_REQUIRE_SPECIAL eq "1"} Must contain a special character.{/if}</div>
         <form method="post">
           <input type="hidden" name="csrf_token" value="{$CSRF_TOKEN}">
-          <label>Current Password</label><input type="password" name="current_password" required
-            autocomplete="current-password">
-          <label>New Password</label><input type="password" name="new_password" required autocomplete="new-password">
-          <label>Confirm New Password</label><input type="password" name="confirm_password" required
-            autocomplete="new-password">
+          <label>Current Password</label>
+          <div style="position:relative;">
+            <input type="password" name="current_password" required autocomplete="current-password" style="padding-right:40px;">
+            <button type="button" onclick="var i=this.previousElementSibling; i.type=i.type==='password'?'text':'password'; this.textContent=i.type==='password'?'Show':'Hide';" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:12px;color:#555;">Show</button>
+          </div>
+          <label>New Password</label>
+          <div style="position:relative;">
+            <input type="password" name="new_password" required autocomplete="new-password" style="padding-right:40px;">
+            <button type="button" onclick="var i=this.previousElementSibling; i.type=i.type==='password'?'text':'password'; this.textContent=i.type==='password'?'Show':'Hide';" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:12px;color:#555;">Show</button>
+          </div>
+          <label>Confirm New Password</label>
+          <div style="position:relative;">
+            <input type="password" name="confirm_password" required autocomplete="new-password" style="padding-right:40px;">
+            <button type="button" onclick="var i=this.previousElementSibling; i.type=i.type==='password'?'text':'password'; this.textContent=i.type==='password'?'Show':'Hide';" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:12px;color:#555;">Show</button>
+          </div>
           <button type="submit" class="btn">Change Password</button>
         </form>
       {/if}

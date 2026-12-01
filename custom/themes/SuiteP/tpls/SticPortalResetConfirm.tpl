@@ -168,9 +168,16 @@
         <form method="post">
           <input type="hidden" name="csrf_token" value="{$CSRF_TOKEN}">
           <input type="text" name="reset_hp" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;">
-          <label>New Password</label><input type="password" name="new_password" required autocomplete="new-password">
-          <label>Confirm Password</label><input type="password" name="confirm_password" required
-            autocomplete="new-password">
+          <label>New Password</label>
+          <div style="position:relative;">
+            <input type="password" name="new_password" required autocomplete="new-password" style="padding-right:40px;">
+            <button type="button" onclick="var i=this.previousElementSibling; i.type=i.type==='password'?'text':'password'; this.textContent=i.type==='password'?'Show':'Hide';" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:12px;color:#555;">Show</button>
+          </div>
+          <label>Confirm Password</label>
+          <div style="position:relative;">
+            <input type="password" name="confirm_password" required autocomplete="new-password" style="padding-right:40px;">
+            <button type="button" onclick="var i=this.previousElementSibling; i.type=i.type==='password'?'text':'password'; this.textContent=i.type==='password'?'Show':'Hide';" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:12px;color:#555;">Show</button>
+          </div>
           {if $REDIRECT_URI}<input type="hidden" name="redirect_uri" value="{$REDIRECT_URI|escape}">{/if}
           <button type="submit" class="btn">Change Password</button>
         </form>

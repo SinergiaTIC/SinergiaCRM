@@ -261,13 +261,12 @@
       {/if}
       <div id="ct-password" class="tab-content {if $MODE neq 'magic_link'}active{/if}">
         <label>Username</label><input type="text" name="username" autocomplete="username" required>
-        <label>Password</label><input type="password" name="password" autocomplete="current-password">
+        <label>Password</label><div style="position:relative;"><input type="password" name="password" autocomplete="current-password" style="padding-right:40px;"><button type="button" onclick="var i=this.previousElementSibling; i.type=i.type==='password'?'text':'password'; this.textContent=i.type==='password'?'Show':'Hide';" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:12px;color:#555;">Show</button></div>
         <label class="checkbox-label"><input type="checkbox" name="remember" value="1">Remember me</label>
         <button type="submit" class="btn">Sign In</button>
       </div>
       {if $MAGIC_ENABLED}
         <div id="ct-magic" class="tab-content {if $MODE eq 'magic_link'}active{/if}">
-          <p class="help">Enter your username and we'll send you a one-click login link.</p>
             <label>Username</label><input type="text" name="username_magic"
               onchange="document.querySelector('[name=username]').value=this.value">
             <button type="submit" class="btn btn-magic">Send Magic Link</button>
