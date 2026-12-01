@@ -588,6 +588,17 @@ class SticPortalAuthUtils
     public static function parsePortalTemplate($string, $bean, array $portalVars = array())
     {
         $string = (string)$string;
+        // Protect portal variables from the core template parser (which would
+        // try to resolve \$portal_app_name etc. as bean fields and replace them
+        // with null). Substitute them with unique placeholders first, parse
+        // record macros, then restore the real values (review: unresolved \$portal_app_name).
+        $placeholders = array();
+        foreach ($portalVars as $k => $v) {
+            $ph = '##PORTAL_VAR_' . md5($k) . '##';
+            $placeholders[$k] = $ph;
+            $string = str_replace(array($k, '{' . $k . '}'), $ph, $string);
+        }
+
         if (!empty($bean->module_name)) {
             $emailTemplate = BeanFactory::newBean('EmailTemplates');
             $macroNv = array();
@@ -595,16 +606,11 @@ class SticPortalAuthUtils
             $string = !empty($parsed['body']) ? $parsed['body'] : '';
         }
 
-        // Support both \$var and {\$var} placeholders (review H-31)
-        $keys = array();
-        $vals = array();
+        // Restore portal variable values
         foreach ($portalVars as $k => $v) {
-            $keys[] = $k;
-            $vals[] = $v;
-            $keys[] = '{' . $k . '}';
-            $vals[] = $v;
+            $string = str_replace($placeholders[$k], $v, $string);
         }
-        return str_replace($keys, $vals, $string);
+        return $string;
     }
 
     public static function sendMagicLinkEmail($bean, $rawToken, $oauthClientId = '', $oauthRedirectUri = '', $oauthState = '')
