@@ -186,8 +186,9 @@ class SticPortalAuthUtils
         $GLOBALS['log']->debug(__METHOD__ . " - Recording failed attempt for {$bean->stic_portal_username_c} ({$bean->id}), IP: $ipAddress");
         $maxAttempts = (int)SticPortalConfigUtils::get('PORTAL_MAX_FAILED_ATTEMPTS', 5);
         $lockMins    = (int)SticPortalConfigUtils::get('PORTAL_LOCKOUT_DURATION_MINUTES', 30);
-        $bean->stic_portal_failed_attempts_c = (int)$bean->stic_portal_failed_attempts_c + 1;
-        if ($bean->stic_portal_failed_attempts_c >= $maxAttempts) {
+        $newCount = (int)$bean->stic_portal_failed_attempts_c + 1;
+        $bean->stic_portal_failed_attempts_c = $newCount;
+        if ($newCount >= $maxAttempts) {
             $bean->stic_portal_locked_until_c = self::futureDb($lockMins * 60);
             self::sendSecurityNotification($bean, 'account_locked');
             $GLOBALS['log']->info(__METHOD__ . " - Account locked: {$bean->stic_portal_username_c}");
@@ -231,8 +232,9 @@ class SticPortalAuthUtils
         $existing = $db->fetchByAssoc($result);
         $now = self::nowDb();
         if ($existing) {
+            // Atomic increment (review H-8)
+            $db->query("UPDATE stic_portal_login_attempts SET failed_attempts = failed_attempts + 1, last_attempt=" . $db->quoted($now) . ", date_modified=" . $db->quoted($now) . " WHERE id=" . $db->quoted($existing['id']));
             $newCount = (int)$existing['failed_attempts'] + 1;
-            $db->query("UPDATE stic_portal_login_attempts SET failed_attempts=$newCount, last_attempt=" . $db->quoted($now) . ", date_modified=" . $db->quoted($now) . " WHERE id=" . $db->quoted($existing['id']));
             if ($newCount >= $max) {
                 $until = self::futureDb($lockMins * 60);
                 $db->query("UPDATE stic_portal_login_attempts SET locked_until=" . $db->quoted($until) . " WHERE id=" . $db->quoted($existing['id']));
@@ -1024,11 +1026,12 @@ class SticPortalAuthUtils
         $identifierType = substr((string)$identifierType, 0, 10);
         $ident = $db->quoted($identifier);
         $idType = $db->quoted($identifierType);
-        $result = $db->query("SET STATEMENT max_statement_time=5 FOR SELECT COUNT(*) c FROM stic_portal_magic_rate_limit WHERE identifier=$ident AND identifier_type=$idType AND window_start > DATE_SUB(NOW(), INTERVAL 60 SECOND) AND deleted=0");
+        $result = $db->query("SELECT COUNT(*) c FROM stic_portal_magic_rate_limit WHERE identifier=$ident AND identifier_type=$idType AND window_start > DATE_SUB(NOW(), INTERVAL 60 SECOND) AND deleted=0");
         $row = $db->fetchByAssoc($result);
+        if ($result === false || $row === false) return true; // fail-closed
         if ($row && (int)$row['c'] >= $maxPerMin) return true;
         if ($identifierType === 'ip') {
-            $result = $db->query("SET STATEMENT max_statement_time=5 FOR SELECT COUNT(*) c FROM stic_portal_magic_rate_limit WHERE identifier=$ident AND identifier_type='ip' AND window_start > DATE_SUB(NOW(), INTERVAL 1 HOUR) AND deleted=0");
+            $result = $db->query("SELECT COUNT(*) c FROM stic_portal_magic_rate_limit WHERE identifier=$ident AND identifier_type='ip' AND window_start > DATE_SUB(NOW(), INTERVAL 1 HOUR) AND deleted=0");
             $row = $db->fetchByAssoc($result);
             if ($row && (int)$row['c'] >= $maxPerHr) return true;
         }

@@ -44,6 +44,14 @@ if (!$result) {
 $bean = $result['bean'];
 $type = $result['type'];
 
+// Atomic consumption of the magic link token (review H-7)
+global $db;
+$tbl = ($type === 'Account') ? 'accounts_cstm' : 'contacts_cstm';
+$db->query("UPDATE $tbl SET stic_portal_magic_token_c = '', stic_portal_magic_expires_c = NULL WHERE id_c = " . $db->quoted($bean->id) . " AND stic_portal_magic_token_c = " . $db->quoted(hash('sha256', $token)));
+if ($db->getAffectedRowCount() !== 1) {
+    header('Location: index.php?entryPoint=sticPortalLogin&error=invalid_link'); exit;
+}
+
 // Check lockout
 $lockout = SticPortalAuthUtils::checkLockout($bean);
 if ($lockout['locked']) {

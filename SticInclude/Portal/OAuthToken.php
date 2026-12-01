@@ -95,14 +95,17 @@ if ($grantType === 'authorization_code') {
     // Retrieve auth code via Bean
     $authCode = BeanFactory::newBean('OAuth2Tokens');
     $authCode->retrieve_by_string_fields(['access_token' => hash('sha256', $code)]);
-    if (!$authCode->id || $authCode->token_type !== 'auth_code' || $authCode->token_is_revoked == '1'
+    if (!$authCode->id || $authCode->token_type !== 'auth_code'
         || strtotime($authCode->access_token_expires) < time() || $authCode->client !== $clientId) {
         http_response_code(400); echo json_encode(['error' => 'invalid_grant']); exit;
     }
 
-    // Revoke the auth code
-    $authCode->token_is_revoked = 1;
-    $authCode->save();
+    // Atomic consumption (review H-7): only revoke if not already revoked
+    global $db;
+    $db->query("UPDATE oauth2tokens SET token_is_revoked = 1 WHERE id = " . $db->quoted($authCode->id) . " AND token_is_revoked = 0");
+    if ($db->getAffectedRowCount() !== 1) {
+        http_response_code(400); echo json_encode(['error' => 'invalid_grant']); exit;
+    }
 
     // Parse portal info from description: "Contact|00000a55..." or "Account|00000b66..."
     $descParts = explode('|', $authCode->description ?? '');
@@ -167,15 +170,18 @@ if ($grantType === 'refresh_token') {
     $client = SticPortalOAuthUtils::validateClient($clientId, '', $clientSecret);
     if (!$client) { http_response_code(400); echo json_encode(['error' => 'invalid_client']); exit; }
 
-    // Retrieve and revoke old token via Bean
+    // Retrieve old token via Bean (for validation)
     $old = BeanFactory::newBean('OAuth2Tokens');
     $old->retrieve_by_string_fields(['refresh_token' => hash('sha256', $refreshToken)]);
     // The refresh token must belong to the requesting client (stolen-token / cross-client protection)
-    if (!$old->id || $old->token_is_revoked == '1' || $old->client !== $clientId) {
+    if (!$old->id || $old->client !== $clientId) {
         http_response_code(400); echo json_encode(['error' => 'invalid_grant']); exit;
     }
     // Validate refresh token expiry (review H-1)
     if (!empty($old->refresh_token_expires) && strtotime($old->refresh_token_expires) < time()) {
+        http_response_code(400); echo json_encode(['error' => 'invalid_grant']); exit;
+    }
+    if ($old->token_is_revoked == '1') {
         http_response_code(400); echo json_encode(['error' => 'invalid_grant']); exit;
     }
     // Validate the portal user is still active (review H-1)
@@ -189,8 +195,12 @@ if ($grantType === 'refresh_token') {
             http_response_code(400); echo json_encode(['error' => 'invalid_grant']); exit;
         }
     }
-    $old->token_is_revoked = 1;
-    $old->save();
+    // Atomic consumption (review H-7)
+    global $db;
+    $db->query("UPDATE oauth2tokens SET token_is_revoked = 1 WHERE id = " . $db->quoted($old->id) . " AND token_is_revoked = 0");
+    if ($db->getAffectedRowCount() !== 1) {
+        http_response_code(400); echo json_encode(['error' => 'invalid_grant']); exit;
+    }
 
     $at = bin2hex(random_bytes(32));
     $rt = bin2hex(random_bytes(32));

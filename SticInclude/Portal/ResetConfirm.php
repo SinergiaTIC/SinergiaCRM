@@ -44,6 +44,14 @@ $bean    = $result['bean'];
 $error   = '';
 $success = false;
 
+// Atomic consumption of the reset token (review H-7): invalidate immediately
+// so concurrent requests cannot reuse the same link.
+global $db;
+$db->query("UPDATE " . ($bean->module_dir === 'Accounts' ? 'accounts_cstm' : 'contacts_cstm') . " SET stic_portal_reset_token_c = '' WHERE id_c = " . $db->quoted($bean->id) . " AND stic_portal_reset_token_c = " . $db->quoted(hash('sha256', $token)));
+if ($db->getAffectedRowCount() !== 1) {
+    header('Location: index.php?entryPoint=sticPortalReset&error=invalid'); exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($_POST['csrf_token']) || empty($_SESSION['portal_csrf_token']) || !hash_equals((string)$_SESSION['portal_csrf_token'], (string)$_POST['csrf_token'])) {
         $error = 'Invalid request. Please try again.';
