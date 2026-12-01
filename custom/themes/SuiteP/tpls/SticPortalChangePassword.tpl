@@ -132,7 +132,7 @@
 
       .help {
         font-size: 12px;
-        color: #888;
+        color: var(--lt-color-text-default, #555);
         margin-bottom: 15px;
         padding: 8px;
         background: #f5f5f5;
