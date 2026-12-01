@@ -34,7 +34,24 @@ $redirectUri = SticPortalActionsUtils::validateRedirectUri($_REQUEST['redirect_u
 $result      = SticPortalAuthUtils::validateResetToken($token, $id);
 
 if (!$result) {
-    $loc = 'index.php?entryPoint=sticPortalReset&error=invalid';
+    // Distinguish why the token is invalid (review 6111378875)
+    global $db;
+    $errorType = 'invalid';
+    $idQ = $db->quoted($id);
+    $row = $db->fetchByAssoc($db->query("SELECT stic_portal_reset_token_c, stic_portal_reset_expires_c FROM contacts_cstm WHERE id_c=$idQ"));
+    if (!$row) {
+        $row = $db->fetchByAssoc($db->query("SELECT stic_portal_reset_token_c, stic_portal_reset_expires_c FROM accounts_cstm WHERE id_c=$idQ"));
+    }
+    if ($row) {
+        $storedHash = $row['stic_portal_reset_token_c'] ?? '';
+        $expires = $row['stic_portal_reset_expires_c'] ?? '';
+        if ($storedHash === '') {
+            $errorType = 'used'; // token already consumed
+        } elseif (!empty($expires) && strtotime($expires) < time()) {
+            $errorType = 'expired'; // token expired
+        }
+    }
+    $loc = 'index.php?entryPoint=sticPortalReset&error=' . $errorType;
     if ($redirectUri) $loc .= '&redirect_uri=' . urlencode($redirectUri);
     header('Location: ' . $loc);
     exit;

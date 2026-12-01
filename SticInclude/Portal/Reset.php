@@ -27,6 +27,15 @@ require_once 'SticInclude/Portal/AuthUtils.php';
 if (session_status() === PHP_SESSION_NONE) session_start();
 $message = '';
 $error   = $_GET["error"] ?? '';
+// Map error codes to user-friendly messages (review 6111378875)
+$errorMessages = array(
+    'invalid'  => 'This password reset link is invalid. Please request a new one.',
+    'expired'  => 'This password reset link has expired. Please request a new one.',
+    'used'     => 'This password reset link has already been used. Please request a new one.',
+);
+if (isset($errorMessages[$error])) {
+    $error = $errorMessages[$error];
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Honeypot: bots auto-fill the hidden field; skip silently (generic response either way).
