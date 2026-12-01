@@ -326,8 +326,9 @@ class SignatureAction extends DeferredBeanActionDefinition implements ITerminalA
             . '&returnToken=' . urlencode($ticket->token_hash);
 
         // Return a WAIT result to halt the flow and redirect to signature portal
-        return new ActionResult(ResultStatus::WAIT, $actionConfig, "Redirecting to signature portal")
-            ->setData(['redirect_url' => $redirectUrl]);
+        $result = new ActionResult(ResultStatus::WAIT, $actionConfig, "Redirecting to signature portal");
+        $result->setData(['redirect_url' => $redirectUrl]);
+        return $result;
     }
 
     /**
