@@ -295,8 +295,7 @@ class SticPortalActionsUtils
         // Email sent successfully: NOW persist the token so it is only
         // invalidated when the new link has actually been delivered.
         $bean->stic_portal_reset_token_c   = hash('sha256', $token);
-        $bean->stic_portal_reset_expires_c = SticPortalAuthUtils::futureDb(86400); // UTC, consistent with validateResetToken() UTC_TIMESTAMP() comparison
-        $bean->stic_portal_enabled_c = 1; // Auto-enable portal when reset request is sent
+        $bean->stic_portal_reset_expires_c = SticPortalAuthUtils::futureDb(3600); // UTC, consistent with validateResetToken() UTC_TIMESTAMP() comparison
         $bean->new_with_id = false;
         $bean->process_save_dates = false;
         $bean->save();
@@ -426,12 +425,17 @@ class SticPortalActionsUtils
             list(, $fromEmail, $fromName) = self::resolveOutboundAndSender($options);
             $bodyText = strip_tags(str_replace(array('<br>', '</p>'), array("\n", "\n\n"), $bodyHtml));
 
+            // Redact any reset/magic link token from the archived body so the
+            // History subpanel never exposes a live credential (review C-2).
+            $redactedHtml = preg_replace('/([?&]token=)[^&"\'\s<]+/i', '$1[redacted]', $bodyHtml);
+            $redactedText = strip_tags(str_replace(array('<br>', '</p>'), array("\n", "\n\n"), $redactedHtml));
+
             $emailBean = BeanFactory::newBean('Emails');
             $emailBean->type = 'out';
             $emailBean->status = 'sent';
             $emailBean->name = $subject;
-            $emailBean->description_html = $bodyHtml;
-            $emailBean->description = $bodyText;
+            $emailBean->description_html = $redactedHtml;
+            $emailBean->description = $redactedText;
             // from_addr drives the emails_email_addr_rel 'from' link;
             // from_addr_name is the display form stored in emails_text.
             $emailBean->from_addr = $fromEmail;
@@ -526,7 +530,7 @@ class SticPortalActionsUtils
         $mailer->Body     = $bodyHtml;
         $mailer->AltBody  = $bodyText;
         $mailer->isHTML(true);
-        $GLOBALS['log']->debug($log . ' - From="' . $mailer->From . '" FromName="' . $mailer->FromName . '" To=[' . implode(',', $toList) . '] Cc=[' . implode(',', $ccList) . '] Bcc=[' . implode(',', $bccList) . '] ReplyTo="' . ($options['reply_to'] ?? '') . '" Subject="' . $subject . '"');
+        $GLOBALS['log']->debug($log . ' - mailer debug: recipient_count=' . count($toList) . ' cc_count=' . count($ccList) . ' bcc_count=' . count($bccList) . ' subject_len=' . strlen($subject));
         $GLOBALS['log']->debug($log . ' - bodyLen=' . strlen($bodyHtml) . ' altLen=' . strlen($bodyText) . ' mailerClass=' . get_class($mailer));
 
         foreach ($toList as $to) {
@@ -550,6 +554,8 @@ class SticPortalActionsUtils
             // callback — dump it on failure to see the raw server response to
             // the DATA phase ("SMTP Error: data not accepted").
             $smtpLog = (string) ($mailer->fullSmtpLog ?? '');
+            // Redact any reset/magic token from the SMTP log (review M-5)
+            $smtpLog = preg_replace('/(token=)[^&\s<]+/i', '$1[redacted]', $smtpLog);
             $GLOBALS['log']->fatal($log . ' - Send FAILED: ' . $mailer->ErrorInfo);
             if ($smtpLog !== '') {
                 $GLOBALS['log']->fatal($log . " - SMTP full log:\n" . $smtpLog);

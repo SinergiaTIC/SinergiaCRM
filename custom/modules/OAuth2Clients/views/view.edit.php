@@ -33,9 +33,12 @@ class CustomOAuth2ClientsViewEdit extends OAuth2ClientsViewEdit
     {
         if ($this->bean && $this->bean->allowed_grant_type === 'portal_authorization_code') {
             $this->type = 'editportal';
-        } elseif (!empty($_REQUEST['action']) && $_REQUEST['action'] === 'EditViewPortal') {
+        } elseif (!empty($_REQUEST['action']) && $_REQUEST['action'] === 'EditViewPortal' && empty($this->bean->id)) {
             $this->bean->allowed_grant_type = 'portal_authorization_code';
             $this->type = 'editportal';
+        } elseif (!empty($_REQUEST['action']) && $_REQUEST['action'] === 'EditViewPortal' && $this->bean->allowed_grant_type !== 'portal_authorization_code') {
+            // Existing non-portal client: redirect to normal edit view
+            SugarApplication::redirect('index.php?module=OAuth2Clients&action=EditView&record=' . $this->bean->id);
         }
         return parent::getMetaDataFile();
     }

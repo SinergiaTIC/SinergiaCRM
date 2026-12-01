@@ -215,7 +215,7 @@ class MetaService
     private function checkIfFieldHasEnumType(array $def): bool
     {
         $type = $def['type'] ?? '';
-        return $type === 'enum' || $type === 'multienum';
+        return $type === 'enum' || $type === 'multienum' || $type === 'dynamicenum';
     }
 
     /**
@@ -225,7 +225,9 @@ class MetaService
     {
         global $app_list_strings;
 
-        $def['option_items'] = $app_list_strings[$def['options']] ?? [];
+        if (!empty($def['options']) && is_string($def['options'])) {
+            $def['option_items'] = $app_list_strings[$def['options']] ?? [];
+        }
     }
     // END STIC-Custom
 

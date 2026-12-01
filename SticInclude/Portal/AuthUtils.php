@@ -118,6 +118,40 @@ class SticPortalAuthUtils
         return null;
     }
 
+    /**
+     * Check whether a portal username is already in use by another record
+     * (Contacts or Accounts), excluding the given record.
+     *
+     * @param string $username The username to check.
+     * @param string $excludeModule Module of the record being saved (Contacts/Accounts).
+     * @param string $excludeId ID of the record being saved.
+     * @return bool True if the username is taken by another record.
+     */
+    public static function isPortalUsernameTaken($username, $excludeModule = '', $excludeId = '')
+    {
+        global $db;
+        if (empty($username)) return false;
+        $uname = $db->quoted($username);
+        $excludeIdQ = $db->quoted($excludeId);
+        $excludeClause = '';
+        if ($excludeModule === 'Contacts' && !empty($excludeId)) {
+            $excludeClause = " AND c.id != $excludeIdQ";
+        } elseif ($excludeModule === 'Accounts' && !empty($excludeId)) {
+            $excludeClause = " AND a.id != $excludeIdQ";
+        }
+        $result = $db->limitQuery("SELECT c.id FROM contacts c JOIN contacts_cstm cc ON cc.id_c = c.id WHERE c.deleted=0 AND cc.stic_portal_username_c=$uname$excludeClause", 0, 1);
+        if ($db->fetchByAssoc($result)) return true;
+        $excludeClause2 = '';
+        if ($excludeModule === 'Accounts' && !empty($excludeId)) {
+            $excludeClause2 = " AND a.id != $excludeIdQ";
+        } elseif ($excludeModule === 'Contacts' && !empty($excludeId)) {
+            $excludeClause2 = " AND a.id != $excludeIdQ";
+        }
+        $result = $db->limitQuery("SELECT a.id FROM accounts a JOIN accounts_cstm ac ON ac.id_c = a.id WHERE a.deleted=0 AND ac.stic_portal_username_c=$uname$excludeClause2", 0, 1);
+        if ($db->fetchByAssoc($result)) return true;
+        return false;
+    }
+
     // ── Lockout ──────────────────────────────────────────────────
 
     /**
@@ -213,14 +247,32 @@ class SticPortalAuthUtils
     public static function generateRememberToken($bean)
     {
         $rawToken = bin2hex(random_bytes(32));
-        $bean->stic_portal_remember_token_c = hash('sha256', $rawToken);
-        $bean->save();
         $days = (int)SticPortalConfigUtils::get('PORTAL_REMEMBER_ME_DAYS', 30);
         $expire = time() + $days * 86400;
-        $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-            || (!empty($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443);
-        setcookie('portal_remember', $rawToken, $expire, '/', '', $secure, true);
+        $bean->stic_portal_remember_token_c = hash('sha256', $rawToken) . ':' . $expire;
+        $bean->new_with_id = false;
+        $bean->process_save_dates = false;
+        $bean->save();
+        self::setRememberCookie($rawToken, $expire);
         return $rawToken;
+    }
+
+    /**
+     * Set/clear the portal_remember cookie with consistent, secure flags.
+     */
+    public static function setRememberCookie($value, $expire = 0)
+    {
+        $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || (!empty($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443)
+            || (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
+        $options = array(
+            'expires'  => $expire,
+            'path'     => '/',
+            'secure'   => $secure,
+            'httponly' => true,
+            'samesite' => 'Lax',
+        );
+        setcookie('portal_remember', $value, $options);
     }
 
     public static function validateRememberToken($cookieToken)
@@ -230,21 +282,43 @@ class SticPortalAuthUtils
         if (empty($cookieToken)) {
             return null;
         }
-        $hashed = $db->quoted(hash('sha256', $cookieToken));
-        $result = $db->limitQuery("SELECT c.id FROM contacts c JOIN contacts_cstm cc ON cc.id_c = c.id WHERE c.deleted=0 AND cc.stic_portal_enabled_c=1 AND cc.stic_portal_remember_token_c=$hashed", 0, 1);
+        $hashed = hash('sha256', $cookieToken);
+        // stored format: '<hash>:<expiry_timestamp>'
+        $result = $db->limitQuery("SELECT c.id, cc.stic_portal_remember_token_c FROM contacts c JOIN contacts_cstm cc ON cc.id_c = c.id WHERE c.deleted=0 AND cc.stic_portal_enabled_c=1 AND cc.stic_portal_remember_token_c LIKE " . $db->quoted($hashed . ':%'), 0, 1);
         $row = $db->fetchByAssoc($result);
         if ($row) {
+            $parts = explode(':', $row['stic_portal_remember_token_c']);
+            $expiry = isset($parts[1]) ? (int) $parts[1] : 0;
+            if ($expiry > 0 && $expiry < time()) {
+                // expired remember-me: clear it
+                $bean = BeanFactory::getBean('Contacts', $row['id']);
+                if ($bean && $bean->id) self::clearRememberToken($bean);
+                return null;
+            }
             $bean = BeanFactory::getBean('Contacts', $row['id']);
             if ($bean && $bean->id) {
+                $lockout = self::checkLockout($bean);
+                if ($lockout['locked']) return null;
+                if (self::isIpLocked($_SERVER['REMOTE_ADDR'] ?? '')) return null;
                 self::generateRememberToken($bean);
                 return array('bean' => $bean, 'type' => 'Contact');
             }
         }
-        $result = $db->limitQuery("SELECT a.id FROM accounts a JOIN accounts_cstm ac ON ac.id_c = a.id WHERE a.deleted=0 AND ac.stic_portal_enabled_c=1 AND ac.stic_portal_remember_token_c=$hashed", 0, 1);
+        $result = $db->limitQuery("SELECT a.id, ac.stic_portal_remember_token_c FROM accounts a JOIN accounts_cstm ac ON ac.id_c = a.id WHERE a.deleted=0 AND ac.stic_portal_enabled_c=1 AND ac.stic_portal_remember_token_c LIKE " . $db->quoted($hashed . ':%'), 0, 1);
         $row = $db->fetchByAssoc($result);
         if ($row) {
+            $parts = explode(':', $row['stic_portal_remember_token_c']);
+            $expiry = isset($parts[1]) ? (int) $parts[1] : 0;
+            if ($expiry > 0 && $expiry < time()) {
+                $bean = BeanFactory::getBean('Accounts', $row['id']);
+                if ($bean && $bean->id) self::clearRememberToken($bean);
+                return null;
+            }
             $bean = BeanFactory::getBean('Accounts', $row['id']);
             if ($bean && $bean->id) {
+                $lockout = self::checkLockout($bean);
+                if ($lockout['locked']) return null;
+                if (self::isIpLocked($_SERVER['REMOTE_ADDR'] ?? '')) return null;
                 self::generateRememberToken($bean);
                 return array('bean' => $bean, 'type' => 'Account');
             }
@@ -257,7 +331,7 @@ class SticPortalAuthUtils
         if (!$bean) return;
         $bean->stic_portal_remember_token_c = '';
         $bean->save();
-        setcookie('portal_remember', '', time() - 3600, '/');
+        self::setRememberCookie('', time() - 3600);
     }
 
     // ── Password policies ──────────────────────────────
@@ -274,6 +348,11 @@ class SticPortalAuthUtils
         $minLen = (int)SticPortalConfigUtils::get('PORTAL_PASSWORD_MIN_LENGTH', 8);
         if (strlen($password) < $minLen) {
             $violations[] = "Minimum length is {$minLen} characters";
+        }
+        // bcrypt silently truncates input at 72 bytes; reject longer passwords
+        // to avoid two different passwords mapping to the same hash (review B-2).
+        if (strlen($password) > 72) {
+            $violations[] = "Maximum length is 72 characters";
         }
         if (SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_UPPER', '0') === '1' && !preg_match('/[A-Z]/', $password)) {
             $violations[] = 'At least one uppercase letter required';
@@ -514,7 +593,16 @@ class SticPortalAuthUtils
             $string = !empty($parsed['body']) ? $parsed['body'] : '';
         }
 
-        return str_replace(array_keys($portalVars), array_values($portalVars), $string);
+        // Support both \$var and {\$var} placeholders (review H-31)
+        $keys = array();
+        $vals = array();
+        foreach ($portalVars as $k => $v) {
+            $keys[] = $k;
+            $vals[] = $v;
+            $keys[] = '{' . $k . '}';
+            $vals[] = $v;
+        }
+        return str_replace($keys, $vals, $string);
     }
 
     public static function sendMagicLinkEmail($bean, $rawToken, $oauthClientId = '', $oauthRedirectUri = '', $oauthState = '')
@@ -527,7 +615,7 @@ class SticPortalAuthUtils
         $to = self::getPrimaryEmail($bean);
         if (empty($to)) return false;
         $link = rtrim(SticPortalConfigUtils::get('PORTAL_HOME_URL', ''), '/');
-        if (empty($link)) $link = 'http://localhost:8000/sinergiacrm';
+        if (empty($link)) $link = rtrim((string)($GLOBALS['sugar_config']['site_url'] ?? ''), '/');
         $link .= '/index.php?entryPoint=sticPortalMagicLogin&token=' . urlencode($rawToken) . '&id=' . urlencode($bean->id);
         // A magic link requested from an OAuth app carries the app context, so
         // clicking it continues the authorization back to that app (same
@@ -573,6 +661,7 @@ class SticPortalAuthUtils
         $_SESSION['portal_user_id'] = $bean->id;
         $_SESSION['portal_username'] = $bean->stic_portal_username_c;
         $_SESSION['portal_last_activity'] = time();
+        $_SESSION['portal_login_time'] = time();
         $_SESSION['portal_ip'] = $_SERVER['REMOTE_ADDR'] ?? '';
         $_SESSION['portal_ua'] = $_SERVER['HTTP_USER_AGENT'] ?? '';
         $bean->stic_portal_session_id_c = session_id();
@@ -607,6 +696,13 @@ class SticPortalAuthUtils
         if (empty($_SESSION['portal_user_type']) || empty($_SESSION['portal_user_id'])) return null;
         $bean = BeanFactory::getBean($_SESSION['portal_user_type'] . 's', $_SESSION['portal_user_id']);
         if (!$bean || !$bean->id || !$bean->stic_portal_enabled_c) return null;
+        // Global session invalidation (clearAllSessions) — works even with
+        // concurrent sessions enabled (review H-20).
+        $invalidatedAt = (int) SticPortalConfigUtils::get('PORTAL_SESSIONS_INVALIDATED_AT', '0');
+        if ($invalidatedAt > 0 && isset($_SESSION['portal_login_time']) && (int)$_SESSION['portal_login_time'] < $invalidatedAt) {
+            self::destroyPortalSession();
+            return null;
+        }
         // Single-session enforcement unless the admin explicitly allows concurrent sessions
         $allowConcurrent = SticPortalConfigUtils::get('PORTAL_ALLOW_CONCURRENT_SESSIONS', '0') === '1';
         if (!$allowConcurrent && $bean->stic_portal_session_id_c !== session_id()) return null;
@@ -693,6 +789,13 @@ class SticPortalAuthUtils
         $logPrefix = __METHOD__ . "({$bean->module_dir}:{$bean->id}): ";
         $GLOBALS['log']->debug($logPrefix . 'entered, hash present=' . (!empty($bean->stic_portal_hashed_c) ? 'yes(' . strlen($bean->stic_portal_hashed_c) . ')' : 'no'));
 
+        // Uniqueness check for portal username (review H-18)
+        if (!empty($bean->stic_portal_username_c) && isset($bean->fetched_row['stic_portal_username_c']) && $bean->stic_portal_username_c !== $bean->fetched_row['stic_portal_username_c']) {
+            if (self::isPortalUsernameTaken($bean->stic_portal_username_c, $bean->module_name, $bean->id)) {
+                throw new RuntimeException('Portal username already in use by another record.');
+            }
+        }
+
         if (empty($bean->stic_portal_hashed_c)) return;
         $submitted = $bean->stic_portal_hashed_c;
         $fetched   = $bean->fetched_row['stic_portal_hashed_c'] ?? null;
@@ -751,7 +854,7 @@ class SticPortalAuthUtils
         $bean->stic_portal_session_id_c = '';
         $bean->stic_portal_remember_token_c = '';
         if (!headers_sent()) {
-            setcookie('portal_remember', '', time() - 3600, '/');
+            self::setRememberCookie('', time() - 3600);
         }
     }
 
@@ -784,8 +887,8 @@ class SticPortalAuthUtils
         $to = self::getPrimaryEmail($bean);
         if (empty($to)) return false;
         $title = SticPortalConfigUtils::get('PORTAL_TITLE', 'SinergiaCRM Portal');
-        $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
-        $ua = $_SERVER['HTTP_USER_AGENT'] ?? 'unknown';
+        $ip = htmlspecialchars($_SERVER['REMOTE_ADDR'] ?? 'unknown', ENT_QUOTES, 'UTF-8');
+        $ua = htmlspecialchars($_SERVER['HTTP_USER_AGENT'] ?? 'unknown', ENT_QUOTES, 'UTF-8');
         $now = date('Y-m-d H:i:s');
 
         $templateId = SticPortalConfigUtils::get($templateMap[$eventType], '');
@@ -944,7 +1047,6 @@ class SticPortalAuthUtils
         // Set hashed_c directly with plaintext — processBeforeSave validates policy, checks history, and hashes
         $bean->stic_portal_hashed_c = $newPassword;
         $bean->stic_portal_force_pw_change_c = 0;
-        self::archivePasswordHistory($bean, $bean->fetched_row['stic_portal_hashed_c'] ?? null);
         $bean->save();
         $GLOBALS['log']->debug(__METHOD__ . " - save done for {$bean->id}");
         self::sendSecurityNotification($bean, 'password_changed');

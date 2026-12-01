@@ -22,13 +22,13 @@ array (
     ),
     'LOCKED_UNTIL' => array(
         'type' => 'datetime',
-        'label' => 'LBL_' + 'LOCKED_UNTIL',
+        'label' => 'LBL_LOCKED_UNTIL',
         'width' => '12%',
         'default' => true,
     ),
     'LAST_ATTEMPT' => array(
         'type' => 'datetime',
-        'label' => 'LBL_' + 'LAST_ATTEMPT',
+        'label' => 'LBL_LAST_ATTEMPT',
         'width' => '12%',
         'default' => true,
     ),

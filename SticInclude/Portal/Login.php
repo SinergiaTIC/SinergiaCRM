@@ -57,7 +57,7 @@ if ($isOAuth) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!empty($_POST['portal_hp'])) {
         $error = 'Invalid credentials.';
-    } elseif (empty($_POST['csrf_token']) || empty($_SESSION['portal_csrf_token']) || $_POST['csrf_token'] !== $_SESSION['portal_csrf_token']) {
+    } elseif (empty($_POST['csrf_token']) || empty($_SESSION['portal_csrf_token']) || !hash_equals((string)$_SESSION['portal_csrf_token'], (string)$_POST['csrf_token'])) {
         $error = 'Invalid request. Please try again.';
     } else {
         $username = $_POST['username'] ?? '';
@@ -77,9 +77,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $ip = $_SERVER['REMOTE_ADDR'] ?? '';
             $auth = SticPortalAuthUtils::authenticate($username, $password, $remember, $ip, $isOAuth ? $oauthClientId : '', $isOAuth ? $oauthClientName : '');
             if ($auth['success']) {
-                if ($isOAuth) SticPortalAuthCodeGenerator::generateAndRedirect($auth['bean']->id, $auth['type'], $oauthClientId, $oauthRedirectUri, $oauthState);
-                $redirect = SticPortalConfigUtils::get('PORTAL_HOME_URL', 'index.php?entryPoint=sticPortalLogin');
-                if ($auth['must_change_password']) $redirect = 'index.php?entryPoint=sticPortalChangePassword';
+                $mustChange = $auth['must_change_password'];
+                if ($mustChange) {
+                    if ($isOAuth) $_SESSION['portal_pending_oauth'] = array('client_id' => $oauthClientId, 'redirect_uri' => $oauthRedirectUri, 'state' => $oauthState);
+                    $redirect = 'index.php?entryPoint=sticPortalChangePassword';
+                } else {
+                    if ($isOAuth) SticPortalAuthCodeGenerator::generateAndRedirect($auth['bean']->id, $auth['type'], $oauthClientId, $oauthRedirectUri, $oauthState);
+                    $redirect = SticPortalConfigUtils::get('PORTAL_HOME_URL', 'index.php?entryPoint=sticPortalLogin');
+                }
                 // Avoid blank page after generic login — redirect back to login with success flag
                 if (!$isOAuth && $redirect === 'index.php?entryPoint=sticPortalLogin') $redirect .= '&logged_in=1';
                 header('Location: ' . $redirect); exit;
@@ -108,6 +113,11 @@ if (!$loggedIn && $_SERVER['REQUEST_METHOD'] !== 'POST' && !empty($_COOKIE['port
     if ($remembered) {
         SticPortalAuthUtils::recordLoginAudit($remembered['bean'], $remembered['type'], $remembered['bean']->stic_portal_username_c, $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'remember');
         SticPortalAuthUtils::createPortalSession($remembered['bean'], $remembered['type']);
+        $mustChange = ($remembered['bean']->stic_portal_force_pw_change_c || SticPortalAuthUtils::isPasswordExpired($remembered['bean']));
+        if ($mustChange) {
+            if ($isOAuth) $_SESSION['portal_pending_oauth'] = array('client_id' => $oauthClientId, 'redirect_uri' => $oauthRedirectUri, 'state' => $oauthState);
+            header('Location: index.php?entryPoint=sticPortalChangePassword'); exit;
+        }
         // Cached credentials (remember-me) continue an OAuth authorization with
         // the authorization code instead of sending the user to the portal home,
         // so returning popup users skip the login form entirely.
@@ -125,6 +135,11 @@ if (!$loggedIn && $_SERVER['REQUEST_METHOD'] !== 'POST' && !empty($_COOKIE['port
 // authenticated (e.g. the app opened the login popup again), so skip the login
 // form and continue the authorization flow directly.
 if ($loggedIn && $_SERVER['REQUEST_METHOD'] !== 'POST' && $isOAuth) {
+    $mustChange = ($sessionBean->stic_portal_force_pw_change_c || SticPortalAuthUtils::isPasswordExpired($sessionBean));
+    if ($mustChange) {
+        $_SESSION['portal_pending_oauth'] = array('client_id' => $oauthClientId, 'redirect_uri' => $oauthRedirectUri, 'state' => $oauthState);
+        header('Location: index.php?entryPoint=sticPortalChangePassword'); exit;
+    }
     $sessionType = $_SESSION['portal_user_type'] ?? (($sessionBean->module_dir === 'Accounts') ? 'Account' : 'Contact');
     SticPortalAuthCodeGenerator::generateAndRedirect($sessionBean->id, $sessionType, $oauthClientId, $oauthRedirectUri, $oauthState);
 }

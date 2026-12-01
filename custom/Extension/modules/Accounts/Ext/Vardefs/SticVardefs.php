@@ -1487,7 +1487,7 @@ $dictionary["Account"]["fields"]["inc_synchronization_log_c"] = array(
     'size' => '20',
     'rows' => '4',
     'cols' => '20',
-    'studio' => 
+    'studio' =>
     array (
         'editview' => false,
         'quickcreate' => false,
@@ -1516,7 +1516,7 @@ $dictionary["Account"]["fields"]["inc_synchronization_errors_c"] = array(
     'merge_filter' => 'enabled',
     'len' => '255',
     'size' => '20',
-    'studio' => 
+    'studio' =>
     array (
         'editview' => false,
         'quickcreate' => false,
@@ -1546,7 +1546,7 @@ $dictionary["Account"]["fields"]["inc_synchronization_date_c"] = array(
     'size' => '20',
     'enable_range_search' => false,
     'dbType' => 'datetime',
-    'studio' => 
+    'studio' =>
     array (
         'editview' => false,
         'quickcreate' => false,
@@ -1577,7 +1577,7 @@ $dictionary["Account"]["fields"]["inc_reference_group_c"] = array(
     'size' => '20',
     'options' => 'stic_incorpora_reference_group_list',
     'dependency' => NULL,
-    'studio' => 
+    'studio' =>
     array (
         'editview' => false,
         'quickcreate' => false,
@@ -1608,7 +1608,7 @@ $dictionary["Account"]["fields"]["inc_reference_entity_c"] = array(
     'size' => '20',
     'options' => 'stic_incorpora_reference_entity_list',
     'dependency' => NULL,
-    'studio' => 
+    'studio' =>
     array (
         'editview' => false,
         'quickcreate' => false,
@@ -1641,7 +1641,7 @@ $dictionary["Account"]["fields"]["inc_reference_officer_c"] = array(
     'disable_num_format' => NULL,
     'min' => false,
     'max' => false,
-    'studio' => 
+    'studio' =>
     array (
         'editview' => false,
         'quickcreate' => false,
@@ -1674,7 +1674,7 @@ $dictionary["Account"]["fields"]["inc_state_code_c"] = array(
     'disable_num_format' => NULL,
     'min' => false,
     'max' => false,
-    'studio' => 
+    'studio' =>
     array (
         'editview' => false,
         'detailview' => false,
@@ -1708,7 +1708,7 @@ $dictionary["Account"]["fields"]["inc_municipality_code_c"] = array(
     'disable_num_format' => NULL,
     'min' => false,
     'max' => false,
-    'studio' => 
+    'studio' =>
     array (
         'editview' => false,
         'detailview' => false,
@@ -1742,7 +1742,7 @@ $dictionary["Account"]["fields"]["inc_town_code_c"] = array(
     'disable_num_format' => NULL,
     'min' => false,
     'max' => false,
-    'studio' => 
+    'studio' =>
     array (
         'editview' => false,
         'detailview' => false,
@@ -1772,7 +1772,7 @@ $dictionary["Account"]["fields"]["inc_state_c"] = array(
     'merge_filter' => 'enabled',
     'len' => '255',
     'size' => '20',
-    'studio' => 
+    'studio' =>
     array (
         'editview' => false,
         'quickcreate' => false,
@@ -1801,7 +1801,7 @@ $dictionary["Account"]["fields"]["inc_municipality_c"] = array(
     'merge_filter' => 'enabled',
     'len' => '255',
     'size' => '20',
-    'studio' => 
+    'studio' =>
     array (
         'editview' => false,
         'quickcreate' => false,
@@ -1830,7 +1830,7 @@ $dictionary["Account"]["fields"]["inc_town_c"] = array(
     'merge_filter' => 'enabled',
     'len' => '255',
     'size' => '20',
-    'studio' => 
+    'studio' =>
     array (
         'editview' => false,
         'quickcreate' => false,
@@ -1933,7 +1933,7 @@ $dictionary["Account"]["fields"]["stic_grants_accounts"] = array (
     'side' => 'right',
     'vname' => 'LBL_STIC_GRANTS_ACCOUNTS_FROM_STIC_GRANTS_TITLE',
 );
-  
+
 // Centers relationship Vardef
 $dictionary["Account"]["fields"]["stic_centers_accounts"] = array (
     'name' => 'stic_centers_accounts',
@@ -2179,6 +2179,9 @@ $dictionary['Account']['fields']['stic_portal_hashed_c'] = array(
         'searchview' => false,
     ),
     'inline_edit' => false,
+
+    'api-visible' => false,
+    'sensitive' => true,
 );
 
 $dictionary['Account']['fields']['stic_portal_enabled_c'] = array(
@@ -2229,6 +2232,8 @@ $dictionary['Account']['fields']['stic_portal_last_login_c'] = array(
     'reportable' => true,
     'studio' => 'visible',
     'inline_edit' => false,
+
+    'api-visible' => false,
 );
 
 $dictionary['Account']['fields']['stic_portal_failed_attempts_c'] = array(
@@ -2246,6 +2251,8 @@ $dictionary['Account']['fields']['stic_portal_failed_attempts_c'] = array(
     'reportable' => true,
     'studio' => 'visible',
     'inline_edit' => false,
+
+    'api-visible' => false,
 );
 
 $dictionary['Account']['fields']['stic_portal_locked_until_c'] = array(
@@ -2262,6 +2269,8 @@ $dictionary['Account']['fields']['stic_portal_locked_until_c'] = array(
     'reportable' => true,
     'studio' => 'visible',
     'inline_edit' => false,
+
+    'api-visible' => false,
 );
 
 $dictionary['Account']['fields']['stic_portal_password_changed_c'] = array(
@@ -2278,6 +2287,8 @@ $dictionary['Account']['fields']['stic_portal_password_changed_c'] = array(
     'reportable' => true,
     'studio' => 'visible',
     'inline_edit' => false,
+
+    'api-visible' => false,
 );
 
 $dictionary['Account']['fields']['stic_portal_password_expires_c'] = array(
@@ -2294,6 +2305,8 @@ $dictionary['Account']['fields']['stic_portal_password_expires_c'] = array(
     'reportable' => true,
     'studio' => 'visible',
     'inline_edit' => false,
+
+    'api-visible' => false,
 );
 
 $dictionary['Account']['fields']['stic_portal_reset_token_c'] = array(
@@ -2315,6 +2328,9 @@ $dictionary['Account']['fields']['stic_portal_reset_token_c'] = array(
         'searchview' => false,
     ),
     'inline_edit' => false,
+
+    'api-visible' => false,
+    'sensitive' => true,
 );
 
 $dictionary['Account']['fields']['stic_portal_reset_expires_c'] = array(
@@ -2330,6 +2346,9 @@ $dictionary['Account']['fields']['stic_portal_reset_expires_c'] = array(
     'reportable' => true,
     'studio' => 'visible',
     'inline_edit' => false,
+
+    'api-visible' => false,
+    'sensitive' => true,
 );
 
 $dictionary['Account']['fields']['stic_portal_magic_token_c'] = array(
@@ -2351,6 +2370,9 @@ $dictionary['Account']['fields']['stic_portal_magic_token_c'] = array(
         'searchview' => false,
     ),
     'inline_edit' => false,
+
+    'api-visible' => false,
+    'sensitive' => true,
 );
 
 $dictionary['Account']['fields']['stic_portal_magic_expires_c'] = array(
@@ -2366,6 +2388,9 @@ $dictionary['Account']['fields']['stic_portal_magic_expires_c'] = array(
     'reportable' => true,
     'studio' => 'visible',
     'inline_edit' => false,
+
+    'api-visible' => false,
+    'sensitive' => true,
 );
 
 $dictionary['Account']['fields']['stic_portal_remember_token_c'] = array(
@@ -2387,6 +2412,9 @@ $dictionary['Account']['fields']['stic_portal_remember_token_c'] = array(
         'searchview' => false,
     ),
     'inline_edit' => false,
+
+    'api-visible' => false,
+    'sensitive' => true,
 );
 
 $dictionary['Account']['fields']['stic_portal_session_id_c'] = array(
@@ -2408,5 +2436,7 @@ $dictionary['Account']['fields']['stic_portal_session_id_c'] = array(
         'searchview' => false,
     ),
     'inline_edit' => false,
-);
 
+    'api-visible' => false,
+    'sensitive' => true,
+);

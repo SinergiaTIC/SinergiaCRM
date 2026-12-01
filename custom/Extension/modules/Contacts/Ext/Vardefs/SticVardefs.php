@@ -2513,11 +2513,11 @@ $dictionary["Contact"]["fields"]["stic_skills_contacts"] = array(
 // Volunteering Fields
 $dictionary['Contact']['fields']['stic_confidentiality_agreement_c'] = array(
     'required' => false,
-    'id' => 'Contactsstic_confidentiality_agreement_c',    
+    'id' => 'Contactsstic_confidentiality_agreement_c',
     'name' => 'stic_confidentiality_agreement_c',
     'vname' => 'LBL_STIC_CONFIDENTIALITY_AGREEMENT',
     'custom_module' => 'Contacts',
-    'source' => 'custom_fields',    
+    'source' => 'custom_fields',
     'type' => 'bool',
     'default' => false,
     'no_default' => false,
@@ -2535,11 +2535,11 @@ $dictionary['Contact']['fields']['stic_confidentiality_agreement_c'] = array(
 );
 $dictionary['Contact']['fields']['stic_conduct_code_c'] = array(
     'required' => false,
-    'id' => 'Contactsstic_conduct_code_c',    
+    'id' => 'Contactsstic_conduct_code_c',
     'name' => 'stic_conduct_code_c',
     'vname' => 'LBL_STIC_CONDUCT_CODE',
     'custom_module' => 'Contacts',
-    'source' => 'custom_fields',    
+    'source' => 'custom_fields',
     'type' => 'bool',
     'default' => false,
     'no_default' => false,
@@ -2561,7 +2561,7 @@ $dictionary['Contact']['fields']['stic_occupational_safety_c'] = array(
     'name' => 'stic_occupational_safety_c',
     'vname' => 'LBL_STIC_OCCUPATIONAL_SAFETY',
     'custom_module' => 'Contacts',
-    'source' => 'custom_fields',    
+    'source' => 'custom_fields',
     'type' => 'bool',
     'default' => false,
     'no_default' => false,
@@ -2868,6 +2868,9 @@ $dictionary['Contact']['fields']['stic_portal_hashed_c'] = array(
         'searchview' => false,
     ),
     'inline_edit' => false,
+
+    'api-visible' => false,
+    'sensitive' => true,
 );
 
 $dictionary['Contact']['fields']['stic_portal_enabled_c'] = array(
@@ -2918,6 +2921,8 @@ $dictionary['Contact']['fields']['stic_portal_last_login_c'] = array(
     'reportable' => true,
     'studio' => 'visible',
     'inline_edit' => false,
+
+    'api-visible' => false,
 );
 
 $dictionary['Contact']['fields']['stic_portal_failed_attempts_c'] = array(
@@ -2935,6 +2940,8 @@ $dictionary['Contact']['fields']['stic_portal_failed_attempts_c'] = array(
     'reportable' => true,
     'studio' => 'visible',
     'inline_edit' => false,
+
+    'api-visible' => false,
 );
 
 $dictionary['Contact']['fields']['stic_portal_locked_until_c'] = array(
@@ -2951,6 +2958,8 @@ $dictionary['Contact']['fields']['stic_portal_locked_until_c'] = array(
     'reportable' => true,
     'studio' => 'visible',
     'inline_edit' => false,
+
+    'api-visible' => false,
 );
 
 $dictionary['Contact']['fields']['stic_portal_password_changed_c'] = array(
@@ -2967,6 +2976,8 @@ $dictionary['Contact']['fields']['stic_portal_password_changed_c'] = array(
     'reportable' => true,
     'studio' => 'visible',
     'inline_edit' => false,
+
+    'api-visible' => false,
 );
 
 $dictionary['Contact']['fields']['stic_portal_password_expires_c'] = array(
@@ -2983,6 +2994,8 @@ $dictionary['Contact']['fields']['stic_portal_password_expires_c'] = array(
     'reportable' => true,
     'studio' => 'visible',
     'inline_edit' => false,
+
+    'api-visible' => false,
 );
 
 $dictionary['Contact']['fields']['stic_portal_reset_token_c'] = array(
@@ -3004,6 +3017,9 @@ $dictionary['Contact']['fields']['stic_portal_reset_token_c'] = array(
         'searchview' => false,
     ),
     'inline_edit' => false,
+
+    'api-visible' => false,
+    'sensitive' => true,
 );
 
 $dictionary['Contact']['fields']['stic_portal_reset_expires_c'] = array(
@@ -3019,6 +3035,9 @@ $dictionary['Contact']['fields']['stic_portal_reset_expires_c'] = array(
     'reportable' => true,
     'studio' => 'visible',
     'inline_edit' => false,
+
+    'api-visible' => false,
+    'sensitive' => true,
 );
 
 $dictionary['Contact']['fields']['stic_portal_magic_token_c'] = array(
@@ -3040,6 +3059,9 @@ $dictionary['Contact']['fields']['stic_portal_magic_token_c'] = array(
         'searchview' => false,
     ),
     'inline_edit' => false,
+
+    'api-visible' => false,
+    'sensitive' => true,
 );
 
 $dictionary['Contact']['fields']['stic_portal_magic_expires_c'] = array(
@@ -3055,6 +3077,9 @@ $dictionary['Contact']['fields']['stic_portal_magic_expires_c'] = array(
     'reportable' => true,
     'studio' => 'visible',
     'inline_edit' => false,
+
+    'api-visible' => false,
+    'sensitive' => true,
 );
 
 $dictionary['Contact']['fields']['stic_portal_remember_token_c'] = array(
@@ -3076,6 +3101,9 @@ $dictionary['Contact']['fields']['stic_portal_remember_token_c'] = array(
         'searchview' => false,
     ),
     'inline_edit' => false,
+
+    'api-visible' => false,
+    'sensitive' => true,
 );
 
 $dictionary['Contact']['fields']['stic_portal_session_id_c'] = array(
@@ -3097,5 +3125,7 @@ $dictionary['Contact']['fields']['stic_portal_session_id_c'] = array(
         'searchview' => false,
     ),
     'inline_edit' => false,
-);
 
+    'api-visible' => false,
+    'sensitive' => true,
+);

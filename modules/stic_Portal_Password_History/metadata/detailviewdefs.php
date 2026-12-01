@@ -33,10 +33,6 @@ array(
                 ),
                 1 => array(
                     0 => array(
-                        'name' => 'password_hash',
-                        'label' => 'LBL_PASSWORD_HASH',
-                    ),
-                    1 => array(
                         'name' => 'description',
                         'label' => 'LBL_DESCRIPTION',
                     ),

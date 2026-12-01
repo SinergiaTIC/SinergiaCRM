@@ -22,7 +22,7 @@ array (
     ),
     'WINDOW_START' => array(
         'type' => 'datetime',
-        'label' => 'LBL_' + 'WINDOW_START',
+        'label' => 'LBL_WINDOW_START',
         'width' => '12%',
         'default' => true,
     ),

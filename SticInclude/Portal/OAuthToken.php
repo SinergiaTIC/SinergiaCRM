@@ -23,6 +23,8 @@
 if (!defined('sugarEntry') || !sugarEntry) die('Not A Valid Entry Point');
 
 header('Content-Type: application/json');
+header('Cache-Control: no-store, no-cache, must-revalidate');
+header('Pragma: no-cache');
 require_once 'SticInclude/Portal/OAuthUtils.php';
 require_once 'SticInclude/Portal/AuthUtils.php';
 
@@ -41,10 +43,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     }
     $tokenVal = $_GET['access_token'] ?? '';
     $t = BeanFactory::newBean('OAuth2Tokens');
-    $t->retrieve_by_string_fields(['access_token' => $tokenVal]);
+    $t->retrieve_by_string_fields(['access_token' => hash('sha256', $tokenVal)]);
     if (!$t->id || $t->token_type !== 'Bearer' || $t->token_is_revoked == '1') { http_response_code(401); echo json_encode(['error' => 'invalid_token']); exit; }
     if (!empty($t->access_token_expires) && strtotime($t->access_token_expires) < time()) {
         http_response_code(401); echo json_encode(['error' => 'token_expired']); exit;
+    }
+    // Introspection must report on tokens belonging to the requesting client (H-5)
+    if ($t->client !== $clientId) { http_response_code(401); echo json_encode(['error' => 'invalid_token']); exit; }
+    // User must still be active
+    $descParts = explode('|', $t->description ?? '');
+    $portalType = $descParts[0] ?? '';
+    $portalId = $descParts[1] ?? '';
+    $portalModule = ($portalType === 'Contact') ? 'Contacts' : (($portalType === 'Account') ? 'Accounts' : '');
+    if ($portalModule !== '' && $portalId !== '') {
+        $pBean = BeanFactory::getBean($portalModule, $portalId);
+        if (!$pBean || !$pBean->id || $pBean->deleted == 1 || (isset($pBean->stic_portal_enabled_c) && !$pBean->stic_portal_enabled_c)) {
+            http_response_code(401); echo json_encode(['error' => 'invalid_token']); exit;
+        }
     }
     // Portal info is stored in the description field as "Contact|{id}" or "Account|{id}"
     $descParts = explode('|', $t->description ?? '');
@@ -73,13 +88,13 @@ $redirectUri  = $_POST['redirect_uri'] ?? '';
 $refreshToken = $_POST['refresh_token'] ?? '';
 
 if ($grantType === 'authorization_code') {
-    if (empty($code) || empty($clientId)) { http_response_code(400); echo json_encode(['error' => 'invalid_request']); exit; }
-    $client = SticPortalOAuthUtils::validateClient($clientId, $redirectUri, $clientSecret);
+    if (empty($code) || empty($clientId) || empty($redirectUri)) { http_response_code(400); echo json_encode(['error' => 'invalid_request']); exit; }
+    $client = SticPortalOAuthUtils::validateClient($clientId, $redirectUri, $clientSecret, true);
     if (!$client) { http_response_code(400); echo json_encode(['error' => 'invalid_client']); exit; }
 
     // Retrieve auth code via Bean
     $authCode = BeanFactory::newBean('OAuth2Tokens');
-    $authCode->retrieve_by_string_fields(['access_token' => $code]);
+    $authCode->retrieve_by_string_fields(['access_token' => hash('sha256', $code)]);
     if (!$authCode->id || $authCode->token_type !== 'auth_code' || $authCode->token_is_revoked == '1'
         || strtotime($authCode->access_token_expires) < time() || $authCode->client !== $clientId) {
         http_response_code(400); echo json_encode(['error' => 'invalid_grant']); exit;
@@ -103,9 +118,9 @@ if ($grantType === 'authorization_code') {
     $token = BeanFactory::newBean('OAuth2Tokens');
     $token->id = create_guid();
     $token->new_with_id = true;
-    $token->access_token = $at;
+    $token->access_token = hash('sha256', $at);
     $token->access_token_expires = $atExp;
-    $token->refresh_token = $rt;
+    $token->refresh_token = hash('sha256', $rt);
     $token->refresh_token_expires = $rtExp;
     $token->token_type = 'Bearer';
     $token->token_is_revoked = 0;
@@ -154,10 +169,25 @@ if ($grantType === 'refresh_token') {
 
     // Retrieve and revoke old token via Bean
     $old = BeanFactory::newBean('OAuth2Tokens');
-    $old->retrieve_by_string_fields(['refresh_token' => $refreshToken]);
+    $old->retrieve_by_string_fields(['refresh_token' => hash('sha256', $refreshToken)]);
     // The refresh token must belong to the requesting client (stolen-token / cross-client protection)
     if (!$old->id || $old->token_is_revoked == '1' || $old->client !== $clientId) {
         http_response_code(400); echo json_encode(['error' => 'invalid_grant']); exit;
+    }
+    // Validate refresh token expiry (review H-1)
+    if (!empty($old->refresh_token_expires) && strtotime($old->refresh_token_expires) < time()) {
+        http_response_code(400); echo json_encode(['error' => 'invalid_grant']); exit;
+    }
+    // Validate the portal user is still active (review H-1)
+    $descParts = explode('|', $old->description ?? '');
+    $portalType = $descParts[0] ?? '';
+    $portalId = $descParts[1] ?? '';
+    $portalModule = ($portalType === 'Contact') ? 'Contacts' : (($portalType === 'Account') ? 'Accounts' : '');
+    if ($portalModule !== '' && $portalId !== '') {
+        $pBean = BeanFactory::getBean($portalModule, $portalId);
+        if (!$pBean || !$pBean->id || $pBean->deleted == 1 || (isset($pBean->stic_portal_enabled_c) && !$pBean->stic_portal_enabled_c)) {
+            http_response_code(400); echo json_encode(['error' => 'invalid_grant']); exit;
+        }
     }
     $old->token_is_revoked = 1;
     $old->save();
@@ -170,9 +200,9 @@ if ($grantType === 'refresh_token') {
     $token = BeanFactory::newBean('OAuth2Tokens');
     $token->id = create_guid();
     $token->new_with_id = true;
-    $token->access_token = $at;
+    $token->access_token = hash('sha256', $at);
     $token->access_token_expires = $atExp;
-    $token->refresh_token = $rt;
+    $token->refresh_token = hash('sha256', $rt);
     $token->refresh_token_expires = $rtExp;
     $token->token_type = 'Bearer';
     $token->token_is_revoked = 0;

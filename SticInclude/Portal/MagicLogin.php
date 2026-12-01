@@ -69,6 +69,14 @@ SticPortalAuthUtils::recordLoginAudit($bean, $type, $bean->stic_portal_username_
 SticPortalAuthUtils::sendSecurityNotification($bean, 'new_login');
 SticPortalAuthUtils::createPortalSession($bean, $type);
 
+$mustChange = ($bean->stic_portal_force_pw_change_c || SticPortalAuthUtils::isPasswordExpired($bean));
+if ($mustChange && $oauthClientId !== '' && $oauthRedirectUri !== '') {
+    $_SESSION['portal_pending_oauth'] = array('client_id' => $oauthClientId, 'redirect_uri' => $oauthRedirectUri, 'state' => $oauthState);
+}
+if ($mustChange) {
+    header('Location: index.php?entryPoint=sticPortalChangePassword'); exit;
+}
+
 // Magic link requested from an OAuth app: continue the authorization back to
 // that app instead of going to the portal home (same behavior as password and
 // remember-me logins). The context is validated again here — the emailed link

@@ -55,8 +55,18 @@ class SticPortalOAuthUtils
                 return null;
             }
         }
-        // Confidential clients (those with a stored secret) must authenticate with client_secret.
-        if (!empty($client->secret) && !hash_equals((string)$client->secret, hash('sha256', (string)$clientSecret))) {
+        // Confidential clients (is_confidential=1) must have a stored secret
+        // and authenticate with client_secret (review H-3).
+        if (!empty($client->is_confidential)) {
+            if (empty($client->secret)) {
+                $GLOBALS['log']->debug(__METHOD__ . " - Confidential client has no stored secret: $clientId");
+                return null;
+            }
+            if (!hash_equals((string)$client->secret, hash('sha256', (string)$clientSecret))) {
+                $GLOBALS['log']->debug(__METHOD__ . " - Client secret mismatch for: $clientId");
+                return null;
+            }
+        } elseif (!empty($client->secret) && !hash_equals((string)$client->secret, hash('sha256', (string)$clientSecret))) {
             $GLOBALS['log']->debug(__METHOD__ . " - Client secret mismatch for: $clientId");
             return null;
         }

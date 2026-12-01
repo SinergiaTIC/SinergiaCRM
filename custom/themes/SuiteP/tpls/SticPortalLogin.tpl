@@ -62,7 +62,7 @@
 
     .logo img {
       max-height: 60px;
-      max-width: 212px;
+      max-width: {/literal}{$LOGO_WIDTH|intval|default:212}{literal}px;
     }
 
     h1 {

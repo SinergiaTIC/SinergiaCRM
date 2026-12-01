@@ -268,4 +268,3 @@ if (!class_exists('VardefManager')) {
     require_once 'include/SugarObjects/VardefManager.php';
 }
 VardefManager::createVardef('stic_Portal_Login_Audit', 'stic_Portal_Login_Audit', array('basic', 'assignable', 'security_groups'));
-

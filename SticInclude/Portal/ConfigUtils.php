@@ -64,6 +64,7 @@ class SticPortalConfigUtils
         'PORTAL_NOTIFY_RESET_REQUESTED'  => '1',
         'PORTAL_USERNAME_FIELD_CONTACTS'   => 'email',
         'PORTAL_USERNAME_FIELD_ACCOUNTS'    => 'email',
+        'PORTAL_SESSIONS_INVALIDATED_AT'    => '0',
     );
 
     /**
@@ -158,8 +159,31 @@ class SticPortalConfigUtils
         $admin = self::getAdmin();
         $saved = array();
         foreach ($post as $k => $v) {
-            if (strpos($k, 'PORTAL_') === 0) {
+            if (strpos($k, 'PORTAL_') === 0 && array_key_exists($k, self::DEFAULTS)) {
                 $val = is_array($v) ? implode(',', $v) : (string) $v;
+                // Type validation for known keys
+                if (in_array($k, array('PORTAL_MAX_FAILED_ATTEMPTS', 'PORTAL_LOCKOUT_DURATION_MINUTES', 'PORTAL_REMEMBER_ME_DAYS', 'PORTAL_SESSION_TIMEOUT_MINUTES', 'PORTAL_AUDIT_RETENTION_DAYS', 'PORTAL_INVITATION_LIMIT', 'PORTAL_MAGIC_LINK_EXP_MIN', 'PORTAL_PASSWORD_MIN_LENGTH', 'PORTAL_PASSWORD_HISTORY_COUNT', 'PORTAL_PASSWORD_EXPIRATION_DAYS', 'PORTAL_LOGO_WIDTH'), true)) {
+                    $val = (string) max(0, min(9999, (int) $val));
+                }
+                if (in_array($k, array('PORTAL_MAGIC_LINK_ENABLED', 'PORTAL_NOTIFY_PASSWORD_CHANGED', 'PORTAL_NOTIFY_NEW_LOGIN', 'PORTAL_NOTIFY_ACCOUNT_LOCKED', 'PORTAL_NOTIFY_RESET_REQUESTED', 'PORTAL_PASSWORD_REQUIRE_UPPER', 'PORTAL_PASSWORD_REQUIRE_LOWER', 'PORTAL_PASSWORD_REQUIRE_NUMBER', 'PORTAL_PASSWORD_REQUIRE_SPECIAL', 'PORTAL_ALLOW_CONCURRENT_SESSIONS'), true)) {
+                    $val = ($val === '1') ? '1' : '0';
+                }
+                if ($k === 'PORTAL_HOME_URL' && $val !== '' && !filter_var($val, FILTER_VALIDATE_URL)) {
+                    continue; // skip invalid URL
+                }
+                if (in_array($k, array('PORTAL_USERNAME_FIELD_CONTACTS', 'PORTAL_USERNAME_FIELD_ACCOUNTS'), true)) {
+                    // Validate against allowed field names
+                    $allowed = array('email');
+                    $bean = BeanFactory::newBean(($k === 'PORTAL_USERNAME_FIELD_CONTACTS') ? 'Contacts' : 'Accounts');
+                    if ($bean) {
+                        foreach ($bean->field_defs as $fn => $fd) {
+                            if (in_array($fd['type'] ?? '', array('varchar', 'text'), true) && strpos($fn, 'stic_portal_') !== 0) {
+                                $allowed[] = $fn;
+                            }
+                        }
+                    }
+                    if (!in_array($val, $allowed, true)) continue;
+                }
                 $admin->saveSetting(self::CATEGORY, $k, $val);
                 $admin->settings[self::CATEGORY . '_' . $k] = $val;
                 $saved[] = $k;
@@ -189,7 +213,7 @@ class SticPortalConfigUtils
 
     /**
      * Handle a logo file upload from a form submission.
-     * Validates the file type (PNG, JPG, SVG) and moves it to the
+     * Validates the file type (PNG, JPG) and moves it to the
      * custom/themes/default/images directory. Updates the PORTAL_LOGO setting.
      *
      * @param array $fileField The $_FILES array for the uploaded file.
@@ -213,6 +237,16 @@ class SticPortalConfigUtils
         $finfo   = function_exists('mime_content_type') ? mime_content_type($fileField['tmp_name']) : $fileField['type'];
         if (!isset($allowed[$finfo])) {
             $GLOBALS['log']->error(__METHOD__ . " - Unsupported file type: $finfo");
+            return false;
+        }
+        // Size and dimension limits (review M-8)
+        if ($fileField['size'] > 2 * 1024 * 1024) {
+            $GLOBALS['log']->error(__METHOD__ . " - File too large: " . $fileField['size'] . " bytes");
+            return false;
+        }
+        $dims = @getimagesize($fileField['tmp_name']);
+        if ($dims === false || $dims[0] > 2000 || $dims[1] > 2000) {
+            $GLOBALS['log']->error(__METHOD__ . " - Invalid dimensions");
             return false;
         }
         $ext        = $allowed[$finfo];
@@ -272,7 +306,7 @@ class SticPortalConfigUtils
     {
         global $db;
         $out = array();
-        $result = $db->query("SELECT ip_address, failed_attempts, locked_until, last_attempt FROM stic_portal_login_attempts WHERE locked_until IS NOT NULL AND locked_until > NOW() ORDER BY locked_until DESC");
+        $result = $db->query("SELECT ip_address, failed_attempts, locked_until, last_attempt FROM stic_portal_login_attempts WHERE deleted = 0 AND locked_until IS NOT NULL AND locked_until > NOW() ORDER BY locked_until DESC LIMIT 200");
         while ($row = $db->fetchByAssoc($result)) {
             $out[] = $row;
         }
@@ -287,8 +321,10 @@ class SticPortalConfigUtils
     public static function clearAllSessions()
     {
         global $db;
-        $db->query("UPDATE contacts_cstm cc JOIN contacts c ON c.id = cc.id_c SET cc.stic_portal_session_id_c = NULL WHERE c.deleted = 0");
-        $db->query("UPDATE accounts_cstm ac JOIN accounts a ON a.id = ac.id_c SET ac.stic_portal_session_id_c = NULL WHERE a.deleted = 0");
+        $db->query("UPDATE contacts_cstm cc JOIN contacts c ON c.id = cc.id_c SET cc.stic_portal_session_id_c = NULL, cc.stic_portal_remember_token_c = NULL WHERE c.deleted = 0");
+        $db->query("UPDATE accounts_cstm ac JOIN accounts a ON a.id = ac.id_c SET ac.stic_portal_session_id_c = NULL, ac.stic_portal_remember_token_c = NULL WHERE a.deleted = 0");
+        $db->query("UPDATE oauth2tokens SET token_is_revoked = 1 WHERE description LIKE 'Contact|%' OR description LIKE 'Account|%'");
+        self::set('PORTAL_SESSIONS_INVALIDATED_AT', (string) time());
         $GLOBALS['log']->info(__METHOD__ . " - All sessions cleared");
     }
 

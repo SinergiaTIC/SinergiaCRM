@@ -169,7 +169,7 @@ class actionPortalActions extends actionSendEmail
         $html .= '</td>';
         $html .= "<td valign='top' style='width:35% !important;'>";
         $html .= "<input type='hidden' name='aow_actions_param[" . $line . "][from_email_name]' value='0' >";
-        $html .= "<input type='text' id='aow_actions_param[" . $line . "][from_email_name]' name='aow_actions_param[" . $line . "][from_email_name]' value='{$from_name}' ></td>";
+        $html .= "<input type='text' id='aow_actions_param[" . $line . "][from_email_name]' name='aow_actions_param[" . $line . "][from_email_name]' value=' . htmlspecialchars((string)$from_name, ENT_QUOTES, 'UTF-8') . ' ></td>";
 
         if (isset($params['from_email_address']) && $params['from_email_address']) {
             $from = $params['from_email_address'];
@@ -180,7 +180,7 @@ class actionPortalActions extends actionSendEmail
         $html .= '</td>';
         $html .= "<td valign='top' style='width:35% !important;'>";
         $html .= "<input type='hidden' name='aow_actions_param[" . $line . "][from_email_address]' value='' >";
-        $html .= "<input type='text' id='aow_actions_param[" . $line . "][from_email_address]' name='aow_actions_param[" . $line . "][from_email_address]' value='{$from}' ></td>";
+        $html .= "<input type='text' id='aow_actions_param[" . $line . "][from_email_address]' name='aow_actions_param[" . $line . "][from_email_address]' value=' . htmlspecialchars((string)$from, ENT_QUOTES, 'UTF-8') . ' ></td>";
         $html .= '</tr>';
 
         if (isset($params['reply_to_name']) && $params['reply_to_name']) {
@@ -193,7 +193,7 @@ class actionPortalActions extends actionSendEmail
         $html .= '</td>';
         $html .= "<td valign='top' style='width:35% !important;'>";
         $html .= "<input type='hidden' name='aow_actions_param[" . $line . "][reply_to_name]' value='0' >";
-        $html .= "<input type='text' id='aow_actions_param[" . $line . "][reply_to_name'] name='aow_actions_param[" . $line . "][reply_to_name]' value='{$reply_to_name}' ></td>";
+        $html .= "<input type='text' id='aow_actions_param[" . $line . "][reply_to_name]' name='aow_actions_param[" . $line . "][reply_to_name]' value=' . htmlspecialchars((string)$reply_to_name, ENT_QUOTES, 'UTF-8') . ' ></td>";
         $html .= '</td>';
 
         if (isset($params['reply_to']) && $params['reply_to']) {
@@ -205,7 +205,7 @@ class actionPortalActions extends actionSendEmail
         $html .= '</td>';
         $html .= "<td valign='top' style='width:35% !important;'>";
         $html .= "<input type='hidden' name='aow_actions_param[" . $line . "][reply_to]' value='0' >";
-        $html .= "<input type='text' id='aow_actions_param[" . $line . "][reply_to'] name='aow_actions_param[" . $line . "][reply_to]' value='{$reply_to}' ></td>";
+        $html .= "<input type='text' id='aow_actions_param[" . $line . "][reply_to]' name='aow_actions_param[" . $line . "][reply_to]' value=' . htmlspecialchars((string)$reply_to, ENT_QUOTES, 'UTF-8') . ' ></td>";
         $html .= '</td>';
         $html .= '</tr>';
 
@@ -244,14 +244,14 @@ class actionPortalActions extends actionSendEmail
                     $email = $params['email_target'];
                     break;
             }
-            $html .= "load_emailline('" . $line . "','to','" . $params['email_target_type'] . "','" . $email . "');";
+            $html .= "load_emailline(" . json_encode($line) . "," . json_encode('to') . "," . json_encode($params['email_target_type']) . "," . json_encode($email) . ");";
         }
         if (isset($params['email_target_type']) && is_array($params['email_target_type'])) {
             foreach ($params['email_target_type'] as $key => $field) {
                 if (is_array($params['email'][$key])) {
                     $params['email'][$key] = json_encode($params['email'][$key]);
                 }
-                $html .= "load_emailline('" . $line . "','" . $params['email_to_type'][$key] . "','" . $params['email_target_type'][$key] . "','" . $params['email'][$key] . "');";
+                $html .= "load_emailline(" . json_encode($line) . "," . json_encode($params['email_to_type'][$key]) . "," . json_encode($params['email_target_type'][$key]) . "," . json_encode($params['email'][$key]) . ");";
             }
         }
         $html .= '</script>';

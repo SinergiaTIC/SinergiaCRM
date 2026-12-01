@@ -36,9 +36,20 @@ function portalActionTargetIds() {
         return [STIC.record.id];
     }
     var ids = [];
-    document.querySelectorAll('input[name="mass[]"]:checked').forEach(function (cb) {
-        ids.push(cb.value);
-    });
+    // Multi-page selection (review M-13): SuiteCRM stores all selected IDs
+    // in MassUpdate.uid when navigating across pages.
+    if (typeof document.MassUpdate !== 'undefined' && document.MassUpdate.uid && document.MassUpdate.uid.value) {
+        var uidVal = document.MassUpdate.uid.value;
+        uidVal.split(',').forEach(function (v) {
+            v = v.trim();
+            if (v) ids.push(v);
+        });
+    }
+    if (ids.length === 0) {
+        document.querySelectorAll('input[name="mass[]"]:checked').forEach(function (cb) {
+            ids.push(cb.value);
+        });
+    }
     return ids;
 }
 
@@ -116,6 +127,9 @@ function portalActionSyncTemplateSelect() {
 
 function closePortalActionsPopup() {
     document.getElementById("portalActionsPopup").style.display = "none";
+    window.portalActionInFlight = false;
+    var btn = document.querySelector('.pap-btn-execute');
+    if (btn) btn.disabled = false;
 }
 
 // Close the popup on ESCAPE key (accessibility)
@@ -129,6 +143,10 @@ document.addEventListener("keydown", function(e) {
 });
 
 function executePortalAction() {
+    if (window.portalActionInFlight) return false;
+    window.portalActionInFlight = true;
+    var btn = document.querySelector('.pap-btn-execute');
+    if (btn) btn.disabled = true;
     var action = document.getElementById("portalActionType").value;
     var redirectUri = document.getElementById("portalAppSelect").value;
     var ids = portalActionTargetIds();

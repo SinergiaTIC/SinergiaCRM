@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Honeypot: bots auto-fill the hidden field; skip silently (generic response either way).
     if (!empty($_POST['reset_hp'])) {
         $message = 'If the account exists, a reset link has been sent to your email.';
-    } elseif (empty($_POST['csrf_token']) || empty($_SESSION['portal_csrf_token']) || $_POST['csrf_token'] !== $_SESSION['portal_csrf_token']) {
+    } elseif (empty($_POST['csrf_token']) || empty($_SESSION['portal_csrf_token']) || !hash_equals((string)$_SESSION['portal_csrf_token'], (string)$_POST['csrf_token'])) {
         $error = 'Invalid request. Please try again.';
     } else {
         $username = $_POST['username'] ?? '';

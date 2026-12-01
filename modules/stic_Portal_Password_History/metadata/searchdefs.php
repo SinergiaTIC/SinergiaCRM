@@ -6,7 +6,6 @@ $searchdefs['stic_Portal_Password_History'] = array(
     ),
     'layout' => array(
         'basic_search' => array(
-            'password_hash' => array('type' => 'varchar', 'default' => true, 'label' => 'LBL_PASSWORD_HASH', 'width' => '10%', 'name' => 'password_hash'),
         ),
         'advanced_search' => array(
             'password_hash' => array('type' => 'varchar', 'default' => true, 'label' => 'LBL_PASSWORD_HASH', 'width' => '10%', 'name' => 'password_hash'),

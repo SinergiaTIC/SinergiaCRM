@@ -36,7 +36,7 @@ class SticPortalAuthCodeGenerator
         $token = BeanFactory::newBean('OAuth2Tokens');
         $token->id = create_guid();
         $token->new_with_id = true;
-        $token->access_token = $code;
+        $token->access_token = hash('sha256', $code); // stored hashed (review H-6)
         $token->access_token_expires = $expires;
         $token->token_type = 'auth_code';
         $token->token_is_revoked = 0;

@@ -23,13 +23,14 @@
 if (!defined('sugarEntry') || !sugarEntry) die('Not A Valid Entry Point');
 
 require_once 'SticInclude/Portal/AuthUtils.php';
+require_once 'SticInclude/Portal/ActionsUtils.php';
 
 // Start session if not already started in case this is called directly (e.g., from a reset link email) rather than via Reset.php
 if (session_status() === PHP_SESSION_NONE) session_start();
 
 $token       = $_GET['token'] ?? '';
 $id          = $_GET['id'] ?? '';
-$redirectUri = $_REQUEST['redirect_uri'] ?? '';
+$redirectUri = SticPortalActionsUtils::validateRedirectUri($_REQUEST['redirect_uri'] ?? '');
 $result      = SticPortalAuthUtils::validateResetToken($token, $id);
 
 if (!$result) {
@@ -44,12 +45,12 @@ $error   = '';
 $success = false;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (empty($_POST['csrf_token']) || empty($_SESSION['portal_csrf_token']) || $_POST['csrf_token'] !== $_SESSION['portal_csrf_token']) {
+    if (empty($_POST['csrf_token']) || empty($_SESSION['portal_csrf_token']) || !hash_equals((string)$_SESSION['portal_csrf_token'], (string)$_POST['csrf_token'])) {
         $error = 'Invalid request. Please try again.';
     } elseif (!empty($_POST['reset_hp'])) {
         $error = 'Invalid request. Please try again.';
     } else {
-        $redirectUri = $_POST['redirect_uri'] ?? $redirectUri;
+        $redirectUri = SticPortalActionsUtils::validateRedirectUri($_POST['redirect_uri'] ?? $redirectUri);
         $newPassword = $_POST['new_password'] ?? '';
         $confirm     = $_POST['confirm_password'] ?? '';
         if ($newPassword !== $confirm) {
