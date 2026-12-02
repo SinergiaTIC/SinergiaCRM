@@ -146,8 +146,8 @@ if ($grantType === 'authorization_code') {
 
     // Atomic consumption (review H-7): only revoke if not already revoked
     global $db;
-    $db->query("UPDATE oauth2tokens SET token_is_revoked = 1 WHERE id = " . $db->quoted($authCode->id) . " AND token_is_revoked = 0");
-    if ($db->getAffectedRowCount() !== 1) {
+    $revResult = $db->query("UPDATE oauth2tokens SET token_is_revoked = 1 WHERE id = " . $db->quoted($authCode->id) . " AND token_is_revoked = 0");
+    if ($db->getAffectedRowCount($revResult) !== 1) {
         http_response_code(400); echo json_encode(['error' => 'invalid_grant']); exit;
     }
 
@@ -241,8 +241,8 @@ if ($grantType === 'refresh_token') {
     }
     // Atomic consumption (review H-7)
     global $db;
-    $db->query("UPDATE oauth2tokens SET token_is_revoked = 1 WHERE id = " . $db->quoted($old->id) . " AND token_is_revoked = 0");
-    if ($db->getAffectedRowCount() !== 1) {
+    $revResult = $db->query("UPDATE oauth2tokens SET token_is_revoked = 1 WHERE id = " . $db->quoted($old->id) . " AND token_is_revoked = 0");
+    if ($db->getAffectedRowCount($revResult) !== 1) {
         http_response_code(400); echo json_encode(['error' => 'invalid_grant']); exit;
     }
 

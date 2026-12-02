@@ -24,6 +24,9 @@ if (!defined('sugarEntry') || !sugarEntry) die('Not A Valid Entry Point');
 
 require_once 'SticInclude/Portal/AuthUtils.php';
 require_once 'SticInclude/Portal/ActionsUtils.php';
+error_reporting(E_ALL);
+ini_set('display_errors', '1');
+
 
 // Start session if not already started in case this is called directly (e.g., from a reset link email) rather than via Reset.php
 if (session_status() === PHP_SESSION_NONE) session_start();
@@ -64,8 +67,10 @@ $success = false;
 // Atomic consumption of the reset token (review H-7): invalidate immediately
 // so concurrent requests cannot reuse the same link.
 global $db;
-$db->query("UPDATE " . ($bean->module_dir === 'Accounts' ? 'accounts' : 'contacts') . " SET stic_portal_reset_token = '' WHERE id = " . $db->quoted($bean->id) . " AND stic_portal_reset_token = " . $db->quoted(hash('sha256', $token)));
-if ($db->getAffectedRowCount() !== 1) {
+$result = $db->query("UPDATE " . ($bean->module_dir === 'Accounts' ? 'accounts' : 'contacts') . " SET stic_portal_reset_token = '' WHERE id = " . $db->quoted($bean->id) . " AND stic_portal_reset_token = " . $db->quoted(hash('sha256', $token)));
+$affected = $db->getAffectedRowCount($result);
+$GLOBALS['log']->debug('ResetConfirm: atomic consumption affected=' . $affected);
+if ($affected !== 1) {
     header('Location: index.php?entryPoint=sticPortalReset&error=invalid'); exit;
 }
 

@@ -73,8 +73,8 @@ if (empty($_POST['csrf_token']) || empty($_SESSION['portal_csrf_token']) || !has
 // Atomic consumption of the magic link token (review H-7)
 global $db;
 $tbl = ($type === 'Account') ? 'accounts' : 'contacts';
-$db->query("UPDATE $tbl SET stic_portal_magic_token = '', stic_portal_magic_expires = NULL WHERE id = " . $db->quoted($bean->id) . " AND stic_portal_magic_token = " . $db->quoted(hash('sha256', $token)));
-if ($db->getAffectedRowCount() !== 1) {
+$result = $db->query("UPDATE $tbl SET stic_portal_magic_token = '', stic_portal_magic_expires = NULL WHERE id = " . $db->quoted($bean->id) . " AND stic_portal_magic_token = " . $db->quoted(hash('sha256', $token)));
+if ($db->getAffectedRowCount($result) !== 1) {
     header('Location: index.php?entryPoint=sticPortalLogin&error=invalid_link'); exit;
 }
 
