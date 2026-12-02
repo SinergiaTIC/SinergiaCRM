@@ -1789,6 +1789,7 @@ class stic_AWFUtils {
 
         $newStatus = self::aggregateDeferredResponseStatus($statuses, $fallbackStatus);
         if ($responseBean->status !== $newStatus) {
+            $responseBean->is_automated_save = true;
             $responseBean->status = $newStatus;
             $responseBean->save();
         }
@@ -1839,14 +1840,7 @@ class stic_AWFUtils {
             $errorFlow =  $context->formConfig->flows[$errorFlowId] ?? null;
         }
 
-        if ($flow === null) {
-            return null;
-        }
-
         $isCli = (php_sapi_name() === 'cli');
-        $executor = new ServerActionFlowExecutor($context);
-
-
         $ticketId = $contextData['ticket_id'] ?? null;
         /** @var stic_AWF_Deferred_Tickets $ticketBean */
         $ticketBean = !empty($ticketId) ? BeanFactory::getBean('stic_AWF_Deferred_Tickets', $ticketId) : null;
@@ -1854,39 +1848,68 @@ class stic_AWFUtils {
         // Check if the ticket has already been processed by a concurrent thread (e.g. Webhook)
         if ($ticketBean && $ticketBean->status === 'processed') {
             $GLOBALS['log']->info('Line ' . __LINE__ . ': ' . __METHOD__ . ": The sub-flow for this ticket has already been executed in the past. Delegating only the UI.");
-            stic_AWFUtils::syncResponseDeferredStatus($context->responseBean, 'processed');
+            self::syncResponseDeferredStatus($context->responseBean, 'processed');
 
             // Delegate UI rendering directly to the flow executor safely
-            if (!$isCli) {
+            if ($flow !== null && !$isCli) {
+                $executor = new ServerActionFlowExecutor($context);
                 $executor->executeTerminalActionOnly($flow);
             }
 
             return new ActionResult(ResultStatus::OK, null, "Already processed");
         }
 
+        // Valid case: no sub-flow actions configured on this branch -> finalize ticket & sync response
+        if ($flow === null || empty($flow->actions)) {
+            if ($ticketBean) {
+                if ($isSuccess && $ticketBean->status !== 'processed') {
+                    $ticketBean->status = 'processed';
+                    $ticketBean->save();
+                } elseif (!$isSuccess && !in_array($ticketBean->status, ['failed', 'cancelled'], true)) {
+                    $ticketBean->status = 'failed';
+                    $ticketBean->save();
+                }
+            }
+            self::syncResponseDeferredStatus($context->responseBean, $isSuccess ? 'processed' : 'error');
+            return null;
+        }
+
+        $executor = new ServerActionFlowExecutor($context);
+
         // REGULAR EXECUTION: First time processing the data flow
         if ($isSuccess) {
             // Success flow execution
             $lastResult = $executor->executeFlow($flow, $errorFlow);
-            if (!$lastResult->isError()) {
-                if ($context->responseBean && $context->responseBean->status === 'awaiting_action') {
-                    stic_AWFUtils::syncResponseDeferredStatus($context->responseBean, 'processed');
+            $hasErrors = $lastResult->isError();
+            if (!$hasErrors) {
+                foreach ($context->actionResults as $res) {
+                    if ($res->isError()) {
+                        $hasErrors = true;
+                        break;
+                    }
                 }
+            }
+            if (!$hasErrors) {
                 if ($ticketBean && $ticketBean->status === 'resolved') {
                     $ticketBean->status = 'processed';
                     $ticketBean->save();
                 }
+                self::syncResponseDeferredStatus($context->responseBean, 'processed');
+            } else {
+                if ($ticketBean) {
+                    $ticketBean->status = 'failed';
+                    $ticketBean->save();
+                }
+                self::syncResponseDeferredStatus($context->responseBean, 'error');
             }
         } else {
             // Error flow execution
             $lastResult = $executor->executeFlow($flow);
-            if ($context->responseBean && $context->responseBean->status === 'awaiting_action') {
-                stic_AWFUtils::syncResponseDeferredStatus($context->responseBean, 'error');
-            }
-            if ($ticketBean) {
+            if ($ticketBean && !in_array($ticketBean->status, ['failed', 'cancelled'], true)) {
                 $ticketBean->status = 'failed';
                 $ticketBean->save();
             }
+            self::syncResponseDeferredStatus($context->responseBean, 'error');
         }
         self::updateResponseExecutionLog($context);
 
@@ -1919,7 +1942,7 @@ class stic_AWFUtils {
 
             if ($isSuccess && $ticketStatus === 'processed' && !$isCli) {
                 $GLOBALS['log']->info('Line ' . __LINE__ . ': ' . __METHOD__ . ": The ticket has already been processed. Ticket ID: {$ticket->id}");
-                stic_AWFUtils::syncResponseDeferredStatus($context->responseBean, 'processed');
+                self::syncResponseDeferredStatus($context->responseBean, 'processed');
                 
                 $customTitle = $context->deferredContext?->alreadyProcessedTitle;
                 $customMsg = $context->deferredContext?->alreadyProcessedMessage;
@@ -1935,7 +1958,7 @@ class stic_AWFUtils {
 
             $lastResult = self::resumeDeferredFlow($context, $contextData, $isSuccess);
             if ($lastResult === null) {
-                $GLOBALS['log']->fatal('Line ' . __LINE__ . ': ' . __METHOD__ . ": No flow configured for this ticket with status '$ticketStatus'. Ticket ID: {$ticket->id}");
+                $GLOBALS['log']->info('Line ' . __LINE__ . ': ' . __METHOD__ . ": No sub-flow actions configured for ticket status '$ticketStatus'. Ticket ID: {$ticket->id}");
             }
 
             if (!$isCli) {
@@ -1992,6 +2015,8 @@ class stic_AWFUtils {
                 $icon = translate('LBL_EXECUTION_ITEM_ERROR', 'stic_AWF_Responses');
             } elseif ($result->isSkipped()) {
                 $icon = translate('LBL_EXECUTION_ITEM_SKIPPED', 'stic_AWF_Responses');
+            } elseif ($result->hasPendingDeferred()) {
+                $icon = translate('LBL_EXECUTION_ITEM_DEFERRED', 'stic_AWF_Responses');
             } else {
                 $icon = translate('LBL_EXECUTION_ITEM_OK', 'stic_AWF_Responses');
             }

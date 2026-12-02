@@ -169,8 +169,9 @@ class ExampleDeferredAction extends DeferredActionDefinition implements IWebhook
         // In a real-world integration, you would trigger a cURL/Guzzle call to $endpoint here, 
         // passing the $ticket->token_hash (for redirects) or the $externalTxId (for webhooks).
         
-        // Return WAIT to pause the flow and wait for the callback (Front-Channel or Back-Channel Webhook)
-        $result = new ActionResult(ResultStatus::WAIT, $actionConfig, "Dispatched validation task. Awaiting external callback.");
+        // Result WAIT to pause the flow and wait for the callback (Front-Channel or Back-Channel Webhook)
+        // Result OK_DEFERRED to indicate that the action was executed successfully and there is a deferred ticket (asynchronous) waiting for confirmation
+        $result = new ActionResult(ResultStatus::OK_DEFERRED, $actionConfig, "Dispatched validation task. Awaiting external callback.");
         return $result;
     }
 

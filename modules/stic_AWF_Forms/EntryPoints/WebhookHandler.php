@@ -136,7 +136,7 @@ class WebhookHandler
                     // Ticket is already resolved or is running right now
                     if (!empty($_REQUEST['redirect'])) {
                         // Comes from an human browser (UI)
-                        if (in_array($ticketStatus, ['resolved', 'processed', 'failed'])) { 
+                        if (in_array($ticketStatus, ['resolved', 'processed', 'failed', 'cancelled'])) { 
                             // The user re-clicks an email link that was already processed in the past. 
                             $GLOBALS['log']->info('Line ' . __LINE__ . ': ' . __METHOD__ . ": AWF WebhookHandler: Browser re-clicked a completed link. Rendering final UI inline without redirect.");
                             stic_AWFUtils::rebuildContextAndResumeDeferredFlow($existingTicket);
@@ -211,15 +211,26 @@ class WebhookHandler
         // Discover actions to require class files
         ActionDiscoveryService::discoverActions([ActionType::DEFERRED]);
 
+        $originActionConfig = null;
+        foreach ($context->formConfig->flows as $f) {
+            if (isset($f->actions[$ticket->handler_action_id])) {
+                $originActionConfig = $f->actions[$ticket->handler_action_id];
+                break;
+            }
+        }
+
         $actionClass = $context->deferredContext->actionClass;
         if (empty($actionClass) || !class_exists($actionClass)) {
             $GLOBALS['log']->fatal('Line ' . __LINE__ . ': ' . __METHOD__ . ": AWF WebhookHandler: Handler class {$actionClass} not found for webhook processing.");
-            $res = new ActionResult(ResultStatus::ERROR, null, "Handler class '{$actionClass}' not found for webhook processing.");
-            $context->addActionResult($res);
+            $res = new ActionResult(ResultStatus::ERROR, $originActionConfig, "Handler class '{$actionClass}' not found for webhook processing.");
         } else {
             $actionDefinition = new $actionClass();
             $res = $actionDefinition->processWebhook($context, $rawData);
+            if ($res->actionConfig === null) {
+                $res->actionConfig = $originActionConfig;
+            }
         }
+        $context->addActionResult($res);
 
         stic_AWFUtils::updateResponseExecutionLog($context);
         return $res;
