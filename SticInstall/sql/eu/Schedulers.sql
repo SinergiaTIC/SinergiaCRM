@@ -46,7 +46,7 @@ INSERT INTO stic_validation_actions (id, name, date_entered, date_modified, modi
 ('3b9f3cc9-3a16-8d5f-3822-660bc51215e0', 'Registro horario - Revisión de los registros del día anterior', NOW(), NOW(), '1', '1', NULL, 0, '1', NULL, '3b9f3cc9-3a16-8d5f-3822-660bc51215e0', 0, 90),
 ('7acc83f4-f72e-10d5-969c-660bcb36cb56', 'Registro horario - Revisión de las horas trabajadas durante la semana anterior', NOW(), NOW(), '1', '1', NULL, 0, '1', NULL, '7acc83f4-f72e-10d5-969c-660bcb36cb56', 0, 95),
 ('6eac6d58-ae3b-df60-261b-660e85c32b9a', 'Calendario laboral - Revisión de los registros del día anterior', NOW(), NOW(), '1', '1', NULL, 0, '1', NULL, '6eac6d58-ae3b-df60-261b-660e85c32b9a', 0, 95),
-('1d647a73-e52c-11f1-adb5-a676dc6fb252', 'Prescripcions mèdiques - Càlcul de registre actiu/inactiu', NOW(), NOW(), '1', '1', NULL, 0, '1', NULL, '1d647a73-e52c-11f1-adb5-a676dc6fb252', 0, 30),
+('1d647a73-e52c-11f1-adb5-a676dc6fb252', 'Prescripciones médicas - Cálculo de registro activo/inactivo', NOW(), NOW(), '1', '1', NULL, 0, '1', NULL, '1d647a73-e52c-11f1-adb5-a676dc6fb252', 0, 30),
 ('02546e06-37d2-ffad-868b-685bc852ebdb', 'Documentos - Actualizar el estado de documentos relacionados con el voluntariado', NOW(), NOW(), '1', '1', NULL, 0, '1', NOW(), '02546e06-37d2-ffad-868b-685bc852ebdb', 0, 100);
 
 INSERT INTO stic_validation_actions_schedulers_c (id, date_modified, deleted, stic_validation_actions_schedulersstic_validation_actions_ida, stic_validation_actions_schedulersschedulers_idb) VALUES

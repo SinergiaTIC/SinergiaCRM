@@ -30,5 +30,5 @@ $functionDef = array(
     'classFile' => './checkPrescriptionsActiveStatus.php', // Class File Path
     'action' => 'REPORT', // Type of action of the 'UPDATE', 'REPORT' or 'UPDATE_REPORT' function
     'selector' => 'SPECIFIC', // Selector type 'INCREMENTAL' or 'SPECIFIC'
-    'module' => 'stic_Prescriptions', // Main module on which the action is executed
+    'module' => 'stic_Prescription', // Main module on which the action is executed
 );
