@@ -117,17 +117,8 @@ class EmailConfirmationAction extends DeferredBeanActionDefinition implements IW
         }
 
         // 1. Prepare deferred ticket in memory (createDeferredTicket already assigns GUID + token_hash)
-        $ticket = $this->createDeferredTicket(
-            $context,
-            $actionConfig,
-            $bean,
-            [
-                // Custom data
-                'email' => $emailAddress
-            ], 
-            'Email Confirmation: ' . $emailAddress, 
-            (int)$this->defaultExpirationDays
-        );
+        $customData = ['email' => $emailAddress];
+        $ticket = $this->createDeferredTicket($context, $actionConfig, $bean, $customData, 'Email Confirmation: ' . $emailAddress, (int)$this->defaultExpirationDays);
 
         // 2. Build callback URL and macro
         $confirmationUrl = $this->getAsyncCallbackUrl('email_confirmation_action', $ticket, ['redirect' => 1]);

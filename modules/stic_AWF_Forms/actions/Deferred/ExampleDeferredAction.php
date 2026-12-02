@@ -145,17 +145,12 @@ class ExampleDeferredAction extends DeferredActionDefinition implements IWebhook
         $externalTxId = 'TX_EXT_' . bin2hex(random_bytes(8));
 
         // Create the Deferred Ticket to track the transaction
+        $customData = [
+            'external_tx_id' => $externalTxId,
+            'campaign_id' => $campaignRef?->beanId ?? ''
+        ];
         /** @var stic_AWF_Deferred_Tickets $ticket */
-        $ticket = $this->createDeferredTicket(
-            $context,
-            $actionConfig,
-            null,
-            [   // Custom data
-                'external_tx_id' => $externalTxId,
-                'campaign_id' => $campaignRef?->beanId ?? ''
-            ], 
-            'External API Validation'
-        );
+        $ticket = $this->createDeferredTicket($context, $actionConfig, null, $customData, 'External API Validation');
 
         // Map physical relational columns required by WebhookHandler query lookups
         $ticket->external_transaction_id = $externalTxId;
