@@ -80,6 +80,10 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
         $onDuplicateAction = null;
         $modifications = [];
 
+        // Automatic linking of the saved record with the current response/form
+        $autoLinkState = [];
+        $autoLinkMetadata = [];
+
         // Duplicate detection logic
         $duplicateRules = $block->dataBlock->duplicate_detections ?? [];
         $priorBeanCache = [];
@@ -274,10 +278,15 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
             // Inject FK values for outgoing 1-N relationships before save
             $injectedFks = $this->injectRelationFks($context, $actionConfig, $bean, $block);
 
+            // Auto-link the record with the current response/form when the module defines relationships towards them
+            $autoLinkState = $this->applyAutoLinkFks($context, $bean, false, $modifications);
+
             // Save without running logic hooks to avoid unwanted side effects in the creation of the record.
             $bean->save(false);
             $this->persistNonDbRelations($context, $actionConfig, $bean, $block, $modifications);
             
+            // Add link-based auto relationships after the main save
+            $autoLinkMetadata = $this->applyAutoLinkLinks($context, $bean, $autoLinkState);
             $modificationType = BeanModificationType::CREATED;
 
         } else {
@@ -298,9 +307,15 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
                     // Inject FK values for outgoing 1-N relationships before save
                     $injectedFks = $this->injectRelationFks($context, $actionConfig, $bean, $block);
 
+                    // Auto-link the record with the current response/form when the module defines relationships towards them
+                    $autoLinkState = $this->applyAutoLinkFks($context, $bean, false, $modifications);
+
                     // Save without running logic hooks to avoid unwanted side effects in the creation of the record.
                     $bean->save(false); 
                     $this->persistNonDbRelations($context, $actionConfig, $bean, $block, $modifications);
+
+                    // Add link-based auto relationships after the main save
+                    $autoLinkMetadata = $this->applyAutoLinkLinks($context, $bean, $autoLinkState);
                     break;
 
                 case OnDuplicateAction::ENRICH:
@@ -314,9 +329,16 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
                     // Inject FK values for outgoing 1-N relationships before save
                     $injectedFks = $this->injectRelationFks($context, $actionConfig, $bean, $block, true);
 
+                    // Auto-link the record with the current response/form when the module defines relationships towards them 
+                    // In enrich mode, FK values already informed are protected.
+                    $autoLinkState = $this->applyAutoLinkFks($context, $bean, true, $modifications);
+
                     // Save without running logic hooks to avoid unwanted side effects in the creation of the record.
                     $bean->save(false); 
                     $this->persistNonDbRelations($context, $actionConfig, $bean, $block, $modifications);
+
+                    // Add link-based auto relationships after the main save
+                    $autoLinkMetadata = $this->applyAutoLinkLinks($context, $bean, $autoLinkState);
                     break;
                 
                 case OnDuplicateAction::SKIP:
@@ -342,7 +364,7 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
         }
 
         // If FKs were injected and this is a new bean, recalculate the name field
-        if (!empty($injectedFks) && $modificationType === BeanModificationType::CREATED) {
+        if ((!empty($injectedFks) || !empty($autoLinkState['fks_applied'])) && $modificationType === BeanModificationType::CREATED) {
             stic_AWF_FormsUtils::recalculateNameIfNeeded($bean, $block, $context);
         }
 
@@ -381,6 +403,11 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
             if (!empty($metadata)) {
                 $actionResult->registerActionMetadata($bean, $metadata, $block->getInstanceIndexKey());
             }
+        }
+
+        // Log automatic links established with the current response/form
+        if (!empty($autoLinkMetadata)) {
+            $actionResult->registerActionMetadata($bean, $autoLinkMetadata, $block->getInstanceIndexKey());
         }
 
         return $actionResult;
@@ -629,6 +656,253 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
             }
         }
         return '';
+    }
+
+    /**
+     * Detects how the saved module can be automatically linked with the 
+     * current response (stic_AWF_Responses) or form (stic_AWF_Forms) of the submission
+     * Two mechanisms are detected in the module vardefs:
+     *  - FK candidates: relate fields resolving to a physical FK column (id_name)
+     *  - Link candidates: link fields (Link2) resolved through the relationship definitions of $dictionary
+     *
+     * @param SugarBean $bean The bean being saved.
+     * @return array{fks: array<string, array>, links: array<string, array>}
+     */
+    private function detectAutoLinkCandidates(SugarBean $bean): array {
+        $candidates = ['fks' => [], 'links' => []];
+
+        if (str_starts_with($bean->module_name, 'stic_AWF_')) {
+            return $candidates;
+        }
+
+        foreach ($bean->field_defs as $fieldName => $fieldDef) {
+            $fieldType = $fieldDef['type'] ?? '';
+
+            if ($fieldType === 'relate') {
+                $relatedModule = $fieldDef['module'] ?? '';
+                if ($relatedModule !== 'stic_AWF_Responses' && $relatedModule !== 'stic_AWF_Forms') {
+                    continue;
+                }
+                $idName = $fieldDef['id_name'] ?? '';
+                if ($idName === '' || isset($candidates['fks'][$idName])) {
+                    continue;
+                }
+                $idFieldDef = $bean->field_defs[$idName] ?? null;
+                if (!$idFieldDef || ($idFieldDef['source'] ?? 'db') === 'non-db' || ($idFieldDef['type'] ?? '') === 'link') {
+                    continue;
+                }
+                $candidates['fks'][$idName] = $fieldDef;
+
+            } elseif ($fieldType === 'link') {
+                $relName = $fieldDef['relationship'] ?? '';
+                if ($relName === '' || isset($candidates['links'][$relName])) {
+                    continue;
+                }
+                $explicitModule = $fieldDef['module'] ?? '';
+                if ($explicitModule !== '' && $explicitModule !== 'stic_AWF_Responses' && $explicitModule !== 'stic_AWF_Forms') {
+                    continue;
+                }
+                require_once 'data/Relationships/RelationshipFactory.php';
+                $relDef = SugarRelationshipFactory::getInstance()->getRelationshipDef($relName);
+                if (!is_array($relDef)) {
+                    continue;
+                }
+                // The record module must actually participate in the relationship
+                $recordIsLhs = (($relDef['lhs_module'] ?? '') === $bean->module_name);
+                if (!$recordIsLhs && ($relDef['rhs_module'] ?? '') !== $bean->module_name) {
+                    continue;
+                }
+                $otherModule = $recordIsLhs ? ($relDef['rhs_module'] ?? '') : ($relDef['lhs_module'] ?? '');
+                if ($otherModule !== 'stic_AWF_Responses' && $otherModule !== 'stic_AWF_Forms') {
+                    continue;
+                }
+                $candidates['links'][$relName] = [
+                    'link_field' => $fieldName,
+                    'rel_def' => $relDef,
+                    'record_is_lhs' => $recordIsLhs,
+                    'other_module' => $otherModule,
+                ];
+            }
+        }
+
+        return $candidates;
+    }
+
+    /**
+     * Assigns FK values for relate fields of the saved module that point to the
+     * current response/form, before the main save, so the link is persisted by
+     * $bean->save() itself without extra writes
+     *  - Values already set by the form data are respected (never overwritten).
+     *  - In enrich mode, FK values already informed in existing records are protected.
+     *  - The linked response/form record must exist.
+     * Every candidate is marked as handled (even when not assigned) so the
+     * link-based pass never duplicates or replaces the same link.
+     *
+     * @param bool $isEnrichMode True when the duplicate rule action is ENRICH.
+     * @param array<string, FieldModification> $modifications Modifications applied by the form data.
+     * @return array{
+     *   fks_applied: bool,
+     *   is_enrich_mode: bool,
+     *   link_candidates: array<string, array>,
+     *   handled_fk_columns: array<string, true>,
+     *   handled_relationships: array<string, true>,
+     *   handled_link_fields: array<string, true>,
+     *   metadata: array<int, array<string, string>>
+     * }
+     */
+    private function applyAutoLinkFks(ExecutionContext $context, SugarBean $bean, bool $isEnrichMode, array $modifications): array {
+        $candidates = $this->detectAutoLinkCandidates($bean);
+        $state = [
+            'fks_applied' => false,
+            'is_enrich_mode' => $isEnrichMode,
+            'link_candidates' => $candidates['links'],
+            'handled_fk_columns' => [],
+            'handled_relationships' => [],
+            'handled_link_fields' => [],
+            'metadata' => [],
+        ];
+
+        $isExistingRecord = !empty($bean->id) && !$bean->new_with_id;
+
+        foreach ($candidates['fks'] as $idName => $fieldDef) {
+            $relatedModule = $fieldDef['module'];
+            // Response or Form
+            $sourceId = ($relatedModule === 'stic_AWF_Responses') ? $context->responseId : $context->formId;
+            if ($sourceId === '') {
+                continue;
+            }
+
+            // Mark the relationship as owned by this mechanism
+            $state['handled_fk_columns'][$idName] = true;
+            $targets = $this->resolveRelateFieldTargets($bean, $fieldDef);
+            if ($targets['relationship'] !== '') {
+                $state['handled_relationships'][$targets['relationship']] = true;
+            }
+            if ($targets['link_field'] !== '') {
+                $state['handled_link_fields'][$targets['link_field']] = true;
+            }
+
+            // A form field already drives this FK: respect its value
+            if (isset($modifications[$idName])) {
+                $GLOBALS['log']->debug("SaveRecordAction: Auto-link skipped for FK '{$idName}': already set by the form data.");
+                continue;
+            }
+
+            // In enrich mode, protect FK values already informed in existing records
+            if ($isEnrichMode && $isExistingRecord && !empty($bean->{$idName})) {
+                $GLOBALS['log']->debug("SaveRecordAction: Enrich mode — protected existing FK '{$idName}' = '{$bean->{$idName}}'.");
+                continue;
+            }
+
+            // The linked response/form record must exist
+            $sourceBean = BeanFactory::getBean($relatedModule, $sourceId);
+            if (!$sourceBean || empty($sourceBean->id) || !empty($sourceBean->deleted)) {
+                $GLOBALS['log']->warn("SaveRecordAction: Auto-link skipped for FK '{$idName}': record '{$sourceId}' of '{$relatedModule}' not found.");
+                continue;
+            }
+
+            $bean->{$idName} = $sourceId;
+            // Populate the display relate field (e.g. response_name) for consistency
+            stic_AWF_FormsUtils::populateRelateDisplayField($bean, $idName, $sourceId);
+
+            $state['metadata'][] = ['key' => 'auto_linked_fk', 'label' => $idName, 'value' => "{$relatedModule} → {$sourceId}"];
+            $state['fks_applied'] = true;
+        }
+
+        return $state;
+    }
+
+    /**
+     * Adds link-based relationships between the saved record and the current
+     * response/form after the main save: many-to-many relationships (join table rows) 
+     * and one-to-many relationships without a physical relate field on the record. 
+     * Relationships already established through the FK mechanism are skipped.
+     *
+     * @param array $autoLinkState State returned by applyAutoLinkFks().
+     * @return array<int, array<string, string>> Metadata of the links added.
+     */
+    private function applyAutoLinkLinks(ExecutionContext $context, SugarBean $bean, array $autoLinkState): array {
+        $metadata = [];
+        $linkCandidates = $autoLinkState['link_candidates'] ?? [];
+        if (empty($linkCandidates)) {
+            return $metadata;
+        }
+
+        foreach ($linkCandidates as $relName => $candidate) {
+            $linkField = $candidate['link_field'];
+            $relDef = $candidate['rel_def'];
+            $recordIsLhs = $candidate['record_is_lhs'];
+            $otherModule = $candidate['other_module'];
+
+            // Response or Form
+            $sourceId = ($otherModule === 'stic_AWF_Responses') ? $context->responseId : $context->formId;
+            if ($sourceId === '') {
+                continue;
+            }
+
+            // Skip relationships already established through the FK mechanism
+            if (isset($autoLinkState['handled_relationships'][$relName]) || isset($autoLinkState['handled_link_fields'][$linkField])) {
+                continue;
+            }
+            $recordSideKey = $recordIsLhs ? ($relDef['lhs_key'] ?? '') : ($relDef['rhs_key'] ?? '');
+            if ($recordSideKey !== '' && isset($autoLinkState['handled_fk_columns'][$recordSideKey])) {
+                continue;
+            }
+
+            // The linked response/form record must exist
+            $sourceBean = BeanFactory::getBean($otherModule, $sourceId);
+            if (!$sourceBean || empty($sourceBean->id) || !empty($sourceBean->deleted)) {
+                $GLOBALS['log']->warn("SaveRecordAction: Auto-link skipped for relationship '{$relName}': record '{$sourceId}' of '{$otherModule}' not found.");
+                continue;
+            }
+
+            // In enrich mode, protect one-to-many links that would replace an already informed FK column on the record
+            if (!empty($autoLinkState['is_enrich_mode']) && !$recordIsLhs && in_array($relDef['relationship_type'] ?? '', ['one-to-many', 'one-to-one'], true)) {
+                $fkColumn = $relDef['rhs_key'] ?? '';
+                $fkDef = $fkColumn !== '' ? ($bean->field_defs[$fkColumn] ?? null) : null;
+                if ($fkDef && ($fkDef['source'] ?? 'db') !== 'non-db' && !empty($bean->{$fkColumn})) {
+                    $GLOBALS['log']->debug("SaveRecordAction: Enrich mode — protected existing link '{$relName}' (FK '{$fkColumn}' = '{$bean->{$fkColumn}}').");
+                    continue;
+                }
+            }
+
+            if (!$bean->load_relationship($linkField) || !($bean->$linkField instanceof Link2)) {
+                $GLOBALS['log']->warn("SaveRecordAction: Could not load link '{$linkField}' for auto-link relationship '{$relName}'.");
+                continue;
+            }
+
+            // Skip records already linked (e.g. a duplicated record processed twice in the same submission): 
+            // the relationship row already exists and Link2::add() reports that situation as a failure
+            $bean->$linkField->load();
+            if (in_array($sourceId, $bean->$linkField->get(), true)) {
+                $GLOBALS['log']->info("SaveRecordAction: Auto-link skipped: the record is already linked via '{$linkField}'.");
+                continue;
+            }
+
+            if ($bean->$linkField->add($sourceId) !== true) {
+                $GLOBALS['log']->error("SaveRecordAction: Failed to auto-link the record via '{$linkField}' with {$otherModule} '{$sourceId}'.");
+                continue;
+            }
+
+            $metadata[] = ['key' => 'auto_linked_link', 'label' => $linkField, 'value' => "{$relName} → {$sourceId}"];
+        }
+
+        return $metadata;
+    }
+
+    /**
+     * Resolves the relationship (and link field) behind a relate field, so the
+     * link-based pass can skip relationships already handled through the FK.
+     *
+     * @return array{relationship: string, link_field: string}
+     */
+    private function resolveRelateFieldTargets(SugarBean $bean, array $fieldDef): array {
+        $relationshipName = $fieldDef['relationship'] ?? '';
+        $linkField = $fieldDef['link'] ?? '';
+        if ($relationshipName === '' && $linkField !== '') {
+            $relationshipName = $bean->field_defs[$linkField]['relationship'] ?? '';
+        }
+        return ['relationship' => $relationshipName, 'link_field' => $linkField];
     }
 
     // ==================================================================
