@@ -32,7 +32,8 @@ use SuiteCRM\Utility\SuiteValidator;
 /**
  * One-way push of stic_Work_Calendar records to the user's Google Calendar primary.
  *
- * Scope (types): 'holiday', 'vacation' (all-day native) and 'working' (timed).
+ * Scope (types): 'holiday', 'vacation', 'personal', 'leave' (all-day native or timed, detected per record) and 'working' (timed).
+ * 'holiday' and 'vacation' are published as Out of Office events in Google Calendar.
  * Matching: stic_gsync_id / stic_gsync_lastsync columns (Vardefs ext).
  * Window: -30 days / +3 months (no backfill). Incremental via date_modified.
  *
@@ -70,22 +71,32 @@ class SticWorkCalendarSync
     protected const PREF_CATEGORY = 'GoogleSync';
 
     /** @var array Syncable types (only these are published) */
-    protected const SYNC_TYPES = array('holiday', 'vacation', 'working');
+    protected const SYNC_TYPES = array('holiday', 'vacation', 'personal', 'leave', 'working');
 
-    /** @var array All-day types within the module (personal/sick/leave are NOT pushed) */
-    protected const ALL_DAY_SYNC_TYPES = array('holiday', 'vacation');
+    /** @var array Types that may be all-day (form is detected per record, not assumed by type) */
+    protected const ALL_DAY_CAPABLE_TYPES = array('holiday', 'vacation', 'personal', 'leave');
+
+    /** @var array Types published as Out of Office in Google Calendar */
+    protected const OOO_SYNC_TYPES = array('holiday', 'vacation');
 
     /** @var string Extended property keys used for matching (same as legacy engine) */
     protected const EXT_SUITECRM_ID = 'suitecrm_id';
     protected const EXT_SUITECRM_TYPE = 'suitecrm_type';
 
-    /** All-day color (tomato) */
-    protected const COLOR_ALL_DAY = '11';
-    /** Timed color (blueberry) */
-    protected const COLOR_TIMED = '9';
+    /** Use default Google Calendar colors (do not force a colorId) */
+    protected const USE_DEFAULT_COLORS = true;
 
     /** Working events are shown as "Free" so they do not block the user's availability */
     protected const TRANSPARENCY_WORKING = 'transparent';
+
+    /** Out of Office events block availability ("Busy") */
+    protected const TRANSPARENCY_OOO = 'opaque';
+    /** Out of Office event type (immutable after creation in Google Calendar) */
+    protected const EVENT_TYPE_OOO = 'outOfOffice';
+    /** Auto-decline mode for OOO events: declineNone | declineAllConflictingInvitations | declineOnlyNewConflictingInvitations */
+    protected const OOO_AUTO_DECLINE_MODE = 'declineNone';
+    /** Decline message sent with auto-declined invitations (empty = no message) */
+    protected const OOO_DECLINE_MESSAGE = '';
 
     /** No popup/email reminders: the calendar is a source of truth, not an alarm generator */
     protected const REMINDERS_USE_DEFAULT = false;
@@ -323,21 +334,55 @@ class SticWorkCalendarSync
      *
      * @param stic_Work_Calendar $bean
      */
+    /**
+     * Returns the desired eventType for a bean type.
+     */
+    protected function desiredEventType($bean)
+    {
+        return in_array($bean->type, self::OOO_SYNC_TYPES, true) ? self::EVENT_TYPE_OOO : 'default';
+    }
+
     protected function upsert($bean)
     {
         $remoteId = $bean->stic_gsync_id;
+        $desiredType = $this->desiredEventType($bean);
 
         if (empty($remoteId)) {
             // Insert
-            $event = $this->buildEvent($bean);
-            $created = $this->gService->events->insert($this->calendarId, $event);
-            $this->saveMatching($bean, $created);
-            $this->logger->info(__FILE__ . ':' . __LINE__ . ' ' . __METHOD__ . ' - ' . "Inserted event {$created->getId()} for record {$bean->id}");
-            return;
+            try {
+                $event = $this->buildEvent($bean);
+                $created = $this->gService->events->insert($this->calendarId, $event);
+                $this->saveMatching($bean, $created);
+                $this->logger->info(__FILE__ . ':' . __LINE__ . ' ' . __METHOD__ . ' - ' . "Inserted event {$created->getId()} for record {$bean->id}");
+                return;
+            } catch (\Google\Service\Exception $e) {
+                // OOO not supported by this account: fall back to all-day default busy event
+                if ($desiredType === self::EVENT_TYPE_OOO && in_array($e->getCode(), array(400, 403))) {
+                    $this->logger->warn(__FILE__ . ':' . __LINE__ . ' ' . __METHOD__ . ' - ' . "OOO insert rejected for record {$bean->id}, falling back to default all-day: " . $e->getMessage());
+                    $bean->type = 'personal'; // force non-OOO all-day mapping
+                    $event = $this->buildEvent($bean);
+                    $created = $this->gService->events->insert($this->calendarId, $event);
+                    $this->saveMatching($bean, $created);
+                    $this->logger->info(__FILE__ . ':' . __LINE__ . ' ' . __METHOD__ . ' - ' . "Inserted fallback event {$created->getId()} for record {$bean->id}");
+                    return;
+                }
+                throw $e;
+            }
         }
 
-        // Update
+        // Update: eventType is immutable in Google Calendar. If it changed, recreate.
         try {
+            $current = $this->gService->events->get($this->calendarId, $remoteId);
+            $currentType = $current->getEventType() ?: 'default';
+            if ($currentType !== $desiredType) {
+                $this->logger->info(__FILE__ . ':' . __LINE__ . ' ' . __METHOD__ . ' - ' . "EventType changed ({$currentType}->{$desiredType}), recreating event {$remoteId} for record {$bean->id}");
+                $this->gService->events->delete($this->calendarId, $remoteId);
+                $event = $this->buildEvent($bean);
+                $created = $this->gService->events->insert($this->calendarId, $event);
+                $this->saveMatching($bean, $created);
+                $this->logger->info(__FILE__ . ':' . __LINE__ . ' ' . __METHOD__ . ' - ' . "Recreated event {$created->getId()} for record {$bean->id}");
+                return;
+            }
             $event = $this->buildEvent($bean);
             $updated = $this->gService->events->update($this->calendarId, $remoteId, $event);
             $this->saveMatching($bean, $updated);
@@ -349,6 +394,17 @@ class SticWorkCalendarSync
                 // Direct SQL to avoid hook recursion and preserve date_modified
                 $this->db->query("UPDATE stic_work_calendar SET stic_gsync_id = '' WHERE id = " . $this->db->quoted($bean->id));
                 $this->upsert($bean);
+                return;
+            }
+            // OOO not supported on update: fall back to default
+            if ($desiredType === self::EVENT_TYPE_OOO && in_array($e->getCode(), array(400, 403))) {
+                $this->logger->warn(__FILE__ . ':' . __LINE__ . ' ' . __METHOD__ . ' - ' . "OOO update rejected for record {$bean->id}, falling back to default: " . $e->getMessage());
+                $this->gService->events->delete($this->calendarId, $remoteId);
+                $bean->type = 'personal';
+                $event = $this->buildEvent($bean);
+                $created = $this->gService->events->insert($this->calendarId, $event);
+                $this->saveMatching($bean, $created);
+                $this->logger->info(__FILE__ . ':' . __LINE__ . ' ' . __METHOD__ . ' - ' . "Inserted fallback event {$created->getId()} for record {$bean->id}");
                 return;
             }
             throw $e;
@@ -365,7 +421,13 @@ class SticWorkCalendarSync
     {
         $event = new \Google\Service\Calendar\Event();
         $event->setSummary($bean->name);
-        $event->setDescription($bean->description);
+
+        // Determine OOO before description: OOO events cannot have a description
+        // in Google Calendar API (malformedOutOfOfficeEvent)
+        $isOoo = in_array($bean->type, self::OOO_SYNC_TYPES, true);
+        if (!$isOoo) {
+            $event->setDescription($bean->description);
+        }
 
         // No alarms: useDefault=false + no overrides (create/update of a cancelled
         // event must not inherit the calendar's default reminders either).
@@ -381,12 +443,30 @@ class SticWorkCalendarSync
         ));
         $event->setExtendedProperties($extendedProperties);
 
-        if (in_array($bean->type, self::ALL_DAY_SYNC_TYPES)) {
-            $event->setColorId(self::COLOR_ALL_DAY);
-            $this->setAllDayDates($event, $bean);
+        $isAllDayCapable = in_array($bean->type, self::ALL_DAY_CAPABLE_TYPES, true);
+
+        if ($isOoo) {
+            // Holiday/vacation: Out of Office (timed, blocks availability, may auto-decline invitations).
+            // eventType is immutable: if it changed, upsert() recreates the event.
+            $event->setEventType(self::EVENT_TYPE_OOO);
+            $event->setTransparency(self::TRANSPARENCY_OOO);
+            $oooProps = new \Google\Service\Calendar\EventOutOfOfficeProperties();
+            $oooProps->setAutoDeclineMode(self::OOO_AUTO_DECLINE_MODE);
+            if (self::OOO_DECLINE_MESSAGE !== '') {
+                $oooProps->setDeclineMessage(self::OOO_DECLINE_MESSAGE);
+            }
+            $event->setOutOfOfficeProperties($oooProps);
+            $this->setOooDates($event, $bean);
+        } elseif ($isAllDayCapable) {
+            // personal/leave: form detected per record, never OOO.
+            if ($this->isAllDay($bean)) {
+                $this->setAllDayDates($event, $bean);
+            } else {
+                $event->setTransparency(self::TRANSPARENCY_OOO);
+                $this->setTimedDates($event, $bean);
+            }
         } else {
-            $event->setColorId(self::COLOR_TIMED);
-            // Working periods mark the user as available (free), not busy
+            // working: timed, shown as free
             $event->setTransparency(self::TRANSPARENCY_WORKING);
             $this->setTimedDates($event, $bean);
         }
@@ -445,6 +525,43 @@ class SticWorkCalendarSync
         $endDateTime->setDateTime(date(DATE_ATOM, strtotime($endUtc . ' UTC')));
         $endDateTime->setTimeZone($this->timezone);
         $event->setEnd($endDateTime);
+    }
+
+    /**
+     * Detects if a record is all-day by inspecting its time component in the user's TZ.
+     * The form is detected per record (never assumed by type): personal/leave are not always all-day.
+     *
+     * @param stic_Work_Calendar $bean
+     * @return bool true if all-day (00:00 local + end = 00:00 next day)
+     */
+    protected function isAllDay($bean)
+    {
+        $startUtc = !empty($bean->fetched_row['start_date']) ? $bean->fetched_row['start_date'] : $bean->start_date;
+        $endUtc = !empty($bean->fetched_row['end_date']) ? $bean->fetched_row['end_date'] : $bean->end_date;
+
+        $startUser = new \DateTime($startUtc, new \DateTimeZone('UTC'));
+        $startUser->setTimezone(new \DateTimeZone($this->timezone));
+        $endUser = new \DateTime($endUtc, new \DateTimeZone('UTC'));
+        $endUser->setTimezone(new \DateTimeZone($this->timezone));
+
+        $nextDay = clone $startUser;
+        $nextDay->modify('+1 day');
+
+        return $startUser->format('H:i:s') === '00:00:00'
+            && $endUser->format('H:i:s') === '00:00:00'
+            && $endUser->format('Y-m-d') === $nextDay->format('Y-m-d');
+    }
+
+    /**
+     * Sets timed dates for an Out of Office event.
+     * Uses the record's actual hours converted to the user's TZ; all-day records become midnight->midnight.
+     *
+     * @param \Google\Service\Calendar\Event $event
+     * @param stic_Work_Calendar $bean
+     */
+    protected function setOooDates($event, $bean)
+    {
+        $this->setTimedDates($event, $bean);
     }
 
     /**
