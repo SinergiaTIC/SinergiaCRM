@@ -94,7 +94,7 @@ class SticPortalAuthUtils
         global $db;
         $GLOBALS['log']->debug(__METHOD__ . " - Looking up portal user by username: $username");
         $uname = $db->quoted($username);
-        $result = $db->limitQuery("SELECT c.id FROM contacts c JOIN contacts_cstm cc ON cc.id_c = c.id WHERE c.deleted=0 AND cc.stic_portal_enabled_c=1 AND cc.stic_portal_username_c=$uname ORDER BY c.date_entered ASC", 0, 1);
+        $result = $db->limitQuery("SELECT c.id FROM contacts c WHERE c.deleted=0 AND c.stic_portal_enabled=1 AND c.stic_portal_username=$uname ORDER BY c.date_entered ASC", 0, 1);
         $row = $db->fetchByAssoc($result);
         if ($row) {
             $bean = BeanFactory::getBean('Contacts', $row['id']);
@@ -104,7 +104,7 @@ class SticPortalAuthUtils
                 return array('bean' => $bean, 'type' => 'Contact');
             }
         }
-        $result = $db->limitQuery("SELECT a.id FROM accounts a JOIN accounts_cstm ac ON ac.id_c = a.id WHERE a.deleted=0 AND ac.stic_portal_enabled_c=1 AND ac.stic_portal_username_c=$uname ORDER BY a.date_entered ASC", 0, 1);
+        $result = $db->limitQuery("SELECT a.id FROM accounts a WHERE a.deleted=0 AND a.stic_portal_enabled=1 AND a.stic_portal_username=$uname ORDER BY a.date_entered ASC", 0, 1);
         $row = $db->fetchByAssoc($result);
         if ($row) {
             $bean = BeanFactory::getBean('Accounts', $row['id']);
@@ -139,7 +139,7 @@ class SticPortalAuthUtils
         } elseif ($excludeModule === 'Accounts' && !empty($excludeId)) {
             $excludeClause = " AND a.id != $excludeIdQ";
         }
-        $result = $db->limitQuery("SELECT c.id FROM contacts c JOIN contacts_cstm cc ON cc.id_c = c.id WHERE c.deleted=0 AND cc.stic_portal_username_c=$uname$excludeClause", 0, 1);
+        $result = $db->limitQuery("SELECT c.id FROM contacts c WHERE c.deleted=0 AND c.stic_portal_username=$uname$excludeClause", 0, 1);
         if ($db->fetchByAssoc($result)) return true;
         $excludeClause2 = '';
         if ($excludeModule === 'Accounts' && !empty($excludeId)) {
@@ -147,7 +147,7 @@ class SticPortalAuthUtils
         } elseif ($excludeModule === 'Contacts' && !empty($excludeId)) {
             $excludeClause2 = " AND a.id != $excludeIdQ";
         }
-        $result = $db->limitQuery("SELECT a.id FROM accounts a JOIN accounts_cstm ac ON ac.id_c = a.id WHERE a.deleted=0 AND ac.stic_portal_username_c=$uname$excludeClause2", 0, 1);
+        $result = $db->limitQuery("SELECT a.id FROM accounts a WHERE a.deleted=0 AND a.stic_portal_username=$uname$excludeClause2", 0, 1);
         if ($db->fetchByAssoc($result)) return true;
         return false;
     }
@@ -162,7 +162,7 @@ class SticPortalAuthUtils
      */
     public static function checkLockout($bean)
     {
-        $locked = $bean->stic_portal_locked_until_c;
+        $locked = $bean->stic_portal_locked_until;
         if (!empty($locked) && $locked !== '0000-00-00 00:00:00') {
             $lockDate = self::td()->fromDb($locked);
             if ($lockDate !== null) {
@@ -183,15 +183,15 @@ class SticPortalAuthUtils
      */
     public static function recordFailedAttempt($bean, $ipAddress = '')
     {
-        $GLOBALS['log']->debug(__METHOD__ . " - Recording failed attempt for {$bean->stic_portal_username_c} ({$bean->id}), IP: $ipAddress");
+        $GLOBALS['log']->debug(__METHOD__ . " - Recording failed attempt for {$bean->stic_portal_username} ({$bean->id}), IP: $ipAddress");
         $maxAttempts = (int)SticPortalConfigUtils::get('PORTAL_MAX_FAILED_ATTEMPTS', 5);
         $lockMins    = (int)SticPortalConfigUtils::get('PORTAL_LOCKOUT_DURATION_MINUTES', 30);
-        $newCount = (int)$bean->stic_portal_failed_attempts_c + 1;
-        $bean->stic_portal_failed_attempts_c = $newCount;
+        $newCount = (int)$bean->stic_portal_failed_attempts + 1;
+        $bean->stic_portal_failed_attempts = $newCount;
         if ($newCount >= $maxAttempts) {
-            $bean->stic_portal_locked_until_c = self::futureDb($lockMins * 60);
+            $bean->stic_portal_locked_until = self::futureDb($lockMins * 60);
             self::sendSecurityNotification($bean, 'account_locked');
-            $GLOBALS['log']->info(__METHOD__ . " - Account locked: {$bean->stic_portal_username_c}");
+            $GLOBALS['log']->info(__METHOD__ . " - Account locked: {$bean->stic_portal_username}");
         }
         $bean->save();
         if ($ipAddress) {
@@ -201,8 +201,8 @@ class SticPortalAuthUtils
 
     public static function resetFailedAttempts($bean)
     {
-        $bean->stic_portal_failed_attempts_c = 0;
-        $bean->stic_portal_locked_until_c = '';
+        $bean->stic_portal_failed_attempts = 0;
+        $bean->stic_portal_locked_until = '';
         $bean->save();
     }
 
@@ -251,7 +251,7 @@ class SticPortalAuthUtils
         $rawToken = bin2hex(random_bytes(32));
         $days = (int)SticPortalConfigUtils::get('PORTAL_REMEMBER_ME_DAYS', 30);
         $expire = time() + $days * 86400;
-        $bean->stic_portal_remember_token_c = hash('sha256', $rawToken) . ':' . $expire;
+        $bean->stic_portal_remember_token = hash('sha256', $rawToken) . ':' . $expire;
         $bean->new_with_id = false;
         $bean->process_save_dates = false;
         $bean->save();
@@ -286,10 +286,10 @@ class SticPortalAuthUtils
         }
         $hashed = hash('sha256', $cookieToken);
         // stored format: '<hash>:<expiry_timestamp>'
-        $result = $db->limitQuery("SELECT c.id, cc.stic_portal_remember_token_c FROM contacts c JOIN contacts_cstm cc ON cc.id_c = c.id WHERE c.deleted=0 AND cc.stic_portal_enabled_c=1 AND cc.stic_portal_remember_token_c LIKE " . $db->quoted($hashed . ':%'), 0, 1);
+        $result = $db->limitQuery("SELECT c.id, c.stic_portal_remember_token FROM contacts c WHERE c.deleted=0 AND c.stic_portal_enabled=1 AND c.stic_portal_remember_token LIKE " . $db->quoted($hashed . ':%'), 0, 1);
         $row = $db->fetchByAssoc($result);
         if ($row) {
-            $parts = explode(':', $row['stic_portal_remember_token_c']);
+            $parts = explode(':', $row['stic_portal_remember_token']);
             $expiry = isset($parts[1]) ? (int) $parts[1] : 0;
             if ($expiry > 0 && $expiry < time()) {
                 // expired remember-me: clear it
@@ -306,10 +306,10 @@ class SticPortalAuthUtils
                 return array('bean' => $bean, 'type' => 'Contact');
             }
         }
-        $result = $db->limitQuery("SELECT a.id, ac.stic_portal_remember_token_c FROM accounts a JOIN accounts_cstm ac ON ac.id_c = a.id WHERE a.deleted=0 AND ac.stic_portal_enabled_c=1 AND ac.stic_portal_remember_token_c LIKE " . $db->quoted($hashed . ':%'), 0, 1);
+        $result = $db->limitQuery("SELECT a.id, a.stic_portal_remember_token FROM accounts a WHERE a.deleted=0 AND a.stic_portal_enabled=1 AND a.stic_portal_remember_token LIKE " . $db->quoted($hashed . ':%'), 0, 1);
         $row = $db->fetchByAssoc($result);
         if ($row) {
-            $parts = explode(':', $row['stic_portal_remember_token_c']);
+            $parts = explode(':', $row['stic_portal_remember_token']);
             $expiry = isset($parts[1]) ? (int) $parts[1] : 0;
             if ($expiry > 0 && $expiry < time()) {
                 $bean = BeanFactory::getBean('Accounts', $row['id']);
@@ -331,7 +331,7 @@ class SticPortalAuthUtils
     public static function clearRememberToken($bean)
     {
         if (!$bean) return;
-        $bean->stic_portal_remember_token_c = '';
+        $bean->stic_portal_remember_token = '';
         $bean->save();
         self::setRememberCookie('', time() - 3600);
     }
@@ -411,7 +411,7 @@ class SticPortalAuthUtils
     // ── Password expiration ───────────────────────────
     public static function isPasswordExpired($bean)
     {
-        $expires = $bean->stic_portal_password_expires_c;
+        $expires = $bean->stic_portal_password_expires;
         if (empty($expires) || $expires === '0000-00-00 00:00:00' || $expires === '0000-00-00') {
             return false;
         }
@@ -423,9 +423,9 @@ class SticPortalAuthUtils
     {
         $days = (int)SticPortalConfigUtils::get('PORTAL_PASSWORD_EXPIRATION_DAYS', 0);
         if ($days > 0) {
-            $bean->stic_portal_password_expires_c = self::futureDb($days * 86400);
+            $bean->stic_portal_password_expires = self::futureDb($days * 86400);
         } else {
-            $bean->stic_portal_password_expires_c = '';
+            $bean->stic_portal_password_expires = '';
         }
     }
 
@@ -433,8 +433,8 @@ class SticPortalAuthUtils
     public static function generateResetToken($bean)
     {
         $rawToken = bin2hex(random_bytes(32));
-        $bean->stic_portal_reset_token_c = hash('sha256', $rawToken);
-        $bean->stic_portal_reset_expires_c = self::futureDb(3600);
+        $bean->stic_portal_reset_token = hash('sha256', $rawToken);
+        $bean->stic_portal_reset_expires = self::futureDb(3600);
         $bean->save();
         return $rawToken;
     }
@@ -448,13 +448,13 @@ class SticPortalAuthUtils
         global $db;
         $hashed = $db->quoted(hash('sha256', $token));
         $id = $db->quoted($recordId);
-        $result = $db->limitQuery("SELECT c.id FROM contacts c JOIN contacts_cstm cc ON cc.id_c = c.id WHERE c.id=$id AND c.deleted=0 AND cc.stic_portal_reset_token_c=$hashed AND cc.stic_portal_reset_expires_c > UTC_TIMESTAMP()", 0, 1);
+        $result = $db->limitQuery("SELECT c.id FROM contacts c WHERE c.id=$id AND c.deleted=0 AND c.stic_portal_reset_token=$hashed AND c.stic_portal_reset_expires > UTC_TIMESTAMP()", 0, 1);
         $row = $db->fetchByAssoc($result);
         if ($row) {
             $GLOBALS['log']->debug(__METHOD__ . " - Valid reset token for Contact: {$row['id']}");
             return array('bean' => BeanFactory::getBean('Contacts', $row['id']), 'type' => 'Contact');
         }
-        $result = $db->limitQuery("SELECT a.id FROM accounts a JOIN accounts_cstm ac ON ac.id_c = a.id WHERE a.id=$id AND a.deleted=0 AND ac.stic_portal_reset_token_c=$hashed AND ac.stic_portal_reset_expires_c > UTC_TIMESTAMP()", 0, 1);
+        $result = $db->limitQuery("SELECT a.id FROM accounts a WHERE a.id=$id AND a.deleted=0 AND a.stic_portal_reset_token=$hashed AND a.stic_portal_reset_expires > UTC_TIMESTAMP()", 0, 1);
         $row = $db->fetchByAssoc($result);
         if ($row) {
             $GLOBALS['log']->debug(__METHOD__ . " - Valid reset token for Account: {$row['id']}");
@@ -466,8 +466,8 @@ class SticPortalAuthUtils
 
     public static function clearResetToken($bean)
     {
-        $bean->stic_portal_reset_token_c = '';
-        $bean->stic_portal_reset_expires_c = '';
+        $bean->stic_portal_reset_token = '';
+        $bean->stic_portal_reset_expires = '';
         $bean->save();
     }
 
@@ -504,9 +504,9 @@ class SticPortalAuthUtils
     public static function generateMagicLinkToken($bean, $oauthClientId = '', $oauthRedirectUri = '', $oauthState = '')
     {
         $rawToken = bin2hex(random_bytes(32));
-        $bean->stic_portal_magic_token_c = hash('sha256', $rawToken);
+        $bean->stic_portal_magic_token = hash('sha256', $rawToken);
         $mins = (int)SticPortalConfigUtils::get('PORTAL_MAGIC_LINK_EXP_MIN', 15);
-        $bean->stic_portal_magic_expires_c = self::futureDb($mins * 60);
+        $bean->stic_portal_magic_expires = self::futureDb($mins * 60);
         $bean->save();
         self::sendMagicLinkEmail($bean, $rawToken, $oauthClientId, $oauthRedirectUri, $oauthState);
         return $rawToken;
@@ -518,21 +518,21 @@ class SticPortalAuthUtils
         global $db;
         $hashed = $db->quoted(hash('sha256', $token));
         $id = $db->quoted($recordId);
-        $result = $db->limitQuery("SELECT c.id FROM contacts c JOIN contacts_cstm cc ON cc.id_c = c.id WHERE c.id=$id AND c.deleted=0 AND cc.stic_portal_magic_token_c=$hashed AND cc.stic_portal_magic_expires_c > UTC_TIMESTAMP()", 0, 1);
+        $result = $db->limitQuery("SELECT c.id FROM contacts c WHERE c.id=$id AND c.deleted=0 AND c.stic_portal_magic_token=$hashed AND c.stic_portal_magic_expires > UTC_TIMESTAMP()", 0, 1);
         $row = $db->fetchByAssoc($result);
         if ($row) {
             $bean = BeanFactory::getBean('Contacts', $row['id']);
-            $bean->stic_portal_magic_token_c = '';
-            $bean->stic_portal_magic_expires_c = '';
+            $bean->stic_portal_magic_token = '';
+            $bean->stic_portal_magic_expires = '';
             $bean->save();
             return array('bean' => $bean, 'type' => 'Contact');
         }
-        $result = $db->limitQuery("SELECT a.id FROM accounts a JOIN accounts_cstm ac ON ac.id_c = a.id WHERE a.id=$id AND a.deleted=0 AND ac.stic_portal_magic_token_c=$hashed AND ac.stic_portal_magic_expires_c > UTC_TIMESTAMP()", 0, 1);
+        $result = $db->limitQuery("SELECT a.id FROM accounts a WHERE a.id=$id AND a.deleted=0 AND a.stic_portal_magic_token=$hashed AND a.stic_portal_magic_expires > UTC_TIMESTAMP()", 0, 1);
         $row = $db->fetchByAssoc($result);
         if ($row) {
             $bean = BeanFactory::getBean('Accounts', $row['id']);
-            $bean->stic_portal_magic_token_c = '';
-            $bean->stic_portal_magic_expires_c = '';
+            $bean->stic_portal_magic_token = '';
+            $bean->stic_portal_magic_expires = '';
             $bean->save();
             return array('bean' => $bean, 'type' => 'Account');
         }
@@ -667,13 +667,13 @@ class SticPortalAuthUtils
         session_regenerate_id(true);
         $_SESSION['portal_user_type'] = $type;
         $_SESSION['portal_user_id'] = $bean->id;
-        $_SESSION['portal_username'] = $bean->stic_portal_username_c;
+        $_SESSION['portal_username'] = $bean->stic_portal_username;
         $_SESSION['portal_last_activity'] = time();
         $_SESSION['portal_login_time'] = time();
         $_SESSION['portal_ip'] = $_SERVER['REMOTE_ADDR'] ?? '';
         $_SESSION['portal_ua'] = $_SERVER['HTTP_USER_AGENT'] ?? '';
-        $bean->stic_portal_session_id_c = session_id();
-        $bean->stic_portal_last_login_c = self::nowDb();
+        $bean->stic_portal_session_id = session_id();
+        $bean->stic_portal_last_login = self::nowDb();
         $bean->save();
         // Housekeeping: expire audit/attempts/magic-window rows whenever a
         // portal session is created (cheap, date-indexed deletes).
@@ -684,7 +684,7 @@ class SticPortalAuthUtils
     public static function destroyPortalSession($bean = null)
     {
         if ($bean) {
-            $bean->stic_portal_session_id_c = '';
+            $bean->stic_portal_session_id = '';
             $bean->save();
             self::clearRememberToken($bean);
         }
@@ -703,7 +703,7 @@ class SticPortalAuthUtils
         $_SESSION['portal_last_activity'] = time();
         if (empty($_SESSION['portal_user_type']) || empty($_SESSION['portal_user_id'])) return null;
         $bean = BeanFactory::getBean($_SESSION['portal_user_type'] . 's', $_SESSION['portal_user_id']);
-        if (!$bean || !$bean->id || !$bean->stic_portal_enabled_c) return null;
+        if (!$bean || !$bean->id || !$bean->stic_portal_enabled) return null;
         // Global session invalidation (clearAllSessions) — works even with
         // concurrent sessions enabled (review H-20).
         $invalidatedAt = (int) SticPortalConfigUtils::get('PORTAL_SESSIONS_INVALIDATED_AT', '0');
@@ -713,7 +713,7 @@ class SticPortalAuthUtils
         }
         // Single-session enforcement unless the admin explicitly allows concurrent sessions
         $allowConcurrent = SticPortalConfigUtils::get('PORTAL_ALLOW_CONCURRENT_SESSIONS', '0') === '1';
-        if (!$allowConcurrent && $bean->stic_portal_session_id_c !== session_id()) return null;
+        if (!$allowConcurrent && $bean->stic_portal_session_id !== session_id()) return null;
         return $bean;
     }
 
@@ -752,23 +752,23 @@ class SticPortalAuthUtils
             $GLOBALS['log']->info(__METHOD__ . " - IP locked: $ipAddress");
             return array('success' => false, 'error_code' => 'ip_locked', 'error' => 'Too many attempts. Try again later');
         }
-        if (!self::verifyPassword($password, $bean->stic_portal_hashed_c)) {
-            $GLOBALS['log']->error(__METHOD__ . " - Password verification FAILED for: $username, stored hash length=" . strlen($bean->stic_portal_hashed_c ?? ''));
+        if (!self::verifyPassword($password, $bean->stic_portal_hashed)) {
+            $GLOBALS['log']->error(__METHOD__ . " - Password verification FAILED for: $username, stored hash length=" . strlen($bean->stic_portal_hashed ?? ''));
             self::recordFailedAttempt($bean, $ipAddress);
             self::recordLoginAudit($bean, $type, $username, $ipAddress, $_SERVER['HTTP_USER_AGENT'] ?? '', false, 'invalid_credentials', 'password', $oauthClientId, $oauthClientName);
             $GLOBALS['log']->info(__METHOD__ . " - Invalid password for: $username");
             return array('success' => false, 'error_code' => 'invalid_credentials', 'error' => 'Invalid credentials');
         }
         $GLOBALS['log']->info(__METHOD__ . " - Password verification PASSED for: $username");
-        if (self::needsRehash($bean->stic_portal_hashed_c)) {
-            $bean->stic_portal_hashed_c = self::hashPassword($password);
+        if (self::needsRehash($bean->stic_portal_hashed)) {
+            $bean->stic_portal_hashed = self::hashPassword($password);
             $bean->save();
             $GLOBALS['log']->debug(__METHOD__ . " - Rehashed password for: $username");
         }
         self::resetFailedAttempts($bean);
         self::recordLoginAudit($bean, $type, $username, $ipAddress, $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'password', $oauthClientId, $oauthClientName);
         self::sendSecurityNotification($bean, 'new_login');
-        $mustChange = ($bean->stic_portal_force_pw_change_c || self::isPasswordExpired($bean));
+        $mustChange = ($bean->stic_portal_force_pw_change || self::isPasswordExpired($bean));
         if ($remember) self::generateRememberToken($bean);
         self::createPortalSession($bean, $type);
         $GLOBALS['log']->info(__METHOD__ . " - Login successful: $username ({$type})");
@@ -778,7 +778,7 @@ class SticPortalAuthUtils
     // ── Before-save logic hook ────────────────────────
 
     /**
-     * Called by the before_save logic hook. If stic_portal_hashed_c contains
+     * Called by the before_save logic hook. If stic_portal_hashed contains
      * a plaintext password (len &lt; 60, not bcrypt format), validates policy,
      * checks history, hashes it, and clears any active reset token.
      *
@@ -795,28 +795,28 @@ class SticPortalAuthUtils
     public static function processBeforeSave($bean)
     {
         $logPrefix = __METHOD__ . "({$bean->module_dir}:{$bean->id}): ";
-        $GLOBALS['log']->debug($logPrefix . 'entered, hash present=' . (!empty($bean->stic_portal_hashed_c) ? 'yes(' . strlen($bean->stic_portal_hashed_c) . ')' : 'no'));
+        $GLOBALS['log']->debug($logPrefix . 'entered, hash present=' . (!empty($bean->stic_portal_hashed) ? 'yes(' . strlen($bean->stic_portal_hashed) . ')' : 'no'));
 
         // Uniqueness check for portal username (review H-18)
-        if (!empty($bean->stic_portal_username_c) && isset($bean->fetched_row['stic_portal_username_c']) && $bean->stic_portal_username_c !== $bean->fetched_row['stic_portal_username_c']) {
-            if (self::isPortalUsernameTaken($bean->stic_portal_username_c, $bean->module_name, $bean->id)) {
+        if (!empty($bean->stic_portal_username) && isset($bean->fetched_row['stic_portal_username']) && $bean->stic_portal_username !== $bean->fetched_row['stic_portal_username']) {
+            if (self::isPortalUsernameTaken($bean->stic_portal_username, $bean->module_name, $bean->id)) {
                 throw new RuntimeException('Portal username already in use by another record.');
             }
         }
 
-        if (empty($bean->stic_portal_hashed_c)) return;
-        $submitted = $bean->stic_portal_hashed_c;
-        $fetched   = $bean->fetched_row['stic_portal_hashed_c'] ?? null;
+        if (empty($bean->stic_portal_hashed)) return;
+        $submitted = $bean->stic_portal_hashed;
+        $fetched   = $bean->fetched_row['stic_portal_hashed'] ?? null;
         if ($submitted !== $fetched) {
             $plain = $submitted;
             $alreadyHashed = (strlen($plain) >= 60 && preg_match('/^\$2[ayb]\$\d{2}\$/', $plain));
             if ($alreadyHashed) {
                 $GLOBALS['log']->debug($logPrefix . "SKIP — already a bcrypt hash (len=" . strlen($plain) . "), not re-hashing");
-                $bean->stic_portal_password_changed_c = self::nowDb();
-                $bean->stic_portal_force_pw_change_c = 0;
+                $bean->stic_portal_password_changed = self::nowDb();
+                $bean->stic_portal_force_pw_change = 0;
                 self::setPasswordExpiration($bean);
-                $bean->stic_portal_reset_token_c = '';
-                $bean->stic_portal_reset_expires_c = '';
+                $bean->stic_portal_reset_token = '';
+                $bean->stic_portal_reset_expires = '';
                 // Real change (e.g., an admin pasted a hash) vs. the login
                 // re-hash and follow-up saves, which resubmit the value just
                 // persisted (fetched_row is not refreshed by save()): only
@@ -832,12 +832,12 @@ class SticPortalAuthUtils
             $oldHash = $fetched;
             if (self::isPasswordInHistory($bean, $plain)) throw new RuntimeException('Password was used recently. Please choose a different password.');
             self::archivePasswordHistory($bean, $oldHash);
-            $bean->stic_portal_hashed_c = self::hashPassword($plain);
-            $bean->stic_portal_password_changed_c = self::nowDb();
-            $bean->stic_portal_force_pw_change_c = 0;
+            $bean->stic_portal_hashed = self::hashPassword($plain);
+            $bean->stic_portal_password_changed = self::nowDb();
+            $bean->stic_portal_force_pw_change = 0;
             self::setPasswordExpiration($bean);
-            $bean->stic_portal_reset_token_c = '';
-            $bean->stic_portal_reset_expires_c = '';
+            $bean->stic_portal_reset_token = '';
+            $bean->stic_portal_reset_expires = '';
             // Real password change: end the user's open sessions and
             // remember-me so they must log in again with the new password.
             self::invalidatePortalSessions($bean);
@@ -859,8 +859,8 @@ class SticPortalAuthUtils
     {
         if (!$bean || empty($bean->id)) return;
         $GLOBALS['log']->info(__METHOD__ . " - Password changed: ending open sessions and remember-me for {$bean->module_name}:{$bean->id}");
-        $bean->stic_portal_session_id_c = '';
-        $bean->stic_portal_remember_token_c = '';
+        $bean->stic_portal_session_id = '';
+        $bean->stic_portal_remember_token = '';
         if (!headers_sent()) {
             self::setRememberCookie('', time() - 3600);
         }
@@ -880,7 +880,7 @@ class SticPortalAuthUtils
     private static function storedHashDiffers($bean, $submittedHash)
     {
         global $db;
-        $stored = $db->getOne("SELECT stic_portal_hashed_c FROM {$bean->table_name}_cstm WHERE id_c=" . $db->quoted($bean->id));
+        $stored = $db->getOne("SELECT stic_portal_hashed FROM {$bean->table_name} WHERE id=" . $db->quoted($bean->id));
         return $stored !== $submittedHash;
     }
 
@@ -1051,11 +1051,11 @@ class SticPortalAuthUtils
     public static function changePassword($bean, $currentPassword, $newPassword, $confirmPassword)
     {
         if ($newPassword !== $confirmPassword) return array('success' => false, 'error' => 'Passwords do not match');
-        if (!self::verifyPassword($currentPassword, $bean->stic_portal_hashed_c)) return array('success' => false, 'error' => 'Current password is incorrect');
+        if (!self::verifyPassword($currentPassword, $bean->stic_portal_hashed)) return array('success' => false, 'error' => 'Current password is incorrect');
         $GLOBALS['log']->debug(__METHOD__ . " - current password verified for {$bean->id}, setting hashed_c with plaintext");
         // Set hashed_c directly with plaintext — processBeforeSave validates policy, checks history, and hashes
-        $bean->stic_portal_hashed_c = $newPassword;
-        $bean->stic_portal_force_pw_change_c = 0;
+        $bean->stic_portal_hashed = $newPassword;
+        $bean->stic_portal_force_pw_change = 0;
         $bean->save();
         $GLOBALS['log']->debug(__METHOD__ . " - save done for {$bean->id}");
         self::sendSecurityNotification($bean, 'password_changed');

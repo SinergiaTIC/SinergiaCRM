@@ -266,15 +266,15 @@ class SticPortalConfigUtils
 
     /**
      * Clear all portal lockouts and failed login attempts for contacts and accounts.
-     * Resets stic_portal_failed_attempts_c and stic_portal_locked_until_c fields,
+     * Resets stic_portal_failed_attempts and stic_portal_locked_until fields,
      * and deletes all records from stic_portal_login_attempts.
      * Uses SQL directly for performance — may affect many records.
      */
     public static function clearAllLockouts()
     {
         global $db;
-        $db->query("UPDATE contacts_cstm cc JOIN contacts c ON c.id = cc.id_c SET cc.stic_portal_failed_attempts_c = 0, cc.stic_portal_locked_until_c = NULL WHERE c.deleted = 0");
-        $db->query("UPDATE accounts_cstm ac JOIN accounts a ON a.id = ac.id_c SET ac.stic_portal_failed_attempts_c = 0, ac.stic_portal_locked_until_c = NULL WHERE a.deleted = 0");
+        $db->query("UPDATE contacts c SET c.stic_portal_failed_attempts = 0, cc.stic_portal_locked_until = NULL WHERE c.deleted = 0");
+        $db->query("UPDATE accounts a SET a.stic_portal_failed_attempts = 0, ac.stic_portal_locked_until = NULL WHERE a.deleted = 0");
         $db->query("DELETE FROM stic_portal_login_attempts WHERE 1=1");
         $GLOBALS['log']->info(__METHOD__ . " - All lockouts cleared");
     }
@@ -315,14 +315,14 @@ class SticPortalConfigUtils
 
     /**
      * Clear all portal sessions for contacts and accounts.
-     * Resets stic_portal_session_id_c to NULL for all records.
+     * Resets stic_portal_session_id to NULL for all records.
      * Uses SQL directly for performance — may affect many records.
      */
     public static function clearAllSessions()
     {
         global $db;
-        $db->query("UPDATE contacts_cstm cc JOIN contacts c ON c.id = cc.id_c SET cc.stic_portal_session_id_c = NULL, cc.stic_portal_remember_token_c = NULL WHERE c.deleted = 0");
-        $db->query("UPDATE accounts_cstm ac JOIN accounts a ON a.id = ac.id_c SET ac.stic_portal_session_id_c = NULL, ac.stic_portal_remember_token_c = NULL WHERE a.deleted = 0");
+        $db->query("UPDATE contacts c SET c.stic_portal_session_id = NULL, cc.stic_portal_remember_token = NULL WHERE c.deleted = 0");
+        $db->query("UPDATE accounts a SET a.stic_portal_session_id = NULL, ac.stic_portal_remember_token = NULL WHERE a.deleted = 0");
         $db->query("UPDATE oauth2tokens SET token_is_revoked = 1 WHERE description LIKE 'Contact|%' OR description LIKE 'Account|%'");
         self::set('PORTAL_SESSIONS_INVALIDATED_AT', (string) time());
         $GLOBALS['log']->info(__METHOD__ . " - All sessions cleared");

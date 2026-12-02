@@ -83,13 +83,13 @@ class SticPortalActionsUtils
      */
     public static function ensurePortalUsername($bean)
     {
-        if (empty($bean->stic_portal_username_c)) {
+        if (empty($bean->stic_portal_username)) {
             $username = self::resolveDefaultUsername($bean);
             if ($username !== '') {
-                $bean->stic_portal_username_c = $username;
+                $bean->stic_portal_username = $username;
             }
         }
-        return (string) $bean->stic_portal_username_c;
+        return (string) $bean->stic_portal_username;
     }
 
     /**
@@ -207,9 +207,9 @@ class SticPortalActionsUtils
 
         // Email sent successfully: NOW persist the token so it is only
         // invalidated when the new link has actually been delivered.
-        $bean->stic_portal_reset_token_c    = hash('sha256', $token);
-        $bean->stic_portal_reset_expires_c = $expires;
-        $bean->stic_portal_enabled_c = 1; // Auto-enable portal when invitation is sent
+        $bean->stic_portal_reset_token    = hash('sha256', $token);
+        $bean->stic_portal_reset_expires = $expires;
+        $bean->stic_portal_enabled = 1; // Auto-enable portal when invitation is sent
         $bean->new_with_id = false;
         $bean->process_save_dates = false;
         $bean->save();
@@ -217,7 +217,7 @@ class SticPortalActionsUtils
         // Archive the sent email so it appears in the record's History subpanel
         self::archiveSentEmail($bean, $subject, $bodyHtml, $toList, $ccList, $bccList, $options);
 
-        SticPortalAuthUtils::recordLoginAudit($bean, $bean->module_name, $bean->stic_portal_username_c,
+        SticPortalAuthUtils::recordLoginAudit($bean, $bean->module_name, $bean->stic_portal_username,
             $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'invitation', $oauthClientId, $oauthClientName);
         return array('success' => true, 'error' => '');
     }
@@ -280,7 +280,7 @@ class SticPortalActionsUtils
 
         // Recipients: workflow-provided addresses, falling back to the record's
         // primary email / portal username (the behavior of the Portal Actions popup).
-        $fallbackAddr = SticPortalAuthUtils::getPrimaryEmail($bean) ?: $bean->stic_portal_username_c;
+        $fallbackAddr = SticPortalAuthUtils::getPrimaryEmail($bean) ?: $bean->stic_portal_username;
         $toList = !empty($options['to']) ? (array) $options['to'] : array($fallbackAddr);
         $ccList = !empty($options['cc']) ? (array) $options['cc'] : array();
         $bccList = !empty($options['bcc']) ? (array) $options['bcc'] : array();
@@ -294,8 +294,8 @@ class SticPortalActionsUtils
 
         // Email sent successfully: NOW persist the token so it is only
         // invalidated when the new link has actually been delivered.
-        $bean->stic_portal_reset_token_c   = hash('sha256', $token);
-        $bean->stic_portal_reset_expires_c = SticPortalAuthUtils::futureDb(3600); // UTC, consistent with validateResetToken() UTC_TIMESTAMP() comparison
+        $bean->stic_portal_reset_token   = hash('sha256', $token);
+        $bean->stic_portal_reset_expires = SticPortalAuthUtils::futureDb(3600); // UTC, consistent with validateResetToken() UTC_TIMESTAMP() comparison
         $bean->new_with_id = false;
         $bean->process_save_dates = false;
         $bean->save();
@@ -303,7 +303,7 @@ class SticPortalActionsUtils
         // Archive the sent email so it appears in the record's History subpanel
         self::archiveSentEmail($bean, $subjectParsed, $bodyHtmlParsed, $toList, $ccList, $bccList, $options);
 
-        SticPortalAuthUtils::recordLoginAudit($bean, $bean->module_name, $bean->stic_portal_username_c,
+        SticPortalAuthUtils::recordLoginAudit($bean, $bean->module_name, $bean->stic_portal_username,
             $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'admin_reset', $oauthClientId, $oauthClientName);
         SticPortalAuthUtils::sendSecurityNotification($bean, 'reset_requested');
         return array('success' => true, 'error' => '');

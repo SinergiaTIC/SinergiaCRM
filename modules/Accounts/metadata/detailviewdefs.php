@@ -646,12 +646,12 @@ array (
         array (
           0 => 
           array(
-            'name' => 'stic_portal_enabled_c',
+            'name' => 'stic_portal_enabled',
             'label' => 'LBL_STIC_PORTAL_ENABLED',
           ),
           1 => 
           array(
-            'name' => 'stic_portal_username_c',
+            'name' => 'stic_portal_username',
             'label' => 'LBL_STIC_PORTAL_USERNAME',
           ),
         ),
@@ -659,12 +659,12 @@ array (
         array (
           0 => 
           array(
-            'name' => 'stic_portal_last_login_c',
+            'name' => 'stic_portal_last_login',
             'label' => 'LBL_STIC_PORTAL_LAST_LOGIN',
           ),
           1 => 
           array(
-            'name' => 'stic_portal_failed_attempts_c',
+            'name' => 'stic_portal_failed_attempts',
             'label' => 'LBL_STIC_PORTAL_FAILED_ATTEMPTS',
           ),
         ),
@@ -672,12 +672,12 @@ array (
         array (
           0 => 
           array(
-            'name' => 'stic_portal_locked_until_c',
+            'name' => 'stic_portal_locked_until',
             'label' => 'LBL_STIC_PORTAL_LOCKED_UNTIL',
           ),
           1 => 
           array(
-            'name' => 'stic_portal_force_pw_change_c',
+            'name' => 'stic_portal_force_pw_change',
             'label' => 'LBL_STIC_PORTAL_FORCE_PW_CHANGE',
           ),
         ),
@@ -685,12 +685,12 @@ array (
         array (
           0 => 
           array(
-            'name' => 'stic_portal_password_changed_c',
+            'name' => 'stic_portal_password_changed',
             'label' => 'LBL_STIC_PORTAL_PASSWORD_CHANGED',
           ),
           1 => 
           array(
-            'name' => 'stic_portal_password_expires_c',
+            'name' => 'stic_portal_password_expires',
             'label' => 'LBL_STIC_PORTAL_PASSWORD_EXPIRES',
           ),
         ),

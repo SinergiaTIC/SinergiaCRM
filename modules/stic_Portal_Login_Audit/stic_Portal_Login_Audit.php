@@ -72,6 +72,29 @@ class stic_Portal_Login_Audit extends Basic
         return parent::ACLAccess($view, $is_owner, $in_group);
     }
 
+    /**
+     * Translate parent_type, failure_reason and auth_method for list view
+     * display using the dropdowns defined in the application language.
+     */
+    public function get_list_view_data()
+    {
+        $data = parent::get_list_view_data();
+        global $app_list_strings;
+        // Translate parent_type module name using moduleList (SinergiaCRM labels)
+        if (!empty($data['PARENT_TYPE'])) {
+            $data['PARENT_TYPE'] = $app_list_strings['moduleList'][$data['PARENT_TYPE']] ?? $data['PARENT_TYPE'];
+        }
+        // Translate failure_reason
+        if (isset($data['FAILURE_REASON']) && !empty($data['FAILURE_REASON'])) {
+            $data['FAILURE_REASON'] = $app_list_strings['stic_portal_failure_reason_list'][$data['FAILURE_REASON']] ?? $data['FAILURE_REASON'];
+        }
+        // Translate auth_method
+        if (isset($data['AUTH_METHOD']) && !empty($data['AUTH_METHOD'])) {
+            $data['AUTH_METHOD'] = $app_list_strings['stic_portal_auth_method_list'][$data['AUTH_METHOD']] ?? $data['AUTH_METHOD'];
+        }
+        return $data;
+    }
+
     public function bean_implements($interface)
     {
         switch ($interface) {

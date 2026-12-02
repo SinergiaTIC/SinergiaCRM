@@ -729,12 +729,12 @@ array (
         array (
           0 => 
           array(
-            'name' => 'stic_portal_username_c',
+            'name' => 'stic_portal_username',
             'label' => 'LBL_STIC_PORTAL_USERNAME',
           ),
           1 => 
           array(
-            'name' => 'stic_portal_enabled_c',
+            'name' => 'stic_portal_enabled',
             'label' => 'LBL_STIC_PORTAL_ENABLED',
           ),
         ),
@@ -742,7 +742,7 @@ array (
         array(
           0 => 
           array(
-            'name' => 'stic_portal_force_pw_change_c',
+            'name' => 'stic_portal_force_pw_change',
             'label' => 'LBL_STIC_PORTAL_FORCE_PW_CHANGE'
           ),
         ),

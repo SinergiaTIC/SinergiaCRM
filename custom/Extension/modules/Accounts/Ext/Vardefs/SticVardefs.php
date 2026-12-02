@@ -2143,12 +2143,10 @@ $dictionary['Account']['fields']['stic_pa_enable_c'] = array(
 );
 
 
-$dictionary['Account']['fields']['stic_portal_username_c'] = array(
-    'name' => 'stic_portal_username_c',
+$dictionary['Account']['fields']['stic_portal_username'] = array(
+    'name' => 'stic_portal_username',
     'popupHelp' => 'LBL_STIC_PORTAL_USERNAME_C_HELP',
     'vname' => 'LBL_STIC_PORTAL_USERNAME',
-    'custom_module' => 'Accounts',
-    'source' => 'custom_fields',
     'type' => 'varchar',
     'len' => 100,
     'required' => false,
@@ -2160,11 +2158,9 @@ $dictionary['Account']['fields']['stic_portal_username_c'] = array(
     'inline_edit' => false,
 );
 
-$dictionary['Account']['fields']['stic_portal_hashed_c'] = array(
-    'name' => 'stic_portal_hashed_c',
+$dictionary['Account']['fields']['stic_portal_hashed'] = array(
+    'name' => 'stic_portal_hashed',
     'vname' => 'LBL_STIC_PORTAL_HASHED',
-    'custom_module' => 'Accounts',
-    'source' => 'custom_fields',
     'type' => 'varchar',
     'len' => 60,
     'required' => false,
@@ -2184,12 +2180,10 @@ $dictionary['Account']['fields']['stic_portal_hashed_c'] = array(
     'sensitive' => true,
 );
 
-$dictionary['Account']['fields']['stic_portal_enabled_c'] = array(
-    'name' => 'stic_portal_enabled_c',
+$dictionary['Account']['fields']['stic_portal_enabled'] = array(
+    'name' => 'stic_portal_enabled',
     'popupHelp' => 'LBL_STIC_PORTAL_ENABLED_C_HELP',
     'vname' => 'LBL_STIC_PORTAL_ENABLED',
-    'custom_module' => 'Accounts',
-    'source' => 'custom_fields',
     'type' => 'bool',
     'default' => 0,
     'required' => false,
@@ -2201,12 +2195,10 @@ $dictionary['Account']['fields']['stic_portal_enabled_c'] = array(
     'inline_edit' => false,
 );
 
-$dictionary['Account']['fields']['stic_portal_force_pw_change_c'] = array(
-    'name' => 'stic_portal_force_pw_change_c',
+$dictionary['Account']['fields']['stic_portal_force_pw_change'] = array(
+    'name' => 'stic_portal_force_pw_change',
     'popupHelp' => 'LBL_STIC_PORTAL_FORCE_PW_CHANGE_C_HELP',
     'vname' => 'LBL_STIC_PORTAL_FORCE_PW_CHANGE',
-    'custom_module' => 'Accounts',
-    'source' => 'custom_fields',
     'type' => 'bool',
     'default' => 0,
     'required' => false,
@@ -2218,12 +2210,10 @@ $dictionary['Account']['fields']['stic_portal_force_pw_change_c'] = array(
     'inline_edit' => false,
 );
 
-$dictionary['Account']['fields']['stic_portal_last_login_c'] = array(
-    'name' => 'stic_portal_last_login_c',
+$dictionary['Account']['fields']['stic_portal_last_login'] = array(
+    'name' => 'stic_portal_last_login',
     'popupHelp' => 'LBL_STIC_PORTAL_LAST_LOGIN_C_HELP',
     'vname' => 'LBL_STIC_PORTAL_LAST_LOGIN',
-    'custom_module' => 'Accounts',
-    'source' => 'custom_fields',
     'type' => 'datetime',
     'required' => false,
     'audited' => true,
@@ -2236,12 +2226,10 @@ $dictionary['Account']['fields']['stic_portal_last_login_c'] = array(
     'api-visible' => false,
 );
 
-$dictionary['Account']['fields']['stic_portal_failed_attempts_c'] = array(
-    'name' => 'stic_portal_failed_attempts_c',
+$dictionary['Account']['fields']['stic_portal_failed_attempts'] = array(
+    'name' => 'stic_portal_failed_attempts',
     'popupHelp' => 'LBL_STIC_PORTAL_FAILED_ATTEMPTS_C_HELP',
     'vname' => 'LBL_STIC_PORTAL_FAILED_ATTEMPTS',
-    'custom_module' => 'Accounts',
-    'source' => 'custom_fields',
     'type' => 'int',
     'len' => 11,
     'required' => false,
@@ -2255,12 +2243,10 @@ $dictionary['Account']['fields']['stic_portal_failed_attempts_c'] = array(
     'api-visible' => false,
 );
 
-$dictionary['Account']['fields']['stic_portal_locked_until_c'] = array(
-    'name' => 'stic_portal_locked_until_c',
+$dictionary['Account']['fields']['stic_portal_locked_until'] = array(
+    'name' => 'stic_portal_locked_until',
     'popupHelp' => 'LBL_STIC_PORTAL_LOCKED_UNTIL_C_HELP',
     'vname' => 'LBL_STIC_PORTAL_LOCKED_UNTIL',
-    'custom_module' => 'Accounts',
-    'source' => 'custom_fields',
     'type' => 'datetime',
     'required' => false,
     'audited' => false,
@@ -2273,12 +2259,10 @@ $dictionary['Account']['fields']['stic_portal_locked_until_c'] = array(
     'api-visible' => false,
 );
 
-$dictionary['Account']['fields']['stic_portal_password_changed_c'] = array(
-    'name' => 'stic_portal_password_changed_c',
+$dictionary['Account']['fields']['stic_portal_password_changed'] = array(
+    'name' => 'stic_portal_password_changed',
     'popupHelp' => 'LBL_STIC_PORTAL_PASSWORD_CHANGED_C_HELP',
     'vname' => 'LBL_STIC_PORTAL_PASSWORD_CHANGED',
-    'custom_module' => 'Accounts',
-    'source' => 'custom_fields',
     'type' => 'datetime',
     'required' => false,
     'audited' => false,
@@ -2291,12 +2275,10 @@ $dictionary['Account']['fields']['stic_portal_password_changed_c'] = array(
     'api-visible' => false,
 );
 
-$dictionary['Account']['fields']['stic_portal_password_expires_c'] = array(
-    'name' => 'stic_portal_password_expires_c',
+$dictionary['Account']['fields']['stic_portal_password_expires'] = array(
+    'name' => 'stic_portal_password_expires',
     'popupHelp' => 'LBL_STIC_PORTAL_PASSWORD_EXPIRES_C_HELP',
     'vname' => 'LBL_STIC_PORTAL_PASSWORD_EXPIRES',
-    'custom_module' => 'Accounts',
-    'source' => 'custom_fields',
     'type' => 'datetime',
     'required' => false,
     'audited' => false,
@@ -2309,11 +2291,9 @@ $dictionary['Account']['fields']['stic_portal_password_expires_c'] = array(
     'api-visible' => false,
 );
 
-$dictionary['Account']['fields']['stic_portal_reset_token_c'] = array(
-    'name' => 'stic_portal_reset_token_c',
+$dictionary['Account']['fields']['stic_portal_reset_token'] = array(
+    'name' => 'stic_portal_reset_token',
     'vname' => 'LBL_STIC_PORTAL_RESET_TOKEN',
-    'custom_module' => 'Accounts',
-    'source' => 'custom_fields',
     'type' => 'varchar',
     'len' => 64,
     'required' => false,
@@ -2333,11 +2313,9 @@ $dictionary['Account']['fields']['stic_portal_reset_token_c'] = array(
     'sensitive' => true,
 );
 
-$dictionary['Account']['fields']['stic_portal_reset_expires_c'] = array(
-    'name' => 'stic_portal_reset_expires_c',
+$dictionary['Account']['fields']['stic_portal_reset_expires'] = array(
+    'name' => 'stic_portal_reset_expires',
     'vname' => 'LBL_STIC_PORTAL_RESET_EXPIRES',
-    'custom_module' => 'Accounts',
-    'source' => 'custom_fields',
     'type' => 'datetime',
     'required' => false,
     'audited' => false,
@@ -2351,11 +2329,9 @@ $dictionary['Account']['fields']['stic_portal_reset_expires_c'] = array(
     'sensitive' => true,
 );
 
-$dictionary['Account']['fields']['stic_portal_magic_token_c'] = array(
-    'name' => 'stic_portal_magic_token_c',
+$dictionary['Account']['fields']['stic_portal_magic_token'] = array(
+    'name' => 'stic_portal_magic_token',
     'vname' => 'LBL_STIC_PORTAL_MAGIC_TOKEN',
-    'custom_module' => 'Accounts',
-    'source' => 'custom_fields',
     'type' => 'varchar',
     'len' => 64,
     'required' => false,
@@ -2375,11 +2351,9 @@ $dictionary['Account']['fields']['stic_portal_magic_token_c'] = array(
     'sensitive' => true,
 );
 
-$dictionary['Account']['fields']['stic_portal_magic_expires_c'] = array(
-    'name' => 'stic_portal_magic_expires_c',
+$dictionary['Account']['fields']['stic_portal_magic_expires'] = array(
+    'name' => 'stic_portal_magic_expires',
     'vname' => 'LBL_STIC_PORTAL_MAGIC_EXPIRES',
-    'custom_module' => 'Accounts',
-    'source' => 'custom_fields',
     'type' => 'datetime',
     'required' => false,
     'audited' => false,
@@ -2393,11 +2367,9 @@ $dictionary['Account']['fields']['stic_portal_magic_expires_c'] = array(
     'sensitive' => true,
 );
 
-$dictionary['Account']['fields']['stic_portal_remember_token_c'] = array(
-    'name' => 'stic_portal_remember_token_c',
+$dictionary['Account']['fields']['stic_portal_remember_token'] = array(
+    'name' => 'stic_portal_remember_token',
     'vname' => 'LBL_STIC_PORTAL_REMEMBER_TOKEN',
-    'custom_module' => 'Accounts',
-    'source' => 'custom_fields',
     'type' => 'varchar',
     'len' => 64,
     'required' => false,
@@ -2417,11 +2389,9 @@ $dictionary['Account']['fields']['stic_portal_remember_token_c'] = array(
     'sensitive' => true,
 );
 
-$dictionary['Account']['fields']['stic_portal_session_id_c'] = array(
-    'name' => 'stic_portal_session_id_c',
+$dictionary['Account']['fields']['stic_portal_session_id'] = array(
+    'name' => 'stic_portal_session_id',
     'vname' => 'LBL_STIC_PORTAL_SESSION_ID',
-    'custom_module' => 'Accounts',
-    'source' => 'custom_fields',
     'type' => 'varchar',
     'len' => 64,
     'required' => false,

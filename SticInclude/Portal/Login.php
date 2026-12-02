@@ -121,9 +121,9 @@ $loggedIn = $sessionBean !== null;
 if (!$loggedIn && $_SERVER['REQUEST_METHOD'] !== 'POST' && !empty($_COOKIE['portal_remember'])) {
     $remembered = SticPortalAuthUtils::validateRememberToken($_COOKIE['portal_remember']);
     if ($remembered) {
-        SticPortalAuthUtils::recordLoginAudit($remembered['bean'], $remembered['type'], $remembered['bean']->stic_portal_username_c, $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'remember');
+        SticPortalAuthUtils::recordLoginAudit($remembered['bean'], $remembered['type'], $remembered['bean']->stic_portal_username, $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'remember');
         SticPortalAuthUtils::createPortalSession($remembered['bean'], $remembered['type']);
-        $mustChange = ($remembered['bean']->stic_portal_force_pw_change_c || SticPortalAuthUtils::isPasswordExpired($remembered['bean']));
+        $mustChange = ($remembered['bean']->stic_portal_force_pw_change || SticPortalAuthUtils::isPasswordExpired($remembered['bean']));
         if ($mustChange) {
             if ($isOAuth) $_SESSION['portal_pending_oauth'] = array('client_id' => $oauthClientId, 'redirect_uri' => $oauthRedirectUri, 'state' => $oauthState);
             header('Location: index.php?entryPoint=sticPortalChangePassword'); exit;
@@ -145,7 +145,7 @@ if (!$loggedIn && $_SERVER['REQUEST_METHOD'] !== 'POST' && !empty($_COOKIE['port
 // authenticated (e.g. the app opened the login popup again), so skip the login
 // form and continue the authorization flow directly.
 if ($loggedIn && $_SERVER['REQUEST_METHOD'] !== 'POST' && $isOAuth) {
-    $mustChange = ($sessionBean->stic_portal_force_pw_change_c || SticPortalAuthUtils::isPasswordExpired($sessionBean));
+    $mustChange = ($sessionBean->stic_portal_force_pw_change || SticPortalAuthUtils::isPasswordExpired($sessionBean));
     if ($mustChange) {
         $_SESSION['portal_pending_oauth'] = array('client_id' => $oauthClientId, 'redirect_uri' => $oauthRedirectUri, 'state' => $oauthState);
         header('Location: index.php?entryPoint=sticPortalChangePassword'); exit;

@@ -4251,3 +4251,23 @@ $app_list_strings['stic_portal_audit_parent_types'] = array(
     'Contacts' => 'Contacts',
     'Accounts' => 'Accounts',
 );
+
+$app_list_strings['stic_portal_failure_reason_list'] = array(
+    '' => '',
+    'not_found' => 'User not found',
+    'invalid_credentials' => 'Invalid credentials',
+    'locked_out' => 'Account locked',
+    'ip_locked' => 'IP locked',
+    'no_portal_username' => 'No portal username',
+    'no_email_address' => 'No email address',
+    'email_failed' => 'Email failed',
+);
+$app_list_strings['stic_portal_auth_method_list'] = array(
+    '' => '',
+    'password' => 'Password',
+    'invitation' => 'Invitation',
+    'admin_reset' => 'Admin password reset',
+    'magic_link' => 'Magic link',
+    'remember' => 'Remember me',
+);
+

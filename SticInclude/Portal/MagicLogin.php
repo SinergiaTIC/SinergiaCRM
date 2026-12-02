@@ -72,8 +72,8 @@ if (empty($_POST['csrf_token']) || empty($_SESSION['portal_csrf_token']) || !has
 
 // Atomic consumption of the magic link token (review H-7)
 global $db;
-$tbl = ($type === 'Account') ? 'accounts_cstm' : 'contacts_cstm';
-$db->query("UPDATE $tbl SET stic_portal_magic_token_c = '', stic_portal_magic_expires_c = NULL WHERE id_c = " . $db->quoted($bean->id) . " AND stic_portal_magic_token_c = " . $db->quoted(hash('sha256', $token)));
+$tbl = ($type === 'Account') ? 'accounts' : 'contacts';
+$db->query("UPDATE $tbl SET stic_portal_magic_token = '', stic_portal_magic_expires = NULL WHERE id = " . $db->quoted($bean->id) . " AND stic_portal_magic_token = " . $db->quoted(hash('sha256', $token)));
 if ($db->getAffectedRowCount() !== 1) {
     header('Location: index.php?entryPoint=sticPortalLogin&error=invalid_link'); exit;
 }
@@ -86,7 +86,7 @@ if ($lockout['locked']) {
 }
 
 // Check if disabled
-if (!$bean->stic_portal_enabled_c) {
+if (!$bean->stic_portal_enabled) {
     header('Location: index.php?entryPoint=sticPortalLogin&error=invalid_link');
     exit;
 }
@@ -99,11 +99,11 @@ if (SticPortalAuthUtils::isIpLocked($_SERVER['REMOTE_ADDR'] ?? '')) {
 
 // Success: create session
 SticPortalAuthUtils::resetFailedAttempts($bean);
-SticPortalAuthUtils::recordLoginAudit($bean, $type, $bean->stic_portal_username_c, $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'magic_link');
+SticPortalAuthUtils::recordLoginAudit($bean, $type, $bean->stic_portal_username, $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'magic_link');
 SticPortalAuthUtils::sendSecurityNotification($bean, 'new_login');
 SticPortalAuthUtils::createPortalSession($bean, $type);
 
-$mustChange = ($bean->stic_portal_force_pw_change_c || SticPortalAuthUtils::isPasswordExpired($bean));
+$mustChange = ($bean->stic_portal_force_pw_change || SticPortalAuthUtils::isPasswordExpired($bean));
 if ($mustChange && $oauthClientId !== '' && $oauthRedirectUri !== '') {
     $_SESSION['portal_pending_oauth'] = array('client_id' => $oauthClientId, 'redirect_uri' => $oauthRedirectUri, 'state' => $oauthState);
 }
@@ -127,7 +127,7 @@ if ($oauthClientId !== '' && $oauthRedirectUri !== '') {
 }
 
 $home = SticPortalConfigUtils::get('PORTAL_HOME_URL', '');
-if ($bean->stic_portal_force_pw_change_c || SticPortalAuthUtils::isPasswordExpired($bean)) {
+if ($bean->stic_portal_force_pw_change || SticPortalAuthUtils::isPasswordExpired($bean)) {
     header('Location: index.php?entryPoint=sticPortalChangePassword');
     exit;
 }
@@ -136,5 +136,5 @@ if (!empty($home)) {
     exit;
 }
 header('Content-Type: text/html');
-echo '<h1>Welcome!</h1><p>You are logged in as ' . htmlspecialchars($bean->name ?? $bean->stic_portal_username_c) . '.</p><p><a href="index.php?entryPoint=sticPortalLogout">Logout</a></p>';
+echo '<h1>Welcome!</h1><p>You are logged in as ' . htmlspecialchars($bean->name ?? $bean->stic_portal_username) . '.</p><p><a href="index.php?entryPoint=sticPortalLogout">Logout</a></p>';
 exit;

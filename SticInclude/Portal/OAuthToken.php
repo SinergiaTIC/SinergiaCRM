@@ -57,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $portalModule = ($portalType === 'Contact') ? 'Contacts' : (($portalType === 'Account') ? 'Accounts' : '');
     if ($portalModule !== '' && $portalId !== '') {
         $pBean = BeanFactory::getBean($portalModule, $portalId);
-        if (!$pBean || !$pBean->id || $pBean->deleted == 1 || (isset($pBean->stic_portal_enabled_c) && !$pBean->stic_portal_enabled_c)) {
+        if (!$pBean || !$pBean->id || $pBean->deleted == 1 || (isset($pBean->stic_portal_enabled) && !$pBean->stic_portal_enabled)) {
             http_response_code(401); echo json_encode(['error' => 'invalid_token']); exit;
         }
     }
@@ -99,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['grant_type'] ?? '') === 'i
     $portalId = $descParts[1] ?? '';
     if ($portalModule !== '' && $portalId !== '') {
         $pBean = BeanFactory::getBean($portalModule, $portalId);
-        if (!$pBean || !$pBean->id || $pBean->deleted == 1 || (isset($pBean->stic_portal_enabled_c) && !$pBean->stic_portal_enabled_c)) {
+        if (!$pBean || !$pBean->id || $pBean->deleted == 1 || (isset($pBean->stic_portal_enabled) && !$pBean->stic_portal_enabled)) {
             http_response_code(401); echo json_encode(['error' => 'invalid_token']); exit;
         }
     }
@@ -235,7 +235,7 @@ if ($grantType === 'refresh_token') {
     $portalModule = ($portalType === 'Contact') ? 'Contacts' : (($portalType === 'Account') ? 'Accounts' : '');
     if ($portalModule !== '' && $portalId !== '') {
         $pBean = BeanFactory::getBean($portalModule, $portalId);
-        if (!$pBean || !$pBean->id || $pBean->deleted == 1 || (isset($pBean->stic_portal_enabled_c) && !$pBean->stic_portal_enabled_c)) {
+        if (!$pBean || !$pBean->id || $pBean->deleted == 1 || (isset($pBean->stic_portal_enabled) && !$pBean->stic_portal_enabled)) {
             http_response_code(400); echo json_encode(['error' => 'invalid_grant']); exit;
         }
     }

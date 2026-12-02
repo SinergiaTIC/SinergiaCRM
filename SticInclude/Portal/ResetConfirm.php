@@ -38,13 +38,13 @@ if (!$result) {
     global $db;
     $errorType = 'invalid';
     $idQ = $db->quoted($id);
-    $row = $db->fetchByAssoc($db->query("SELECT stic_portal_reset_token_c, stic_portal_reset_expires_c FROM contacts_cstm WHERE id_c=$idQ"));
+    $row = $db->fetchByAssoc($db->query("SELECT stic_portal_reset_token, stic_portal_reset_expires FROM contacts WHERE id=$idQ"));
     if (!$row) {
-        $row = $db->fetchByAssoc($db->query("SELECT stic_portal_reset_token_c, stic_portal_reset_expires_c FROM accounts_cstm WHERE id_c=$idQ"));
+        $row = $db->fetchByAssoc($db->query("SELECT stic_portal_reset_token, stic_portal_reset_expires FROM accounts WHERE id=$idQ"));
     }
     if ($row) {
-        $storedHash = $row['stic_portal_reset_token_c'] ?? '';
-        $expires = $row['stic_portal_reset_expires_c'] ?? '';
+        $storedHash = $row['stic_portal_reset_token'] ?? '';
+        $expires = $row['stic_portal_reset_expires'] ?? '';
         if ($storedHash === '') {
             $errorType = 'used'; // token already consumed
         } elseif (!empty($expires) && strtotime($expires) < time()) {
@@ -64,7 +64,7 @@ $success = false;
 // Atomic consumption of the reset token (review H-7): invalidate immediately
 // so concurrent requests cannot reuse the same link.
 global $db;
-$db->query("UPDATE " . ($bean->module_dir === 'Accounts' ? 'accounts_cstm' : 'contacts_cstm') . " SET stic_portal_reset_token_c = '' WHERE id_c = " . $db->quoted($bean->id) . " AND stic_portal_reset_token_c = " . $db->quoted(hash('sha256', $token)));
+$db->query("UPDATE " . ($bean->module_dir === 'Accounts' ? 'accounts' : 'contacts') . " SET stic_portal_reset_token = '' WHERE id = " . $db->quoted($bean->id) . " AND stic_portal_reset_token = " . $db->quoted(hash('sha256', $token)));
 if ($db->getAffectedRowCount() !== 1) {
     header('Location: index.php?entryPoint=sticPortalReset&error=invalid'); exit;
 }
@@ -86,15 +86,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = implode('; ', $violations);
             } else {
                 // Set hashed_c directly with plaintext — processBeforeSave validates policy, checks history, and hashes
-                $bean->stic_portal_hashed_c = $newPassword;
-                $bean->stic_portal_force_pw_change_c = 0;
-                $bean->stic_portal_reset_token_c = '';
-                $bean->stic_portal_reset_expires_c = '';
-                $bean->stic_portal_failed_attempts_c = 0;
-                $bean->stic_portal_locked_until_c = '';
+                $bean->stic_portal_hashed = $newPassword;
+                $bean->stic_portal_force_pw_change = 0;
+                $bean->stic_portal_reset_token = '';
+                $bean->stic_portal_reset_expires = '';
+                $bean->stic_portal_failed_attempts = 0;
+                $bean->stic_portal_locked_until = '';
                 $GLOBALS['log']->debug("ResetConfirm: about to save (single), new password length=" . strlen($newPassword));
                 $bean->save();
-                $GLOBALS['log']->info('ResetConfirm: save done, stored hash length=' . strlen($bean->stic_portal_hashed_c ?? ''));
+                $GLOBALS['log']->info('ResetConfirm: save done, stored hash length=' . strlen($bean->stic_portal_hashed ?? ''));
                 SticPortalAuthUtils::sendSecurityNotification($bean, 'password_changed');
                 $success = true;
             }
