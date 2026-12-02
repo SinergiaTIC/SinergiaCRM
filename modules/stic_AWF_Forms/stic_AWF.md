@@ -213,7 +213,7 @@ Esta sección es fundamental cuando el formulario interactúa con más de un mó
 
 * Ejemplo práctico: Imaginemos un formulario de inscripción de una persona a un evento. En esta sección de Relaciones se indicará que ambos bloques (Persona e Inscripción) están unidos. Así, cuando el usuario envíe el formulario, el sistema no solo creará los dos registros por separado, sino que automáticamente generará el vínculo formal entre ambos dentro del CRM.
 
-#### Grupos de bloques de datos (Repetibles) ####
+#### Grupos de bloques de datos (Repetibles y opcionales) ####
 
 La creación de un "Grupo" permite relacionar y repetir en el formulario uno o más bloques de datos en conjunto. Cuando se define el grupo como repetible, **todo el conjunto de campos de los bloques que lo componen aparece N veces** en un mismo envío, generando tantos registros en el CRM como repeticiones complete el visitante. Es la funcionalidad ideal para simplificar operativas como una inscripción grupal (recoger en una única respuesta los datos de varios participantes).
 
@@ -222,7 +222,7 @@ La creación de un "Grupo" permite relacionar y repetir en el formulario uno o m
 * **Modelo de repetibilidad único (0..N)**: El sistema gestiona la repetición con dos parámetros por grupo, eliminando la distinción entre "bloque con instancias" y "grup de registros":
   * **Mínima de instancias** (`min_instances`): 0 u 1.
   * **Máxima de instancias** (`max_instances`): sin límite o un número concreto.
-  * Un grupo con **mínima 1** es *Obligatorio* (los campos se muestran al menos una vez). Un grupo con **mínima 0** es *Opcional*: se muestra inicialmente vacío y solo se guardan los datos si el visitante añade al menos una instancia; si no añade ninguna, sus acciones de guardado se **omiten** en el procesamiento en lugar de crear registros vacíos.
+  * Un grupo con **mínima 1** es *Obligatorio* (los campos se muestran al menos una vez). Un grupo con **mínima 0** es *Opcional*: se muestra inicialmente vacío y solo se guardan los datos si el visitante añade al menos una instancia; si no añade ninguna, sus acciones de guardado se **omiten** en el procesamiento en lugar de crear registros vacíos. Los bloques dependientes obligatorios tampoco se materializan ni se guardan mientras el grupo opcional esté desactivado. Un grupo obligatorio **no repetible** se renderiza y procesa una sola vez, sin botones de añadir/eliminar ni índices propios.
 
 * **Convertir un bloque en grupo repetible**: Desde la barra de acciones del bloque (Paso 2) hay un botón "+" que transforma cualquier bloque no repetible en la raíz de un grupo. El sistema crea automáticamente el grupo con:
   * Título por defecto formado por el nombre del bloque raíz + los nombres de los bloques hijo vinculados (p. ej.: *"Menor + Inscripción"*), editable en cualquier momento.
@@ -233,11 +233,11 @@ La creación de un "Grupo" permite relacionar y repetir en el formulario uno o m
   * El **interruptor obligatorio/opcional** (mínima de instancias = 1 o 0).
   * El **límite máximo** de instancias (dejarlo vacío = sin límite).
   * Las **etiquetas personalizadas** de los botones "Añadir" y "Eliminar".
-  * El botón **"Desagrupar"**, que revierte el grupo a bloques independientes (restaurando los valores por defecto: mínima 1, sin máximo y sin título de grupo).
+  * El botón **"Desagrupar"**, que revierte el grupo a bloques independientes (restaurando los valores por defecto: mínima 1, máximo 1 y sin título de grupo).
 
 * **Vinculación maestro-alumno**: Al igual que en las relaciones 1-N descritas arriba, los registros creados por el grupo se vinculan automáticamente en el CRM (por ejemplo, cada "Inscripción" creada se referencia con la "Persona" de la misma instancia).
 
-* **Anidamiento visual y cardinalidad**: Un grupo puede contener subgrupos y el modelo admite hasta dos niveles de grupos repetibles. La jerarquía se conserva visualmente: cada subgrupo tiene sus propios bloques, títulos e índices de instancia, y el contenido no puede salir del grupo al mover secciones. Los datos de los dos niveles se guardan correctamente (cada instancia del subgrupo genera sus propios registros vinculados en cascada al registro padre correspondiente). El formulario puede contener varios grupos disjuntos.
+* **Anidamiento visual y cardinalidad**: Un grupo puede contener subgrupos. Los grupos repetibles admiten como máximo dos niveles; los grupos opcionales no tienen límite de profundidad. La jerarquía se conserva visualmente: cada subgrupo tiene sus propios bloques, títulos e índices de instancia, y el contenido no puede salir del grupo al mover secciones. Los datos de cada nivel se guardan correctamente (cada instancia del subgrupo genera sus propios registros vinculados en cascada al registro padre correspondiente). El formulario puede contener varios grupos disjuntos.
 
 ### Paso 3: Lógica y automatismos ###
 En este paso se configurará qué ocurre "por detrás" cuando alguien hace clic en "Enviar" del formulario. La lógica de negocio se articula mediante un sistema visual de flujos compuesto por **Acciones**.
@@ -278,19 +278,19 @@ Inicialmente, el sistema incluye las siguientes acciones que se pueden añadir a
 * **Enviar notificación por correo / al usuario asignado**: Permite enviar emails automatizados utilizando las plantillas del CRM. Esta acción cubre dos grandes escenarios:
   * *Correos de respuesta al usuario (Auto-respondedor)*: Se puede enviar un correo de confirmación, agradecimiento o resguardo directamente a la persona visitante que ha rellenado el formulario (leyendo el email del registro recién creado).
   * *Avisos internos*: Se puede notificar a una dirección interna o al trabajador responsable del registro asignado.
-  * **Novedad destacada:** En ambos casos, el sistema procesa la plantilla inyectando la información de **todos los registros implicados en la respuesta**. Es decir, si un formulario crea a la vez una "Persona" y una "Inscripción", la plantilla de correo podrá interpretar dinámicamente variables de ambos módulos simultáneamente (siempre que sean módulos distintos), dotando a las comunicaciones de un contexto mucho más rico sin configuraciones adicionales.
+  * **Novedad destacada:** En ambos casos, el sistema procesa la plantilla inyectando la información de **todos los registros implicados en la instancia que genera el correo**. Es decir, si un formulario crea a la vez una "Persona" y una "Inscripción", la plantilla de correo podrá interpretar dinámicamente variables de ambos módulos simultáneamente (siempre que sean módulos distintos y pertenezcan a la misma instancia), dotando a las comunicaciones de un contexto mucho más rico sin configuraciones adicionales. Nunca se mezclan datos de repeticiones distintas.
 
 
 * **Añadir a LPO**: Añade el registro resultante a una Lista de Público Objetivo destino.
 
 * **Verificar sesión activa y permisos**: Bloquea el acceso y el procesamiento del formulario si no hay una sesión activa en el CRM o si el usuario no dispone de permisos explícitos de edición/creación para **todos y cada uno de los módulos** involucrados en los bloques de datos del formulario.
 
-* **Mostrar página con resumen de respuestas (Final)**: Redirige al usuario a una página que contiene el resumen de todas sus respuestas al formulario.
+* **Mostrar página con resumen de respuestas (Final)**: Redirige al usuario a una página que contiene el resumen de sus respuestas. El resumen respeta los campos colocados en el diseño, no duplica campos repetidos y muestra también los nombres de los ficheros adjuntos.
 
 * **Redireccionar a página (Final)**: Redirige al usuario a una página web externa una vez procesados los datos. Esta acción permite adjuntar datos recopilados en el formulario y enviarlos a la URL de destino (utilizando los métodos estándar GET o POST).
 
 #### Acciones Diferidas (Procesos en espera de eventos externos) ####
-Más allá de las acciones inmediatas, el sistema incorpora un potente motor de **acciones diferidas** que permite pausar temporalmente el procesamiento de una respuesta y esperar a que ocurra un evento externo antes de continuar. Este mecanismo resulta esencial para escenarios que requieren interacción asíncrona con servicios o personas externas al CRM:
+Más allá de las acciones inmediatas, el sistema incorpora un potente motor de **acciones diferidas** que permite pausar temporalmente el procesamiento de una respuesta y esperar a que ocurra un evento externo antes de continuar. Este mecanismo resulta esencial para escenarios que requieren interacción asíncrona con servicios o personas externas al CRM. La respuesta solo se marca como procesada cuando todos sus tickets diferidos han terminado. Las acciones terminales ligadas a una instancia se ejecutan con la primera fila que cumple sus condiciones y parámetros obligatorios. Los documentos adjuntos se conservan en almacenamiento temporal durable durante la espera y, si falla el guardado final, se elimina el registro parcial para permitir un reintento:
 
 * **Confirmación de correo electrónico**: Detiene el flujo de procesamiento y envía un correo con un enlace único al visitante. El sistema espera hasta que la persona hace clic en ese enlace para verificar su dirección de correo, momento en que se reanuda automáticamente el flujo y se continúa con el resto de acciones configuradas.
 
@@ -313,7 +313,7 @@ Entre las opciones de diseño y maquetación disponibles destacan:
 
   * **Comportamiento colapsable (Acordeón)**: Las secciones pueden configurarse como paneles desplegables, permitiendo elegir si al cargar la página aparecen expandidas o contraídas por defecto. Esto resulta extremadamente útil en formularios largos para no abrumar al usuario, permitiéndole navegar progresivamente por bloques o revelar información opcional solo si interactúa con ella. (Las secciones de pestañas también pueden ser colapsables si se configura así.)
 
-  * **Grupos representados con estructura de plantilla**: Todo grupo (repetible u opcional) se representa con **dos niveles**: la sección contenedora del grupo (título general, subtítulo, conmutador de inclusión y botones de añadir/eliminar) y una **plantilla de instancia** interior (una pestaña con el nombre en singular, p. ej. *"Participante"*) que contiene sus campos. La plantilla no se puede eliminar de forma aislada (solo se elimina el grupo completo desde la sección contenedora) y sus campos solo se pueden reordenar dentro de la plantilla. La etiqueta de cada instancia se evalúa dinámicamente: *"Participante #1"*, *"Participante #2"* para repetibles; el nombre de la plantilla a secas para opcionales. Si la sección contenedora tiene formato de pestañas, cada instancia se representa como una pestaña dinámica.
+  * **Grupos representados con estructura de plantilla**: Todo grupo (repetible u opcional) se representa con **dos elementos estructurales**: la sección contenedora del grupo (título general, subtítulo, conmutador de inclusión y botones de añadir/eliminar) y una **plantilla de instancia** interior (una pestaña con el nombre en singular, p. ej. *"Participante"*) que contiene sus campos. La plantilla no se puede eliminar de forma aislada (solo se elimina el grupo completo desde la sección contenedora) y sus campos solo se pueden reordenar dentro de la plantilla. La etiqueta de cada instancia se evalúa dinámicamente: *"Participante #1"*, *"Participante #2"* para repetibles; el nombre de la plantilla a secas para opcionales. Si la sección contenedora tiene formato de pestañas, cada instancia se representa como una pestaña dinámica.
 
   * **Restaurar secciones por defecto**: Un botón ("Configuración de secciones por defecto"), junto al de añadir sección, restaura las secciones a las que se generarían automáticamente con los bloques de datos actuales (previa confirmación: se pierden las configuraciones manuales del paso).
 
@@ -472,6 +472,72 @@ AWF.onChange('Contacts0.last_name', function (val, scope) { updateTitle(scope); 
 // scope.setSectionTitle(null);
 ```
 
+#### AWF.setGroupOptional(groupName, isOptional, [options])
+*(Alias: `scope.setGroupOptional`)*
+Alterna programáticamente un **grupo de bloques definido como opcional en el Wizard** (`min_instances = 0`). Por seguridad del contrato con el servidor, solo actúa sobre grupos con el flag del Wizard: retorna `false` con `console.warn` si el grupo no existe o no es opcional.
+
+* **`isOptional = false` (obligatorio)**: oculta el interruptor de activación (`display: none`, el input sigue enviándose en el POST), lo marca como activado y garantiza que exista al menos una instancia renderizada. El servidor recibe siempre la señal `_toggle_{BlockName}=1` y las filas del grupo.
+* **`isOptional = true` (opcional)**: vuelve a mostrar el interruptor. **Nunca toca las filas renderizadas ni los datos ya introducidos**, salvo que se pase `options.resetWhenOptional = true`, que desactiva el grupo y elimina sus instancias (nada se envía al servidor).
+* **`options.instanceIndex`**: para subgrupos opcionales dentro de un grupo repetible, dirige la copia de la fila indicada del padre. Llamado desde `scope`, resuelve preferentemente dentro de la instancia del evento.
+* Si se invoca antes de que Alpine inicialice (p. ej. en el `custom_js` de primer nivel con ciertas configuraciones), la aplicación queda en cola hasta `alpine:initialized`.
+
+```javascript
+// Mostrar el grupo opcional solo si el usuario acepta las condiciones:
+AWF.onChange('_detached.Checks0.acepto', function (val, scope) {
+    scope.setGroupOptional('Contacts0', !!val);
+});
+
+// Volver a hacerlo opcional descartando lo introducido:
+AWF.setGroupOptional('Contacts0', true, { resetWhenOptional: true });
+
+// Subgrupo opcional, solo en la fila 1 del padre:
+AWF.setGroupOptional('Alergias0', false, { instanceIndex: 1 });
+```
+
+#### AWF.isGroupOptional(groupName, [options])
+*(Alias: `scope.isGroupOptional`)*
+Retorna `true` si el grupo está definido como opcional en el Wizard y ninguna regla lo ha forzado obligatorio; `false` si el grupo no existe, no es opcional, o fue forzado a obligatorio mediante `AWF.setGroupOptional(..., false)`.
+
+#### AWF.setGroupVisible(groupName, isVisible, [options])
+*(Alias: `scope.setGroupVisible`)*
+Muestra u oculta un **grupo de bloques completo** (funciona con cualquier grupo, opcional o no):
+* **`isVisible = false`**: oculta el contenedor (`display: none`) y lo marca en `data-awf-hidden`. Si el grupo es **opcional**, lo desactiva y vacía sus instancias (nada llega al POST y los campos required ocultos no bloquean el envío HTML5), salvo que se pase `options.preserveState = true`. Si el grupo **no es opcional**, deshabilita sus controles internos marcándolos con `data-awf-vis-disabled="1"`.
+* **`isVisible = true`**: vuelve a mostrarlo; re-habilita únicamente los controles que la propia API deshabilitó y, si el grupo había sido forzado obligatorio (`setGroupOptional(..., false)`), lo reactiva automáticamente (primera instancia incluida).
+* Cada cambio efectivo de activación se notifica a los suscriptores de `onGroupChange`.
+* Retorna `false` con `console.warn` si no existe ningún grupo con ese nombre.
+
+#### AWF.isGroupVisible(groupName, [options])
+*(Alias: `scope.isGroupVisible`)*
+Retorna `null` si el grupo no existe; `true`/`false` según esté visible u oculto.
+
+#### AWF.isGroupActive(groupName, [options])
+*(Alias: `scope.isGroupActive`)*
+Retorna el estado de activación actual del grupo (el interruptor de inclusión):
+* `null` si el grupo no existe.
+* `true`/`false` según el interruptor esté activo o no (en grupos obligatorios, siempre `true`).
+* Desde `scope` (o con `options.instanceIndex`) lee la copia de esa fila del grupo padre.
+
+```javascript
+if (AWF.isGroupActive('Contacts1')) { /* el grupo se enviará al servidor */ }
+```
+
+#### AWF.onGroupChange(groupName, callback, [options])
+*(Alias: `scope.onGroupChange`)*
+Subscripción a los cambios de activación de un grupo (interruptor manual del usuario, `setGroupOptional` o `setGroupVisible`). El callback recibe `callback(isActive, scope)`:
+* **`isActive`**: `true` si el grupo está activo, `false` si está inactivo.
+* **`scope`**: el mismo objeto de contexto que en `AWF.onChange` (§4), construido sobre el interruptor del grupo. En grupos anidados, `scope.card` y `scope.instanceIndex` apuntan a la fila del **grupo padre**, de modo que `scope.setGroupVisible(...)`, `scope.setGroupOptional(...)`, `scope.getValue(...)` o `scope.isGroupActive(...)` operan dentro de esa tarjeta.
+* **`options.instanceIndex`**: solo sigue la copia de esa fila del grupo padre (desde `scope` se deduce automáticamente de la tarjeta del evento).
+* **`options.immediate: true`**: evalúa el estado actual de cada instancia existente al suscribirse, y también al añadirse nuevas filas al grupo padre.
+* Retorna una función `off()` para cancelar la subscripción. Solo se notifica cuando el estado **cambia** efectivamente.
+
+```javascript
+// El grupo Responsable2 solo se muestra mientras Responsable1 esté activo;
+// al ocultarse, un grupo opcional se desactiva solo (sin datos residuales):
+AWF.onGroupChange('Responsable1', function (isActive, scope) {
+    scope.setGroupVisible('Responsable2', isActive);
+});
+```
+
 #### AWF.getFieldContainer(target, [options])
 *(Alias: `scope.getFieldContainer` y propiedad `scope.fieldContainer`)*
 Retorna el elemento DOM contenedor del campo (`.awf-field` o `.form-check`). Resulta indispensable para ocultar o mostrar bloques de entrada completos (input, etiqueta y textos de ayuda) sin dejar etiquetas huérfanas ni desalinear la cuadrícula visual de Bootstrap.
@@ -559,6 +625,12 @@ Todos los métodos globales están disponibles en `scope` operando por defecto s
 * `scope.setLabel([target], text)`
 * `scope.getSectionTitle([target])`
 * `scope.setSectionTitle([target], text)`
+* `scope.setGroupOptional(groupName, isOptional, [options])`
+* `scope.isGroupOptional(groupName, [options])`
+* `scope.setGroupVisible(groupName, isVisible, [options])`
+* `scope.isGroupVisible(groupName, [options])`
+* `scope.isGroupActive(groupName, [options])`
+* `scope.onGroupChange(groupName, callback, [options])`
 * `scope.getFieldContainer([target])`
 * `scope.getAttribute([target], attribute)`
 * `scope.setAttribute([target], attribute, value)`
@@ -682,7 +754,7 @@ A diferencia de sistemas anteriores, los Formularios Web Avanzados ofrecen una a
   
   * **Datos y ejecución**: Muestra un resumen con la respuesta original recibida debidamente formateada de forma legible, así como el registro de ejecución de las acciones y los mensajes de error en caso de que el procesado haya fallado.
 
-* **Detalles de respuestas**: Cada respuesta cuenta con un listado estructurado de "detalles". Este componente guarda las respuestas de forma desglosada y está pensado específicamente para facilitar el análisis estadístico y la extracción de métricas. Además, para facilitar los informes y la comparativa de datos cruzados, los campos de valoración para encuestas (estrellas, emojis, NPS, etc.) normalizan su puntuación de forma automática y la guardan unificada en una escala del 0 al 100 en el campo *"Valor entero de la respuesta"*.
+* **Detalles de respuestas**: Cada respuesta cuenta con un listado estructurado de "detalles". Este componente guarda las respuestas de forma desglosada y está pensado específicamente para facilitar el análisis estadístico y la extracción de métricas. La clave de pregunta es estable (`Bloque.campo`) y el índice de instancia se guarda por separado, de modo que las repeticiones no dividen la serie histórica. Además, para facilitar los informes y la comparativa de datos cruzados, los campos de valoración para encuestas (estrellas, emojis, NPS, etc.) normalizan su puntuación de forma automática y la guardan unificada en una escala del 0 al 100 en el campo *"Valor entero de la respuesta"*.
 
 * **Vínculos (Trazabilidad en el CRM)**: Es el módulo encargado de documentar de forma granular qué impacto exacto ha tenido una respuesta dentro de la base de datos. Cada respuesta tiene uno o varios "Vínculos" asociados. Un vínculo informa de manera precisa sobre:
 
@@ -707,7 +779,7 @@ El nuevo sistema ofrece un grado de flexibilidad adicional para perfiles técnic
     * `UI/ExampleUIAction.php` — Acción de frontend que inyecta JS/CSS en el formulario (UIActionDefinition + IFrontendAction).
     * `Group/ExampleGroupAction.php` — Grupo de acciones reutilizables (GroupActionDefinition).
 
-* **Campos ocultos (vs Campos de servidor)**: Los formularios web avanzados incorporan los campos ocultos (`<input type="hidden">`). A diferencia de los "Campos de servidor" (que se configuran y viven de forma segura exclusivamente en el servidor del CRM), los campos ocultos sí se inyectan en el código HTML del formulario.
+* **Campos ocultos (vs Campos de servidor)**: Los formularios web avanzados incorporan los campos ocultos (`<input type="hidden">`). A diferencia de los "Campos de servidor" (que se configuran y viven de forma segura exclusivamente en el servidor del CRM), los campos ocultos sí se inyectan en el código HTML del formulario. Abrir o sincronizar el asistente conserva estos bloques y fragmentos para que sus valores no se pierdan.
   * *Casos de uso*: Son ideales para capturar información de contexto dinámica que no requiere intervención visual del usuario, como leer parámetros pasados por la URL (ej: `?origen=newsletter_abril`), capturar identificadores de seguimiento, o permitir que un script externo de la web rellene el campo automáticamente antes de enviar la respuesta.
 
 * **Edición HTML e inyección de nuevos campos**: El sistema genera un código HTML **limpio, indentado y optimizado para su legibilidad**, el cual puede ser descargado y editado libremente para su inserción en plataformas externas. Si se respeta la nomenclatura, el CRM entenderá perfectamente cualquier nuevo campo añadido manualmente en el código sin romper el formulario. Para añadir nuevos campos mapeados al CRM se usa el patrón `NombreBloque.NombreCampoCRM` y, para datos de uso exclusivo en la respuesta (campos no enlazados), el patrón `_detached.NombreBloque.NombreCampo`.
