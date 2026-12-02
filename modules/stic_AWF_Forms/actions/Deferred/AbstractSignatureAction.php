@@ -33,7 +33,7 @@ require_once 'modules/stic_Signatures/SignatureSignersManager.php';
  * Centralizes signature process validation, signer resolution (supporting repeatable
  * and optional data blocks), signer attachment, and deferred ticket preparation.
  */
-abstract class AbstractSignatureAction extends DeferredBeanActionDefinition
+abstract class AbstractSignatureAction extends DeferredBeanActionDefinition implements IWebhookDecodable
 {
     public function __construct() {
         $this->isActive = true;
@@ -47,6 +47,40 @@ abstract class AbstractSignatureAction extends DeferredBeanActionDefinition
      */
     public function getResumptionContext(): DeferredResumptionContext {
         return DeferredResumptionContext::ORIGINAL_USER;
+    }
+
+    /**
+     * Indicates whether the action knows how to handle the specified Source.
+     * @param string $source The source url parameter
+     * @return bool indicating if the action can handle the specified source
+     */
+    public function handlesSource(string $source): bool {
+        return $source === 'signature_action';
+    }
+
+    /**
+     * Asks the action to extract the Token from the raw payload.
+     * Returns the hash of the Deferred_Ticket.
+     * @param string $source The source url parameter
+     * @param array $requestData the request data received (POST or GET)
+     * @param string $rawPayload the body raw payload received
+     * @param array $headers the headers received
+     * @return string|null the hash of the Deferred_Ticket
+     */
+    public function extractTokenFromEvent(string $source, array $requestData, string $rawPayload, array $headers): ?string {
+        return $requestData['token'] ?? $_REQUEST['token'] ?? null;
+    }
+
+    /**
+     * Processes an asynchronous incoming event that does not have an active session ticket (Orphan).
+     * @param ExecutionContext $context Emergency context isolated
+     * @param string $source The source identifier
+     * @param array $rawData The request payload
+     * @return ActionResult
+     */
+    public function processOrphanWebhook(ExecutionContext $context, string $source, array $rawData): ActionResult {
+        $GLOBALS['log']->warn('Line ' . __LINE__ . ': ' . __METHOD__ . ": Orphan signature callback received.");
+        return new ActionResult(ResultStatus::ERROR, null, "Invalid or unknown signature callback token.");
     }
 
     /**
@@ -88,18 +122,6 @@ abstract class AbstractSignatureAction extends DeferredBeanActionDefinition
     }
 
     /**
-     * Processes an incoming request (webhook) from an external service.
-     * Not applicable for SignatureAction - the flow resumes via the signature portal redirect.
-     *
-     * @param ExecutionContext $context The global context.
-     * @param array $requestData The data of the incoming request.
-     * @return ActionResult Result of the execution of the action.
-     */
-    public function processWebhook(ExecutionContext $context, array $requestData): ActionResult {
-        return new ActionResult(ResultStatus::ERROR, null, static::class ." does not support webhooks.");
-    }
-
-    /**
      * Validates the signature process, resolves the target record and signer(s)
      * in the active group instance scope, attaches signers to the signature process,
      * and prepares the Deferred Ticket in memory (WITHOUT saving it yet).
@@ -128,6 +150,18 @@ abstract class AbstractSignatureAction extends DeferredBeanActionDefinition
         if (!$signatureBean || empty($signatureBean->id)) {
             return ['error' => new ActionResult(ResultStatus::ERROR, $actionConfig, "Signature process not found (ID: {$signatureRef->beanId}).")];
         }
+
+        require_once 'modules/stic_Signers/Utils.php';
+        if (!in_array($signatureBean->status ?? '', ['open', 'permanent'], true)) {
+            return ['error' => new ActionResult(ResultStatus::ERROR, $actionConfig, "Signature process '{$signatureBean->name}' is not open (status: {$signatureBean->status}).")];
+        }
+        if (stic_SignersUtils::checkExpiredStatus($signatureBean)) {
+            return ['error' => new ActionResult(ResultStatus::ERROR, $actionConfig, "Signature process '{$signatureBean->name}' has expired.")];
+        }
+        if (!stic_SignersUtils::checkActivatedStatus($signatureBean)) {
+            return ['error' => new ActionResult(ResultStatus::ERROR, $actionConfig, "Signature process '{$signatureBean->name}' is not yet activated.")];
+        }
+
 
         // Resolve the correct bean based on the signature process's main module.
         // If the current data block's module does not match the signature's main_module,
@@ -225,16 +259,6 @@ abstract class AbstractSignatureAction extends DeferredBeanActionDefinition
             return ['error' => new ActionResult(ResultStatus::ERROR, $actionConfig, "Bean '{$bean->name}' does not have a valid signer email address.")];
         }
 
-        // Prepare Deferred Ticket with context data for the signature process
-        $targetDisplay = trim((string)($bean->get_summary_text() ?: $bean->name ?: $emailAddress));
-        $customData = [
-            'signature_id' => $signatureRef->beanId,
-            'target_id' => $bean->id,
-            'target_module' => $bean->module_name,
-            'email' => $emailAddress,
-        ];
-        $ticket = $this->createDeferredTicket($context, $actionConfig, $bean, $customData, 'Signature: ' . $targetDisplay, (int)$this->defaultExpirationDays);
-
         // Attach signer(s) to the signature process
         $currentUserId = $context->visitorUserId ?: ($context->defaultAssignedUserId ?: ($bean->assigned_user_id ?: '1'));
         $signerResult = SignatureSignersManager::addSignersToSignature($signatureRef->beanId, $bean->module_name, [$bean->id], $currentUserId);
@@ -249,11 +273,8 @@ abstract class AbstractSignatureAction extends DeferredBeanActionDefinition
             $sigIdQ = $db->quote($signatureRef->beanId);
             $recIdQ = $db->quote($bean->id);
             $resCount = $db->query("SELECT s.id FROM stic_signers s
-                                    JOIN stic_signatures_stic_signers_c rel
-                                      ON rel.stic_signatures_stic_signersstic_signers_idb = s.id AND rel.deleted = 0
-                                    WHERE rel.stic_signatures_stic_signersstic_signatures_ida = '{$sigIdQ}'
-                                      AND s.record_id = '{$recIdQ}'
-                                      AND s.deleted = 0");
+                                    JOIN stic_signatures_stic_signers_c rel ON rel.stic_signatures_stic_signersstic_signers_idb = s.id AND rel.deleted = 0
+                                    WHERE rel.stic_signatures_stic_signersstic_signatures_ida = '{$sigIdQ}' AND s.record_id = '{$recIdQ}' AND s.deleted = 0");
             while ($row = $db->fetchByAssoc($resCount)) {
                 $existingSignerIds[] = $row['id'];
             }
@@ -271,6 +292,18 @@ abstract class AbstractSignatureAction extends DeferredBeanActionDefinition
 
         $signerIds = !empty($signerResult['created_signer_ids']) ? $signerResult['created_signer_ids'] : $existingSignerIds;
 
+        // Prepare Deferred Ticket with context data for the signature process
+        $targetDisplay = trim((string)($bean->get_summary_text() ?: $bean->name ?: $emailAddress));
+        $customData = [
+            'signature_id' => $signatureRef->beanId,
+            'target_id' => $bean->id,
+            'target_module' => $bean->module_name,
+            'email' => $emailAddress,
+            'signer_ids' => array_values($signerIds),
+        ];
+        $ticket = $this->createDeferredTicket($context, $actionConfig, $bean, $customData, 'Signature: ' . $targetDisplay, (int)$this->defaultExpirationDays);
+
+
         return [
             'ticket' => $ticket,
             'bean' => $bean,
@@ -278,5 +311,88 @@ abstract class AbstractSignatureAction extends DeferredBeanActionDefinition
             'signerIds' => $signerIds,
             'emailAddress' => $emailAddress,
         ];
+    }
+   
+    /**
+     * Processes an incoming request (webhook) from an external service.
+     *
+     * @param ExecutionContext $context The global context.
+     * @param array $requestData The data of the incoming request.
+     * @return ActionResult Result of the execution of the action.
+     */
+    public function processWebhook(ExecutionContext $context, array $requestData): ActionResult {
+        require_once 'modules/stic_Signers/Utils.php';
+
+        $deferredCtx = $context->deferredContext;
+        if ($deferredCtx === null) {
+            return new ActionResult(ResultStatus::ERROR, null, "Deferred context not found for signature resolution.");
+        }
+
+        $signatureId = (string)$deferredCtx->getCustom('signature_id', '');
+        $targetId = (string)$deferredCtx->getCustom('target_id', '');
+        $signerIds = (array)$deferredCtx->getCustom('signer_ids', []);
+
+        $signatureBean = $signatureId !== '' ? BeanFactory::getBean('stic_Signatures', $signatureId) : null;
+        if (!$signatureBean || empty($signatureBean->id) || !empty($signatureBean->deleted)) {
+            return new ActionResult(ResultStatus::ERROR, null, "Signature process no longer exists (ID: {$signatureId}).");
+        }
+
+        $db = DBManagerFactory::getInstance();
+        if (!empty($signerIds)) {
+            $quotedIds = implode("','", array_map([$db, 'quote'], $signerIds));
+            $sql = "SELECT status FROM stic_signers WHERE id IN ('{$quotedIds}') AND deleted = 0";
+        } else {
+            $sigIdQ = $db->quote($signatureId);
+            $recIdQ = $db->quote($targetId);
+            $sql = "SELECT s.status FROM stic_signers s
+                    JOIN stic_signatures_stic_signers_c rel ON rel.stic_signatures_stic_signersstic_signers_idb = s.id AND rel.deleted = 0
+                    WHERE rel.stic_signatures_stic_signersstic_signatures_ida = '{$sigIdQ}'
+                      AND (s.record_id = '{$recIdQ}' OR s.parent_id = '{$recIdQ}') AND s.deleted = 0";
+        }
+
+        $res = $db->query($sql);
+        $total = 0;
+        $signedCount = 0;
+        $pendingCount = 0;
+        while ($row = $db->fetchByAssoc($res)) {
+            $total++;
+            $st = $row['status'] ?? '';
+            if ($st === 'signed') {
+                $signedCount++;
+            } elseif ($st === 'pending') {
+                $pendingCount++;
+            }
+        }
+
+        if ($total === 0) {
+            return new ActionResult(ResultStatus::ERROR, null, "No active signers found for signature '{$signatureBean->name}'.");
+        }
+
+        // on_behalf_of == '1': only one authorized representative needs to sign (others become 'unnecessary')
+        $singleRepresentativeMode = ((string)($signatureBean->on_behalf_of ?? '0') === '1');
+        $isComplete = $singleRepresentativeMode ? ($signedCount >= 1) : ($signedCount === $total);
+
+        if ($isComplete) {
+            return new ActionResult(ResultStatus::OK, null, "Document signed for '{$signatureBean->name}'.");
+        }
+
+        // Not complete yet: check if the signature process itself was cancelled, closed, or expired
+        if (!in_array($signatureBean->status ?? '', ['open', 'permanent'], true)) {
+            return new ActionResult(ResultStatus::ERROR, null, "Signature process '{$signatureBean->name}' is closed or cancelled (status: {$signatureBean->status}).");
+        }
+
+        if (stic_SignersUtils::checkExpiredStatus($signatureBean)) {
+            return new ActionResult(ResultStatus::ERROR, null, "Signature process '{$signatureBean->name}' has expired.");
+        }
+        if (!stic_SignersUtils::checkActivatedStatus($signatureBean)) {
+            return new ActionResult(ResultStatus::ERROR, null, "Signature process '{$signatureBean->name}' is not yet activated.");
+        }
+
+
+        if ($pendingCount === 0) {
+            return new ActionResult(ResultStatus::ERROR, null, "No pending signers remain and signature requirements were not met for '{$signatureBean->name}'.");
+        }
+
+        return new ActionResult(ResultStatus::WAIT, null, "Signature is still pending.");
     }
 }

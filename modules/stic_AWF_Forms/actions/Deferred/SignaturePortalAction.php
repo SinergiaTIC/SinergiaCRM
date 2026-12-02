@@ -67,19 +67,21 @@ class SignaturePortalAction extends AbstractSignatureAction implements ITerminal
         // Persist ticket before redirecting the user to the signature portal
         $ticket->save();
 
+        $callbackUrl = $this->getAsyncCallbackUrl('signature_action', $ticket, ['redirect' => 1]);
+
         global $sugar_config;
         $siteUrl = rtrim($sugar_config['site_url'] ?? '', '/');
         $redirectUrl = $siteUrl . '/index.php?entryPoint=sticSign'
             . '&signatureId=' . urlencode($signatureBean->id)
             . '&targetId=' . urlencode($targetBean->id)
-            . '&returnToken=' . urlencode($ticket->token_hash);
+            . '&returnUrl=' . urlencode($callbackUrl);
 
         // Notification of the result
         $targetLabel = trim((string)($targetBean->get_summary_text() ?: $targetBean->name ?: $emailAddress));
         $result = new ActionResult(ResultStatus::WAIT, $actionConfig, "Redirecting to signature portal for '{$signatureBean->name}' ({$targetLabel}).");
         $result->setData(['redirect_url' => $redirectUrl]);
         $dataToLog = [
-            ['key' => 'signature_email_sent', 'label' => $this->translate('SIGNATURE_PROCESS_TEXT'), 'value' => "{$signatureBean->name} ({$emailAddress})"],
+            ['key' => 'signature_portal_redirect', 'label' => $this->translate('SIGNATURE_PROCESS_TEXT'), 'value' => "{$signatureBean->name} ({$emailAddress})"],
         ];
         $result->registerActionMetadata($targetBean, $dataToLog, $block->getInstanceIndexKey());
 

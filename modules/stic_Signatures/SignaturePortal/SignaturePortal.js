@@ -343,15 +343,15 @@ document.addEventListener('DOMContentLoaded', () => {
             const urlParams = new URLSearchParams(window.location.search);
             const url = 'index.php';
             const signerId = urlParams.get('signerId');
-            const returnToken = urlParams.get('returnToken');
+            const returnUrl = urlParams.get('returnUrl');
             const data = {
                 entryPoint: "sticSign",
                 signatureAction: "saveSignature",
                 signerId: signerId,
                 signatureData: currentCanvasData,
             };
-            if (returnToken) {
-                data.returnToken = returnToken;
+            if (returnUrl) {
+                data.returnUrl = returnUrl;
             }
             fetch(url, {
                 method: 'POST',
@@ -367,15 +367,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 return response.json();
             }).then(data => {
                 if (data.success === true) {
-                    if (data.redirectUrl) {
-                        // AWF integration: resume the deferred flow in the background without
-                        // leaving the portal, so the signer can download/email the document.
-                        fetch(data.redirectUrl, { credentials: 'same-origin' }).then(() => {
-                            console.log('Deferred flow resumed in background');
-                        }).catch((e) => console.error('Error resuming deferred flow:', e));
-                    }
                     console.log('Signature data sent successfully:', data);
-                    showAlert('success', MODS.LBL_PORTAL_SIGNATURE_SAVED, MODS.LBL_PORTAL_SIGNATURE_SAVED_SUCCESSFULLY, null, true);
+                    if (data.redirectUrl) {
+                        showAlert('success', MODS.LBL_PORTAL_SIGNATURE_SAVED, MODS.LBL_PORTAL_SIGNATURE_SAVED_SUCCESSFULLY, () => {
+                            window.location.href = data.redirectUrl;
+                        }, false);
+                    } else {
+                        showAlert('success', MODS.LBL_PORTAL_SIGNATURE_SAVED, MODS.LBL_PORTAL_SIGNATURE_SAVED_SUCCESSFULLY, null, true);
+                    }
                 } else {
                     console.error('Signature data not saved:', data);
                     showAlert('warning', MODS.LBL_PORTAL_ATTENTION, MODS.LBL_PORTAL_UNEXPECTED_SAVE_ERROR, null, true);
@@ -403,14 +402,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const urlParams = new URLSearchParams(window.location.search);
         const url = 'index.php';
         const signerId = urlParams.get('signerId');
-        const returnToken = urlParams.get('returnToken');
+        const returnUrl = urlParams.get('returnUrl');
         const data = {
             entryPoint: "sticSign",
             signatureAction: "acceptDocument",
             signerId: signerId,
         };
-        if (returnToken) {
-            data.returnToken = returnToken;
+        if (returnUrl) {
+            data.returnUrl = returnUrl;
         }
         fetch(url, {
             method: 'POST',
@@ -423,15 +422,14 @@ document.addEventListener('DOMContentLoaded', () => {
             return response.json();
         }).then(data => {
             if (data.success === true) {
-                if (data.redirectUrl) {
-                    // AWF integration: resume the deferred flow in the background without
-                    // leaving the portal, so the signer can download/email the document.
-                    fetch(data.redirectUrl, { credentials: 'same-origin' }).then(() => {
-                        console.log('Deferred flow resumed in background');
-                    }).catch((e) => console.error('Error resuming deferred flow:', e));
-                }
                 console.log('Signature data sent successfully:', data);
-                showAlert('success', MODS.LBL_PORTAL_SIGNATURE_SAVED, MODS.LBL_PORTAL_ACCEPTANCE_REGISTERED_SUCCESSFULLY, null, true);
+                if (data.redirectUrl) {
+                    showAlert('success', MODS.LBL_PORTAL_SIGNATURE_SAVED, MODS.LBL_PORTAL_SIGNATURE_SAVED_SUCCESSFULLY, () => {
+                        window.location.href = data.redirectUrl;
+                    }, false);
+                } else {
+                    showAlert('success', MODS.LBL_PORTAL_SIGNATURE_SAVED, MODS.LBL_PORTAL_ACCEPTANCE_REGISTERED_SUCCESSFULLY, null, true);
+                }
             } else {
                 console.error('Signature data not saved:', data);
                 showAlert('warning', MODS.LBL_PORTAL_ATTENTION, MODS.LBL_PORTAL_ACCEPTANCE_ERROR, null, true);

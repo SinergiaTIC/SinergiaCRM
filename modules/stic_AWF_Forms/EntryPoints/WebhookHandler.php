@@ -283,13 +283,15 @@ class WebhookHandler
      */
     private function handleResult(ActionResult $result, ?stic_AWF_Deferred_Tickets $ticket, stic_AWF_Incoming_Events $incomingEvent, ?ExecutionContext $context): void
     {
+        $isBrowserRedirect = !empty($_REQUEST['redirect']);
+
         // Update status depending on result
         if ($ticket) {
             if ($result->isOk()) {
                 $ticket->status = 'resolved';
                 $ticket->save();
             } elseif ($result->isError()) {
-                $maxRetries = 3;
+                $maxRetries = $isBrowserRedirect ? 1 : 3;
                 $retryCount = intval($ticket->retry_count ?? 0) + 1;
                 $ticket->retry_count = $retryCount;
                 $ticket->last_error_message = $result->message ?? 'Unknown error';
@@ -304,11 +306,15 @@ class WebhookHandler
                 $ticket->save();
 
                 // If final status is failed: Change to error flow
-                if ($ticket->status === 'failed') {
+                // Only enqueue background job if NOT handling inline via browser redirect
+                if ($ticket->status === 'failed' && !$isBrowserRedirect) {
                     $this->enqueueDeferredFlow($ticket->id, false);
                 }
+            } elseif ($result->isWait()) {
+                // Release the 'processing' lock back to 'pending' so future callbacks can resolve it
+                $ticket->status = 'pending';
+                $ticket->save();
             }
-            // If is WAIT, do not change status
         }
 
         // Register incoming event
@@ -321,9 +327,16 @@ class WebhookHandler
         }
 
         // Redirect UI if url has param 'redirect'
-        if (!empty($_REQUEST['redirect']) && $ticket) {
+        if ($isBrowserRedirect && $ticket) {
+            if ($result->isWait()) {
+                $formConfig = $context?->formConfig;
+                $title = translate('LBL_PROCESSING_TITLE', 'stic_AWF_Deferred_Tickets');
+                $msg = translate('LBL_PROCESSING_MSG', 'stic_AWF_Deferred_Tickets');
+                stic_AWFUtils::renderGenericResponse($formConfig, $title, $msg);
+                return;
+            }
+
             $GLOBALS['log']->info('Line ' . __LINE__ . ': ' . __METHOD__ . ": AWF WebhookHandler: Browser redirection flag detected. Resuming final UI inline.");
-            
             stic_AWFUtils::rebuildContextAndResumeDeferredFlow($ticket);
             return;
         }

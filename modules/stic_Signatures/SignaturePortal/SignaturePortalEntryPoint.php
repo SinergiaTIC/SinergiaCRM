@@ -34,8 +34,30 @@ if (!defined('sugarEntry') || !sugarEntry) {
     die('Not A Valid Entry Point');
 }
 
-require_once 'modules/stic_Signatures/SignaturePortal/DeferredTicketResolver.php';
+/**
+ * Validates and returns a safe return URL for the signature portal.
+ *
+ * @param string $rawUrl The raw return URL to validate.
+ * @return ?string A safe return URL if valid, or null if invalid.
+ */
+function sticGetSafePortalReturnUrl($rawUrl): ?string
+{
+    global $sugar_config;
 
+    if (!is_string($rawUrl) || trim($rawUrl) === '') {
+        return null;
+    }
+    $rawUrl = trim($rawUrl);
+    $siteUrl = rtrim($sugar_config['site_url'] ?? '', '/');
+
+    if (str_starts_with($rawUrl, 'index.php') ||
+        (str_starts_with($rawUrl, '/') && !str_starts_with($rawUrl, '//')) ||
+        ($siteUrl !== '' && str_starts_with($rawUrl, $siteUrl))) {
+        return $rawUrl;
+    }
+
+    return null;
+}
 
 // If signatureId and targetId are provided, retrieve the corresponding signerId and redirect
 if (
@@ -45,17 +67,22 @@ if (
     && is_string($_REQUEST['targetId'])
 ) {
 
+    $safeReturnUrl = sticGetSafePortalReturnUrl($_REQUEST['returnUrl'] ?? '');
     $signatureBean = BeanFactory::getBean('stic_Signatures', $_REQUEST['signatureId']);
     if (empty($signatureBean)) {
         $GLOBALS['log']->error('Line ' . __LINE__ . ': ' . __METHOD__ . ': ' . "Signature with ID {$_REQUEST['signatureId']} not found");
+        if ($safeReturnUrl !== null) {
+            header('Location: ' . $safeReturnUrl);
+            exit;
+        }
         sugar_die('Signature not found');
     }
      $userOrContactsTargets = $signatureBean->get_linked_beans('stic_signatures_stic_signers', 'stic_Signers', '', 0, 0, 0, " (parent_id = '{$_REQUEST['targetId']}' OR record_id = '{$_REQUEST['targetId']}') ");
 
      // Redirect to the signature portal with the signerId parameter
      $redirectUrl = 'index.php?entryPoint=sticSign&signerId=' . $userOrContactsTargets[0]->id;
-     if (!empty($_REQUEST['returnToken'])) {
-         $redirectUrl .= '&returnToken=' . urlencode($_REQUEST['returnToken']);
+     if ($safeReturnUrl !== null) {
+        $redirectUrl .= '&returnUrl=' . urlencode($safeReturnUrl);
      }
      Header('Location: ' . $redirectUrl);
      die();
@@ -72,6 +99,7 @@ if (empty($_REQUEST['signerId'])
 }
 
 global $sugar_config;
+$safeReturnUrl = sticGetSafePortalReturnUrl($_REQUEST['returnUrl'] ?? '');
 
 // Retrieve the signer bean using the provided signerId
 if (!empty($_REQUEST['signatureAction'])) {
@@ -92,10 +120,8 @@ if (!empty($_REQUEST['signatureAction'])) {
                 ];
             }
 
-            // AWF integration: resolve the deferred ticket related to this signing event
-            $actionResultRedirectUrl = DeferredTicketResolver::resolve($_REQUEST['returnToken'] ?? '', $_REQUEST['signerId'] ?? '', (bool)($result['success'] ?? false));
-            if ($actionResultRedirectUrl !== null) {
-                $result['redirectUrl'] = $actionResultRedirectUrl;
+            if ($safeReturnUrl !== null && !empty($result['success'])) {
+                $result['redirectUrl'] = $safeReturnUrl;
             }
             ob_clean();
             echo json_encode($result);
@@ -131,10 +157,8 @@ if (!empty($_REQUEST['signatureAction'])) {
                 ];
             }
 
-            // AWF integration: resolve the deferred ticket related to this signing event
-            $actionResultRedirectUrl = DeferredTicketResolver::resolve($_REQUEST['returnToken'] ?? '', $_REQUEST['signerId'] ?? '', (bool)($result['success'] ?? false));
-            if ($actionResultRedirectUrl !== null) {
-                $result['redirectUrl'] = $actionResultRedirectUrl;
+            if ($safeReturnUrl !== null && !empty($result['success'])) {
+                $result['redirectUrl'] = $safeReturnUrl;
             }
             ob_clean();
             echo json_encode($result);
@@ -189,6 +213,27 @@ if (!empty($_REQUEST['signatureAction'])) {
             sugar_die('Unknown action');
     }
 } else {
+    // If returnUrl has a value and the document can no longer be signed (it's already signed, it's unnecessary, 
+    // or the signing process is closed/expired), redirect to returnUrl for the origin to resolve the state.
+    if ($safeReturnUrl !== null) {
+        require_once 'SticInclude/Utils.php';
+        require_once 'modules/stic_Signers/Utils.php';
+
+        $signerBean = BeanFactory::getBean('stic_Signers', $_REQUEST['signerId']);
+        $signatureBean = $signerBean ? SticUtils::getRelatedBeanObject($signerBean, 'stic_signatures_stic_signers') : null;
+
+        $cannotSignInPortal = !$signerBean || empty($signerBean->id) || 
+                              !$signatureBean || empty($signatureBean->id) || 
+                              in_array($signerBean->status ?? '', ['signed', 'unnecessary'], true) || 
+                              !in_array($signatureBean->status ?? '', ['open', 'permanent'], true) || 
+                              stic_SignersUtils::checkExpiredStatus($signatureBean) || 
+                              !stic_SignersUtils::checkActivatedStatus($signatureBean);
+
+        if ($cannotSignInPortal) {
+            header('Location: ' . $safeReturnUrl);
+            exit;
+        }
+    }
 
     // Include necessary files to load the view class
     require_once 'include/MVC/View/SugarView.php';

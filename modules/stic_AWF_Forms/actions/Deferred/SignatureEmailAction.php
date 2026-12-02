@@ -70,8 +70,9 @@ class SignatureEmailAction extends AbstractSignatureAction
 
         $sentCount = 0;
         $failCount = 0;
+        $callbackUrl = $this->getAsyncCallbackUrl('signature_action', $ticket, ['redirect' => 1]);
         foreach ($signerIds as $signerId) {
-            if (stic_SignersUtils::sendToSign($signerId, false, $ticket->token_hash)) {
+            if (stic_SignersUtils::sendToSign($signerId, false, $callbackUrl)) {
                 $sentCount++;
             } else {
                 $failCount++;

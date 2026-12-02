@@ -35,9 +35,10 @@ class stic_SignersUtils
      *
      * @param string $signerId The ID of the signer to whom the email should be sent.
      * @param bool $showMessage Whether to append success/error messages via SugarApplication. Default true.
+     * @param string|null $returnUrl Optional return URL to append to the signing link in the email.
      * @return bool True if the email was sent successfully, false otherwise.
      */
-    public static function sendToSign($signerId, $showMessage = true, $returnToken = null)
+    public static function sendToSign($signerId, $showMessage = true, $returnUrl = null)
     {
         global $mod_strings, $app_strings;
 
@@ -127,23 +128,21 @@ class stic_SignersUtils
         }
 
         $mailBodyHtml = from_html($body_html);
-        // AWF integration: when a returnToken is provided, append it to every signing portal
-        // link found in the parsed template so the deferred flow can resume when signing completes.
-        if (!empty($returnToken)) {
+        // If a returnUrl is provided, append it to every signing portal link found in the parsed template
+        if (!empty($returnUrl) && is_string($returnUrl)) {
             $mailBodyHtml = preg_replace_callback(
-                // Match every occurrence of a signing portal URL (inside and outside
-                // href attributes); boundaries are limited to quote/angle/space.
                 '/(entryPoint=sticSign[^"\'<>\s]*)/i',
-                function ($matches) use ($returnToken) {
+                function ($matches) use ($returnUrl) {
                     $url = $matches[1];
-                    if (stripos($url, 'returnToken=') !== false) {
+                    if (stripos($url, 'returnUrl=') !== false) {
                         return $url;
                     }
-                    return $url . '&returnToken=' . urlencode($returnToken);
+                    return $url . '&returnUrl=' . urlencode($returnUrl);
                 },
                 $mailBodyHtml
             );
         }
+
         // Use parsed subject, falling back to template subject or module string
         $mailSubject = $subject_parsed ?? '';
 
