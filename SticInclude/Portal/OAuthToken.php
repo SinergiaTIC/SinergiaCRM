@@ -86,6 +86,7 @@ $clientId     = $_POST['client_id'] ?? '';
 $clientSecret = $_POST['client_secret'] ?? '';
 $redirectUri  = $_POST['redirect_uri'] ?? '';
 $refreshToken = $_POST['refresh_token'] ?? '';
+$codeVerifier  = $_POST['code_verifier'] ?? '';
 
 if ($grantType === 'authorization_code') {
     if (empty($code) || empty($clientId) || empty($redirectUri)) { http_response_code(400); echo json_encode(['error' => 'invalid_request']); exit; }
@@ -98,6 +99,20 @@ if ($grantType === 'authorization_code') {
     if (!$authCode->id || $authCode->token_type !== 'auth_code'
         || strtotime($authCode->access_token_expires) < time() || $authCode->client !== $clientId) {
         http_response_code(400); echo json_encode(['error' => 'invalid_grant']); exit;
+    }
+
+    // PKCE validation (review H-3): if a challenge was stored, verify the verifier
+    $storedChallenge = $authCode->refresh_token ?? ''; // challenge stored here
+    if (!empty($storedChallenge) && strpos($storedChallenge, ':') !== false) {
+        list($challenge, $method) = explode(':', $storedChallenge, 2);
+        if ($method === 'S256') {
+            $computed = rtrim(strtr(base64_encode(hash('sha256', $codeVerifier, true)), '+/', '-_'), '=');
+        } else {
+            $computed = $codeVerifier;
+        }
+        if (!hash_equals($challenge, $computed)) {
+            http_response_code(400); echo json_encode(['error' => 'invalid_grant']); exit;
+        }
     }
 
     // Atomic consumption (review H-7): only revoke if not already revoked

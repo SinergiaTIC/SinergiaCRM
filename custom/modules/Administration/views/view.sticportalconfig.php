@@ -20,6 +20,7 @@
  *
  * You can contact SinergiaTIC Association at email address info@sinergiacrm.org.
  */
+if (!defined('sugarEntry') || !sugarEntry) die('Not A Valid Entry Point');
 require_once 'include/MVC/View/SugarView.php';
 require_once 'SticInclude/Portal/ConfigUtils.php';
 require_once 'SticInclude/Portal/AuthUtils.php';

@@ -28,7 +28,7 @@ if (!defined('sugarEntry') || !sugarEntry) die('Not A Valid Entry Point');
  */
 class SticPortalAuthCodeGenerator
 {
-    public static function generateAndRedirect($portalId, $portalType, $clientId, $redirectUri, $state = '')
+    public static function generateAndRedirect($portalId, $portalType, $clientId, $redirectUri, $state = '', $codeChallenge = '', $codeChallengeMethod = 'S256')
     {
         $code = bin2hex(random_bytes(32));
         $expires = date('Y-m-d H:i:s', time() + 600);
@@ -42,6 +42,10 @@ class SticPortalAuthCodeGenerator
         $token->token_is_revoked = 0;
         $token->description = $portalType . '|' . $portalId;
         $token->client = $clientId;
+        // PKCE: store challenge in refresh_token field (review H-3)
+        if (!empty($codeChallenge) && in_array($codeChallengeMethod, array('S256', 'plain'), true)) {
+            $token->refresh_token = $codeChallenge . ':' . $codeChallengeMethod;
+        }
         $token->save();
 
         $sep = (strpos($redirectUri, '?') === false) ? '?' : '&';

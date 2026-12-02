@@ -20,6 +20,7 @@
  *
  * You can contact SinergiaTIC Association at email address info@sinergiacrm.org.
  */
+if (!defined('sugarEntry') || !sugarEntry) die('Not A Valid Entry Point');
 
 // STIC-Custom 20260927 AAM - Portal Actions workflow action (invitation / password reset)
 // Same business logic as the Portal Actions popup: the shared public API in

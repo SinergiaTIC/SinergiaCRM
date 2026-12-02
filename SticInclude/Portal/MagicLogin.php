@@ -28,12 +28,16 @@ require_once 'SticInclude/Portal/AuthUtils.php';
 require_once 'SticInclude/Portal/ConfigUtils.php';
 require_once 'SticInclude/Portal/OAuthRepository.php';
 
-$token = $_GET['token'] ?? '';
-$id    = $_GET['id'] ?? '';
+$token = $_REQUEST['token'] ?? '';
+$id    = $_REQUEST['id'] ?? '';
 // OAuth context embedded in the link when it was requested from an app
-$oauthClientId     = $_GET['client_id'] ?? '';
-$oauthRedirectUri  = $_GET['redirect_uri'] ?? '';
-$oauthState        = $_GET['state'] ?? '';
+$oauthClientId     = $_REQUEST['client_id'] ?? '';
+$oauthRedirectUri  = $_REQUEST['redirect_uri'] ?? '';
+$oauthState        = $_REQUEST['state'] ?? '';
+$oauthCodeChallenge = $_REQUEST['code_challenge'] ?? '';
+$oauthCodeChallengeMethod = $_REQUEST['code_challenge_method'] ?? 'S256';
+if (!in_array($oauthCodeChallengeMethod, array('S256', 'plain'), true)) $oauthCodeChallengeMethod = 'S256';
+if (empty($oauthCodeChallenge)) $oauthCodeChallengeMethod = '';
 $result = SticPortalAuthUtils::validateMagicLinkToken($token, $id);
 
 if (!$result) {
@@ -43,6 +47,28 @@ if (!$result) {
 
 $bean = $result['bean'];
 $type = $result['type'];
+
+// Interstitial: on GET, show a confirmation page instead of consuming the
+// token immediately (review H-11). The token is consumed only on POST.
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    if (empty($_SESSION['portal_csrf_token'])) $_SESSION['portal_csrf_token'] = bin2hex(random_bytes(32));
+    $csrfToken = $_SESSION['portal_csrf_token'];
+    $ss = new Sugar_Smarty();
+    $ss->assign('TITLE', SticPortalConfigUtils::get('PORTAL_TITLE', 'SinergiaCRM Portal'));
+    $ss->assign('TOKEN', $token);
+    $ss->assign('ID', $id);
+    $ss->assign('OAUTH_CLIENT_ID', $oauthClientId);
+    $ss->assign('OAUTH_REDIRECT_URI', $oauthRedirectUri);
+    $ss->assign('OAUTH_STATE', $oauthState);
+    $ss->assign('CSRF_TOKEN', $csrfToken);
+    $ss->display('custom/themes/SuiteP/tpls/SticPortalMagicConfirm.tpl');
+    exit;
+}
+
+// POST: validate CSRF
+if (empty($_POST['csrf_token']) || empty($_SESSION['portal_csrf_token']) || !hash_equals((string)$_SESSION['portal_csrf_token'], (string)$_POST['csrf_token'])) {
+    header('Location: index.php?entryPoint=sticPortalLogin&error=invalid_link'); exit;
+}
 
 // Atomic consumption of the magic link token (review H-7)
 global $db;
@@ -96,7 +122,7 @@ if ($oauthClientId !== '' && $oauthRedirectUri !== '') {
         && $oauthClient->allowed_grant_type === 'portal_authorization_code'
         && !empty($registeredUrl) && $oauthRedirectUri === $registeredUrl;
     if ($validClient) {
-        SticPortalAuthCodeGenerator::generateAndRedirect($bean->id, $type, $oauthClientId, $oauthRedirectUri, $oauthState);
+        SticPortalAuthCodeGenerator::generateAndRedirect($bean->id, $type, $oauthClientId, $oauthRedirectUri, $oauthState, $oauthCodeChallenge, $oauthCodeChallengeMethod);
     }
 }
 

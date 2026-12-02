@@ -80,7 +80,7 @@
         <div class="inline-help-content">{$MOD.LBL_STIC_PORTAL_CURRENT_LOGO_HELP}</div>
     </td>
     <td width="25%" valign="middle">
-        {if $LOGO_URL}<img src="{$LOGO_URL|escape}" class="portal-logo-preview">{else}<em>{$MOD.LBL_STIC_PORTAL_NO_LOGO}</em>{/if}
+        {if $LOGO_URL}<img src="{$LOGO_URL|escape}" class="portal-logo-preview" alt="Portal Logo">{else}<em>{$MOD.LBL_STIC_PORTAL_NO_LOGO}</em>{/if}
     </td>
     <td width="25%" scope="row" valign="middle">
         {$MOD.LBL_STIC_PORTAL_LOGO_WIDTH}

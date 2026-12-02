@@ -31,6 +31,11 @@ $message = ''; $error = ''; $mode = 'password';
 $oauthClientId = $_GET['client_id'] ?? $_POST['client_id'] ?? '';
 $oauthRedirectUri = $_GET['redirect_uri'] ?? $_POST['redirect_uri'] ?? '';
 $oauthState = $_GET['state'] ?? $_POST['state'] ?? '';
+// PKCE (review H-3)
+$oauthCodeChallenge = $_GET['code_challenge'] ?? $_POST['code_challenge'] ?? '';
+$oauthCodeChallengeMethod = $_GET['code_challenge_method'] ?? $_POST['code_challenge_method'] ?? 'S256';
+if (!in_array($oauthCodeChallengeMethod, array('S256', 'plain'), true)) $oauthCodeChallengeMethod = 'S256';
+if (empty($oauthCodeChallenge)) $oauthCodeChallengeMethod = '';
 $oauthClientName = '';
 $isOAuth = !empty($oauthClientId) && !empty($oauthRedirectUri);
 
@@ -82,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if ($isOAuth) $_SESSION['portal_pending_oauth'] = array('client_id' => $oauthClientId, 'redirect_uri' => $oauthRedirectUri, 'state' => $oauthState);
                     $redirect = 'index.php?entryPoint=sticPortalChangePassword';
                 } else {
-                    if ($isOAuth) SticPortalAuthCodeGenerator::generateAndRedirect($auth['bean']->id, $auth['type'], $oauthClientId, $oauthRedirectUri, $oauthState);
+                    if ($isOAuth) SticPortalAuthCodeGenerator::generateAndRedirect($auth['bean']->id, $auth['type'], $oauthClientId, $oauthRedirectUri, $oauthState, $oauthCodeChallenge, $oauthCodeChallengeMethod);
                     $redirect = SticPortalConfigUtils::get('PORTAL_HOME_URL', 'index.php?entryPoint=sticPortalLogin');
                 }
                 // Avoid blank page after generic login — redirect back to login with success flag
@@ -126,7 +131,7 @@ if (!$loggedIn && $_SERVER['REQUEST_METHOD'] !== 'POST' && !empty($_COOKIE['port
         // Cached credentials (remember-me) continue an OAuth authorization with
         // the authorization code instead of sending the user to the portal home,
         // so returning popup users skip the login form entirely.
-        if ($isOAuth) SticPortalAuthCodeGenerator::generateAndRedirect($remembered['bean']->id, $remembered['type'], $oauthClientId, $oauthRedirectUri, $oauthState);
+        if ($isOAuth) SticPortalAuthCodeGenerator::generateAndRedirect($remembered['bean']->id, $remembered['type'], $oauthClientId, $oauthRedirectUri, $oauthState, $oauthCodeChallenge, $oauthCodeChallengeMethod);
         $redirect = SticPortalConfigUtils::get('PORTAL_HOME_URL', '');
         // Empty/absent PORTAL_HOME_URL (or pointing back at the login page)
         // falls back to the login page with a success flag
@@ -146,7 +151,7 @@ if ($loggedIn && $_SERVER['REQUEST_METHOD'] !== 'POST' && $isOAuth) {
         header('Location: index.php?entryPoint=sticPortalChangePassword'); exit;
     }
     $sessionType = $_SESSION['portal_user_type'] ?? (($sessionBean->module_dir === 'Accounts') ? 'Account' : 'Contact');
-    SticPortalAuthCodeGenerator::generateAndRedirect($sessionBean->id, $sessionType, $oauthClientId, $oauthRedirectUri, $oauthState);
+    SticPortalAuthCodeGenerator::generateAndRedirect($sessionBean->id, $sessionType, $oauthClientId, $oauthRedirectUri, $oauthState, $oauthCodeChallenge, $oauthCodeChallengeMethod);
 }
 
 $ss = new Sugar_Smarty();

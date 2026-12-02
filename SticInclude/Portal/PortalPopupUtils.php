@@ -89,9 +89,9 @@ class SticPortalPopupUtils
         // Stic theme compiles them in its stylesheet).
         echo '<style>.pap-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:99999;justify-content:center;align-items:center}.pap-overlay .inline-help-content{display:none !important}.pap-dialog{background:#fff;border-radius:8px;padding:30px;max-width:480px;width:90%;box-shadow:0 4px 20px rgba(0,0,0,.3)}.pap-dialog h3{margin:0 0 15px 0;font-size:16px}.pap-dialog h3 .inline-help{font-size:13px;margin-left:4px;color:#888;cursor:help}.pap-field{margin-bottom:15px}.pap-label{display:block;font-size:12px;font-weight:600;margin-bottom:4px;color:#555}.pap-label .inline-help{font-size:12px;margin-left:4px;color:#999;cursor:help;vertical-align:middle}.pap-actions{margin-top:20px;text-align:right}.pap-btn-cancel{padding:8px 16px;border:1px solid #ddd;background:#f5f5f5;border-radius:4px;cursor:pointer;margin-right:8px;font-size:13px}.pap-btn-execute{padding:8px 16px;background:#1976d2;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:13px}</style>' . "\n";
         echo '
-<div id="portalActionsPopup" class="pap-overlay">
+<div id="portalActionsPopup" class="pap-overlay" role="dialog" aria-modal="true" aria-labelledby="portalActionsTitle">
 <div class="pap-dialog">
-    <h3>
+    <h3 id="portalActionsTitle">
         ' . htmlspecialchars($mod_strings['LBL_STIC_PORTAL_ACTIONS'] ?? 'Portal Actions') . '
         <i class="inline-help glyphicon glyphicon-info-sign" data-hasqtip="1" aria-describedby="qtip-1"></i>
         <div class="inline-help-content" style="display:none;">' . $titleHelp . '</div>
