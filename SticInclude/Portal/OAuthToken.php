@@ -78,6 +78,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     exit;
 }
 
+// Introspection via POST (review H-5): preferred method, authenticates
+// confidential clients with client_secret.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['grant_type'] ?? '') === 'introspect') {
+    $clientId = $_POST['client_id'] ?? '';
+    $clientSecret = $_POST['client_secret'] ?? '';
+    $tokenVal = $_POST['access_token'] ?? '';
+    $client = SticPortalOAuthUtils::validateClient($clientId, '', $clientSecret);
+    if (!$client) { http_response_code(401); echo json_encode(['error' => 'invalid_client']); exit; }
+    $t = BeanFactory::newBean('OAuth2Tokens');
+    $t->retrieve_by_string_fields(['access_token' => hash('sha256', $tokenVal)]);
+    if (!$t->id || $t->token_type !== 'Bearer' || $t->token_is_revoked == '1') { http_response_code(401); echo json_encode(['error' => 'invalid_token']); exit; }
+    if (!empty($t->access_token_expires) && strtotime($t->access_token_expires) < time()) {
+        http_response_code(401); echo json_encode(['error' => 'token_expired']); exit;
+    }
+    if ($t->client !== $clientId) { http_response_code(401); echo json_encode(['error' => 'invalid_token']); exit; }
+    $descParts = explode('|', $t->description ?? '');
+    $portalType = $descParts[0] ?? '';
+    $portalModule = ($portalType === 'Contact') ? 'Contacts' : (($portalType === 'Account') ? 'Accounts' : '');
+    $portalId = $descParts[1] ?? '';
+    if ($portalModule !== '' && $portalId !== '') {
+        $pBean = BeanFactory::getBean($portalModule, $portalId);
+        if (!$pBean || !$pBean->id || $pBean->deleted == 1 || (isset($pBean->stic_portal_enabled_c) && !$pBean->stic_portal_enabled_c)) {
+            http_response_code(401); echo json_encode(['error' => 'invalid_token']); exit;
+        }
+    }
+    echo json_encode(['valid' => true, 'portal_type' => $portalModule, 'portal_id' => $portalId]);
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['error' => 'method_not_allowed']); exit; }
 
 $grantType    = $_POST['grant_type'] ?? '';

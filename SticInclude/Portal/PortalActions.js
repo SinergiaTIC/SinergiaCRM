@@ -92,6 +92,9 @@ function openPortalActionsPopup() {
     sel.selectedIndex = 0;
     portalActionSyncTemplateSelect();
     document.getElementById("portalActionsPopup").style.display = "flex";
+    // Focus management (review M-15): move focus to the first focusable element
+    var firstFocusable = document.getElementById("portalActionType");
+    if (firstFocusable) firstFocusable.focus();
 }
 
 // Populate the template select (default option + every email template) and
@@ -130,6 +133,9 @@ function closePortalActionsPopup() {
     window.portalActionInFlight = false;
     var btn = document.querySelector('.pap-btn-execute');
     if (btn) btn.disabled = false;
+    // Return focus to the trigger button (review M-15)
+    var trigger = document.querySelector('.portal-actions-btn, #portalActionsBtn');
+    if (trigger) trigger.focus();
 }
 
 // Close the popup on ESCAPE key (accessibility)
