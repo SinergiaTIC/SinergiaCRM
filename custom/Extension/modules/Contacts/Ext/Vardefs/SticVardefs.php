@@ -2834,7 +2834,7 @@ $dictionary['Contact']['fields']['do_not_call']['massupdate'] = '1';
 
 $dictionary['Contact']['fields']['stic_portal_username'] = array(
     'name' => 'stic_portal_username',
-    'popupHelp' => 'LBL_STIC_PORTAL_USERNAME_C_HELP',
+    'popupHelp' => 'LBL_STIC_PORTAL_USERNAME_HELP',
     'vname' => 'LBL_STIC_PORTAL_USERNAME',
     'type' => 'varchar',
     'len' => 100,
@@ -2871,7 +2871,7 @@ $dictionary['Contact']['fields']['stic_portal_hashed'] = array(
 
 $dictionary['Contact']['fields']['stic_portal_enabled'] = array(
     'name' => 'stic_portal_enabled',
-    'popupHelp' => 'LBL_STIC_PORTAL_ENABLED_C_HELP',
+    'popupHelp' => 'LBL_STIC_PORTAL_ENABLED_HELP',
     'vname' => 'LBL_STIC_PORTAL_ENABLED',
     'type' => 'bool',
     'default' => 0,
@@ -2886,7 +2886,7 @@ $dictionary['Contact']['fields']['stic_portal_enabled'] = array(
 
 $dictionary['Contact']['fields']['stic_portal_force_pw_change'] = array(
     'name' => 'stic_portal_force_pw_change',
-    'popupHelp' => 'LBL_STIC_PORTAL_FORCE_PW_CHANGE_C_HELP',
+    'popupHelp' => 'LBL_STIC_PORTAL_FORCE_PW_CHANGE_HELP',
     'vname' => 'LBL_STIC_PORTAL_FORCE_PW_CHANGE',
     'type' => 'bool',
     'default' => 0,
@@ -2901,7 +2901,7 @@ $dictionary['Contact']['fields']['stic_portal_force_pw_change'] = array(
 
 $dictionary['Contact']['fields']['stic_portal_last_login'] = array(
     'name' => 'stic_portal_last_login',
-    'popupHelp' => 'LBL_STIC_PORTAL_LAST_LOGIN_C_HELP',
+    'popupHelp' => 'LBL_STIC_PORTAL_LAST_LOGIN_HELP',
     'vname' => 'LBL_STIC_PORTAL_LAST_LOGIN',
     'type' => 'datetime',
     'required' => false,
@@ -2917,7 +2917,7 @@ $dictionary['Contact']['fields']['stic_portal_last_login'] = array(
 
 $dictionary['Contact']['fields']['stic_portal_failed_attempts'] = array(
     'name' => 'stic_portal_failed_attempts',
-    'popupHelp' => 'LBL_STIC_PORTAL_FAILED_ATTEMPTS_C_HELP',
+    'popupHelp' => 'LBL_STIC_PORTAL_FAILED_ATTEMPTS_HELP',
     'vname' => 'LBL_STIC_PORTAL_FAILED_ATTEMPTS',
     'type' => 'int',
     'len' => 11,
@@ -2934,7 +2934,7 @@ $dictionary['Contact']['fields']['stic_portal_failed_attempts'] = array(
 
 $dictionary['Contact']['fields']['stic_portal_locked_until'] = array(
     'name' => 'stic_portal_locked_until',
-    'popupHelp' => 'LBL_STIC_PORTAL_LOCKED_UNTIL_C_HELP',
+    'popupHelp' => 'LBL_STIC_PORTAL_LOCKED_UNTIL_HELP',
     'vname' => 'LBL_STIC_PORTAL_LOCKED_UNTIL',
     'type' => 'datetime',
     'required' => false,
@@ -2950,7 +2950,7 @@ $dictionary['Contact']['fields']['stic_portal_locked_until'] = array(
 
 $dictionary['Contact']['fields']['stic_portal_password_changed'] = array(
     'name' => 'stic_portal_password_changed',
-    'popupHelp' => 'LBL_STIC_PORTAL_PASSWORD_CHANGED_C_HELP',
+    'popupHelp' => 'LBL_STIC_PORTAL_PASSWORD_CHANGED_HELP',
     'vname' => 'LBL_STIC_PORTAL_PASSWORD_CHANGED',
     'type' => 'datetime',
     'required' => false,
@@ -2966,7 +2966,7 @@ $dictionary['Contact']['fields']['stic_portal_password_changed'] = array(
 
 $dictionary['Contact']['fields']['stic_portal_password_expires'] = array(
     'name' => 'stic_portal_password_expires',
-    'popupHelp' => 'LBL_STIC_PORTAL_PASSWORD_EXPIRES_C_HELP',
+    'popupHelp' => 'LBL_STIC_PORTAL_PASSWORD_EXPIRES_HELP',
     'vname' => 'LBL_STIC_PORTAL_PASSWORD_EXPIRES',
     'type' => 'datetime',
     'required' => false,
