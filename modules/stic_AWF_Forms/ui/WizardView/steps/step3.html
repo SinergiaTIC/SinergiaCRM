@@ -362,7 +362,7 @@
                                             </template>
 
                                             <template x-if="$store.actionEditor.action && $store.actionEditor.action.parameters">
-                                                <template x-for="param in $store.actionEditor.action.parameters" :key="param.name">
+                                                <template x-for="param in $store.actionEditor.action.parameters" :key="$store.actionEditor.definition?.name + '_' + param.name">
                                                 <div class="mb-3" :class="paramDef ? (paramDef.colSize || 'col-4') : 'col-4'" 
                                                      x-data="{ paramDef: $store.actionEditor.definition?.parameters.find(p => p.name == param.name) }" x-show="paramDef">
                                                     <!-- Label, required, description -->

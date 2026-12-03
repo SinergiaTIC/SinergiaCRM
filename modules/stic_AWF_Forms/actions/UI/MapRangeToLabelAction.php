@@ -28,7 +28,7 @@ if (!defined('sugarEntry') || !sugarEntry) {
 include_once "modules/stic_AWF_Forms/actions/coreActions.php";
 
 /**
- * ScaleInterpretationAction
+ * MapRangeToLabelAction
  *
  * UI action that interprets a scale result (score) with a normative table
  * ("baremo"): reads the score field, finds the label of the first matching
@@ -37,17 +37,20 @@ include_once "modules/stic_AWF_Forms/actions/coreActions.php";
  * (requires JavaScript).
  *
  * Keep it simple: one baremo per action. When several normative tables are
- * needed (e.g. one per age range), add one action per baremo and use the
- * standard action execution conditions to decide which one applies.
+ * needed (e.g. one per age range), add one action per baremo (each one
+ * writing to its own target label field).
  */
-class ScaleInterpretationAction extends UIActionDefinition
+class MapRangeToLabelAction extends UIActionDefinition
 {
+    /** @var string[] Numeric action data types allowed for the target field */
+    private const NUMERIC_TYPES = ['integer', 'float'];
+
     public function __construct()
     {
         $this->isActive = true;
         $this->isUserSelectable = true;
         $this->category = 'data';
-        $this->baseLabel = 'LBL_SCALE_INTERPRETATION_ACTION';
+        $this->baseLabel = 'LBL_MAP_RANGE_TO_LABEL_ACTION';
     }
 
     /**
@@ -61,6 +64,7 @@ class ScaleInterpretationAction extends UIActionDefinition
         $paramScoreField->text = $this->translate('SCORE_FIELD_TEXT');
         $paramScoreField->description = $this->translate('SCORE_FIELD_DESC');
         $paramScoreField->type = ActionParameterType::FIELD;
+        $paramScoreField->supportedDataTypes = [ActionDataType::INTEGER, ActionDataType::FLOAT];
         $paramScoreField->required = true;
 
         // 2. Ranges of the baremo
@@ -79,6 +83,8 @@ class ScaleInterpretationAction extends UIActionDefinition
         $paramTargetLabel->text = $this->translate('TARGET_LABEL_FIELD_TEXT');
         $paramTargetLabel->description = $this->translate('TARGET_LABEL_FIELD_DESC');
         $paramTargetLabel->type = ActionParameterType::FIELD;
+        $paramTargetLabel->supportedDataTypes = [ActionDataType::TEXT, ActionDataType::TEXTAREA];
+
         $paramTargetLabel->required = true;
 
         return [
@@ -116,7 +122,7 @@ class ScaleInterpretationAction extends UIActionDefinition
             }
         }
 
-        if (empty($scoreField) || empty($targetLabelField) || trim($rangesRaw) === '') {
+        if (empty($scoreField) || empty($targetLabelField) || $scoreField === $targetLabelField || trim($rangesRaw) === '') {
             return [];
         }
 
@@ -151,30 +157,43 @@ document.addEventListener('DOMContentLoaded', function() {
         return numberOrNull(target.getValue(key));
     }
 
-    // Sum of a list of scores, ignoring nulls (null when there is none)
-    function sumScores(scores) {
+    // Sum of the numeric values of a list, ignoring empty and non-numeric
+    // entries (null when there is none)
+    function sumScores(values) {
         var total = null;
-        scores.forEach(function(s) {
-            if (s !== null) total = (total === null ? 0 : total) + s;
+        values.forEach(function(v) {
+            var n = numberOrNull(v);
+            if (n !== null) total = (total === null ? 0 : total) + n;
         });
         return total;
     }
 
-    // Numeric value of a raw value: booleans count as 1/0 (checked
-    // checkboxes), non-numerics count as null
+    // Numeric value of a raw value: a checked checkbox counts as 1 (an
+    // unchecked one is an unanswered item, null); non-numerics count as null
     function numberOrNull(value) {
-        if (typeof value === 'boolean') return value ? 1 : 0;
+        if (typeof value === 'boolean') return value ? 1 : null;
         if (Array.isArray(value)) return sumScores(value);
         if (value === null || value === undefined || value === '') return null;
         var n = parseFloat(value);
         return isNaN(n) ? null : n;
     }
 
+    // Empties the target label field when it still holds a value, so a cleared
+    // score never leaves a stale label behind
+    function clearTarget(target, key) {
+        var current = target.getValue(key);
+        if (current !== null && current !== undefined && current !== '') {
+            updating = true;
+            try { target.setValue(key, ''); } finally { updating = false; }
+        }
+    }
+
     // Parses the baremo ranges ("min-max: Label" entries, also open ranges
-    // like ">60" and single values like "100"), in declared order
+    // like ">60" and single values like "100"), in declared order. The open
+    // operators are strict (">60" does not include 60).
     function parseRanges(raw) {
         var ranges = [];
-        String(raw || '').split(/[\r\n|]+/).forEach(function(line) {
+        String(raw || '').split(/[\\r\\n|]+/).forEach(function(line) {
             line = line.trim();
             if (line === '' || line.indexOf(':') === -1) return;
             var colon = line.indexOf(':');
@@ -185,8 +204,8 @@ document.addEventListener('DOMContentLoaded', function() {
             var open = key.match(/^(>=|<=|>|<)(-?\d+(?:\.\d+)?)$/);
             if (open) {
                 var v = parseFloat(open[2]);
-                if (open[1] === '>=' || open[1] === '>') ranges.push({ min: v, max: null, label: label });
-                else ranges.push({ min: null, max: v, label: label });
+                if (open[1] === '>=' || open[1] === '>') ranges.push({ min: v, minInclusive: open[1] !== '>', max: null, maxInclusive: true, label: label });
+                else ranges.push({ min: null, minInclusive: true, max: v, maxInclusive: open[1] !== '<', label: label });
                 return;
             }
             var closed = key.match(/^(-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)$/);
@@ -194,17 +213,20 @@ document.addEventListener('DOMContentLoaded', function() {
                 var min = parseFloat(closed[1]);
                 var max = parseFloat(closed[2]);
                 if (min > max) { var swap = min; min = max; max = swap; }
-                ranges.push({ min: min, max: max, label: label });
+                ranges.push({ min: min, minInclusive: true, max: max, maxInclusive: true, label: label });
                 return;
             }
             var single = key.match(/^(-?\d+(?:\.\d+)?)$/);
             if (single) {
                 var val = parseFloat(single[1]);
-                ranges.push({ min: val, max: val, label: label });
+                ranges.push({ min: val, minInclusive: true, max: val, maxInclusive: true, label: label });
             }
         });
         return ranges;
     }
+
+    // Parsed once at load: the ranges do not change while the form is open
+    var parsedRanges = parseRanges(CFG.ranges);
 
     // Recalculates the interpretation label, scoped to the changed instance
     // (scope) or globally. Calls received during the initial batch are only
@@ -214,13 +236,17 @@ document.addEventListener('DOMContentLoaded', function() {
         if (updating) return;
         var target = scope || api;
         var score = getScore(target, CFG.scoreField);
-        if (score === null) return;
+        if (score === null) {
+            clearTarget(target, CFG.targetLabelField);
+            return;
+        }
 
         var label = '';
-        var ranges = parseRanges(CFG.ranges);
-        for (var i = 0; i < ranges.length; i++) {
-            var r = ranges[i];
-            if ((r.min === null || score >= r.min) && (r.max === null || score <= r.max)) {
+        for (var i = 0; i < parsedRanges.length; i++) {
+            var r = parsedRanges[i];
+            var minOk = (r.min === null) || (r.minInclusive ? score >= r.min : score > r.min);
+            var maxOk = (r.max === null) || (r.maxInclusive ? score <= r.max : score < r.max);
+            if (minOk && maxOk) {
                 label = r.label;
                 break;
             }
@@ -241,15 +267,21 @@ document.addEventListener('DOMContentLoaded', function() {
         initialScopes.push({ card: card, scope: scope });
     }
 
-    api.onChange(CFG.scoreField, recalculate, { immediate: true });
+    // The onChange callback signature is (value, scope): forward only the scope
+    api.onChange(CFG.scoreField, function(value, scope) { recalculate(scope); }, { immediate: true });
     initializing = false;
 
-    // Initial calculation: once per instance present at load (scoped to it),
-    // plus the global pass, the only one needed for scalar forms
-    for (var s = 0; s < initialScopes.length; s++) {
-        if (initialScopes[s].card) recalculate(initialScopes[s].scope);
+    // Initial calculation: once per scope recorded at load (per repeatable
+    // instance, or the global scope for scalar forms). The global pass only
+    // runs as a fallback, so it never overwrites repeatable instances with
+    // the first instance's result.
+    if (initialScopes.length === 0) {
+        recalculate(null);
+    } else {
+        for (var s = 0; s < initialScopes.length; s++) {
+            recalculate(initialScopes[s].scope);
+        }
     }
-    recalculate(null);
 });
 JS;
 
