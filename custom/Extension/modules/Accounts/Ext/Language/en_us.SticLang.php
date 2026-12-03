@@ -163,6 +163,8 @@ $mod_strings['LBL_STIC_PA_PASSWORD'] = 'Private area password';
 $mod_strings['LBL_STIC_PA_ENABLE'] = 'Enable private area';
 $mod_strings['LBL_STIC_PA_ENABLE_HELP'] = 'In order for the account to access the private area, this field must be checked. If not, it will not be possible to access it even if a username and password are available. When checking this field, if the setting <a href="index.php?module=stic_Settings&action=DetailView&record=f8b4a3a2-9f40-4c2e-9f8d-5e76a20f5d11" target="_blank">PRIVATEAREA_SEND_CREDENTIALS_ON_ENABLE</a> is enabled, the access credentials will be automatically sent to the account. Otherwise, it will have to be done manually.';
 $mod_strings['LBL_STIC_PA_PASSWORD_HELP'] = 'To edit the password, the "Enable private area" field must be checked.';
+
+// Portal strings
 $mod_strings['LBL_STIC_PANEL_PORTAL_AUTHENTICATION'] = 'Portal Authentication';
 $mod_strings['LBL_STIC_PORTAL_ENABLED'] = 'Portal Enabled';
 $mod_strings['LBL_STIC_PORTAL_USERNAME'] = 'Portal Username';

@@ -46,6 +46,7 @@ $aow_actions_list[] = 'ComputeField';
 // https://github.com/SinergiaTIC/SinergiaCRM/pull/182
 $aow_actions_list[] = 'SendMessage';
 // STIC-Custom 20260927 AAM - Portal Actions workflow action (invitation / password reset)
+// https://github.com/SinergiaTIC/SinergiaCRM/pull/1220
 $aow_actions_list[] = 'PortalActions';
 // END STIC-Custom
 // END STIC-Custom 

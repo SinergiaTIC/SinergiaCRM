@@ -258,7 +258,7 @@ $mod_strings['LBL_STIC_PA_PASSWORD_HELP'] = 'Para editar la contraseña es neces
 // Conversaciones
 $mod_strings['LBL_STIC_CONVERSATIONS_SUBPANEL_TITLE'] = 'Conversaciones';
 
-// Portal labels
+// Portal
 $mod_strings['LBL_STIC_PANEL_PORTAL_AUTHENTICATION'] = 'Autenticación del portal';
 $mod_strings['LBL_STIC_PORTAL_ACTIONS'] = 'Acciones del portal';
 $mod_strings['LBL_STIC_PORTAL_ACTIONS_HELP'] = 'El portal permite a contactos y organizaciones externas iniciar sesión de forma segura mediante OAuth2 para acceder a sus datos y relaciones. Use este popup para enviar una invitación al portal o un restablecimiento de contraseña. El destinatario recibirá un enlace para establecer su contraseña y podrá acceder al portal. El acceso al portal se habilita automáticamente cuando se envía la invitación o el restablecimiento.';

@@ -199,24 +199,16 @@ $mod_strings['LBL_STIC_PA_PASSWORD_HELP'] = 'To edit the password, the "Enable p
 // Conversations
 $mod_strings['LBL_STIC_CONVERSATIONS_SUBPANEL_TITLE'] = 'Conversations';
 
+// Portal
 $mod_strings['LBL_STIC_PANEL_PORTAL_AUTHENTICATION'] = 'Portal Authentication';
-
 $mod_strings['LBL_STIC_PORTAL_ENABLED'] = 'Portal Enabled';
-
 $mod_strings['LBL_STIC_PORTAL_USERNAME'] = 'Portal Username';
-
 $mod_strings['LBL_STIC_PORTAL_LAST_LOGIN'] = 'Last Login';
-
 $mod_strings['LBL_STIC_PORTAL_FAILED_ATTEMPTS'] = 'Failed Attempts';
-
 $mod_strings['LBL_STIC_PORTAL_LOCKED_UNTIL'] = 'Locked Until';
-
 $mod_strings['LBL_STIC_PORTAL_FORCE_PW_CHANGE'] = 'Force Password Change';
-
 $mod_strings['LBL_STIC_PORTAL_PASSWORD_CHANGED'] = 'Password Changed';
-
 $mod_strings['LBL_STIC_PORTAL_PASSWORD_EXPIRES'] = 'Password Expires';
-
 $mod_strings["LBL_STIC_PORTAL_ACTIONS"] = "Portal Actions";
 $mod_strings['LBL_STIC_PORTAL_USERNAME_HELP'] = 'Email address used for portal login. Must be unique across all Contacts and Accounts.';
 $mod_strings['LBL_STIC_PORTAL_ENABLED_HELP'] = 'Enable portal access for this record. When enabled, the user can log in at the portal login page.';
