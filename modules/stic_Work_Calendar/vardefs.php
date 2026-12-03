@@ -169,3 +169,31 @@ $dictionary['stic_Work_Calendar']['fields']['name']['importable'] = true; // Nam
 $dictionary['stic_Work_Calendar']['fields']['name']['massupdate'] = 0;
 $dictionary['stic_Work_Calendar']['fields']['name']['inline_edit'] = 0;
 $dictionary['stic_Work_Calendar']['fields']['description']['rows'] = '2'; // Make textarea fields shorter
+
+// Push matching columns (one-way sync to Google Calendar primary)
+$dictionary['stic_Work_Calendar']['fields']['stic_gsync_id'] = array(
+    'name' => 'stic_gsync_id',
+    'vname' => 'LBL_STIC_GSYNC_ID',
+    'type' => 'varchar',
+    'len' => 1024,
+    'importable' => false,
+    'reportable' => false,
+    'audited' => false,
+    'massupdate' => 0,
+    'studio' => 'visible',
+    'source' => 'db',
+    'unified_search' => false,
+);
+
+$dictionary['stic_Work_Calendar']['fields']['stic_gsync_lastsync'] = array(
+    'name' => 'stic_gsync_lastsync',
+    'vname' => 'LBL_STIC_GSYNC_LASTSYNC',
+    'type' => 'int',
+    'importable' => false,
+    'reportable' => false,
+    'audited' => false,
+    'massupdate' => 0,
+    'studio' => 'visible',
+    'source' => 'db',
+    'unified_search' => false,
+);
