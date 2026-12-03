@@ -101,12 +101,6 @@ $mod_strings['LBL_CONFIGURE_GROUP_TABS_DESC'] = 'Configure how subpanels are gro
 $mod_strings['LBL_TRACKERS_TITLE'] = 'Tracker';
 $mod_strings['LBL_TRACKERS_DESCRIPTION'] = 'Logging of user sessions and record actions.';
 $mod_strings['LBL_ADMIN_ACTIONS'] = 'Admin actions';
-$mod_strings['LBL_STIC_PORTAL_INVITATION_SENT_ONE'] = 'portal invitation sent successfully';
-$mod_strings['LBL_STIC_PORTAL_INVITATION_SENT_MANY'] = 'portal invitations sent successfully';
-$mod_strings['LBL_STIC_PORTAL_RESET_SENT_ONE'] = 'password reset email sent successfully';
-$mod_strings['LBL_STIC_PORTAL_RESET_SENT_MANY'] = 'password reset emails sent successfully';
-$mod_strings['LBL_STIC_PORTAL_ACTION_ERROR_ONE'] = 'record could not be processed:';
-$mod_strings['LBL_STIC_PORTAL_ACTION_ERROR_MANY'] = 'records could not be processed:';
 $mod_strings['ERR_SYS_GEN_PWD_TPL_NOT_SELECTED'] = 'Set the email template that will be sent when the system generates the password of a new user.';
 
 // SinergiaDA configuration
@@ -160,6 +154,21 @@ $mod_strings['LBL_OAUTH_AUTH_ENABLE'] = 'Enable OAuth authentication';
 $mod_strings['LBL_OAUTH_AUTH_ENABLE_HELP'] = 'When enabling this option users will be able to authenticate using OAuth 2.0, in addition to using a username and password. After enabling it at least one of the external providers must be configured. For more information, see the <a href="https://wiki.sinergiatic.org/index.php?title=Usuarios,_Roles,_Grupos_de_seguridad_y_Registro_de_cambios#Autenticaci%C3%B3n_OAuth" target="_blank">documentation</a>.';
 
 // Portal Authentication admin labels
+$mod_strings["LBL_STIC_PORTAL_ACTIONS"] = "Portal Actions";
+
+// Email template variable help
+
+// Portal email default subjects & bodies (used when no template is configured)
+
+// Portal Login Audit Log display labels
+
+// Portal Authentication admin labels
+$mod_strings['LBL_STIC_PORTAL_INVITATION_SENT_ONE'] = 'portal invitation sent successfully';
+$mod_strings['LBL_STIC_PORTAL_INVITATION_SENT_MANY'] = 'portal invitations sent successfully';
+$mod_strings['LBL_STIC_PORTAL_RESET_SENT_ONE'] = 'password reset email sent successfully';
+$mod_strings['LBL_STIC_PORTAL_RESET_SENT_MANY'] = 'password reset emails sent successfully';
+$mod_strings['LBL_STIC_PORTAL_ACTION_ERROR_ONE'] = 'record could not be processed:';
+$mod_strings['LBL_STIC_PORTAL_ACTION_ERROR_MANY'] = 'records could not be processed:';
 $mod_strings['LBL_STIC_PORTAL_CONFIG_LINK_TITLE'] = 'Portal Configuration';
 $mod_strings['LBL_STIC_PORTAL_CONFIG_DESCRIPTION'] = 'Configure portal authentication, security, branding, and email templates';
 $mod_strings['LBL_STIC_PORTAL_GENERAL'] = 'General Settings';
@@ -240,25 +249,18 @@ $mod_strings['LBL_STIC_PORTAL_INVITATION_LIMIT_HELP'] = 'Maximum number of recor
 $mod_strings['LBL_STIC_PORTAL_MAGIC_ENABLED_HELP'] = 'Allow users to log in via a one-time link sent to their email, without entering a password.';
 $mod_strings['LBL_STIC_PORTAL_MAGIC_EXPIRATION_HELP'] = 'Number of minutes the magic link remains valid after being sent.';
 $mod_strings['LBL_STIC_PORTAL_LOGIN_AUDIT_HELP'] = 'View login attempts (success and failure) with IP, user agent, and timestamp.';
-$mod_strings["LBL_STIC_PORTAL_ACTIONS"] = "Portal Actions";
-
-// Email template variable help
 $mod_strings['LBL_STIC_PORTAL_TEMPLATE_CONTACTS_HELP'] = 'Variables: any field of the Contacts module (including custom fields created in Studio) works with the standard SinergiaCRM template syntax: $contact_<field_name>. In addition, these portal variables are available:<br><br>Portal variables:<br><b>$portal_address</b> — Portal/app URL<br><b>$portal_app_name</b> — Target app name (falls back to the portal title)<br><b>$portal_reset_link</b> — Password setup link (valid 24 h)<br><b>$portal_title</b> — Portal title';
 $mod_strings['LBL_STIC_PORTAL_TEMPLATE_ACCOUNTS_HELP'] = 'Variables: any field of the Accounts module (including custom fields created in Studio) works with the standard SinergiaCRM template syntax: $account_<field_name>. In addition, these portal variables are available:<br><br>Portal variables:<br><b>$portal_address</b> — Portal/app URL<br><b>$portal_app_name</b> — Target app name (falls back to the portal title)<br><b>$portal_reset_link</b> — Password setup link (valid 24 h)<br><b>$portal_title</b> — Portal title';
 $mod_strings['LBL_STIC_PORTAL_TEMPLATE_RESET_HELP'] = 'Portal variables:<br><b>$portal_reset_link</b> — Password reset link (valid 1 hour)<br><b>$portal_app_name</b> — Target app name (falls back to the portal title)<br><b>$portal_title</b> — Portal title';
 $mod_strings['LBL_STIC_PORTAL_ACTION_LIMIT'] = 'Too many records selected (maximum 100 per request).';
 $mod_strings['LBL_STIC_PORTAL_TEMPLATE_MAGIC_HELP'] = 'Portal variables:<br><b>$portal_magic_link</b> — One-click login link<br><b>$portal_title</b> — Portal title';
-
 $mod_strings['LBL_STIC_PORTAL_NOTIFICATIONS_HELP'] = 'Security notifications inform portal users about important account events via email. Tick a checkbox to enable a notification, then optionally choose an email template to customise the message. If no template is selected a built-in default is used. Notifications that are not ticked will never be sent.';
-
 $mod_strings['LBL_STIC_PORTAL_NOTIFY_PASSWORD_CHANGED_HELP'] = 'Sent when the user successfully changes their portal password. Tick the checkbox to enable this notification, then optionally choose a custom email template. Available variables: <b>$notification_time</b>, <b>$notification_ip</b>, <b>$notification_ua</b>, <b>$notification_event</b>, <b>$portal_title</b>, <b>$contact_full_name</b> / <b>$account_name</b>.';
 $mod_strings['LBL_STIC_PORTAL_NOTIFY_NEW_LOGIN_HELP'] = 'Sent on every successful portal login so the user can monitor account access. Tick the checkbox to enable, then optionally choose a template. Available variables: <b>$notification_time</b>, <b>$notification_ip</b>, <b>$notification_ua</b>, <b>$notification_event</b>, <b>$portal_title</b>, <b>$contact_full_name</b> / <b>$account_name</b>.';
 $mod_strings['LBL_STIC_PORTAL_NOTIFY_ACCOUNT_LOCKED_HELP'] = 'Sent when the account is locked after too many failed login attempts. The user cannot log in until the lockout expires or an admin clears it. Tick the checkbox to enable, then optionally choose a template. Available variables: <b>$notification_time</b>, <b>$notification_ip</b>, <b>$notification_ua</b>, <b>$notification_event</b>, <b>$portal_title</b>, <b>$contact_full_name</b> / <b>$account_name</b>.';
 $mod_strings['LBL_STIC_PORTAL_NOTIFY_RESET_REQUESTED_HELP'] = 'Sent when a password reset is requested via the Forgot Password link. Alerts the user if someone else tries to reset their password. Tick the checkbox to enable, then optionally choose a template. Available variables: <b>$notification_time</b>, <b>$notification_ip</b>, <b>$notification_ua</b>, <b>$notification_event</b>, <b>$portal_title</b>, <b>$contact_full_name</b> / <b>$account_name</b>.';
-// Portal email default subjects & bodies (used when no template is configured)
 $mod_strings['LBL_STIC_PORTAL_INVITATION_SUBJECT'] = 'SinergiaCRM Portal - Access your portal';
 $mod_strings['LBL_STIC_PORTAL_INVITATION_BODY'] = 'Hello,<br><br>Your SinergiaCRM portal account has been created. This is your first time accessing it.<br><br><strong>First step: Set your password before signing in.</strong> You must complete this step before you can access the portal.<br><a href=\"$portal_reset_link\">Set Password</a><br><br>After setting your password, open the application: <a href=\"$portal_address\">$portal_address</a><br>Portal username: $contact_stic_portal_username<br><br>The password setup link expires in 24 hours. If you did not expect this email, contact your organization.';
-
 $mod_strings['LBL_STIC_PORTAL_NOTIFY_PWCHG_SUBJECT'] = '$portal_title - Your password was changed';
 $mod_strings['LBL_STIC_PORTAL_NOTIFY_PWCHG_BODY'] = 'Your portal password was changed at $notification_time from IP $notification_ip. Contact support if not you.';
 $mod_strings['LBL_STIC_PORTAL_NOTIFY_LOGIN_SUBJECT'] = '$portal_title - New login detected';
@@ -267,12 +269,6 @@ $mod_strings['LBL_STIC_PORTAL_NOTIFY_LOCK_SUBJECT'] = '$portal_title - Account l
 $mod_strings['LBL_STIC_PORTAL_NOTIFY_LOCK_BODY'] = 'Account locked due to failed attempts at $notification_time from IP $notification_ip. Will unlock automatically or contact support.';
 $mod_strings['LBL_STIC_PORTAL_NOTIFY_RESET_SUBJECT'] = '$portal_title - Password reset requested';
 $mod_strings['LBL_STIC_PORTAL_NOTIFY_RESET_BODY'] = 'Reset requested at $notification_time from IP $notification_ip. Contact support if not you.';
-
-// Portal Login Audit Log display labels
-$mod_strings['LBL_STIC_PORTAL_USERNAME_FIELD_CONTACTS'] = 'Default portal username (Contacts)';
-$mod_strings['LBL_STIC_PORTAL_USERNAME_FIELD_ACCOUNTS'] = 'Default portal username (Accounts)';
-$mod_strings['LBL_STIC_PORTAL_USERNAME_FIELD_HELP'] = 'Field used to fill the portal username when an invitation or password reset is sent and the record has no username yet. Defaults to the primary email address.';
-$mod_strings['LBL_STIC_PORTAL_USERNAME_FIELD_EMAIL'] = 'Email (primary address)';
 $mod_strings['LBL_STIC_PORTAL_BACK_CONFIG'] = 'Back to Portal Configuration';
 $mod_strings['LBL_STIC_PORTAL_AUDIT_DATE'] = 'Date';
 $mod_strings['LBL_STIC_PORTAL_AUDIT_USERNAME'] = 'Username';

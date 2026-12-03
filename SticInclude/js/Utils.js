@@ -444,7 +444,7 @@ function getFormName() {
 function viewType() {
   // SuiteP variants may omit .listViewBody; the standard mass-update form is
   // also a reliable marker for list views and keeps module list actions working.
-  // STIC-Custom: check popup_query_form FIRST — popups (incl. the Portal
+  // check popup_query_form FIRST — popups (incl. the Portal
   // Actions popup) also contain a #MassUpdate element, so checking MassUpdate
   // first misclassifies them as "list" (review H-30).
   if ($("#popup_query_form").length == 1) {
