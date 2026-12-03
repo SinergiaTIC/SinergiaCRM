@@ -2254,7 +2254,7 @@ class WizardStep3 {
             _reloadDefinitions() {
               const formType = window.alpineComponent?.bean?.form_type || '';
               this.allDefinitions = utils.getDefinedActions()
-                .filter(a => a.isUserSelectable && a.isActive && (a.type == 'Hook' || a.type == 'Deferred'))
+                .filter(a => a.isUserSelectable && a.isActive && (a.type == 'Hook' || a.type == 'Deferred' || a.type == 'UI'))
                 .filter(a => !formType || !a.supportedFormTypes || a.supportedFormTypes.length === 0 ||
                              a.supportedFormTypes.includes(formType));
             },
