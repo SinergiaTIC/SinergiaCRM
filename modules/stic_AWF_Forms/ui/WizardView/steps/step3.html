@@ -29,6 +29,11 @@
         <h2 class="mb-2" x-text="utils.translate('LBL_FLOWS')"></h2>
         <!-- Tab Headers: Flows -->
         <div class="stic-tabs">
+            <!-- Form Tab (Virtual tab for UI actions) -->
+            <div class="stic-tab">
+                <input class="form-check-input" type="radio" id="flowTabUi" x-model="flowTabSelected" value="ui"/>
+                <label class="form-label" for="flowTabUi" x-text="utils.translate('LBL_FLOW_UI')"></label>
+            </div>
             <template x-for="flow in flows" :key="flow.id">
                 <template x-if="flow.id != 1 || bean.processing_mode == 'async'">
                     <div class="stic-tab" :class="{ 'tab-error': flow.id == '-1' || String(flow.id).endsWith('_err') }">
@@ -152,7 +157,7 @@
                                             <template x-if="action.is_user_selectable">
                                                 <td rowspan="2" style="min-width: 94px;">
                                                     <button type="button" class="btn" :title="utils.translate('LBL_BUTTON_EDIT')"
-                                                            :disabled="!canEditAction(action);" @click="$store.actionEditor.openEdit(flow, action);">
+                                                            :disabled="!canEditAction(action);" @click="$store.actionEditor.openEdit(flow, action, flowTabSelected);">
                                                         <span class="suitepicon suitepicon-action-edit"></span>
                                                     </button>
                                                     <button type="button" class="btn" :title="utils.translate('LBL_BUTTON_DELETE')"
@@ -175,21 +180,33 @@
             <!-- Create Action Button -->
             <template x-if="bean.processing_mode == 'sync'">
                 <div class="row m-3">
-                    <button type="button" class="btn w-auto" x-text="utils.translate('LBL_ACTION_ADD')" 
-                            @click="$store.actionEditor.openCreate(flow, false)"></button>
-                    <button type="button" class="btn w-auto" x-text="utils.translate('LBL_ACTION_TERMINAL_ADD')" 
-                            @click="$store.actionEditor.openCreate(flow, true)"
-                            x-bind:disabled="!canAddTerminalAction(flow)"></button>
-                </div>
-            </template>
-            <template x-if="bean.processing_mode == 'async'">
-                <div class="row m-3">
-                    <template x-if="flow.id == 1">
+                    <template x-if="flowTabSelected === 'ui'">
+                        <button type="button" class="btn w-auto" x-text="utils.translate('LBL_ACTION_ADD_FORM')"
+                                @click="$store.actionEditor.openCreate(flow, false, 'ui')"></button>
+                    </template>
+                    <template x-if="flowTabSelected !== 'ui'">
+                        <button type="button" class="btn w-auto" x-text="utils.translate('LBL_ACTION_ADD')" 
+                                @click="$store.actionEditor.openCreate(flow, false)"></button>
+                    </template>
+                    <template x-if="flowTabSelected !== 'ui'">
                         <button type="button" class="btn w-auto" x-text="utils.translate('LBL_ACTION_TERMINAL_ADD')" 
                                 @click="$store.actionEditor.openCreate(flow, true)"
                                 x-bind:disabled="!canAddTerminalAction(flow)"></button>
                     </template>
-                    <template x-if="flow.id != 1">
+                </div>
+            </template>
+            <template x-if="bean.processing_mode == 'async'">
+                <div class="row m-3">
+                    <template x-if="flowTabSelected === 'ui'">
+                        <button type="button" class="btn w-auto" x-text="utils.translate('LBL_ACTION_ADD_FORM')"
+                                @click="$store.actionEditor.openCreate(flow, false, 'ui')"></button>
+                    </template>
+                    <template x-if="flowTabSelected !== 'ui' && flow.id == 1">
+                        <button type="button" class="btn w-auto" x-text="utils.translate('LBL_ACTION_TERMINAL_ADD')" 
+                                @click="$store.actionEditor.openCreate(flow, true)"
+                                x-bind:disabled="!canAddTerminalAction(flow)"></button>
+                    </template>
+                    <template x-if="flowTabSelected !== 'ui' && flow.id != 1">
                         <button type="button" class="btn w-auto" x-text="utils.translate('LBL_ACTION_ADD')" 
                                 @click="$store.actionEditor.openCreate(flow, false)"></button>
                     </template>
@@ -273,53 +290,55 @@
                                 </div>
                             </div>
                             <!-- Condition -->
-                            <div class="card shadow-sm mb-3">
-                                <div class="card-header" x-text="utils.translate('LBL_CONDITION')"></div>
-                                <div class="card-body">
-                                    <div class="row align-items-end">
-                                        <!-- Apply condition -->
-                                        <div class="col-3 form-switch">
-                                            <label for="action_ApplyCondition" class="form-label" x-text="utils.translateForFieldLabel('LBL_APPLY_CONDITION')"></label>
-                                            <input class="form-check-input form-switch" type="checkbox" role="switch" id="action_ApplyCondition" x-model="$store.actionEditor.applyCondition"
-                                                   @change="$store.actionEditor.updateApplyCondition($store.actionEditor.applyCondition)"/>
+                            <template x-if="$store.actionEditor.definition?.type !== 'UI'">
+                                <div class="card shadow-sm mb-3">
+                                    <div class="card-header" x-text="utils.translate('LBL_CONDITION')"></div>
+                                    <div class="card-body">
+                                        <div class="row align-items-end">
+                                            <!-- Apply condition -->
+                                            <div class="col-3 form-switch">
+                                                <label for="action_ApplyCondition" class="form-label" x-text="utils.translateForFieldLabel('LBL_APPLY_CONDITION')"></label>
+                                                <input class="form-check-input form-switch" type="checkbox" role="switch" id="action_ApplyCondition" x-model="$store.actionEditor.applyCondition"
+                                                    @change="$store.actionEditor.updateApplyCondition($store.actionEditor.applyCondition)"/>
+                                            </div>
+                                            <!-- Condition field -->
+                                            <template x-if="$store.actionEditor.applyCondition && $store.actionEditor.action.conditions && $store.actionEditor.action.conditions.length > 0">
+                                                <div class="col-4">
+                                                    <label for="action_ConditionField" class="form-label" x-text="utils.translateForFieldLabel('LBL_CONDITION_FIELD_NAME')"></label>
+                                                    <stic-select id="action_ConditionField" x-bind:disabled="$store.actionEditor.availableFieldsInFormForConditionForSelect.length<=1"
+                                                                options="$store.actionEditor.availableFieldsInFormForConditionForSelect" model="$store.actionEditor.action.conditions[0].field_name" 
+                                                                @change="$store.actionEditor.updateActiveConditionFieldDef($store.actionEditor.action.conditions[0].field_name);"></stic-select>
+                                                </div>
+                                            </template>
+                                            <!-- Condition value -->
+                                            <template x-if="$store.actionEditor.applyCondition && $store.actionEditor.action.conditions && $store.actionEditor.action.conditions.length > 0 && 
+                                                            $store.actionEditor.action.conditions[0].field_name != '' && $store.actionEditor.activeConditionFieldDef">
+                                                <div class="col-3">
+                                                <label for="action_ConditionValue" class="form-label" x-text="utils.translateForFieldLabel('LBL_CONDITION_VALUE')"></label>
+                                                <!-- Boolean -->
+                                                <template x-if="$store.actionEditor.isBooleanCondition">
+                                                    <select id="action_ConditionValue" class="form-select" x-model="$store.actionEditor.action.conditions[0].value">
+                                                        <option value="" x-text="utils.translate('LBL_ACTION_PARAM_SELECT_NO_OPTION')"></option>
+                                                        <option value="1" x-text="utils.translate('LBL_YES')"></option>
+                                                        <option value="0" x-text="utils.translate('LBL_NO')"></option>
+                                                    </select>
+                                                </template>
+                                                <!-- Select -->
+                                                <template x-if="!$store.actionEditor.isBooleanCondition && $store.actionEditor.activeConditionFieldDef?.type_in_form == 'select'">
+                                                    <stic-select options="$store.actionEditor.activeConditionFieldAvailableValueOptionsForSelect" model="$store.actionEditor.action.conditions[0].value"></stic-select>
+                                                </template>
+                                                <!-- Text -->
+                                                <template x-if="!$store.actionEditor.isBooleanCondition && $store.actionEditor.activeConditionFieldDef?.type_in_form != 'select'">
+                                                    <input id="action_ConditionValue" :type="$store.actionEditor.conditionInputType" class="form-control" x-model="$store.actionEditor.action.conditions[0].value">
+                                                </template>
+                                                </div>
+                                            </template>
                                         </div>
-                                        <!-- Condition field -->
-                                        <template x-if="$store.actionEditor.applyCondition && $store.actionEditor.action.conditions && $store.actionEditor.action.conditions.length > 0">
-                                            <div class="col-4">
-                                                <label for="action_ConditionField" class="form-label" x-text="utils.translateForFieldLabel('LBL_CONDITION_FIELD_NAME')"></label>
-                                                <stic-select id="action_ConditionField" x-bind:disabled="$store.actionEditor.availableFieldsInFormForConditionForSelect.length<=1"
-                                                             options="$store.actionEditor.availableFieldsInFormForConditionForSelect" model="$store.actionEditor.action.conditions[0].field_name" 
-                                                             @change="$store.actionEditor.updateActiveConditionFieldDef($store.actionEditor.action.conditions[0].field_name);"></stic-select>
-                                            </div>
-                                        </template>
-                                        <!-- Condition value -->
-                                        <template x-if="$store.actionEditor.applyCondition && $store.actionEditor.action.conditions && $store.actionEditor.action.conditions.length > 0 && 
-                                                        $store.actionEditor.action.conditions[0].field_name != '' && $store.actionEditor.activeConditionFieldDef">
-                                            <div class="col-3">
-                                            <label for="action_ConditionValue" class="form-label" x-text="utils.translateForFieldLabel('LBL_CONDITION_VALUE')"></label>
-                                            <!-- Boolean -->
-                                            <template x-if="$store.actionEditor.isBooleanCondition">
-                                                <select id="action_ConditionValue" class="form-select" x-model="$store.actionEditor.action.conditions[0].value">
-                                                    <option value="" x-text="utils.translate('LBL_ACTION_PARAM_SELECT_NO_OPTION')"></option>
-                                                    <option value="1" x-text="utils.translate('LBL_YES')"></option>
-                                                    <option value="0" x-text="utils.translate('LBL_NO')"></option>
-                                                </select>
-                                            </template>
-                                            <!-- Select -->
-                                            <template x-if="!$store.actionEditor.isBooleanCondition && $store.actionEditor.activeConditionFieldDef?.type_in_form == 'select'">
-                                                <stic-select options="$store.actionEditor.activeConditionFieldAvailableValueOptionsForSelect" model="$store.actionEditor.action.conditions[0].value"></stic-select>
-                                            </template>
-                                            <!-- Text -->
-                                            <template x-if="!$store.actionEditor.isBooleanCondition && $store.actionEditor.activeConditionFieldDef?.type_in_form != 'select'">
-                                                <input id="action_ConditionValue" :type="$store.actionEditor.conditionInputType" class="form-control" x-model="$store.actionEditor.action.conditions[0].value">
-                                            </template>
-                                            </div>
-                                        </template>
                                     </div>
                                 </div>
-                            </div>
+                            </template>
                             <!-- Continue on Error -->
-                            <template x-if="$store.actionEditor.action && !$store.actionEditor.action.is_terminal && $store.actionEditor.definition?.type !== 'Deferred'">
+                            <template x-if="$store.actionEditor.action && !$store.actionEditor.action.is_terminal && $store.actionEditor.definition?.type !== 'Deferred' && $store.actionEditor.definition?.type !== 'UI'">
                                 <div class="card shadow-sm mb-3">
                                     <div class="card-body py-2">
                                         <div class="form-switch">

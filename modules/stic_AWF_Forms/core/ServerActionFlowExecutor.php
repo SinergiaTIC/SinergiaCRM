@@ -54,12 +54,8 @@ class ServerActionFlowExecutor {
             foreach ($actions as $actionConfig) {
                 $lastActionConfig = $actionConfig;
 
-                // UI actions run entirely in the browser (their assets are
-                // injected at render time): nothing to execute on the server
+                // UI actions run entirely in the browser, so they never appear in the execution log
                 if ($this->isUiAction($actionConfig->name)) {
-                    $skippedResult = new ActionResult(ResultStatus::SKIPPED, $actionConfig, "UI action: runs in the browser.");
-                    $this->context->addActionResult($skippedResult);
-                    $lastResult = $skippedResult;
                     continue;
                 }
 
