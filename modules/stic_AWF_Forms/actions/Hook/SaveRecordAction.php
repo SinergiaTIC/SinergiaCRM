@@ -407,7 +407,7 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
     }
 
     /**
-     * Skips a bean
+     * Skips a bean 
      * @param SugarBean $bean The bean to skip
      * @param DataBlockResolved $block The resolved data block
      * @return array<string, FieldModification> List of modifications indexed by field name
