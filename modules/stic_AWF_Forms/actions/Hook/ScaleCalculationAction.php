@@ -55,6 +55,9 @@ class ScaleCalculationAction extends HookActionDefinition implements IFrontendAc
         $this->isUserSelectable = true;
         $this->category = 'data';
         $this->baseLabel = 'LBL_SCALE_CALCULATION_ACTION';
+        // Runs before the automatic SaveRecordAction (order -1) so the server
+        // recalculation overwrites the form data before records are saved
+        $this->order = -10;
     }
 
     /**
@@ -262,7 +265,7 @@ class ScaleCalculationAction extends HookActionDefinition implements IFrontendAc
                     $operation = (string)($p->value ?: 'sum');
                     break;
                 case 'decimals':
-                    $decimals = (int)($p->value ?: 2);
+                    $decimals = ($p->value !== null && $p->value !== '') ? (int)$p->value : 2;
                     break;
             }
         }
@@ -287,6 +290,19 @@ document.addEventListener('DOMContentLoaded', function() {
     if (!api || !api.form) return;
 
     var updating = false;
+
+    // Collects the scope (repeatable instance card or the whole form) of an
+    // immediate callback so the initial calculation runs once per scope
+    function collectInitialScope(info) {
+        var card = (info && info.card) ? info.card : null;
+        for (var i = 0; i < initialScopes.length; i++) {
+            if (initialScopes[i].card === card) {
+                initialScopes[i].info = info;
+                return;
+            }
+        }
+        initialScopes.push({ card: card, info: info });
+    }
 
     // Reads the numeric value of a field within an instance: uses the score
     // configured for the selected option when available, otherwise the plain value
@@ -344,12 +360,30 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Listen for changes in the source fields
+    // Listen for changes in the source fields. The immediate callbacks of the
+    // listeners are fired synchronously during registration (one per source
+    // field and per repeatable instance), so during the initial batch they are
+    // only collected: the initial calculation then runs once per scope instead
+    // of once per listener.
+    var initializing = true;
+    var initialScopes = [];
     CFG.sourceFields.forEach(function(key) {
-        api.onChange(key, function(value, info) { recalculate(info); }, { immediate: true });
+        api.onChange(key, function(value, info) {
+            if (initializing) {
+                collectInitialScope(info);
+                return;
+            }
+            recalculate(info);
+        }, { immediate: true });
     });
+    initializing = false;
 
-    // Initial calculation
+    // Initial calculation: one pass per repeatable instance present at load
+    // (scoped to that instance) plus the global pass, which is the only one
+    // needed for scalar forms.
+    for (var s = 0; s < initialScopes.length; s++) {
+        if (initialScopes[s].card) { recalculate(initialScopes[s].info); }
+    }
     recalculate(null);
 });
 JS;

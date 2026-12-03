@@ -29,18 +29,21 @@ require_once('modules/DHA_PlantillasDocumentos/DHA_DocumentTemplatesCalculatedFi
 /**
  * Mail Merge Reports calculated fields for stic_Assessments_Scores.
  *
- * Exposes the questions/answers stored in the "submission_data" JSON field
- * (filled by the Advanced Web Forms) as merge variables ready to use in the
- * document templates:
+ * Exposes the questions/answers of the Advanced Web Forms response linked to
+ * the record (response_id) as merge variables ready to use in the document
+ * templates. The answers are read from the analytical records of the
+ * stic_AWF_Response_Details module (one row per answered question, in
+ * question_sort_order order), so no form data is duplicated in the score
+ * record itself:
  *
  *  - cf_perfil_nom / cf_perfil_expedient / cf_perfil_data_incorporacio /
  *    cf_perfil_data_elaboracio / cf_perfil_experta: header data captured by
- *    the form (available in "main" score records).
+ *    the form (available in every score record of the submission).
  *  - cf_perfil_respuestas: formatted multi-line text with the questions and
  *    answers ("Sección · Pregunta: Respuesta").
  *
  * Template variables are prefixed with "cf_": [a.cf_perfil_respuestas] for the
- * main record and [a_subN.cf_perfil_respuestas] inside the sub-block of the
+ * main record and [a_subN.cf_preguntas] inside the sub-block of the
  * self-relationship link (children_link) for the partial scores.
  */
 class stic_Assessments_Scores_DocumentTemplatesCalculatedFields extends DHA_DocumentTemplatesCalculatedFields
@@ -55,6 +58,22 @@ class stic_Assessments_Scores_DocumentTemplatesCalculatedFields extends DHA_Docu
     ];
 
     /**
+     * System/FK fields of the score blocks that must not be listed as
+     * questions (the old JSON logic skipped them by their "relate" type).
+     */
+    private const STRUCTURAL_FIELDS = [
+        'response_id',
+        'response_name',
+        'parent_id',
+        'parent_name',
+        'stic_assessments_stic_assessments_scoresstic_assessments_ida',
+        'stic_assessments_stic_assessments_scores_name',
+    ];
+
+    /** Tolerance used to compare the partial score of a record with the sum of a section scores */
+    private const SCORE_TOLERANCE = 0.005;
+
+    /**
      * Defines the calculated fields offered to the template variable selector.
      * @return void
      */
@@ -62,9 +81,9 @@ class stic_Assessments_Scores_DocumentTemplatesCalculatedFields extends DHA_Docu
     {
         $this->CalcFieldsDefs['perfil_respuestas'] = array(
             'name' => 'perfil_respuestas',
-            'vname' => 'Perfil de competències: preguntas y respuestas del JSON',
+            'vname' => 'Perfil de competències: preguntas y respuestas del formulario',
             'type' => 'text',
-            'help' => 'Preguntas y respuestas del envío del formulario, formateadas como lista ("Sección · Pregunta: Respuesta").',
+            'help' => 'Preguntas y respuestas de la respuesta del formulario vinculada, formateadas como lista ("Sección · Pregunta: Respuesta").',
         );
         foreach (self::HEADER_FIELDS as $variable) {
             $this->CalcFieldsDefs[$variable] = array(
@@ -77,7 +96,7 @@ class stic_Assessments_Scores_DocumentTemplatesCalculatedFields extends DHA_Docu
     }
 
     /**
-     * Computes the calculated fields from the "submission_data" JSON of the record.
+     * Computes the calculated fields from the response details linked to the record.
      * @return void
      */
     public function CalcFields()
@@ -100,8 +119,8 @@ class stic_Assessments_Scores_DocumentTemplatesCalculatedFields extends DHA_Docu
 
         // Header data captured by the form
         $header = $this->getHeaderData();
-        foreach (self::HEADER_FIELDS as $jsonName => $variable) {
-            $this->SetCalcValue($variable, $header[$jsonName] ?? '');
+        foreach (self::HEADER_FIELDS as $fieldName => $variable) {
+            $this->SetCalcValue($variable, $header[$fieldName] ?? '');
         }
     }
 
@@ -124,145 +143,210 @@ class stic_Assessments_Scores_DocumentTemplatesCalculatedFields extends DHA_Docu
         if (!is_array($datos)) {
             return;
         }
+
+        // Partial scores of the same submission share the same response, so
+        // the details and the sections claimed by previous children are cached
+        // per response id.
+        $detailsCache = [];
+        $claimedSections = [];
+
         foreach ($datos as &$row) {
             if (!is_array($row) || empty($row['children_link']) || !is_array($row['children_link'])) {
                 continue;
             }
             foreach ($row['children_link'] as &$child) {
-                if (!is_array($child) || empty($child['submission_data'])) {
+                if (!is_array($child) || empty($child['id'])) {
                     continue;
                 }
-                $decoded = json_decode(html_entity_decode((string)$child['submission_data'], ENT_QUOTES, 'UTF-8'), true);
-                if (!is_array($decoded)) {
+                $childData = $this->getPartialChildData($child['id'], $detailsCache, $claimedSections);
+                if ($childData === null) {
                     continue;
                 }
-                $block = $decoded['block'] ?? null;
-                if (!is_array($block)) {
-                    continue;
-                }
-                $preguntas = [];
-                $partialTotal = 0.0;
-                $partialHasScores = false;
-                foreach ($block['fields'] ?? [] as $field) {
-                    if (!is_array($field)) {
-                        continue;
-                    }
-                    $type = (string)($field['type'] ?? '');
-                    if ($type === '' || $type === 'relate' || $type === 'textarea') {
-                        continue; // System/FK fields and the section's own observations
-                    }
-                    $answer = isset($field['text']) && $field['text'] !== null && $field['text'] !== ''
-                        ? (string)$field['text']
-                        : ($field['value'] ?? null);
-                    if ($answer === null || $answer === '' || is_array($answer)) {
-                        continue; // Unanswered items
-                    }
-                    $score = $field['score'] ?? null;
-                    $hasScore = ($score !== null && $score !== '');
-                    if ($hasScore) {
-                        $partialTotal += (float)$score;
-                        $partialHasScores = true;
-                    }
-                    $preguntas[] = [
-                        'pregunta' => rtrim(trim((string)($field['label'] ?? '')), " :\t"),
-                        'respuesta' => (string)$answer . ($hasScore ? ' (puntuació: ' . $score . ')' : ''),
-                        'puntuacio' => $hasScore ? (string)$score : '',
-                    ];
-                }
-                $child['cf_preguntas'] = $preguntas;
+                $child['cf_preguntas'] = $childData['preguntas'];
                 // Pre-formatted partial score line (empty when the form items have no scores)
-                $child['cf_puntuacio_parcial'] = $partialHasScores
-                    ? 'Puntuació parcial: ' . (($partialTotal == (int)$partialTotal) ? (string)(int)$partialTotal : (string)round($partialTotal, 2))
+                $child['cf_puntuacio_parcial'] = $childData['has_scores']
+                    ? 'Puntuació parcial: ' . (($childData['total'] == (int)$childData['total']) ? (string)(int)$childData['total'] : (string)round($childData['total'], 2))
                     : '';
             }
         }
     }
 
     /**
-     * Decodes the "submission_data" JSON of the record. Tolerates the two
-     * supported structures: the whole submission ("blocks" array, filled in
-     * main scores) and the per-block structure ("block" key, filled in
-     * partial scores).
-     * @return array The decoded JSON (empty array when it is not valid)
+     * Builds the partial questions/score data of a child score record from the
+     * details of the response it belongs to.
+     *
+     * Partial scores of one submission link to the SAME response as the main
+     * record, so the child is matched with its own section: the first section
+     * (in form order) whose answered scores add up to the score stored in the
+     * child record (score_value) and that has not been claimed by a previous
+     * child. Children without a matching section (e.g. manually created
+     * records) get an empty question list.
+     *
+     * @param string $childId Id of the child score record
+     * @param array $detailsCache Per-response cache of detail rows [responseId => rows]
+     * @param array $claimedSections Sections already matched by a previous child [responseId => [section => true]]
+     * @return ?array{preguntas: array[], total: float, has_scores: bool} Null when the child has no response details
      */
-    private function getDecodedSubmissionData(): array
+    private function getPartialChildData(string $childId, array &$detailsCache, array &$claimedSections): ?array
     {
-        $decoded = json_decode(html_entity_decode((string)($this->bean->submission_data ?? ''), ENT_QUOTES, 'UTF-8'), true);
-        return is_array($decoded) ? $decoded : [];
+        $childBean = BeanFactory::getBean('stic_Assessments_Scores', $childId);
+        if (!$childBean || empty($childBean->id) || !empty($childBean->deleted)) {
+            return null;
+        }
+        $responseId = (string)($childBean->response_id ?? '');
+        if ($responseId === '') {
+            return null;
+        }
+
+        $details = $this->getResponseDetails($responseId, $detailsCache);
+        if (empty($details)) {
+            return null;
+        }
+        $sections = $this->groupDetailsBySection($details);
+
+        // Score of the child record (formatted values may use the decimal comma)
+        $childScore = (float)str_replace(',', '.', (string)($childBean->score_value ?? ''));
+        $claimed = $claimedSections[$responseId] ?? [];
+
+        foreach ($sections as $sectionName => $sectionDetails) {
+            if (isset($claimed[$sectionName])) {
+                continue;
+            }
+            $total = 0.0;
+            $hasScores = false;
+            foreach ($sectionDetails as $detail) {
+                if ($detail['answer_integer'] === null) {
+                    continue;
+                }
+                $total += (float)$detail['answer_integer'];
+                $hasScores = true;
+            }
+            if (!$hasScores || abs($total - $childScore) > self::SCORE_TOLERANCE) {
+                continue;
+            }
+
+            $claimed[$sectionName] = true;
+            $claimedSections[$responseId] = $claimed;
+
+            $preguntas = [];
+            foreach ($sectionDetails as $detail) {
+                $answer = ($detail['answer_text'] !== '') ? $detail['answer_text'] : $detail['answer_value'];
+                if ($answer === '') {
+                    continue; // Unanswered items
+                }
+                $score = $detail['answer_integer'];
+                $hasScore = ($score !== null);
+                $preguntas[] = [
+                    'pregunta' => rtrim(trim((string)$detail['question_label']), " :\t"),
+                    'respuesta' => (string)$answer . ($hasScore ? ' (puntuació: ' . $score . ')' : ''),
+                    'puntuacio' => $hasScore ? (string)$score : '',
+                ];
+            }
+
+            return ['preguntas' => $preguntas, 'total' => $total, 'has_scores' => $hasScores];
+        }
+
+        // No section matches this child: empty data so the template block is empty
+        return ['preguntas' => [], 'total' => 0.0, 'has_scores' => false];
     }
 
     /**
-     * Extracts the questions/answers pairs from the decoded submission JSON:
-     * one row per field with a value, including the section (block) it belongs to.
-     * @param array $decoded The decoded submission JSON
-     * @return array[] List of rows: ['section', 'question', 'answer']
+     * Loads the analytical details of a form response (stic_AWF_Response_Details),
+     * ordered as the questions appear in the form. Results are cached per
+     * response id so partial scores of the same submission query it only once.
+     * @param string $responseId Id of the stic_AWF_Responses record
+     * @param array $detailsCache Per-response cache [responseId => rows]
+     * @return array[] List of rows: question_key, question_section, question_label,
+     *                 answer_value, answer_text, answer_integer
      */
-    private function extractQuestionsAndAnswers(array $decoded): array
+    private function getResponseDetails(string $responseId, array &$detailsCache): array
     {
+        if (isset($detailsCache[$responseId])) {
+            return $detailsCache[$responseId];
+        }
+
+        $db = DBManagerFactory::getInstance();
+        $quotedId = $db->quote($responseId);
+        $sql = "SELECT question_key, question_section, question_label, answer_value, answer_text, answer_integer
+                FROM stic_awf_response_details
+                WHERE stic_awf_responses_id_c = '{$quotedId}' AND deleted = 0
+                ORDER BY question_sort_order ASC";
+        $result = $db->query($sql);
+
         $rows = [];
-
-        // Normalize both structures to a flat list of blocks: [text, fields]
-        $blocks = [];
-        if (isset($decoded['block']) && is_array($decoded['block'])) {
-            $blocks[] = $decoded['block'];
-        } elseif (isset($decoded['blocks']) && is_array($decoded['blocks'])) {
-            foreach ($decoded['blocks'] as $block) {
-                if (is_array($block)) {
-                    $blocks[] = $block;
-                }
-            }
+        while ($row = $db->fetchByAssoc($result)) {
+            $rows[] = [
+                'question_key' => (string)($row['question_key'] ?? ''),
+                'question_section' => (string)($row['question_section'] ?? ''),
+                'question_label' => (string)($row['question_label'] ?? ''),
+                'answer_value' => (string)($row['answer_value'] ?? ''),
+                'answer_text' => (string)($row['answer_text'] ?? ''),
+                'answer_integer' => ($row['answer_integer'] === null || $row['answer_integer'] === '') ? null : (int)$row['answer_integer'],
+            ];
         }
 
-        foreach ($blocks as $block) {
-            $section = (string)($block['text'] ?? '');
-            $fieldGroups = [];
-            if (!empty($block['fields']) && is_array($block['fields'])) {
-                $fieldGroups[] = $block['fields'];
-            }
-            if (!empty($block['instances']) && is_array($block['instances'])) {
-                foreach ($block['instances'] as $instanceFields) {
-                    if (is_array($instanceFields)) {
-                        $fieldGroups[] = $instanceFields;
-                    }
-                }
-            }
-
-            foreach ($fieldGroups as $fields) {
-                foreach ($fields as $field) {
-                    if (!is_array($field)) {
-                        continue;
-                    }
-                    // Skip structural/system fields (fixed server fields, FKs)
-                    $type = (string)($field['type'] ?? '');
-                    if ($type === '' || $type === 'relate') {
-                        continue;
-                    }
-                    $answer = isset($field['text']) && $field['text'] !== null && $field['text'] !== ''
-                        ? (string)$field['text']
-                        : ($field['value'] ?? null);
-                    if ($answer === null || $answer === '' || is_array($answer)) {
-                        continue; // Skip unanswered items and complex values
-                    }
-                    $rows[] = [
-                        'section' => $section,
-                        'question' => rtrim(trim((string)($field['label'] ?? '')), " :\t"),
-                        'answer' => (string)$answer,
-                    ];
-                }
-            }
-        }
-
+        $detailsCache[$responseId] = $rows;
         return $rows;
     }
 
     /**
-     * Gets the questions/answers of the record, from the JSON or, when the
-     * JSON is empty, from the record fields themselves.
+     * Groups detail rows by section (data block of the form), preserving the
+     * order in which the sections appear in the form (question_sort_order).
+     * @param array[] $details Detail rows as returned by getResponseDetails()
+     * @return array[] Section name => list of detail rows (structural fields removed)
+     */
+    private function groupDetailsBySection(array $details): array
+    {
+        $sections = [];
+        foreach ($details as $detail) {
+            if (in_array($this->getFieldKeySuffix($detail['question_key']), self::STRUCTURAL_FIELDS, true)) {
+                continue;
+            }
+            $sections[$detail['question_section']][] = $detail;
+        }
+        return $sections;
+    }
+
+    /**
+     * Extracts the field name from a question key ("Block.field" or
+     * "_detached.Block.field"): the part after the last dot.
+     * @param string $questionKey The question key
+     * @return string The field name
+     */
+    private function getFieldKeySuffix(string $questionKey): string
+    {
+        $dotIndex = strrpos($questionKey, '.');
+        return ($dotIndex === false) ? $questionKey : substr($questionKey, $dotIndex + 1);
+    }
+
+    /**
+     * Extracts the questions/answers rows from the response details linked to
+     * the record: one row per field with a value, including the section (block)
+     * it belongs to.
      * @return array[] List of rows: ['section', 'question', 'answer']
      */
     private function getQuestionsAndAnswers(): array
     {
-        $rows = $this->extractQuestionsAndAnswers($this->getDecodedSubmissionData());
+        $detailsCache = [];
+        $details = $this->getResponseDetails((string)($this->bean->response_id ?? ''), $detailsCache);
+
+        $rows = [];
+        foreach ($details as $detail) {
+            if (in_array($this->getFieldKeySuffix($detail['question_key']), self::STRUCTURAL_FIELDS, true)) {
+                continue; // System/FK fields
+            }
+            // Prefer the readable text of the answer (e.g. option labels) over the stored value
+            $answer = ($detail['answer_text'] !== '') ? $detail['answer_text'] : $detail['answer_value'];
+            if ($answer === '') {
+                continue; // Skip unanswered items
+            }
+            $rows[] = [
+                'section' => $detail['question_section'],
+                'question' => rtrim(trim($detail['question_label']), " :\t"),
+                'answer' => $answer,
+            ];
+        }
+
         if (!empty($rows)) {
             return $rows;
         }
@@ -280,45 +364,29 @@ class stic_Assessments_Scores_DocumentTemplatesCalculatedFields extends DHA_Docu
     }
 
     /**
-     * Gets the header data of the form (first block of the whole submission),
-     * taken from the record JSON or, in partial records, from the JSON of the
-     * related main score.
-     * @return array Header data indexed by JSON field name (nom, expedient, ...)
+     * Gets the header data of the form (first data block of the submission),
+     * found in the response details by the form field name at the end of the
+     * question key.
+     * @return array Header data indexed by form field name (nom, expedient, ...)
      */
     private function getHeaderData(): array
     {
-        $decoded = $this->getDecodedSubmissionData();
+        $detailsCache = [];
+        $details = $this->getResponseDetails((string)($this->bean->response_id ?? ''), $detailsCache);
 
-        // Per-block JSON (partial): the header data is in the related main record
-        $mainBean = null;
-        if (!isset($decoded['blocks']) && !empty($this->bean->parent_id)) {
-            $mainBean = BeanFactory::getBean('stic_Assessments_Scores', $this->bean->parent_id);
-        }
-        if ($mainBean !== null && !empty($mainBean->id)) {
-            $decoded = json_decode(html_entity_decode((string)($mainBean->submission_data ?? ''), ENT_QUOTES, 'UTF-8'), true);
-            if (!is_array($decoded)) {
-                return [];
-            }
-        }
-
-        // Find the header fields in the first block that has them
+        // Find the header fields: the first detail (in form order) whose
+        // question key ends with the form field name provides the value
         $header = [];
-        $blocks = [];
-        if (isset($decoded['blocks']) && is_array($decoded['blocks'])) {
-            $blocks = $decoded['blocks'];
-        } elseif (isset($decoded['block']) && is_array($decoded['block'])) {
-            $blocks = [$decoded['block']];
-        }
-
-        foreach ($blocks as $block) {
-            $fields = $block['fields'] ?? [];
-            foreach (self::HEADER_FIELDS as $jsonName => $variable) {
-                if (isset($header[$jsonName]) && $header[$jsonName] !== '') {
+        foreach ($details as $detail) {
+            if (in_array($this->getFieldKeySuffix($detail['question_key']), self::STRUCTURAL_FIELDS, true)) {
+                continue;
+            }
+            foreach (self::HEADER_FIELDS as $fieldName => $variable) {
+                if (isset($header[$fieldName]) && $header[$fieldName] !== '') {
                     continue;
                 }
-                if (isset($fields[$jsonName])) {
-                    $value = $fields[$jsonName]['value'] ?? '';
-                    $header[$jsonName] = is_array($value) ? implode(', ', $value) : (string)$value;
+                if ($this->getFieldKeySuffix($detail['question_key']) === $fieldName) {
+                    $header[$fieldName] = ($detail['answer_text'] !== '') ? $detail['answer_text'] : $detail['answer_value'];
                 }
             }
         }

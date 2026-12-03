@@ -51,6 +51,9 @@ class ScaleInterpretationAction extends HookActionDefinition implements IFronten
         $this->isUserSelectable = true;
         $this->category = 'data';
         $this->baseLabel = 'LBL_SCALE_INTERPRETATION_ACTION';
+        // Runs before the automatic SaveRecordAction (order -1) so the server
+        // recalculation overwrites the form data before records are saved
+        $this->order = -10;
     }
 
     /**
@@ -193,6 +196,19 @@ document.addEventListener('DOMContentLoaded', function() {
 
     var updating = false;
 
+    // Collects the scope (repeatable instance card or the whole form) of an
+    // immediate callback so the initial calculation runs once per scope
+    function collectInitialScope(info) {
+        var card = (info && info.card) ? info.card : null;
+        for (var i = 0; i < initialScopes.length; i++) {
+            if (initialScopes[i].card === card) {
+                initialScopes[i].info = info;
+                return;
+            }
+        }
+        initialScopes.push({ card: card, info: info });
+    }
+
     // Parses the ranges of the baremo ("min-max: Label" entries)
     function parseRanges(raw) {
         var ranges = [];
@@ -276,10 +292,28 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Listen for changes in the score field
-    api.onChange(CFG.scoreField, function(value, info) { recalculate(info); }, { immediate: true });
+    // Listen for changes in the score field. The immediate callback is fired
+    // synchronously during registration (once per repeatable instance present
+    // at load), so during the initial batch it is only collected: the initial
+    // calculation then runs once per scope instead of twice (immediate +
+    // explicit pass).
+    var initializing = true;
+    var initialScopes = [];
+    api.onChange(CFG.scoreField, function(value, info) {
+        if (initializing) {
+            collectInitialScope(info);
+            return;
+        }
+        recalculate(info);
+    }, { immediate: true });
+    initializing = false;
 
-    // Initial calculation
+    // Initial calculation: one pass per repeatable instance present at load
+    // (scoped to that instance) plus the global pass, which is the only one
+    // needed for scalar forms.
+    for (var s = 0; s < initialScopes.length; s++) {
+        if (initialScopes[s].card) { recalculate(initialScopes[s].info); }
+    }
     recalculate(null);
 });
 JS;
