@@ -200,3 +200,19 @@ function sticAwfCancelExpiredTickets() {
         return false;
     }
 }
+
+// Scheduled task that pushes stic_Work_Calendar records to the users' Google Calendar (primary)
+$job_strings[] = 'sticWorkCalendarGooglePush';
+
+/**
+ * One-way push of stic_Work_Calendar records to Google Calendar.
+ *
+ * @return bool true when no per-user error blocked the pass
+ */
+function sticWorkCalendarGooglePush()
+{
+    $GLOBALS['log']->debug('Line ' . __LINE__ . ': ' . __METHOD__ . ':  Running the task sticWorkCalendarGooglePush');
+    require_once 'SticInclude/SticWorkCalendarSync.php';
+    $sync = new SticWorkCalendarSync();
+    return $sync->pushAllUsers();
+}
