@@ -27,7 +27,6 @@ if (!defined('sugarEntry') || !sugarEntry) {
 
 $mod_strings ['LBL_SENDMESSAGE'] = 'Send message';
 
-// STIC-Custom 20260927 AAM - Portal Actions workflow action labels
 $mod_strings['LBL_PORTALACTIONS'] = 'Portal Actions';
 $mod_strings['LBL_PORTAL_ACTIONS_TYPE'] = 'Action';
 $mod_strings['LBL_PORTAL_ACTIONS_TARGET_APP'] = 'Target App for Redirect';
@@ -36,7 +35,6 @@ $mod_strings['LBL_PORTAL_ACTIONS_INVITATION'] = 'Send Invitation Email';
 $mod_strings['LBL_PORTAL_ACTIONS_RESET'] = 'Send Password Reset';
 $mod_strings['LBL_PORTAL_ACTIONS_MODULES_HELP'] = 'This action only applies to workflows on the Contacts and Accounts modules.';
 $mod_strings['LBL_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] = 'Default (from Portal Configuration)';
-// STIC-Custom 20261102 AAM - Portal Actions workflow action inline help
 $mod_strings['LBL_PORTAL_ACTIONS_TYPE_HELP'] = '<b>Send Invitation Email</b> — creates the portal user (if needed), enables portal access and sends the credentials with a first-time password setup link (valid 24 hours).<br><b>Send Password Reset</b> — sends a one-hour link to set a new password for an existing portal user. In both cases, if the record has no portal username, it is filled from the source configured in Portal Configuration.';
 $mod_strings['LBL_PORTAL_ACTIONS_TARGET_APP_HELP'] = 'Portal app the invitation points to. It is recorded in the audit log, fills the $portal_app_name template variable and is used as the redirect after setting the password. "Generic (no specific app)" sends no app reference.';
 $mod_strings['LBL_PORTAL_ACTIONS_INDIVIDUAL_HELP'] = 'Checked: one email per record (each recipient gets a separate message). Unchecked: a single email with all the recipient addresses in the "To" field.';

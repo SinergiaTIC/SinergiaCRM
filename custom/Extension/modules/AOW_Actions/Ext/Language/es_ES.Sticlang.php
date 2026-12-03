@@ -27,7 +27,6 @@ if (!defined('sugarEntry') || !sugarEntry) {
 
 $mod_strings ['LBL_SENDMESSAGE'] = 'Enviar mensaje';
 
-// STIC-Custom 20260927 AAM - Portal Actions workflow action labels
 $mod_strings['LBL_PORTALACTIONS'] = 'Acciones del portal';
 $mod_strings['LBL_PORTAL_ACTIONS_TYPE'] = 'Acción';
 $mod_strings['LBL_PORTAL_ACTIONS_TARGET_APP'] = 'Aplicación de destino para la redirección';
@@ -36,7 +35,6 @@ $mod_strings['LBL_PORTAL_ACTIONS_INVITATION'] = 'Enviar invitación';
 $mod_strings['LBL_PORTAL_ACTIONS_RESET'] = 'Enviar restablecimiento de contraseña';
 $mod_strings['LBL_PORTAL_ACTIONS_MODULES_HELP'] = 'Esta acción solo se aplica a flujos de trabajo sobre los módulos Personas y Organizaciones.';
 $mod_strings['LBL_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] = 'Predeterminada (de la Configuración del portal)';
-// STIC-Custom 20261102 AAM - Ayuda en línea de la acción de flujo Acciones del portal
 $mod_strings['LBL_PORTAL_ACTIONS_TYPE_HELP'] = '<b>Enviar invitación</b> — crea el usuario del portal (si es necesario), activa el acceso al portal y envía las credenciales con un enlace para establecer la contraseña por primera vez (válido 24 horas).<br><b>Enviar restablecimiento de contraseña</b> — envía un enlace de una hora para establecer una nueva contraseña a un usuario existente del portal. En ambos casos, si el registro no tiene nombre de usuario del portal, se rellena con la fuente configurada en la Configuración del portal.';
 $mod_strings['LBL_PORTAL_ACTIONS_TARGET_APP_HELP'] = 'Aplicación del portal a la que apunta la invitación. Se registra en el registro de auditoría, rellena la variable $portal_app_name de la plantilla y se usa como redirección tras establecer la contraseña. «Genérica (sin aplicación específica)» no envía ninguna referencia a la aplicación.';
 $mod_strings['LBL_PORTAL_ACTIONS_INDIVIDUAL_HELP'] = 'Marcado: un correo por registro (cada destinatario recibe un mensaje separado). Sin marcar: un único correo con todas las direcciones en el campo «Para».';
