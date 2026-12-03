@@ -66,7 +66,6 @@ $mod_strings = array(
     'LBL_RESPONSE_ID' => 'ID Respuesta a formulario',
     'LBL_SCORE_VALUE' => 'Puntuación Obtenida',
     'LBL_CLASSIFICATION_LABEL' => 'Clasificación / Etiqueta',
-    'LBL_SUBMISSION_DATA' => 'Datos del Envío (JSON)',
     'LBL_SCORE_NAME_PREFIX' => 'Puntuación',
     'LBL_STIC_ASSESSMENT_ID' => 'ID de Valoración',
     'LBL_STIC_ASSESSMENTS_STIC_ASSESSMENTS_SCORES_FROM_STIC_ASSESSMENTS_TITLE' => 'Valoración',

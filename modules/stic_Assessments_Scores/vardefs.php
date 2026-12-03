@@ -85,15 +85,6 @@ $dictionary['stic_Assessments_Scores'] = array(
             'reportable' => true,
             'studio' => 'visible',
         ),
-        'submission_data' => array(
-            'required' => false,
-            'name' => 'submission_data',
-            'vname' => 'LBL_SUBMISSION_DATA',
-            'type' => 'text',
-            'rows' => 4,
-            'cols' => 60,
-            'studio' => 'visible',
-        ),
         'stic_assessments_stic_assessments_scores' => array(
             'name' => 'stic_assessments_stic_assessments_scores',
             'type' => 'link',

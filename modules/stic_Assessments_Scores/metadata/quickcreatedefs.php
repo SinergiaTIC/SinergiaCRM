@@ -42,7 +42,6 @@ $viewdefs[$module_name] = array(
                 array('name', 'assigned_user_name'),
                 array('stic_assessments_stic_assessments_scores_name', 'score_value'),
                 array('response_name', 'classification_label'),
-                array('submission_data'),
                 array('description'),
             ),
         ),

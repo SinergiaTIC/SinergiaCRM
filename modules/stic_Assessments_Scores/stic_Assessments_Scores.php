@@ -56,7 +56,6 @@ class stic_Assessments_Scores extends Basic
     public $response_name;
     public $score_value;
     public $classification_label;
-    public $submission_data;
 
     // Relationship fields
     public $stic_assessments_stic_assessments_scores;
