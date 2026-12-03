@@ -542,7 +542,7 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
             if ($fieldResolved === null || empty($fieldResolved->value)) {
                 continue;
             }
-            if ($fieldResolved->definition && $fieldResolved->definition->value_type === DataBlockFieldValueType::FIXED) {
+            if ($fieldResolved->dataBlockField && $fieldResolved->dataBlockField->value_type === DataBlockFieldValueType::FIXED) {
                 continue;
             }
             $fieldDef = $bean->field_defs[$fieldName] ?? null;
