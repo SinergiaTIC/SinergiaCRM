@@ -65,6 +65,27 @@ class SticPortalConfigUtils
         'PORTAL_USERNAME_FIELD_CONTACTS'   => 'email',
         'PORTAL_USERNAME_FIELD_ACCOUNTS'    => 'email',
         'PORTAL_SESSIONS_INVALIDATED_AT'    => '0',
+        // Password policy (admin-configurable; previously missing from DEFAULTS so
+        // they were never persisted by saveFromPost even though the form posts them)
+        'PORTAL_PASSWORD_MIN_LENGTH'        => '8',
+        'PORTAL_PASSWORD_HISTORY_COUNT'     => '0',
+        'PORTAL_PASSWORD_REQUIRE_UPPER'     => '0',
+        'PORTAL_PASSWORD_REQUIRE_LOWER'     => '0',
+        'PORTAL_PASSWORD_REQUIRE_NUMBER'    => '0',
+        'PORTAL_PASSWORD_REQUIRE_SPECIAL'   => '0',
+        'PORTAL_PASSWORD_EXPIRATION_DAYS'   => '0',
+        // Portal home URL (empty => site_url fallback, see ActionsUtils)
+        'PORTAL_HOME_URL'                   => '',
+        'PORTAL_LOGO_WIDTH'                 => '212',
+        'PORTAL_MAX_FAILED_ATTEMPTS'        => '5',
+        'PORTAL_LOCKOUT_DURATION_MINUTES'   => '30',
+        'PORTAL_REMEMBER_ME_DAYS'           => '30',
+        'PORTAL_SESSION_TIMEOUT_MINUTES'    => '60',
+        'PORTAL_AUDIT_RETENTION_DAYS'       => '365',
+        'PORTAL_ALLOW_CONCURRENT_SESSIONS'  => '0',
+        'PORTAL_INVITATION_LIMIT'           => '100',
+        'PORTAL_MAGIC_LINK_ENABLED'         => '0',
+        'PORTAL_MAGIC_LINK_EXP_MIN'         => '15',
     );
 
     /**

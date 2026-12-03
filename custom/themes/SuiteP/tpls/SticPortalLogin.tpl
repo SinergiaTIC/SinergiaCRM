@@ -100,7 +100,9 @@
     }
 
     input[type="text"],
-    input[type="password"] {
+    input[type="password"],
+    input.pw-input {
+      display: block;
       width: 100%;
       padding: 10px 12px;
       border: 1px solid #ddd;
@@ -228,6 +230,29 @@
       position: absolute;
       left: -9999px;
     }
+
+    .pw-toggle {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #999;
+      display: flex;
+      align-items: center;
+      padding: 4px;
+      line-height: 0;
+    }
+
+    .pw-toggle:hover {
+      color: #b5bc31;
+    }
+
+    .pw-toggle svg {
+      display: block;
+    }
   </style>
 </head>
 
@@ -261,7 +286,7 @@
       {/if}
       <div id="ct-password" class="tab-content {if $MODE neq 'magic_link'}active{/if}">
         <label>Username</label><input type="text" name="username" autocomplete="username" required>
-        <label>Password</label><div style="position:relative;"><input type="password" name="password" autocomplete="current-password" style="padding-right:40px;"><button type="button" onclick="var i=this.previousElementSibling; i.type=i.type==='password'?'text':'password'; this.textContent=i.type==='password'?'Show':'Hide';" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:12px;color:#555;">Show</button></div>
+        <label>Password</label><div style="position:relative;"><input type="password" class="pw-input" name="password" autocomplete="current-password" style="padding-right:40px;"><button type="button" class="pw-toggle" onclick="sticPwToggle(this)" title="Show password" aria-label="Show password"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         <label class="checkbox-label"><input type="checkbox" name="remember" value="1">Remember me</label>
         <button type="submit" class="btn">Sign In</button>
       </div>
@@ -281,6 +306,19 @@
       <script>
         function switchTab(m)
             {document.getElementById('portal_mode').value=m;document.getElementById('tab-pw').className=m==='password'?'active':'';document.getElementById('tab-ml').className=m==='magic_link'?'active':'';document.getElementById('ct-password').className='tab-content'+(m==='password'?' active':'');document.getElementById('ct-magic').className='tab-content'+(m==='magic_link'?' active':'');}
+
+        // STIC-Custom 20261203 AAM - Password visibility toggle with eye icons (inline SVG, no external assets)
+        var STIC_EYE = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+        var STIC_EYE_OFF = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+        function sticPwToggle(btn) {
+            var input = btn.parentNode.querySelector('input');
+            if (!input) return;
+            var show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.innerHTML = show ? STIC_EYE_OFF : STIC_EYE;
+            btn.title = show ? 'Hide password' : 'Show password';
+            btn.setAttribute('aria-label', btn.title);
+        }
       </script>
     </body>
 

@@ -63,16 +63,7 @@ if (!$result) {
 $bean    = $result['bean'];
 $error   = '';
 $success = false;
-
-// Atomic consumption of the reset token (review H-7): invalidate immediately
-// so concurrent requests cannot reuse the same link.
 global $db;
-$result = $db->query("UPDATE " . ($bean->module_dir === 'Accounts' ? 'accounts' : 'contacts') . " SET stic_portal_reset_token = '' WHERE id = " . $db->quoted($bean->id) . " AND stic_portal_reset_token = " . $db->quoted(hash('sha256', $token)));
-$affected = $db->getAffectedRowCount($result);
-$GLOBALS['log']->debug('ResetConfirm: atomic consumption affected=' . $affected);
-if ($affected !== 1) {
-    header('Location: index.php?entryPoint=sticPortalReset&error=invalid'); exit;
-}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($_POST['csrf_token']) || empty($_SESSION['portal_csrf_token']) || !hash_equals((string)$_SESSION['portal_csrf_token'], (string)$_POST['csrf_token'])) {
@@ -90,6 +81,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!empty($violations)) {
                 $error = implode('; ', $violations);
             } else {
+                // Atomic single-use consumption of the reset token (review H-7):
+                // consume it only now, when a validated POST is about to change
+                // the password. Displaying the form (GET) or a failed validation
+                // (mismatch/policy) must NOT burn the link, or the subsequent
+                // POST would always fail with "link already used"; the atomic
+                // UPDATE here still guarantees concurrent requests cannot reuse it.
+                $upd = $db->query("UPDATE " . ($bean->module_dir === 'Accounts' ? 'accounts' : 'contacts') . " SET stic_portal_reset_token = '' WHERE id = " . $db->quoted($bean->id) . " AND stic_portal_reset_token = " . $db->quoted(hash('sha256', $token)));
+                $affected = $db->getAffectedRowCount($upd);
+                $GLOBALS['log']->debug('ResetConfirm: atomic consumption affected=' . $affected);
+                if ($affected !== 1) {
+                    header('Location: index.php?entryPoint=sticPortalReset&error=invalid'); exit;
+                }
                 // Set hashed_c directly with plaintext — processBeforeSave validates policy, checks history, and hashes
                 $bean->stic_portal_hashed = $newPassword;
                 $bean->stic_portal_force_pw_change = 0;

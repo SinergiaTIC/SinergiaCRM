@@ -74,7 +74,7 @@ $ss->assign('CSRF_TOKEN', $csrfToken);
 $ss->display('custom/themes/SuiteP/tpls/SticPortalReset.tpl');
 
 function sendResetLinkEmail($bean, $rawToken) {
-    $portalUrl = SticPortalConfigUtils::get('PORTAL_HOME_URL', $GLOBALS['sugar_config']['site_url']);
+    $portalUrl = SticPortalConfigUtils::get('PORTAL_HOME_URL', '') ?: ($GLOBALS['sugar_config']['site_url'] ?? '');
     $portalUrl = rtrim($portalUrl, '/');
     $link = $portalUrl . '/index.php?entryPoint=sticPortalResetConfirm&token=' . urlencode($rawToken) . '&id=' . urlencode($bean->id);
 

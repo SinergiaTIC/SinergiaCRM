@@ -247,7 +247,7 @@ class SticPortalActionsUtils
             return array('success' => false, 'error' => 'no email address available');
         }
 
-        $portalUrl   = rtrim(SticPortalConfigUtils::get('PORTAL_HOME_URL', $sugar_config['site_url']), '/');
+        $portalUrl   = rtrim(SticPortalConfigUtils::get('PORTAL_HOME_URL', '') ?: $sugar_config['site_url'], '/');
         $portalTitle = SticPortalConfigUtils::get('PORTAL_TITLE', 'SinergiaCRM Portal');
         // Workflow override: an explicit template wins; '' (default) uses the
         // template selected in Portal Configuration (same as the UI popup).

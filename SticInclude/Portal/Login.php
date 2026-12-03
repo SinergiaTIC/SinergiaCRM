@@ -88,7 +88,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $redirect = 'index.php?entryPoint=sticPortalChangePassword';
                 } else {
                     if ($isOAuth) SticPortalAuthCodeGenerator::generateAndRedirect($auth['bean']->id, $auth['type'], $oauthClientId, $oauthRedirectUri, $oauthState, $oauthCodeChallenge, $oauthCodeChallengeMethod);
-                    $redirect = SticPortalConfigUtils::get('PORTAL_HOME_URL', 'index.php?entryPoint=sticPortalLogin');
+                    $redirect = SticPortalConfigUtils::get('PORTAL_HOME_URL', '');
+                    if ($redirect === '' || $redirect === 'index.php?entryPoint=sticPortalLogin') {
+                        $redirect = 'index.php?entryPoint=sticPortalLogin';
+                    }
                 }
                 // Avoid blank page after generic login — redirect back to login with success flag
                 if (!$isOAuth && $redirect === 'index.php?entryPoint=sticPortalLogin') $redirect .= '&logged_in=1';

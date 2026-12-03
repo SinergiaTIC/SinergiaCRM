@@ -306,15 +306,15 @@ array (
           'newTab' => true,
           'panelDefault' => 'expanded',
         ),
-        'LBL_STIC_PANEL_PORTAL_AUTHENTICATION' => 
-        array (
-          'newTab' => true, 
-          'panelDefault' => 'expanded'
-        ),
         'LBL_STIC_PANEL_INCORPORA_ADDRESS' => 
         array (
           'newTab' => false,
           'panelDefault' => 'expanded',
+        ),
+        'LBL_STIC_PANEL_PORTAL_AUTHENTICATION' => 
+        array (
+          'newTab' => true, 
+          'panelDefault' => 'expanded'
         ),
       ),
       'syncDetailEditViews' => false,
@@ -968,30 +968,6 @@ array (
           ),
         ),
       ),
-      'LBL_STIC_PANEL_PORTAL_AUTHENTICATION' => 
-      array (
-        0 => 
-        array (
-          0 => 
-          array(
-            'name' => 'stic_portal_username',
-            'label' => 'LBL_STIC_PORTAL_USERNAME'
-          ),
-          1 => 
-          array(
-            'name' => 'stic_portal_enabled',
-            'label' => 'LBL_STIC_PORTAL_ENABLED'
-          ),
-        ),
-        1 => 
-        array(
-          0 => 
-          array(
-            'name'=>'stic_portal_force_pw_change',
-            'label'=>'LBL_STIC_PORTAL_FORCE_PW_CHANGE'
-          ),
-        ),
-      ),
       'LBL_STIC_PANEL_INCORPORA_ADDRESS' => 
       array (
         0 => 
@@ -1071,7 +1047,30 @@ array (
           ),
         ),
       ),
+      'LBL_STIC_PANEL_PORTAL_AUTHENTICATION' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array(
+            'name' => 'stic_portal_username',
+            'label' => 'LBL_STIC_PORTAL_USERNAME'
+          ),
+          1 => 
+          array(
+            'name' => 'stic_portal_enabled',
+            'label' => 'LBL_STIC_PORTAL_ENABLED'
+          ),
+        ),
+        1 => 
+        array(
+          0 => 
+          array(
+            'name'=>'stic_portal_force_pw_change',
+            'label'=>'LBL_STIC_PORTAL_FORCE_PW_CHANGE'
+          ),
+        ),
+      ),
     ),
   ),
 );
-// END STIC-Custom 
