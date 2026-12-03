@@ -2142,7 +2142,6 @@ $dictionary['Account']['fields']['stic_pa_enable_c'] = array(
     'popupHelp' => 'LBL_STIC_PA_ENABLE_HELP',
 );
 
-
 $dictionary['Account']['fields']['stic_portal_username'] = array(
     'name' => 'stic_portal_username',
     'popupHelp' => 'LBL_STIC_PORTAL_USERNAME_HELP',
@@ -2175,7 +2174,6 @@ $dictionary['Account']['fields']['stic_portal_hashed'] = array(
         'searchview' => false,
     ),
     'inline_edit' => false,
-
     'api-visible' => false,
     'sensitive' => true,
 );
@@ -2222,7 +2220,6 @@ $dictionary['Account']['fields']['stic_portal_last_login'] = array(
     'reportable' => true,
     'studio' => 'visible',
     'inline_edit' => false,
-
     'api-visible' => false,
 );
 
@@ -2239,7 +2236,6 @@ $dictionary['Account']['fields']['stic_portal_failed_attempts'] = array(
     'reportable' => true,
     'studio' => 'visible',
     'inline_edit' => false,
-
     'api-visible' => false,
 );
 
@@ -2255,7 +2251,6 @@ $dictionary['Account']['fields']['stic_portal_locked_until'] = array(
     'reportable' => true,
     'studio' => 'visible',
     'inline_edit' => false,
-
     'api-visible' => false,
 );
 
@@ -2271,7 +2266,6 @@ $dictionary['Account']['fields']['stic_portal_password_changed'] = array(
     'reportable' => true,
     'studio' => 'visible',
     'inline_edit' => false,
-
     'api-visible' => false,
 );
 
@@ -2287,7 +2281,6 @@ $dictionary['Account']['fields']['stic_portal_password_expires'] = array(
     'reportable' => true,
     'studio' => 'visible',
     'inline_edit' => false,
-
     'api-visible' => false,
 );
 
@@ -2308,7 +2301,6 @@ $dictionary['Account']['fields']['stic_portal_reset_token'] = array(
         'searchview' => false,
     ),
     'inline_edit' => false,
-
     'api-visible' => false,
     'sensitive' => true,
 );
@@ -2324,7 +2316,6 @@ $dictionary['Account']['fields']['stic_portal_reset_expires'] = array(
     'reportable' => true,
     'studio' => 'visible',
     'inline_edit' => false,
-
     'api-visible' => false,
     'sensitive' => true,
 );
@@ -2346,7 +2337,6 @@ $dictionary['Account']['fields']['stic_portal_magic_token'] = array(
         'searchview' => false,
     ),
     'inline_edit' => false,
-
     'api-visible' => false,
     'sensitive' => true,
 );
@@ -2362,7 +2352,6 @@ $dictionary['Account']['fields']['stic_portal_magic_expires'] = array(
     'reportable' => true,
     'studio' => 'visible',
     'inline_edit' => false,
-
     'api-visible' => false,
     'sensitive' => true,
 );
@@ -2384,7 +2373,6 @@ $dictionary['Account']['fields']['stic_portal_remember_token'] = array(
         'searchview' => false,
     ),
     'inline_edit' => false,
-
     'api-visible' => false,
     'sensitive' => true,
 );
@@ -2406,7 +2394,6 @@ $dictionary['Account']['fields']['stic_portal_session_id'] = array(
         'searchview' => false,
     ),
     'inline_edit' => false,
-
     'api-visible' => false,
     'sensitive' => true,
 );
