@@ -232,7 +232,7 @@ class FormHtmlGeneratorService {
         // silently paints the wrong tones. The raw theme values are still used
         // as-is in the CSS custom properties, where CSS understands color names.
         $primaryRgb = stic_AWFUtils::hex2rgb($this->validThemeHex($theme->primary_color, '#0d6efd'));
-        $btnTextColor = $this->getContrastColor($this->validThemeHex($theme->primary_color, '#0d6efd'));
+        $btnTextColor = stic_AWFUtils::getContrastColor($this->validThemeHex($theme->primary_color, '#0d6efd'));
         // Tabs: the muted tones are derived from the theme text color so they
         // follow a dark theme (light grey) as well as the default light one.
         $textRgb = stic_AWFUtils::hex2rgb($this->validThemeHex($theme->text_color, '#212529'));
@@ -5275,10 +5275,6 @@ JS;
     }
 
     /**
-     * Calculates whether the text should be black or white according to the font color using the YIQ formula.
-     * @param string $hexColor The background color in hexadecimal format (e.g., '#ff0000' or '#f00')
-     */
-    /**
      * Normalizes a theme color to a 3/6-digit hex, falling back to the theme
      * default when the stored value cannot be converted to RGB.
      *
@@ -5293,26 +5289,6 @@ JS;
             $hex = ltrim(trim($fallback), '#');
         }
         return '#' . $hex;
-    }
-
-    private function getContrastColor($hexColor) {
-        $hexColor = str_replace('#', '', $hexColor);
-        
-        if (strlen($hexColor) == 3) {
-            $r = hexdec(substr($hexColor, 0, 1) . substr($hexColor, 0, 1));
-            $g = hexdec(substr($hexColor, 1, 1) . substr($hexColor, 1, 1));
-            $b = hexdec(substr($hexColor, 2, 1) . substr($hexColor, 2, 1));
-        } else {
-            $r = hexdec(substr($hexColor, 0, 2));
-            $g = hexdec(substr($hexColor, 2, 2));
-            $b = hexdec(substr($hexColor, 4, 2));
-        }
-
-        // YIQ Luminosity Formula
-        $yiq = (($r * 299) + ($g * 587) + ($b * 114)) / 1000;
-
-        // If it is dark (<128), white text. If it is clear, black text.
-        return ($yiq >= 128) ? '#000000' : '#ffffff';
     }
 
     /**
