@@ -177,7 +177,7 @@ class stic_Signatures extends Basic
                 FROM stic_signers
                 JOIN stic_signatures_stic_signers_c rel
                     ON rel.stic_signatures_stic_signersstic_signers_idb = stic_signers.id
-                LEFT JOIN contacts c1 ON c1.id = stic_signers.contact_id_c -- to get on_behalf_of_id
+                LEFT JOIN contacts c1 ON c1.id = stic_signers.contact_id_c /* to get on_behalf_of_id */
                 WHERE rel.stic_signatures_stic_signersstic_signatures_ida = '{$quotedSignatureId}'
                     AND stic_signers.deleted = 0
                     AND rel.deleted = 0
