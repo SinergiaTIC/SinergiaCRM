@@ -71,4 +71,27 @@ class stic_Assessments_Scores extends Basic
 
         return false;
     }
+
+    /**
+     * Builds a descriptive name for the score when it is not provided, with
+     * the classification first so the record is identifiable at a glance.
+     *
+     * @param bool $check_notify
+     * @return string|void
+     */
+    public function save($check_notify = false)
+    {
+        if (empty($this->name)) {
+            global $timedate;
+
+            $prefix = translate('LBL_SCORE_NAME_PREFIX', 'stic_Assessments_Scores');
+            $score = ($this->score_value !== null && $this->score_value !== '') ? $this->score_value : '0';
+            $label = !empty($this->classification_label) ? $this->classification_label . ' ' : '';
+            $date = !empty($timedate) ? $timedate->asUser(new DateTime()) : date('Y-m-d H:i');
+
+            $this->name = $prefix . ': ' . $label . '(' . $score . ') - ' . $date;
+        }
+
+        return parent::save($check_notify);
+    }
 }
