@@ -578,25 +578,21 @@ $mod_strings = array (
   'LBL_EMAIL_CONFIRMATION_ACTION_TEMPLATE_TEXT' => 'Email template',
   'LBL_EMAIL_CONFIRMATION_ACTION_TEMPLATE_DESC' => 'The email template must contain the variable {::confirmation_url::} in the message body to generate the confirmation link.',
 
+  // AbstractSignatureAction
+  'LBL_SIGNATURE_ACTION_FLOW_SUCCESS' => 'Document signed',
+  'LBL_SIGNATURE_ACTION_FLOW_ERROR' => 'Error',
+  'LBL_SIGNATURE_ACTION_RECIPIENT_BLOCK_TEXT' => 'Source record',
+  'LBL_SIGNATURE_ACTION_RECIPIENT_BLOCK_DESC' => 'Data block of the form that will be used as the source record. The signature process selector is pre-filtered by this block module. The action automatically detects the right block if this one does not match.',
+  'LBL_SIGNATURE_ACTION_SIGNATURE_PROCESS_TEXT' => 'Signature process',
+  'LBL_SIGNATURE_ACTION_SIGNATURE_PROCESS_DESC' => 'Select the signature process to which the user will be added as a signer.',
+
   // SignatureEmailAction
   'LBL_SIGNATURE_EMAIL_ACTION_TITLE' => 'Sign document by email',
   'LBL_SIGNATURE_EMAIL_ACTION_DESC' => 'Adds the user as a signer to a signature process and sends an email with a link to sign it in the signature portal.',
-  'LBL_SIGNATURE_EMAIL_ACTION_FLOW_SUCCESS' => 'Document signed',
-  'LBL_SIGNATURE_EMAIL_ACTION_FLOW_ERROR' => 'Error',
-  'LBL_SIGNATURE_EMAIL_ACTION_RECIPIENT_BLOCK_TEXT' => 'Source record',
-  'LBL_SIGNATURE_EMAIL_ACTION_RECIPIENT_BLOCK_DESC' => 'Data block of the form that will be used as the source record. The signature process selector is pre-filtered by this block module. The action automatically detects the right block if this one does not match.',
-  'LBL_SIGNATURE_EMAIL_ACTION_SIGNATURE_PROCESS_TEXT' => 'Signature process',
-  'LBL_SIGNATURE_EMAIL_ACTION_SIGNATURE_PROCESS_DESC' => 'Select the signature process to which the user will be added as a signer.',
 
   // SignaturePortalAction
   'LBL_SIGNATURE_PORTAL_ACTION_TITLE' => 'Sign document on signature portal',
   'LBL_SIGNATURE_PORTAL_ACTION_DESC' => 'Adds the user as a signer to a signature process and redirects to the signature portal.',
-  'LBL_SIGNATURE_PORTAL_ACTION_FLOW_SUCCESS' => 'Document signed',
-  'LBL_SIGNATURE_PORTAL_ACTION_FLOW_ERROR' => 'Error',
-  'LBL_SIGNATURE_PORTAL_ACTION_RECIPIENT_BLOCK_TEXT' => 'Source record',
-  'LBL_SIGNATURE_PORTAL_ACTION_RECIPIENT_BLOCK_DESC' => 'Data block of the form that will be used as the source record. The signature process selector is pre-filtered by this block module. The action automatically detects the right block if this one does not match.',
-  'LBL_SIGNATURE_PORTAL_ACTION_SIGNATURE_PROCESS_TEXT' => 'Signature process',
-  'LBL_SIGNATURE_PORTAL_ACTION_SIGNATURE_PROCESS_DESC' => 'Select the signature process to which the user will be added as a signer.',
 
   // PaymentRouterAction
   'LBL_PAYMENT_ROUTER_ACTION_TITLE' => 'Make payment',

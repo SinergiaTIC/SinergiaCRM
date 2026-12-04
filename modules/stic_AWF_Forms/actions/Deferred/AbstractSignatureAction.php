@@ -43,6 +43,21 @@ abstract class AbstractSignatureAction extends DeferredBeanActionDefinition impl
     }
 
     /**
+     * Returns the Subflow success label
+     */
+    public function getFlowSuccessLabel(): string { 
+        return translate('LBL_SIGNATURE_ACTION_FLOW_SUCCESS', 'stic_AWF_Forms');
+    }
+    
+
+    /**
+     * Returns the Subflow error label
+     */
+    public function getFlowErrorLabel(): string { 
+        return translate('LBL_SIGNATURE_ACTION_FLOW_ERROR', 'stic_AWF_Forms');
+    }
+
+    /**
      * Declares who will resume this deferred process and how.
      */
     public function getResumptionContext(): DeferredResumptionContext {
@@ -95,7 +110,7 @@ abstract class AbstractSignatureAction extends DeferredBeanActionDefinition impl
      * @return string
      */
     protected function getDataBlockParameterText(): string {
-        return $this->translate('RECIPIENT_BLOCK_TEXT');
+        return translate('LBL_SIGNATURE_ACTION_RECIPIENT_BLOCK_TEXT', 'stic_AWF_Forms');
     }
 
     /**
@@ -103,7 +118,7 @@ abstract class AbstractSignatureAction extends DeferredBeanActionDefinition impl
      * @return string
      */
     protected function getDataBlockParameterDescription(): string {
-        return $this->translate('RECIPIENT_BLOCK_DESC');
+        return translate('LBL_SIGNATURE_ACTION_RECIPIENT_BLOCK_DESC', 'stic_AWF_Forms');
     }
 
     /**
@@ -112,8 +127,8 @@ abstract class AbstractSignatureAction extends DeferredBeanActionDefinition impl
     protected function getDeferredCustomParameters(): array {
         $paramSignature = new ActionParameterDefinition();
         $paramSignature->name = 'signature_process';
-        $paramSignature->text = $this->translate('SIGNATURE_PROCESS_TEXT');
-        $paramSignature->description = $this->translate('SIGNATURE_PROCESS_DESC');
+        $paramSignature->text = translate('LBL_SIGNATURE_ACTION_SIGNATURE_PROCESS_TEXT', 'stic_AWF_Forms');
+        $paramSignature->description = translate('LBL_SIGNATURE_ACTION_SIGNATURE_PROCESS_DESC', 'stic_AWF_Forms');
         $paramSignature->type = ActionParameterType::CRM_RECORD;
         $paramSignature->supportedModules = ['stic_Signatures'];
         $paramSignature->required = true;
