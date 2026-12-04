@@ -1,10 +1,10 @@
 @font-face {
     font-family: "suitepicon";
-    src: url("suitepicon.eot?cfc30ffe501409ae6e725beb2342911b?#iefix") format("embedded-opentype"),
-url("suitepicon.woff2?cfc30ffe501409ae6e725beb2342911b") format("woff2"),
-url("suitepicon.woff?cfc30ffe501409ae6e725beb2342911b") format("woff"),
-url("suitepicon.ttf?cfc30ffe501409ae6e725beb2342911b") format("truetype"),
-url("suitepicon.svg?cfc30ffe501409ae6e725beb2342911b#suitepicon") format("svg");
+    src: url("suitepicon.eot?b0b465add5c34c5de0f889913a41a720?#iefix") format("embedded-opentype"),
+url("suitepicon.woff2?b0b465add5c34c5de0f889913a41a720") format("woff2"),
+url("suitepicon.woff?b0b465add5c34c5de0f889913a41a720") format("woff"),
+url("suitepicon.ttf?b0b465add5c34c5de0f889913a41a720") format("truetype"),
+url("suitepicon.svg?b0b465add5c34c5de0f889913a41a720#suitepicon") format("svg");
 }
 
 i[class^="suitepicon-"]:before, i[class*=" suitepicon-"]:before {
@@ -330,10 +330,10 @@ i[class^="suitepicon-"]:before, i[class*=" suitepicon-"]:before {
 .suitepicon-admin-module-trackers:before {
     content: "\f168";
 }
-.suitepicon-admin-oauth2:before {
+.suitepicon-admin-oauth-keys:before {
     content: "\f169";
 }
-.suitepicon-admin-oauth-keys:before {
+.suitepicon-admin-oauth2:before {
     content: "\f16a";
 }
 .suitepicon-admin-outbound-email:before {
@@ -513,16 +513,16 @@ i[class^="suitepicon-"]:before, i[class*=" suitepicon-"]:before {
 .suitepicon-module-campaigntrackers:before {
     content: "\f1a5";
 }
-.suitepicon-module-cases:before {
+.suitepicon-module-case-updates:before {
     content: "\f1a6";
 }
-.suitepicon-module-case-updates:before {
+.suitepicon-module-cases:before {
     content: "\f1a7";
 }
-.suitepicon-module-companyc:before {
+.suitepicon-module-company:before {
     content: "\f1a8";
 }
-.suitepicon-module-company:before {
+.suitepicon-module-companyc:before {
     content: "\f1a9";
 }
 .suitepicon-module-contacts:before {
@@ -546,10 +546,10 @@ i[class^="suitepicon-"]:before, i[class*=" suitepicon-"]:before {
 .suitepicon-module-editview:before {
     content: "\f1b0";
 }
-.suitepicon-module-email-marketing2:before {
+.suitepicon-module-email-marketing:before {
     content: "\f1b1";
 }
-.suitepicon-module-email-marketing:before {
+.suitepicon-module-email-marketing2:before {
     content: "\f1b2";
 }
 .suitepicon-module-emails:before {
