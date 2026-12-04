@@ -733,7 +733,7 @@ $mod_strings = array (
 
   // CalculateAgeAction
   'LBL_CALCULATE_AGE_ACTION_TITLE' => "Calcula l'edat",
-  'LBL_CALCULATE_AGE_ACTION_DESC' => "Calcula automàticament l'edat a partir d'un camp de data de naixement (respecte a la data actual o a una data de referència) i l'escriu en un altre camp del formulari.",
+  'LBL_CALCULATE_AGE_ACTION_DESC' => "Calcula automàticament l'edat a partir d'un camp de data de naixement i l'escriu en un altre camp del formulari.",
   'LBL_CALCULATE_AGE_ACTION_BIRTH_DATE_FIELD_TEXT' => 'Data de naixement',
   'LBL_CALCULATE_AGE_ACTION_BIRTH_DATE_FIELD_DESC' => 'Indica el camp de tipus data que conté la data de naixement. Si és buit o és posterior a la data de referència, el camp de resultat quedarà buit.',
   'LBL_CALCULATE_AGE_ACTION_REFERENCE_DATE_TEXT' => 'Data de referència',
