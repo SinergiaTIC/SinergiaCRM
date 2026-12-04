@@ -274,6 +274,11 @@ array (
           'newTab' => false,
           'panelDefault' => 'expanded',
         ),
+        'LBL_STIC_PANEL_PORTAL_AUTHENTICATION' => 
+        array (
+          'newTab' => true, 
+          'panelDefault' => 'expanded'
+        ),
       ),
       'syncDetailEditViews' => false,
     ),
@@ -302,7 +307,7 @@ array (
             'label' => 'LBL_STIC_ACRONYM',
           ),
           1 => '',
-        ),
+       ),
         2 => 
         array (
           0 => 
@@ -794,6 +799,30 @@ array (
             'name' => 'inc_country_c',
             'studio' => 'visible',
             'label' => 'LBL_INC_COUNTRY',
+          ),
+        ),
+      ),
+      'LBL_STIC_PANEL_PORTAL_AUTHENTICATION' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array(
+            'name' => 'stic_portal_username',
+            'label' => 'LBL_STIC_PORTAL_USERNAME',
+          ),
+          1 => 
+          array(
+            'name' => 'stic_portal_enabled',
+            'label' => 'LBL_STIC_PORTAL_ENABLED',
+          ),
+        ),
+        1 => 
+        array(
+          0 => 
+          array(
+            'name' => 'stic_portal_force_pw_change',
+            'label' => 'LBL_STIC_PORTAL_FORCE_PW_CHANGE'
           ),
         ),
       ),

@@ -20,8 +20,11 @@
  *
  * You can contact SinergiaTIC Association at email address info@sinergiacrm.org.
  */
+if (!defined('sugarEntry') || !sugarEntry) die('Not A Valid Entry Point');
 
 // Map actions & views (then it is not necessary to create the action in controller.php)
 $action_view_map['sticmanagesdaintegration'] = 'SticManageSdaIntegration';
 $action_view_map['sticmanagetestdata'] = 'SticManageTestData';
 $action_view_map['sticmanagemainmenu'] = 'SticManageMainMenu';
+$action_view_map['sticportalconfig'] = 'Sticportalconfig';
+

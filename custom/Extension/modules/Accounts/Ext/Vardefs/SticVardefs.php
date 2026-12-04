@@ -2141,3 +2141,259 @@ $dictionary['Account']['fields']['stic_pa_enable_c'] = array(
     'merge_filter' => 'disabled',
     'popupHelp' => 'LBL_STIC_PA_ENABLE_HELP',
 );
+
+$dictionary['Account']['fields']['stic_portal_username'] = array(
+    'name' => 'stic_portal_username',
+    'popupHelp' => 'LBL_STIC_PORTAL_USERNAME_HELP',
+    'vname' => 'LBL_STIC_PORTAL_USERNAME',
+    'type' => 'varchar',
+    'len' => 100,
+    'required' => false,
+    'audited' => true,
+    'importable' => true,
+    'massupdate' => true,
+    'reportable' => true,
+    'studio' => 'visible',
+    'inline_edit' => false,
+);
+
+$dictionary['Account']['fields']['stic_portal_hashed'] = array(
+    'name' => 'stic_portal_hashed',
+    'vname' => 'LBL_STIC_PORTAL_HASHED',
+    'type' => 'varchar',
+    'len' => 60,
+    'required' => false,
+    'audited' => false,
+    'importable' => false,
+    'massupdate' => false,
+    'reportable' => false,
+    'studio' => array(
+        'editview' => false,
+        'detailview' => false,
+        'listview' => false,
+        'searchview' => false,
+    ),
+    'inline_edit' => false,
+    'api-visible' => false,
+    'sensitive' => true,
+);
+
+$dictionary['Account']['fields']['stic_portal_enabled'] = array(
+    'name' => 'stic_portal_enabled',
+    'popupHelp' => 'LBL_STIC_PORTAL_ENABLED_HELP',
+    'vname' => 'LBL_STIC_PORTAL_ENABLED',
+    'type' => 'bool',
+    'default' => 0,
+    'required' => false,
+    'audited' => true,
+    'importable' => true,
+    'massupdate' => true,
+    'reportable' => true,
+    'studio' => 'visible',
+    'inline_edit' => false,
+);
+
+$dictionary['Account']['fields']['stic_portal_force_pw_change'] = array(
+    'name' => 'stic_portal_force_pw_change',
+    'popupHelp' => 'LBL_STIC_PORTAL_FORCE_PW_CHANGE_HELP',
+    'vname' => 'LBL_STIC_PORTAL_FORCE_PW_CHANGE',
+    'type' => 'bool',
+    'default' => 0,
+    'required' => false,
+    'audited' => true,
+    'importable' => true,
+    'massupdate' => true,
+    'reportable' => true,
+    'studio' => 'visible',
+    'inline_edit' => false,
+);
+
+$dictionary['Account']['fields']['stic_portal_last_login'] = array(
+    'name' => 'stic_portal_last_login',
+    'popupHelp' => 'LBL_STIC_PORTAL_LAST_LOGIN_HELP',
+    'vname' => 'LBL_STIC_PORTAL_LAST_LOGIN',
+    'type' => 'datetime',
+    'required' => false,
+    'audited' => true,
+    'importable' => false,
+    'massupdate' => false,
+    'reportable' => true,
+    'studio' => 'visible',
+    'inline_edit' => false,
+    'api-visible' => false,
+);
+
+$dictionary['Account']['fields']['stic_portal_failed_attempts'] = array(
+    'name' => 'stic_portal_failed_attempts',
+    'popupHelp' => 'LBL_STIC_PORTAL_FAILED_ATTEMPTS_HELP',
+    'vname' => 'LBL_STIC_PORTAL_FAILED_ATTEMPTS',
+    'type' => 'int',
+    'len' => 11,
+    'required' => false,
+    'audited' => false,
+    'importable' => false,
+    'massupdate' => false,
+    'reportable' => true,
+    'studio' => 'visible',
+    'inline_edit' => false,
+    'api-visible' => false,
+);
+
+$dictionary['Account']['fields']['stic_portal_locked_until'] = array(
+    'name' => 'stic_portal_locked_until',
+    'popupHelp' => 'LBL_STIC_PORTAL_LOCKED_UNTIL_HELP',
+    'vname' => 'LBL_STIC_PORTAL_LOCKED_UNTIL',
+    'type' => 'datetime',
+    'required' => false,
+    'audited' => false,
+    'importable' => false,
+    'massupdate' => false,
+    'reportable' => true,
+    'studio' => 'visible',
+    'inline_edit' => false,
+    'api-visible' => false,
+);
+
+$dictionary['Account']['fields']['stic_portal_password_changed'] = array(
+    'name' => 'stic_portal_password_changed',
+    'popupHelp' => 'LBL_STIC_PORTAL_PASSWORD_CHANGED_HELP',
+    'vname' => 'LBL_STIC_PORTAL_PASSWORD_CHANGED',
+    'type' => 'datetime',
+    'required' => false,
+    'audited' => false,
+    'importable' => false,
+    'massupdate' => false,
+    'reportable' => true,
+    'studio' => 'visible',
+    'inline_edit' => false,
+    'api-visible' => false,
+);
+
+$dictionary['Account']['fields']['stic_portal_password_expires'] = array(
+    'name' => 'stic_portal_password_expires',
+    'popupHelp' => 'LBL_STIC_PORTAL_PASSWORD_EXPIRES_HELP',
+    'vname' => 'LBL_STIC_PORTAL_PASSWORD_EXPIRES',
+    'type' => 'datetime',
+    'required' => false,
+    'audited' => false,
+    'importable' => false,
+    'massupdate' => false,
+    'reportable' => true,
+    'studio' => 'visible',
+    'inline_edit' => false,
+    'api-visible' => false,
+);
+
+$dictionary['Account']['fields']['stic_portal_reset_token'] = array(
+    'name' => 'stic_portal_reset_token',
+    'vname' => 'LBL_STIC_PORTAL_RESET_TOKEN',
+    'type' => 'varchar',
+    'len' => 64,
+    'required' => false,
+    'audited' => false,
+    'importable' => false,
+    'massupdate' => false,
+    'reportable' => false,
+    'studio' => array(
+        'editview' => false,
+        'detailview' => false,
+        'listview' => false,
+        'searchview' => false,
+    ),
+    'inline_edit' => false,
+    'api-visible' => false,
+    'sensitive' => true,
+);
+
+$dictionary['Account']['fields']['stic_portal_reset_expires'] = array(
+    'name' => 'stic_portal_reset_expires',
+    'vname' => 'LBL_STIC_PORTAL_RESET_EXPIRES',
+    'type' => 'datetime',
+    'required' => false,
+    'audited' => false,
+    'importable' => false,
+    'massupdate' => false,
+    'reportable' => true,
+    'studio' => 'visible',
+    'inline_edit' => false,
+    'api-visible' => false,
+    'sensitive' => true,
+);
+
+$dictionary['Account']['fields']['stic_portal_magic_token'] = array(
+    'name' => 'stic_portal_magic_token',
+    'vname' => 'LBL_STIC_PORTAL_MAGIC_TOKEN',
+    'type' => 'varchar',
+    'len' => 64,
+    'required' => false,
+    'audited' => false,
+    'importable' => false,
+    'massupdate' => false,
+    'reportable' => false,
+    'studio' => array(
+        'editview' => false,
+        'detailview' => false,
+        'listview' => false,
+        'searchview' => false,
+    ),
+    'inline_edit' => false,
+    'api-visible' => false,
+    'sensitive' => true,
+);
+
+$dictionary['Account']['fields']['stic_portal_magic_expires'] = array(
+    'name' => 'stic_portal_magic_expires',
+    'vname' => 'LBL_STIC_PORTAL_MAGIC_EXPIRES',
+    'type' => 'datetime',
+    'required' => false,
+    'audited' => false,
+    'importable' => false,
+    'massupdate' => false,
+    'reportable' => true,
+    'studio' => 'visible',
+    'inline_edit' => false,
+    'api-visible' => false,
+    'sensitive' => true,
+);
+
+$dictionary['Account']['fields']['stic_portal_remember_token'] = array(
+    'name' => 'stic_portal_remember_token',
+    'vname' => 'LBL_STIC_PORTAL_REMEMBER_TOKEN',
+    'type' => 'varchar',
+    'len' => 64,
+    'required' => false,
+    'audited' => false,
+    'importable' => false,
+    'massupdate' => false,
+    'reportable' => false,
+    'studio' => array(
+        'editview' => false,
+        'detailview' => false,
+        'listview' => false,
+        'searchview' => false,
+    ),
+    'inline_edit' => false,
+    'api-visible' => false,
+    'sensitive' => true,
+);
+
+$dictionary['Account']['fields']['stic_portal_session_id'] = array(
+    'name' => 'stic_portal_session_id',
+    'vname' => 'LBL_STIC_PORTAL_SESSION_ID',
+    'type' => 'varchar',
+    'len' => 64,
+    'required' => false,
+    'audited' => false,
+    'importable' => false,
+    'massupdate' => false,
+    'reportable' => false,
+    'studio' => array(
+        'editview' => false,
+        'detailview' => false,
+        'listview' => false,
+        'searchview' => false,
+    ),
+    'inline_edit' => false,
+    'api-visible' => false,
+    'sensitive' => true,
+);
