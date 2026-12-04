@@ -265,12 +265,14 @@ $mod_strings = array (
   'LBL_FLOWS' => 'Action flows',
   'LBL_FLOW' => 'Action flow',
   'LBL_FLOW_RECEIPT' => 'Automatic response',
+  'LBL_FLOW_UI' => 'Form',
   'LBL_FLOW_MAIN' => 'Main',
   'LBL_FLOW_ONERROR' => 'Error',
   'LBL_FLOW_DEFERRED_MAIN' => 'Finished',
 
   // Flow -> Action
   'LBL_ACTION' => 'Action',
+  'LBL_ACTION_ADD_FORM' => 'Add form action',
   'LBL_ACTION_ADD' => 'Add action',
   'LBL_ACTION_NEW' => 'New action',
   'LBL_ACTION_TERMINAL' => 'Final action',
@@ -680,4 +682,63 @@ $mod_strings = array (
   'LBL_ALLOWED_EXTENSIONS_VALIDATOR_ACTION_DESC' => 'Validates that the uploaded file has an allowed extension.',
   'LBL_ALLOWED_EXTENSIONS_VALIDATOR_ACTION_EXTENSIONS_TEXT' => 'Allowed extensions (comma separated)',
   'LBL_ALLOWED_EXTENSIONS_VALIDATOR_ACTION_ERROR_MESSAGE_TEXT' => 'File extension is not allowed.',
+
+  // -- UI ACTIONS --
+  // UITargetFieldActionDefinition (common parameters of the UI actions that write into a field)
+  'LBL_UI_ACTION_TARGET_FIELD_TEXT' => 'Target field',
+  'LBL_UI_ACTION_TARGET_FIELD_DESC' => 'Select the form field where the result of the action will be written.',
+  'LBL_UI_ACTION_READONLY_TARGET_TEXT' => 'Set target field as read-only',
+  'LBL_UI_ACTION_READONLY_TARGET_DESC' => 'If enabled, the target field will be displayed as a calculated field (not editable) and users will not be able to modify it, including in newly added repeatable group rows. Disable it only if you want users to be able to change the result manually.',
+
+  // CalculateFieldsAction
+  'LBL_CALCULATE_FIELDS_ACTION_TITLE' => 'Calculate from fields',
+  'LBL_CALCULATE_FIELDS_ACTION_DESC' => 'Automatically calculates a result in the form by applying an operation (sum, average, product, minimum, maximum, or count) to one or more fields.',
+  'LBL_CALCULATE_FIELDS_ACTION_SOURCE_FIELDS_TEXT' => 'Source fields',
+  'LBL_CALCULATE_FIELDS_ACTION_SOURCE_FIELDS_DESC' => 'Select the form fields involved in the calculation (numeric fields, checkboxes, or fields with scored options).',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_TEXT' => 'Operation',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_DESC' => 'Operation to be applied to the values or scores of the source fields.',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_OPTION_SUM' => 'Sum',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_OPTION_AVERAGE' => 'Average',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_OPTION_PRODUCT' => 'Product',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_OPTION_MIN' => 'Minimum',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_OPTION_MAX' => 'Maximum',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_OPTION_COUNT' => 'Count of answered fields',
+  'LBL_CALCULATE_FIELDS_ACTION_DECIMALS_TEXT' => 'Decimals',
+  'LBL_CALCULATE_FIELDS_ACTION_DECIMALS_DESC' => 'Number of decimal places to round the result to (default is 2).',
+
+  // ApplyConstantOperationAction
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_TITLE' => 'Operate field with a fixed value',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_DESC' => 'Automatically calculates a result in the form by applying an arithmetic operation (addition, subtraction, multiplication or division) between a field and a fixed numeric value.',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_SOURCE_FIELD_TEXT' => 'Source field',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_SOURCE_FIELD_DESC' => 'Select the form field to which the operation will be applied (numeric or with scored options).',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_SCALAR_TEXT' => 'Fixed value',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_SCALAR_DESC' => 'Number (integer or decimal) acting as the second operand of the operation.',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_OPERATION_TEXT' => 'Operation',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_OPERATION_DESC' => 'Arithmetic operation to be applied between the source field and the fixed value.',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_OPERATION_OPTION_SUM' => 'Addition (field + fixed value)',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_OPERATION_OPTION_SUBTRACT' => 'Subtraction (field − fixed value)',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_OPERATION_OPTION_MULTIPLY' => 'Multiplication (field × fixed value)',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_OPERATION_OPTION_DIVIDE' => 'Division (field ÷ fixed value)',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_DECIMALS_TEXT' => 'Decimals',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_DECIMALS_DESC' => 'Number of decimal places to round the result to (default is 2).',
+
+  // MapRangeToLabelAction
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_TITLE' => 'Classify value by ranges (scale)',
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_DESC' => 'Evaluates the numeric value or score of a field against a range table (scale) and automatically writes the corresponding text or label into another form field.',
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_SCORE_FIELD_TEXT' => 'Field to evaluate',
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_SCORE_FIELD_DESC' => 'Select the form field whose value or score will be evaluated (for example, the result of a previous calculation).',
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_TARGET_FIELD_DESC' => 'Select the field where the text or label corresponding to the range will be written.',
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_RANGES_TEXT' => 'Range definition',
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_RANGES_DESC' => 'Enter one range per line (or separate them with a vertical bar "|") using the format "min-max: Label". Supports exact values and open ranges (<, <=, >, >=). Example: 0-20: Total dependency | 21-60: Severe | >60: Independent',
+
+  // CalculateAgeAction
+  'LBL_CALCULATE_AGE_ACTION_TITLE' => 'Calculate age',
+  'LBL_CALCULATE_AGE_ACTION_DESC' => 'Automatically calculates the age from a birth date field and writes it into another form field.',
+  'LBL_CALCULATE_AGE_ACTION_BIRTH_DATE_FIELD_TEXT' => 'Birth date',
+  'LBL_CALCULATE_AGE_ACTION_BIRTH_DATE_FIELD_DESC' => 'Select the date field containing the birth date. If it is empty or later than the reference date, the target field will remain empty.',
+  'LBL_CALCULATE_AGE_ACTION_REFERENCE_DATE_TEXT' => 'Reference date',
+  'LBL_CALCULATE_AGE_ACTION_REFERENCE_DATE_DESC' => 'Specify whether the age will be calculated relative to the current date or to a specific one.',
+  'LBL_CALCULATE_AGE_ACTION_OPT_TODAY_TEXT' => 'Current date (today)',
+  'LBL_CALCULATE_AGE_ACTION_OPT_FIXED_DATE_TEXT' => 'Specific date',
+  'LBL_CALCULATE_AGE_ACTION_TARGET_FIELD_DESC' => 'Select the form field where the calculated age will be written.',
 );
