@@ -714,7 +714,6 @@ $dictionary['User'] = array(
                 'Importable' => false,
                 'duplicate_merge' => 'disabled',
                 // STIC-Custom 20261204 EPS - Hide internal relationship_info pseudo-field from Studio (listview, searchview and formula)
-                // STIC#1621
                 // https://github.com/SinergiaTIC/SinergiaCRM/pull/1622
                 'studio' => array('listview' => false, 'searchview' => false, 'formula' => false),
                 // END STIC-Custom
