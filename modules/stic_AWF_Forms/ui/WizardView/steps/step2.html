@@ -707,7 +707,7 @@
                                           </tr>
                                         </template>
                                         
-                                        <template x-for="(row, index) in pagedItems" :key="row.option.value + '_' + row.realIndex">
+                                        <template x-for="(row, index) in pagedItems" :key="row.realIndex">
                                           <tr :class="{'table-primary': isSel(row.option)}">
                                             <!-- Row Checkbox -->
                                             <td class="text-center ps-3">
@@ -878,7 +878,7 @@
                             <div x-show="showRelativeDateSelector" class="mt-2">
                               <select id="modalField_RelativeDateSelector" class="form-select" x-model="relativeDateSelected">
                                 <template x-for="relDate in availableRelativeDates" :key="relDate.id">
-                                  <option :value="relDate.id" x-text="relDate.text"></option>
+                                  <option :value="relDate.id" :selected="relativeDateSelected == relDate.id" x-text="relDate.text"></option>
                                 </template>
                               </select>
                             </div>

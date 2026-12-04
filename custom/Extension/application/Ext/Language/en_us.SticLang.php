@@ -96,9 +96,10 @@ $app_strings['LBL_SUBTHEME_OPTIONS_STIC'] = 'Stic';
 $app_strings['LBL_SUBTHEME_OPTIONS_STIC_CUSTOM'] = 'SticCustom';
 
 // SinergiaCRM global links
-$app_strings['LBL_STIC_FORUMS_LINK'] = 'SinergiaTIC forums';
-$app_strings['LBL_STIC_WIKI_LINK'] = 'SinergiaTIC wiki';
-$app_strings['LBL_STIC_VIDEOS_LINK'] = 'SinergiaCRM videos';
+$app_strings['LBL_STIC_FORUMS_LINK'] = 'Forums';
+$app_strings['LBL_STIC_GUIA_LINK'] = 'GuIA (AI guide)';
+$app_strings['LBL_STIC_WIKI_LINK'] = 'Wiki';
+$app_strings['LBL_STIC_VIDEOS_LINK'] = 'Videos';
 $app_strings['LBL_STIC_SINERGIADA'] = 'SinergiaDA';
 
 // Messages: actions in recipient modules
@@ -115,6 +116,10 @@ $app_strings['LBL_EMAIL_SENDING_ALERT_CURRENT_PAGE'] = 'Email sending will only 
 
 // Many to Many filter fields
 $app_strings['LBL_SECURITYGROUPS_NAME'] = 'Security Group';
+
+// SinergiaDA: CRM links
+$app_strings['LBL_STIC_SDA_LINK_DETAIL'] = 'Detail view link';
+$app_strings['LBL_STIC_SDA_LINK_EDIT'] = 'Edit view link';
 
 // SinergiaCRM own modules and SuiteCRM renamed modules
 $app_list_strings['moduleList']['Accounts'] = 'Accounts';

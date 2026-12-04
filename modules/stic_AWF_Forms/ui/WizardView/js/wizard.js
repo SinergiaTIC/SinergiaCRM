@@ -1046,7 +1046,7 @@ class WizardStep2 {
             newDataBlockText: '',
             get isNewDataBlock() { return this.relatedDataBlockId == -1; },
 
-            get isValid() { return this.relatedDataBlockId != null && (!this.isNewDataBlock || this.newDataBlockText != ''); },
+            get isValid() { return this.selectedRelName != '' && this.relatedDataBlockId != null && (!this.isNewDataBlock || this.newDataBlockText != ''); },
 
             
             get title() { return utils.translate('LBL_RELATIONSHIP_NEW'); },
@@ -1060,7 +1060,10 @@ class WizardStep2 {
               this.dataBlock = dataBlock;
               this.relationships.resetDataBlockRelationships(); // Force reload relationships
               this.availableRels = this.relationships.unusedDatablockRelationships(dataBlock.id);
-              this.selectedRelName = this.availableRels[0]?.name ?? '';
+              this.selectedRelName = '';
+              this.availableDataBlocks = [];
+              this.relatedDataBlockId = null;
+              this.newDataBlockText = '';
               this.isOpen = true;
             },
 
@@ -1082,29 +1085,38 @@ class WizardStep2 {
             init() {
               let selectedRelName_old = this.selectedRelName;
               let relatedDataBlockId_old = this.relatedDataBlockId;
+              const relCreatorSelf = this;
 
               // In Stores, we do change observation with effect (low level, not bound to DOM element)
-              Alpine.effect(() => {
+              // The effect is created outside the current component scope (deferred via setTimeout) so it
+              // never gets disposed along with the component that happened to register the store.
+              window.setTimeout(() => { Alpine.effect(() => {
                 // Changes in selectedRelName
-                if (this.selectedRelName != selectedRelName_old && this.dataBlock) {
+                if (relCreatorSelf.selectedRelName != selectedRelName_old && relCreatorSelf.dataBlock) {
                   relatedDataBlockId_old = null; // To force changes in relatedDataBlockId
-                  this.availableDataBlocks = this.relationships.getAvailableDataBlocksForRelationship(this.dataBlock.id, this.selectedRelName);
-                  this.relatedDataBlockId = this.availableDataBlocks[0]?.id ?? -1;
+                  relCreatorSelf.availableDataBlocks = relCreatorSelf.relationships.getAvailableDataBlocksForRelationship(relCreatorSelf.dataBlock.id, relCreatorSelf.selectedRelName);
+                  relCreatorSelf.relatedDataBlockId = relCreatorSelf.availableDataBlocks[0]?.id ?? null; // null: no relationship selected yet
                 }
 
                 // Changes in relatedDataBlockId
-                if (this.relatedDataBlockId != relatedDataBlockId_old) {
-                  if (this.relatedDataBlockId == -1 && this.dataBlock) {
-                    this.newDataBlockText = this.relationships.suggestNewDestDataBlockText(this.dataBlock.id, this.selectedRelName);
+                if (relCreatorSelf.relatedDataBlockId != relatedDataBlockId_old) {
+                  if (relCreatorSelf.relatedDataBlockId == -1 && relCreatorSelf.dataBlock) {
+                    relCreatorSelf.newDataBlockText = relCreatorSelf.relationships.suggestNewDestDataBlockText(relCreatorSelf.dataBlock.id, relCreatorSelf.selectedRelName);
                   } else {
-                    this.newDataBlockText = '';
+                    relCreatorSelf.newDataBlockText = '';
                   }
                 }
 
                 // Update watched properties
-                selectedRelName_old = this.selectedRelName;
-                relatedDataBlockId_old = this.relatedDataBlockId;
-              });
+                selectedRelName_old = relCreatorSelf.selectedRelName;
+                relatedDataBlockId_old = relCreatorSelf.relatedDataBlockId;
+
+                // Belt and braces: keep the Save button in sync from the store itself.
+                // The x-bind:disabled directive effect has been observed to lose its reactivity
+                // in long-lived sessions, leaving the button stuck even with a valid state.
+                const saveBtn = document.querySelector('#dataBlockRelModalForm')?.closest('.custom-modal-content')?.querySelector('.custom-modal-footer button.btn-primary');
+                if (saveBtn) saveBtn.disabled = !relCreatorSelf.isValid;
+              }); }, 0);
             }
           });
         };
@@ -1599,8 +1611,23 @@ class WizardStep2 {
 
           if (this.isEdit) {
             if (this.isFixedValueOfDate) {
-              if (this.availableRelativeDates.find(v => v.id == this.field.value)) {
+              // Relative dates are stored as free text (spaces instead of underscores), so
+              // the value must be normalized before comparing it with the list ids
+              const value = (this.field.value ?? '').trim();
+              const isStoredRelative = this.availableRelativeDates.find(v => v.id == value.replaceAll(' ', '_')) != undefined;
+              // Enable the selector for predefined relative dates and also for custom ones
+              // (non-empty text that is not a specific date)
+              if (isStoredRelative || (value != '' && !/^\d{4}-\d{2}-\d{2}$/.test(value))) {
                 this.showRelativeDateSelector = true;
+                if (!isStoredRelative) {
+                  // Restore the custom value after the relative date watchers settle,
+                  // because selecting "Custom" clears the value to allow typing a new one
+                  this.$nextTick(() => {
+                    if (this.isFixedValueOfDate) {
+                      this.field.value = value;
+                    }
+                  });
+                }
               }
             }
             return;
@@ -1736,10 +1763,28 @@ class WizardStep2 {
         this.$watch('showRelativeDateSelector', (newValue, oldValue) => {
           if (!this.field) return;
           if (newValue == true) {
-            if (!this.availableRelativeDates.find(v => v.id == this.field.value)) {
+            // Relative dates are stored as free text (spaces instead of underscores), so
+            // the value must be normalized before comparing it with the list ids
+            const value = (this.field.value ?? '').trim();
+            const storedOption = this.availableRelativeDates.find(v => v.id == value.replaceAll(' ', '_'));
+            if (storedOption != undefined) {
+              // Restore the stored predefined relative option
+              this.relativeDateSelected = storedOption.id;
+            } else if (/^\d{4}-\d{2}-\d{2}$/.test(value) || value == '') {
+              // No relative value stored yet (empty value or a specific date): use the default predefined option
               this.field.value = 'today';
+              this.relativeDateSelected = 'today';
+            } else {
+              // The stored value is a custom relative date: keep it and select "Custom"
+              this.relativeDateSelected = 'custom';
             }
-            this.relativeDateSelected = this.field.value;
+            // Force the DOM selected state to match the model in every case.
+            const select = document.getElementById('modalField_RelativeDateSelector');
+            if (select && select.value !== this.relativeDateSelected) {
+              Array.from(select.options).forEach(option => {
+                option.selected = (option.value == this.relativeDateSelected);
+              });
+            }
           }
           if (newValue !== true) {
             this.field.value = '';
@@ -1767,7 +1812,10 @@ class WizardStep2 {
               }
 
             } else {
-              this.field.value_text = new Date(newValue).toLocaleDateString();
+              // When the value can not be parsed as a date (e.g. custom relative dates)
+              // keep the raw value as text instead of an "Invalid Date" string
+              const parsedDate = new Date(newValue);
+              this.field.value_text = isNaN(parsedDate.getTime()) ? (newValue ?? '') : parsedDate.toLocaleDateString();
             }
           } else if (this.isFixedValueOfDefault) {
             this.field.value_text = this.field.value;
