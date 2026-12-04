@@ -229,14 +229,14 @@ class stic_AwfDataBlock {
    */
   getTextDescription() {
     if (this.module) {
-      return `${utils.translateForFieldLabel('LBL_DATABLOCK_MODULE')} ${this.getModuleInformation().text} - ${utils.translateForFieldLabel('LBL_DATABLOCK_INTERNAL_NAME')} ${this.name}`;
+      return `${utils.translateForFieldLabel('LBL_DATABLOCK_MODULE')} ${this.getModuleInformation()?.text ?? ''} - ${utils.translateForFieldLabel('LBL_DATABLOCK_INTERNAL_NAME')} ${this.name}`;
     }
     return `${utils.translate('LBL_RELATIONSHIP_NO_MODULE_RELATED')} - ${utils.translateForFieldLabel('LBL_DATABLOCK_INTERNAL_NAME')} ${this.name}`;
   }
 
   getModuleText() {
     if (this.module) {
-      return this.getModuleInformation().text;
+      return this.getModuleInformation()?.text ?? '';
     }
     return '';
   }
@@ -4039,8 +4039,12 @@ class stic_AwfConfiguration {
 
     this.data_blocks.forEach(d => {
       if (!d.module) return;
-      allRelationships[d.id] = [];
       let moduleInfo = utils.getModuleInformation(d.module);
+      // The module is not enabled/known (e.g. a related module hidden from the
+      // tabs, like internal helper modules): there is no relationship
+      // information for it, so the block contributes no relationships
+      if (!moduleInfo) return;
+      allRelationships[d.id] = [];
 
       // Base list: ALL module relationships (used + unused), deduplicated by name
       let seenNames = new Set();
