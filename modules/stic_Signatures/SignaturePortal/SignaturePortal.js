@@ -369,8 +369,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (data.success === true) {
                     console.log('Signature data sent successfully:', data);
                     if (data.redirectUrl) {
+                        // Saving this signature fetches redirectUrl in the background to say "resume" to the external flow
+                        fetch(data.redirectUrl, { credentials: 'same-origin' })
+                            .then(() => console.log('Deferred flow resumed in background'))
+                            .catch((e) => console.error('Error resuming deferred flow:', e));
+                        // Back to the portal without returnUrl so it renders the signed state (download / send a copy)
                         showAlert('success', MODS.LBL_PORTAL_SIGNATURE_SAVED, MODS.LBL_PORTAL_SIGNATURE_SAVED_SUCCESSFULLY, () => {
-                            window.location.href = data.redirectUrl;
+                            const portalParams = new URLSearchParams(window.location.search);
+                            portalParams.delete('returnUrl');
+                            window.location.href = window.location.pathname + '?' + portalParams.toString();
                         }, false);
                     } else {
                         showAlert('success', MODS.LBL_PORTAL_SIGNATURE_SAVED, MODS.LBL_PORTAL_SIGNATURE_SAVED_SUCCESSFULLY, null, true);
@@ -424,8 +431,21 @@ document.addEventListener('DOMContentLoaded', () => {
             if (data.success === true) {
                 console.log('Signature data sent successfully:', data);
                 if (data.redirectUrl) {
+                    // AWF integration: accepting this document completes a deferred form
+                    // action, so the pending form flow must be resumed right away, in
+                    // the background. It must NOT depend on the signer closing this
+                    // dialog: if they simply close the tab, the form would stay in
+                    // 'awaiting_action' until the email link is opened again.
+                    fetch(data.redirectUrl, { credentials: 'same-origin' })
+                        .then(() => console.log('Deferred flow resumed in background'))
+                        .catch((e) => console.error('Error resuming deferred flow:', e));
+                    // Back to the portal without returnUrl so it renders the signed
+                    // state (download / send a copy) instead of bouncing again to the
+                    // resume URL, which would now show an "already processed" notice.
                     showAlert('success', MODS.LBL_PORTAL_SIGNATURE_SAVED, MODS.LBL_PORTAL_SIGNATURE_SAVED_SUCCESSFULLY, () => {
-                        window.location.href = data.redirectUrl;
+                        const portalParams = new URLSearchParams(window.location.search);
+                        portalParams.delete('returnUrl');
+                        window.location.href = window.location.pathname + '?' + portalParams.toString();
                     }, false);
                 } else {
                     showAlert('success', MODS.LBL_PORTAL_SIGNATURE_SAVED, MODS.LBL_PORTAL_ACCEPTANCE_REGISTERED_SUCCESSFULLY, null, true);
