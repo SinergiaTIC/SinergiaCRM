@@ -601,6 +601,35 @@ AWF.setReadonly('Encuesta0.total', true);   // Bloquea el campo como calculado
 AWF.setReadonly('Encuesta0.total', false);  // Lo devuelve a editable
 ```
 
+#### AWF.runFieldAction(cfg, impl)
+Ejecuta un **cálculo en vivo** que observa los campos indicados y escribe el resultado en `cfg.targetField` en cada cambio. Es la maquinaria que usan las acciones UI que escriben en un campo (Calcular a partir de campos, Operar campo con un valor fijo, Clasificar valor por rangos, Calcular la edad), disponible también para cálculos propios desde el **JS Personalizado**.
+
+Comportamiento:
+* **Por instancia**: el cálculo se resuelve en el ámbito de la fila que cambió (grupos repetibles) o globalmente, y se ejecuta una vez por instancia al cargar el formulario.
+* **Limpieza automática**: si el cálculo retorna `null` (o un `NaN` numérico), el campo destino **se vacía** en lugar de escribirse, de modo que al limpiar un campo de origen nunca queda un resultado obsoleto.
+* **Redondeo**: con `impl.decimals` (número), los resultados numéricos se redondean a esos decimales antes de escribirse.
+* **Solo lectura**: con `cfg.readonlyTarget` el campo destino queda bloqueado (ver `AWF.setReadonly`).
+* Las escrituras resuelven opciones de desplegables/radios por valor interno **o por texto visible** (ver `AWF.setValue`).
+
+```javascript
+// Media de un cuestionario puntuado -> campo numérico, a 2 decimales:
+AWF.runFieldAction(
+    { targetField: 'Encuesta0.total', readonlyTarget: true },
+    {
+        watch: ['Encuesta0.p1', 'Encuesta0.p2', 'Encuesta0.p3'],
+        decimals: 2,
+        compute: function (scope, helpers) {
+            var values = ['Encuesta0.p1', 'Encuesta0.p2', 'Encuesta0.p3']
+                .map(function (k) { return helpers.getScore(scope, k); })
+                .filter(function (v) { return v !== null; });
+            return values.length ? values.reduce(function (a, b) { return a + b; }, 0) / values.length : null;
+        }
+    }
+);
+```
+
+> **`helpers.getScore(scope, key)`**: retorna la puntuación de la opción seleccionada cuando las opciones la definen (`data-score`, número o array de números), o en su defecto el valor numérico del campo. Es la función que usan las acciones de cálculo y baremos, y la que debe usarse en cálculos propios sobre cuestionarios puntuados.
+
 #### AWF.onChange(target, callback, [options])
 Registra un observador mediante delegación de eventos a nivel de formulario (`<form>`). Detecta modificaciones de valor tanto en controles estáticos como en filas que el usuario añada posteriormente en grupos repetibles.
 * **Firma del callback**: `function(value, scope)`

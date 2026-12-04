@@ -154,45 +154,29 @@ class CalculateFieldsAction extends UITargetFieldActionDefinition
         }
 
         $customJsBody = <<<JS
-    // Result of the operation over the scores (null when no field has a value)
-    function computeResult(values) {
-        var present = values.filter(function(v) { return v !== null; });
-        if (present.length === 0) return null;
-        switch (CFG.operation) {
-            case 'sum': return present.reduce(function(a, b) { return a + b; }, 0);
-            case 'average': return present.reduce(function(a, b) { return a + b; }, 0) / present.length;
-            case 'product': return present.reduce(function(a, b) { return a * b; }, 1);
-            case 'min': return Math.min.apply(null, present);
-            case 'max': return Math.max.apply(null, present);
-            case 'count': return present.length;
-            default: return null;
-        }
-    }
-
-    // Recalculates the target field
-    function recalculate(scope) {
-        if (initializing) { recordScope(scope); return; }
-        if (updating) return;
-        var target = scope || api;
-        var result = computeResult(CFG.sourceFields.map(function(key) { return getScore(target, key); }));
-        if (result === null || isNaN(result)) {
-            clearTarget(target, CFG.targetField);
-            return;
-        }
-        result = Number(result.toFixed(CFG.decimals));
-
-        updating = true;
-        try { target.setValue(CFG.targetField, result); } finally { updating = false; }
-    }
-
-    CFG.sourceFields.forEach(function(key) {
-        // The onChange callback signature is (value, scope): forward only the scope
-        api.onChange(key, function(value, scope) { recalculate(scope); }, { immediate: true });
+    // Calculates the operation over the scores/values of the source fields and
+    // writes the rounded result into the target field. AWF.runFieldAction
+    // handles the watching, the per-instance scopes, the clearing on null and
+    // the readonly lock of the target field.
+    api.runFieldAction(CFG, {
+        watch: CFG.sourceFields,
+        decimals: CFG.decimals,
+        compute: function (target, h) {
+            var present = CFG.sourceFields
+                .map(function (key) { return h.getScore(target, key); })
+                .filter(function (v) { return v !== null; });
+            if (present.length === 0) return null;
+            switch (CFG.operation) {
+                case 'sum': return present.reduce(function (a, b) { return a + b; }, 0);
+                case 'average': return present.reduce(function (a, b) { return a + b; }, 0) / present.length;
+                case 'product': return present.reduce(function (a, b) { return a * b; }, 1);
+                case 'min': return Math.min.apply(null, present);
+                case 'max': return Math.max.apply(null, present);
+                case 'count': return present.length;
+                default: return null;
+            }
+        },
     });
-    initializing = false;
-
-    // Initial calculation
-    runInitial(recalculate);
 JS;
 
         return $this->buildTargetScript($formId, $targetField, $readonlyTarget, [

@@ -170,28 +170,23 @@ class CalculateAgeAction extends UITargetFieldActionDefinition
         return new Date(now.getFullYear(), now.getMonth(), now.getDate());
     }
 
-    // Recalculates the age
-    function recalculate(scope) {
-        if (initializing) { recordScope(scope); return; }
-        if (updating) return;
-        var target = scope || api;
-        var birthRaw = target.getValue(CFG.birthDateField);
-        var age = computeAge(birthRaw, CFG.referenceDate);
-        if (age === null) {
-            clearTarget(target, CFG.targetField);
-            return;
-        }
+    // Calculates the age in whole completed years and writes it into the target
+    // field (null when the birth date is empty, invalid or in the future, so
+    // AWF.runFieldAction clears the field: negative ages are never written).
+    api.runFieldAction(CFG, {
+        watch: [CFG.birthDateField],
+        compute: function (target) {
+            var birth = parseLocalDate(target.getValue(CFG.birthDateField));
+            var ref = (CFG.referenceDate === '') ? startOfToday() : parseLocalDate(CFG.referenceDate);
+            if (birth === null || ref === null) return null;
+            if (birth.getTime() > ref.getTime()) return null;
 
-        updating = true;
-        try { target.setValue(CFG.targetField, age); } finally { updating = false; }
-    }
-
-    // The onChange callback signature is (value, scope): forward only the scope
-    api.onChange(CFG.birthDateField, function(value, scope) { recalculate(scope); }, { immediate: true });
-    initializing = false;
-
-    // Initial calculation
-    runInitial(recalculate);
+            var age = ref.getFullYear() - birth.getFullYear();
+            var hadBirthday = (ref.getMonth() > birth.getMonth()) ||
+                              (ref.getMonth() === birth.getMonth() && ref.getDate() >= birth.getDate());
+            return hadBirthday ? age : age - 1;
+        },
+    });
 JS;
 
         return $this->buildTargetScript($formId, $targetField, $readonlyTarget, [
