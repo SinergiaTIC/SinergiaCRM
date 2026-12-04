@@ -164,42 +164,23 @@ class MapRangeToLabelAction extends UITargetFieldActionDefinition
     // Parsed once at load: the ranges do not change while the form is open
     var parsedRanges = parseRanges(CFG.ranges);
 
-    // Recalculates the interpretation label
-    function recalculate(scope) {
-        if (initializing) { recordScope(scope); return; }
-        if (updating) return;
-        var target = scope || api;
-        var score = getScore(target, CFG.scoreField);
-        if (score === null) {
-            clearTarget(target, CFG.targetField);
-            return;
-        }
-
-        var label = '';
-        for (var i = 0; i < parsedRanges.length; i++) {
-            var r = parsedRanges[i];
-            var minOk = (r.min === null) || (r.minInclusive ? score >= r.min : score > r.min);
-            var maxOk = (r.max === null) || (r.maxInclusive ? score <= r.max : score < r.max);
-            if (minOk && maxOk) {
-                label = r.label;
-                break;
+    // Interprets the score with the baremo and writes the matching label into
+    // the target field (null when the score is empty or no range matches, so
+    // AWF.runFieldAction clears the field).
+    api.runFieldAction(CFG, {
+        watch: [CFG.scoreField],
+        compute: function (target, h) {
+            var score = h.getScore(target, CFG.scoreField);
+            if (score === null) return null;
+            for (var i = 0; i < parsedRanges.length; i++) {
+                var r = parsedRanges[i];
+                var minOk = (r.min === null) || (r.minInclusive ? score >= r.min : score > r.min);
+                var maxOk = (r.max === null) || (r.maxInclusive ? score <= r.max : score < r.max);
+                if (minOk && maxOk) return r.label;
             }
-        }
-
-        if (label === '') {
-            clearTarget(target, CFG.targetField);
-            return;
-        }
-        updating = true;
-        try { target.setValue(CFG.targetField, label); } finally { updating = false; }
-    }
-
-    // The onChange callback signature is (value, scope): forward only the scope
-    api.onChange(CFG.scoreField, function(value, scope) { recalculate(scope); }, { immediate: true });
-    initializing = false;
-
-    // Initial calculation
-    runInitial(recalculate);
+            return null;
+        },
+    });
 JS;
 
         return $this->buildTargetScript($formId, $targetField, $readonlyTarget, [

@@ -5251,6 +5251,114 @@ JS;
     initMutationObserver(form);
   }
 
+  // ---- Live field actions ----
+  // Runs a live calculation that watches the given fields and writes its
+  // result into cfg.targetField on every change. When the computation returns 
+  // null (or a NaN number) the target field is EMPTIED.
+  // cfg.readonlyTarget locks the target field through AWF.setReadonly.
+  //
+  // impl.watch:    field name(s) to watch (string or array of strings)
+  // impl.compute:  function (scope, helpers) -> result | null
+  //                scope: the scope object of the field that changed (or the form if no scope)
+  //                helpers: { getScore(scope, key), numberOrNull(value) } 
+  // impl.decimals: optional number; when present and the result is numeric, round to that many decimals
+  function runFieldAction(cfg, impl) {
+    if (!cfg || !cfg.targetField) return function () {};
+    impl = impl || {};
+    var watch = Array.isArray(impl.watch) ? impl.watch : [impl.watch];
+
+    // Returns the numeric score of a field (or null when empty or non-numeric)
+    function getScore(target, key) {
+      var score = target.getAttribute(key, 'score');
+      if (score !== null && score !== undefined) {
+        var value = Array.isArray(score) ? sumScores(score) : score;
+        if (value !== null) return value;
+      }
+      return numberOrNull(target.getValue(key));
+    }
+
+    // Sum of the numeric values of a list of raw values (string, number, boolean, null, undefined), ignoring empty or non-numeric
+    function sumScores(values) {
+      var total = null;
+      values.forEach(function (v) {
+        var n = numberOrNull(v);
+        if (n !== null) total = (total === null ? 0 : total) + n;
+      });
+      return total;
+    }
+
+    // Numeric value of a raw value (string, number, boolean, null, undefined), or null when empty or non-numeric
+    function numberOrNull(value) {
+      if (typeof value === 'boolean') return value ? 1 : null;
+      if (Array.isArray(value)) return sumScores(value);
+      if (value === null || value === undefined || value === '') return null;
+      var n = parseFloat(value);
+      return isNaN(n) ? null : n;
+    }
+
+    var helpers = { getScore: getScore, numberOrNull: numberOrNull };
+
+    var updating = false;
+    var initializing = true;
+    var initialScopes = [];   // one {card, scope} per scope seen at load time
+
+    // Empties the target field when it still holds a value
+    function clearTarget(target, key) {
+      var current = target.getValue(key);
+      if (current !== null && current !== undefined && current !== '') {
+        updating = true;
+        try { target.setValue(key, ''); } finally { updating = false; }
+      }
+    }
+
+    // Records a scope seen at load time
+    function recordScope(scope) {
+      var card = (scope && scope.card) ? scope.card : null;
+      for (var i = 0; i < initialScopes.length; i++) {
+        if (initialScopes[i].card === card) { initialScopes[i].scope = scope; return; }
+      }
+      initialScopes.push({ card: card, scope: scope });
+    }
+
+    function recalculate(scope) {
+      if (initializing) { recordScope(scope); return; }
+      if (updating) return;
+      var target = scope || api;
+      var result = impl.compute ? impl.compute(target, helpers) : null;
+      if (result === null || (typeof result === 'number' && isNaN(result))) {
+        clearTarget(target, cfg.targetField);
+        return;
+      }
+      if (typeof impl.decimals === 'number' && typeof result === 'number') {
+        result = Number(result.toFixed(impl.decimals));
+      }
+      updating = true;
+      try { target.setValue(cfg.targetField, result); } finally { updating = false; }
+    }
+
+    watch.forEach(function (key) {
+      // The onChange callback signature is (value, scope): forward only the scope
+      api.onChange(key, function (value, scope) { recalculate(scope); }, { immediate: true });
+    });
+    initializing = false;
+
+    // Initial calculation: run once per scope seen at load time (or once for the form if no scopes)
+    function runInitial() {
+      if (initialScopes.length === 0) {
+        recalculate(null);
+      } else {
+        for (var s = 0; s < initialScopes.length; s++) {
+          recalculate(initialScopes[s].scope);
+        }
+      }
+    }
+    runInitial();
+
+    if (cfg.readonlyTarget) api.setReadonly(cfg.targetField, true);
+
+    return recalculate;
+  }
+
   var api = {
     form: getForm(),
     wrapper: getWrapper(),
@@ -5277,6 +5385,7 @@ JS;
     getAttributeValue: function (target, attr, options) { return getAttributeOn(resolve(target, options).elements, attr); },
     setAttributeValue: function (target, attr, value, options) { return setAttributeOn(resolve(target, options).elements, attr, value); },
     setReadonly: function (target, isReadonly, options) { return setReadonly(target, isReadonly, options); },
+    runFieldAction: function (cfg, impl) { return runFieldAction(cfg, impl); },
     onChange: function (fieldName, callback, options) {
       if (typeof callback !== 'function') return function () {};
       var opts = options || {};
@@ -5351,6 +5460,7 @@ JS;
       getAttributeValue: function (target, attr, options) { return scoped('getAttributeValue', [target, attr, options], options); },
       setAttributeValue: function (target, attr, value, options) { return scoped('setAttributeValue', [target, attr, value, options], options); },
       setReadonly: function (target, isReadonly, options) { return scoped('setReadonly', [target, isReadonly, options], options); },
+      runFieldAction: function (cfg, impl) { return scoped('runFieldAction', [cfg, impl], options); },
       onChange: function (fieldName, callback, options) { return scoped('onChange', [fieldName, callback, options], options); },
       getSectionTitle: function (target, options) { return scoped('getSectionTitle', [target, options], options); },
       setSectionTitle: function (target, text, options) { return scoped('setSectionTitle', [target, text, options], options); },

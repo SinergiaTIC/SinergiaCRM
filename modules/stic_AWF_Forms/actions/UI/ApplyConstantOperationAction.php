@@ -157,44 +157,24 @@ class ApplyConstantOperationAction extends UITargetFieldActionDefinition
         }
 
         $customJsBody = <<<JS
-    // Result of the operation between the source score and the scalar
-    function computeResult(sourceValue) {
-        switch (CFG.operation) {
-            case 'sum': return sourceValue + CFG.scalar;
-            case 'subtract': return sourceValue - CFG.scalar;
-            case 'multiply': return sourceValue * CFG.scalar;
-            case 'divide': return CFG.scalar === 0 ? null : sourceValue / CFG.scalar;
-            default: return null;
-        }
-    }
-
-    // Recalculates the target field
-    function recalculate(scope) {
-        if (initializing) { recordScope(scope); return; }
-        if (updating) return;
-        var target = scope || api;
-        var sourceValue = getScore(target, CFG.sourceField);
-        if (sourceValue === null) {
-            clearTarget(target, CFG.targetField);
-            return;
-        }
-        var result = computeResult(sourceValue);
-        if (result === null || isNaN(result)) {
-            clearTarget(target, CFG.targetField);
-            return;
-        }
-        result = Number(result.toFixed(CFG.decimals));
-
-        updating = true;
-        try { target.setValue(CFG.targetField, result); } finally { updating = false; }
-    }
-
-    // The onChange callback signature is (value, scope): forward only the scope
-    api.onChange(CFG.sourceField, function(value, scope) { recalculate(scope); }, { immediate: true });
-    initializing = false;
-
-    // Initial calculation
-    runInitial(recalculate);
+    // Applies the arithmetic operation between the source score and the fixed
+    // value and writes the rounded result into the target field
+    // (null on division by zero or unknown operation).
+    api.runFieldAction(CFG, {
+        watch: [CFG.sourceField],
+        decimals: CFG.decimals,
+        compute: function (target, h) {
+            var source = h.getScore(target, CFG.sourceField);
+            if (source === null) return null;
+            switch (CFG.operation) {
+                case 'sum': return source + CFG.scalar;
+                case 'subtract': return source - CFG.scalar;
+                case 'multiply': return source * CFG.scalar;
+                case 'divide': return CFG.scalar === 0 ? null : source / CFG.scalar;
+                default: return null;
+            }
+        },
+    });
 JS;
 
         return $this->buildTargetScript($formId, $targetField, $readonlyTarget, [

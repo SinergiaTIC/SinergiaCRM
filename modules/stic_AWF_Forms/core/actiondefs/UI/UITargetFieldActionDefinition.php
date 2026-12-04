@@ -30,9 +30,15 @@ if (!defined('sugarEntry') || !sugarEntry) {
  *
  * It automates the definition of the parameters common to these actions (the
  * target field and the "readonly" lock of that field) and provides the shared
- * frontend JS skeleton, so that concrete actions only define their custom
- * parameters and their calculation body (avoiding code triplication between
- * actions).
+ * frontend JS boilerplate, so that concrete actions only define their custom
+ * parameters and their calculation logic. The heavy lifting is delegated to
+ * the AWF client API (emitted once per form) instead of being duplicated in
+ * every action script:
+ * - the calculation lifecycle (watching the source fields, per-instance
+ *   scopes, clearing on null, rounding, readonly lock) is provided by
+ *   AWF.runFieldAction(cfg, impl), which the custom body calls;
+ * - writing into the target field resolves select/radio options by internal
+ *   value or by visible text (see setValueOn in the AWF client API).
  */
 abstract class UITargetFieldActionDefinition extends UIActionDefinition
 {
@@ -184,29 +190,24 @@ abstract class UITargetFieldActionDefinition extends UIActionDefinition
     }
 
     /**
-     * Generates the shared frontend JS skeleton of these actions.
+     * Generates the shared frontend JS boilerplate of these actions.
      *
-     * The skeleton resolves the form API and provides only the calculation
-     * helpers shared by the actions (score reading, target clearing, scope
-     * recording for repeatable instances) and injects the custom JS body of
-     * the action (its calculation logic and listeners). Everything that can be
-     * done with the AWF client API is delegated to it instead of duplicated:
-     * - writing into the target field is done through the scoped API objects,
-     *   whose setValue resolves select/radio options by internal value or by
-     *   visible text (see setValueOn in the AWF client API);
-     * - the readonly lock of the target field is delegated to
-     *   AWF.setReadonly(), which implements a "readonly" that also works on
-     *   select/radio/checkbox and re-applies itself to new instance rows.
+     * The boilerplate is reduced to the minimum every action needs (the CFG
+     * config object and the resolution of the form-bound API); everything else
+     * lives in the AWF client API, which is emitted ONCE per form instead of
+     * being duplicated in every action script. The custom body of the action
+     * (its calculation logic, passed to AWF.runFieldAction) is injected at the
+     * placeholder.
      *
-     * The skeleton is a NOWDOC with placeholders (instead of an interpolating
-     * heredoc) so the JS escape sequences (regexes, '\\$1' replacements, ...)
-     * stay byte-exact no matter how the code evolves.
+     * The boilerplate is a NOWDOC with placeholders (instead of an
+     * interpolating heredoc) so the JS escape sequences stay byte-exact no
+     * matter how the code evolves.
      *
      * @param string $formId Form ID
      * @param string $targetField Canonical key of the target field
      * @param bool $readonlyTarget Whether the target field must be locked (readonly)
      * @param array $extraConfig Additional CFG entries of the action (merged after the common ones)
-     * @param string $customJsBody Action-specific JS body (calculation logic + listeners)
+     * @param string $customJsBody Action-specific JS body (calls AWF.runFieldAction with its logic)
      * @return array Structure: ['script' => [$script], 'css' => [], 'html' => []]
      */
     protected function buildTargetScript(string $formId, string $targetField, bool $readonlyTarget, array $extraConfig, string $customJsBody): array
@@ -224,70 +225,6 @@ document.addEventListener('DOMContentLoaded', function() {
     // Documented global API: AWF.for() returns the form-bound API instance
     var api = (window.AWF && typeof window.AWF.for === 'function') ? window.AWF.for(CFG.formId) : null;
     if (!api || !api.form) return;
-
-    var updating = false;
-    var initializing = true;
-    var initialScopes = [];
-
-    function getScore(target, key) {
-        var score = target.getAttribute(key, 'score');
-        if (score !== null && score !== undefined) {
-            var value = Array.isArray(score) ? sumScores(score) : score;
-            if (value !== null) return value;
-        }
-        return numberOrNull(target.getValue(key));
-    }
-
-    // Sum of the numeric values of a list
-    function sumScores(values) {
-        var total = null;
-        values.forEach(function(v) {
-            var n = numberOrNull(v);
-            if (n !== null) total = (total === null ? 0 : total) + n;
-        });
-        return total;
-    }
-
-    // Numeric value of a raw value
-    function numberOrNull(value) {
-        if (typeof value === 'boolean') return value ? 1 : null;
-        if (Array.isArray(value)) return sumScores(value);
-        if (value === null || value === undefined || value === '') return null;
-        var n = parseFloat(value);
-        return isNaN(n) ? null : n;
-    }
-
-    // Empties the target field when it still holds a value
-    function clearTarget(target, key) {
-        var current = target.getValue(key);
-        if (current !== null && current !== undefined && current !== '') {
-            updating = true;
-            try { target.setValue(key, ''); } finally { updating = false; }
-        }
-    }
-
-    // Records a scope seen at load time
-    function recordScope(scope) {
-        var card = (scope && scope.card) ? scope.card : null;
-        for (var i = 0; i < initialScopes.length; i++) {
-            if (initialScopes[i].card === card) { initialScopes[i].scope = scope; return; }
-        }
-        initialScopes.push({ card: card, scope: scope });
-    }
-
-    // Initial calculation: once per scope recorded at load (per repeatable instance, or the global
-    function runInitial(recalculate) {
-        if (initialScopes.length === 0) {
-            recalculate(null);
-        } else {
-            for (var s = 0; s < initialScopes.length; s++) {
-                recalculate(initialScopes[s].scope);
-            }
-        }
-    }
-
-    // Locks the target field for the user when configured
-    api.setReadonly(CFG.targetField, CFG.readonlyTarget);
 
 __AWF_CUSTOM_BODY__
 });
