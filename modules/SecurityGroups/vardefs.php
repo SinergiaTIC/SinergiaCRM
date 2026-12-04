@@ -40,6 +40,10 @@ $dictionary['SecurityGroup'] = array(
         'source' => 'non-db',
         'Importable' => false,
         'duplicate_merge'=> 'disabled',
+        // STIC-Custom 20261204 EPS - Hide internal relationship_info pseudo-field from Studio (listview, searchview and formula)
+        // STIC#1621
+        'studio' => array('listview' => false, 'searchview' => false, 'formula' => false),
+        // END STIC-Custom
     ),
     'securitygroup_noninherit_id' => array(
         'name' => 'securitygroup_noninherit_id',
