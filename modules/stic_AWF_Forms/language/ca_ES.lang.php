@@ -272,7 +272,7 @@ $mod_strings = array (
 
   // Flow -> Action
   'LBL_ACTION' => 'Acció',
-  'LBL_ACTION_ADD_FORM' => 'Afegeix acció de formulari',
+  'LBL_ACTION_ADD_FORM' => 'Afegeix una acció de formulari',
   'LBL_ACTION_ADD' => 'Afegeix una acció',
   'LBL_ACTION_NEW' => 'Nova acció',
   'LBL_ACTION_TERMINAL' => 'Acció final',
