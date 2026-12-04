@@ -682,4 +682,63 @@ $mod_strings = array (
   'LBL_ALLOWED_EXTENSIONS_VALIDATOR_ACTION_DESC' => 'Valida que el fitxer pujat tingui una extensió permesa.',
   'LBL_ALLOWED_EXTENSIONS_VALIDATOR_ACTION_EXTENSIONS_TEXT' => 'Extensions permeses (separades per comes)',
   'LBL_ALLOWED_EXTENSIONS_VALIDATOR_ACTION_ERROR_MESSAGE_TEXT' => "L'extensió del fitxer no està permesa.",
+
+  // -- UI ACTIONS --
+  // UITargetFieldActionDefinition (common parameters of the UI actions that write into a field)
+  'LBL_UI_ACTION_TARGET_FIELD_TEXT' => 'Camp per al resultat',
+  'LBL_UI_ACTION_TARGET_FIELD_DESC' => "Indica el camp del formulari on s'escriurà el resultat de l'acció.",
+  'LBL_UI_ACTION_READONLY_TARGET_TEXT' => 'Deixar el camp de resultat en només lectura',
+  'LBL_UI_ACTION_READONLY_TARGET_DESC' => "Si està activat, el camp de resultat es mostrarà com un camp calculat (no editable) i l'usuari no el podrà modificar, tampoc a les files de grups repetibles que s'afegeixin. Desactiveu-ho només si voleu que l'usuari pugui canviar el resultat manualment.",
+
+  // CalculateFieldsAction
+  'LBL_CALCULATE_FIELDS_ACTION_TITLE' => 'Calcular a partir de camps',
+  'LBL_CALCULATE_FIELDS_ACTION_DESC' => 'Calcula automàticament un resultat al formulari aplicant una operació (suma, mitjana, producte, mínim, màxim o recompte) sobre un o diversos camps.',
+  'LBL_CALCULATE_FIELDS_ACTION_SOURCE_FIELDS_TEXT' => "Camps d'origen",
+  'LBL_CALCULATE_FIELDS_ACTION_SOURCE_FIELDS_DESC' => 'Indica els camps del formulari que intervenen en el càlcul (camps numèrics, caselles o camps amb opcions puntuades).',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_TEXT' => 'Operació',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_DESC' => "Operació que s'aplicarà sobre els valors o puntuacions dels camps d'origen.",
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_OPTION_SUM' => 'Suma',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_OPTION_AVERAGE' => 'Mitjana',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_OPTION_PRODUCT' => 'Producte',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_OPTION_MIN' => 'Mínim',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_OPTION_MAX' => 'Màxim',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_OPTION_COUNT' => 'Recompte de camps respostos',
+  'LBL_CALCULATE_FIELDS_ACTION_DECIMALS_TEXT' => 'Decimals',
+  'LBL_CALCULATE_FIELDS_ACTION_DECIMALS_DESC' => "Nombre de decimals amb què s'arrodonirà el resultat (per defecte, 2).",
+
+  // ApplyConstantOperationAction
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_TITLE' => 'Operar camp amb un valor fix',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_DESC' => 'Calcula automàticament un resultat al formulari aplicant una operació aritmètica (suma, resta, multiplicació o divisió) entre un camp i un valor numèric fix.',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_SOURCE_FIELD_TEXT' => "Camp d'origen",
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_SOURCE_FIELD_DESC' => "Indica el camp del formulari sobre el qual s'aplicarà l'operació (numèric o amb opcions puntuades).",
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_SCALAR_TEXT' => 'Valor fix',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_SCALAR_DESC' => "Número (enter o decimal) que actua com a segon operand de l'operació.",
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_OPERATION_TEXT' => 'Operació',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_OPERATION_DESC' => "Operació aritmètica que s'aplicarà entre el camp d'origen i el valor fix.",
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_OPERATION_OPTION_SUM' => 'Suma (camp + valor fix)',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_OPERATION_OPTION_SUBTRACT' => 'Resta (camp − valor fix)',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_OPERATION_OPTION_MULTIPLY' => 'Multiplicació (camp × valor fix)',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_OPERATION_OPTION_DIVIDE' => 'Divisió (camp ÷ valor fix)',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_DECIMALS_TEXT' => 'Decimals',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_DECIMALS_DESC' => "Nombre de decimals amb què s'arrodonirà el resultat (per defecte, 2).",
+
+  // MapRangeToLabelAction
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_TITLE' => 'Classificar valor per rangs (barem)',
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_DESC' => "Avalua el valor numèric o la puntuació d'un camp segons una taula de rangs (barem) i escriu automàticament el text o etiqueta corresponent en un altre camp del formulari.",
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_SCORE_FIELD_TEXT' => 'Camp a avaluar',
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_SCORE_FIELD_DESC' => "Indica el camp del formulari el valor o puntuació del qual s'avaluarà (per exemple, el resultat d'un càlcul previ).",
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_TARGET_FIELD_DESC' => "Indica el camp on s'escriurà el text o etiqueta corresponent al rang.",
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_RANGES_TEXT' => 'Definició de rangs',
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_RANGES_DESC' => 'Indiqueu un rang per línia (o separeu-los amb una barra vertical "|") amb el format "min-max: Etiqueta". Admet valors exactes i rangs oberts (<, <=, >, >=). Exemple: 0-20: Dependència total | 21-60: Severa | >60: Independent',
+
+  // CalculateAgeAction
+  'LBL_CALCULATE_AGE_ACTION_TITLE' => "Calcular l'edat",
+  'LBL_CALCULATE_AGE_ACTION_DESC' => "Calcula automàticament l'edat en anys complerts a partir d'un camp de data de naixement (respecte a la data actual o a una data de referència) i l'escriu en un altre camp del formulari.",
+  'LBL_CALCULATE_AGE_ACTION_BIRTH_DATE_FIELD_TEXT' => 'Data de naixement',
+  'LBL_CALCULATE_AGE_ACTION_BIRTH_DATE_FIELD_DESC' => 'Indica el camp de tipus data que conté la data de naixement. Si és buit o és posterior a la data de referència, el camp de resultat quedarà buit.',
+  'LBL_CALCULATE_AGE_ACTION_REFERENCE_DATE_TEXT' => 'Data de referència',
+  'LBL_CALCULATE_AGE_ACTION_REFERENCE_DATE_DESC' => "Indica si l'edat es calcularà respecte a la data actual o respecte a una data específica.",
+  'LBL_CALCULATE_AGE_ACTION_OPT_TODAY_TEXT' => 'Data actual (avui)',
+  'LBL_CALCULATE_AGE_ACTION_OPT_FIXED_DATE_TEXT' => 'Data específica',
+  'LBL_CALCULATE_AGE_ACTION_TARGET_FIELD_DESC' => "Indica el camp del formulari on s'escriurà l'edat calculada (en anys complerts).",
 );
