@@ -2142,8 +2142,30 @@ class WizardStep3 {
       get flows() { return this.formConfig.flows; },
 
       flowTabSelected: 0,
-      get flow() { return this.flows.find(f => f.id == this.flowTabSelected); },
-      get actions() { return this.flow?.actions ?? []; },
+
+      // The "Form" tab is virtual: it lists the UI actions stored in the
+      // main flow, so all the data operations keep targeting flows['0']
+      get flow() {
+        if (this.flowTabSelected === 'ui') return this.flows.find(f => f.id == '0');
+        return this.flows.find(f => f.id == this.flowTabSelected);
+      },
+
+      // The "Form" tab lists only the UI actions of the main flow; the flow tabs never show them
+      get actions() {
+        const list = this.flow?.actions ?? [];
+        if (this.flowTabSelected === 'ui') return list.filter(a => this.isUiAction(a));
+        return list.filter(a => !this.isUiAction(a));
+      },
+
+      /**
+       * Indicates whether the action is a form action (UI type): it runs
+       * entirely in the browser and has no server-side execution.
+       * @param {stic_AwfAction} action The action
+       * @returns {boolean}
+       */
+      isUiAction(action) {
+        return utils.getDefinedAction(action.name)?.type === 'UI';
+      },
 
       /**
        * Returns the group metadata for an action, or null if the action does not
@@ -2214,6 +2236,7 @@ class WizardStep3 {
             // Lists and filters
             allDefinitions: [],        // All available action definitions
             isTerminalFilter: false,   // Filter for terminal actions when creating
+            uiTab: false,              // When true, the editor was opened from the "Form" tab
             selectedCategory: '',      // To save the selected category
             selectedActionDefName: '', // To save the selected action in creation mode
 
@@ -2254,7 +2277,7 @@ class WizardStep3 {
             _reloadDefinitions() {
               const formType = window.alpineComponent?.bean?.form_type || '';
               this.allDefinitions = utils.getDefinedActions()
-                .filter(a => a.isUserSelectable && a.isActive && (a.type == 'Hook' || a.type == 'Deferred'))
+                .filter(a => a.isUserSelectable && a.isActive && (a.type == 'Hook' || a.type == 'Deferred' || a.type == 'UI'))
                 .filter(a => !formType || !a.supportedFormTypes || a.supportedFormTypes.length === 0 ||
                              a.supportedFormTypes.includes(formType));
             },
@@ -2309,6 +2332,12 @@ class WizardStep3 {
               const hasTerminal = this.flow?.hasTerminalAction();
               
               return this.allDefinitions.filter(d => {
+                // Form actions (UI) are only offered when the editor was opened
+                // from the "Form" tab: every other flow lists only server-side actions
+                if (this.uiTab ? d.type !== 'UI' : d.type === 'UI') {
+                  return false;
+                }
+
                 // For UX, every deferred action is considered non Terminal
                 const isTerminalForUser = d.isTerminal && d.type !== 'Deferred';
 
@@ -2379,9 +2408,10 @@ class WizardStep3 {
              * @param {boolean} isTerminal Indicates if it is a terminal action 
              * @returns {void} 
              */
-            openCreate(flow, isTerminal) {
+            openCreate(flow, isTerminal, tab = null) {
               this._reloadDefinitions();
               this.isEdit = false;
+              this.uiTab = tab === 'ui';
               this.flow = flow;
               this.original_id = '';
 
@@ -2411,9 +2441,10 @@ class WizardStep3 {
              * @param {stic_AwfAction} action The action to edit 
              * @returns {void} 
              */
-            openEdit(flow, action) {
+            openEdit(flow, action, tab = null) {
               this._reloadDefinitions();
               this.isEdit = true;
+              this.uiTab = tab === 'ui';
               this.flow = flow;
               this.original_id = action.id;
               
@@ -2712,6 +2743,13 @@ class WizardStep3 {
               // Recalculate action before saving
               this._recalculateAction(this.action, this.definition);
 
+              // Form actions (UI) have no server-side execution: 
+              // no conditions and no error-handling flags apply to them
+              if (this.definition?.type === 'UI') {
+                this.action.conditions = [];
+                this.action.continue_on_error = false;
+              }
+
               this.formConfig.upsertAction(
                 this.action, 
                 this.definition.type, 
@@ -2873,10 +2911,15 @@ class WizardStep3 {
       moveUpAction(action) {
         if (!this.canMoveUpAction(action)) return;
 
-        const index = this.actions.findIndex(a => a.id == action.id);
-        const actionToMove = this.actions[index];
-        this.actions.splice(index, 1);
-        this.actions.splice(index - 1, 0, actionToMove);
+        // Splice the real flow array: the displayed list may be a filtered view
+        const displayed = this.actions;
+        const previousAction = displayed[displayed.findIndex(a => a.id == action.id) - 1];
+        const real = this.flow.actions;
+        const realIndex = real.findIndex(a => a.id == action.id);
+        const previousRealIndex = real.findIndex(a => a.id == previousAction.id);
+
+        real.splice(realIndex, 1);
+        real.splice(previousRealIndex, 0, action);
       },
 
       /**
@@ -2911,10 +2954,15 @@ class WizardStep3 {
       moveDownAction(action) {
         if (!this.canMoveDownAction(action)) return;
 
-        const index = this.actions.findIndex(a => a.id == action.id);
-        const actionToMove = this.actions[index];
-        this.actions.splice(index, 1);
-        this.actions.splice(index + 1, 0, actionToMove);
+        // Splice the real flow array: the displayed list may be a filtered view
+        const displayed = this.actions;
+        const nextAction = displayed[displayed.findIndex(a => a.id == action.id) + 1];
+        const real = this.flow.actions;
+        const realIndex = real.findIndex(a => a.id == action.id);
+        const nextRealIndex = real.findIndex(a => a.id == nextAction.id);
+
+        real.splice(realIndex, 1);
+        real.splice(nextRealIndex, 0, action);
       },
 
       /** 

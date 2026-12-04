@@ -3248,6 +3248,11 @@ class FormHtmlGeneratorService {
             }
         }
 
+        // == AWF CLIENT HELPERS (window.AWF) ==
+        // Emitted BEFORE the UI actions scripts (so they find window.AWF ready)
+        // and before custom_js so it can use AWF.getValue/setValue/onChange.
+        $js .= "<script>\n" . $this->getAwfHelperJs($wrapperId, $formId) . $this->newLine() . "</script>" . $this->newLine();
+
         // == UI ACTIONS ==
         if (isset($config->flows['0'])) {
             // Load Hook and UI actions to check for IFrontendAction
@@ -3274,10 +3279,6 @@ class FormHtmlGeneratorService {
 
         // == ALPINE CORE COMPONENTS ==
         $js .= "<script>\n" . $this->getAlpineComponentsJs($hasRating, $hasFile).$this->newLine()."</script>" . $this->newLine();
-
-        // == AWF CLIENT HELPERS (window.AWF) ==
-        // Emitted BEFORE custom_js so it can use AWF.getValue/setValue/onChange.
-        $js .= "<script>\n" . $this->getAwfHelperJs($wrapperId, $formId) . $this->newLine() . "</script>" . $this->newLine();
 
         // == CUSTOM JS ==
         // Add custom JS from layout
