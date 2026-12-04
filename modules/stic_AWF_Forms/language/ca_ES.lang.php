@@ -265,12 +265,14 @@ $mod_strings = array (
   'LBL_FLOWS' => "Fluxos d'accions",
   'LBL_FLOW' => "Flux d'accions",
   'LBL_FLOW_RECEIPT' => 'Resposta automàtica',
+  'LBL_FLOW_UI' => 'Formulari',
   'LBL_FLOW_MAIN' => 'Principal',
   'LBL_FLOW_ONERROR' => 'Error',
   'LBL_FLOW_DEFERRED_MAIN' => 'Finalitzada',
 
   // Flow -> Action
   'LBL_ACTION' => 'Acció',
+  'LBL_ACTION_ADD_FORM' => 'Afegeix acció de formulari',
   'LBL_ACTION_ADD' => 'Afegeix una acció',
   'LBL_ACTION_NEW' => 'Nova acció',
   'LBL_ACTION_TERMINAL' => 'Acció final',

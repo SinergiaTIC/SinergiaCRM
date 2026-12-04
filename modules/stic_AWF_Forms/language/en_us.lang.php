@@ -265,12 +265,14 @@ $mod_strings = array (
   'LBL_FLOWS' => 'Action flows',
   'LBL_FLOW' => 'Action flow',
   'LBL_FLOW_RECEIPT' => 'Automatic response',
+  'LBL_FLOW_UI' => 'Form',
   'LBL_FLOW_MAIN' => 'Main',
   'LBL_FLOW_ONERROR' => 'Error',
   'LBL_FLOW_DEFERRED_MAIN' => 'Finished',
 
   // Flow -> Action
   'LBL_ACTION' => 'Action',
+  'LBL_ACTION_ADD_FORM' => 'Add form action',
   'LBL_ACTION_ADD' => 'Add action',
   'LBL_ACTION_NEW' => 'New action',
   'LBL_ACTION_TERMINAL' => 'Final action',
