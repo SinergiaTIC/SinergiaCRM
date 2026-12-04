@@ -733,7 +733,7 @@ $mod_strings = array (
 
   // CalculateAgeAction
   'LBL_CALCULATE_AGE_ACTION_TITLE' => 'Calcular la edad',
-  'LBL_CALCULATE_AGE_ACTION_DESC' => 'Calcula automáticamente la edad a partir de un campo de fecha de nacimiento (respecto a la fecha actual o a una fecha de referencia) y la escribe en otro campo del formulario.',
+  'LBL_CALCULATE_AGE_ACTION_DESC' => 'Calcula automáticamente la edad a partir de un campo de fecha de nacimiento y la escribe en otro campo del formulario.',
   'LBL_CALCULATE_AGE_ACTION_BIRTH_DATE_FIELD_TEXT' => 'Fecha de nacimiento',
   'LBL_CALCULATE_AGE_ACTION_BIRTH_DATE_FIELD_DESC' => 'Indica el campo de tipo fecha que contiene la fecha de nacimiento. Si está vacío o es posterior a la fecha de referencia, el campo de resultado quedará vacío.',
   'LBL_CALCULATE_AGE_ACTION_REFERENCE_DATE_TEXT' => 'Fecha de referencia',
