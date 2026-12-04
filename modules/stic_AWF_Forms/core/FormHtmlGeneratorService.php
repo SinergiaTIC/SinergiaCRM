@@ -4139,6 +4139,33 @@ JS;
     return isNaN(num) ? null : num;
   }
 
+  // Resolves the element matching a raw value among select <option> elements
+  // or radio controls: exact internal value first, then case-insensitive
+  // visible text (option text or the radio's label text). Returns the matched
+  // element or null, so callers can fall back to the raw value. This allows
+  // writing into enum/dropdown targets indicating either the internal value or
+  // the visible text.
+  function matchOptionElement(els, value) {
+    var str = (value == null) ? '' : String(value).trim();
+    if (str === '') return null;
+    var lower = str.toLowerCase();
+    for (var i = 0; i < els.length; i++) {
+      if (String(els[i].value) === str) return els[i];
+    }
+    for (var j = 0; j < els.length; j++) {
+      var el = els[j];
+      var text = '';
+      if (el.tagName.toLowerCase() === 'option') {
+        text = (el.text || '').trim();
+      } else {
+        var lbl = findLabelFor(el);
+        text = lbl ? (lbl.textContent || '').trim() : '';
+      }
+      if (text !== '' && text.toLowerCase() === lower) return el;
+    }
+    return null;
+  }
+
   function setValueOn(elements, value) {
     if (!elements || elements.length === 0) return false;
     var first = elements[0];
@@ -4161,7 +4188,10 @@ JS;
       return true;
     }
     if (type === 'radio') {
-      var v = (value == null) ? '' : String(value);
+      // Internal value first; when it does not match any radio, the visible
+      // label text is matched (case-insensitive)
+      var match = matchOptionElement(elements, value);
+      var v = match ? String(match.value) : ((value == null) ? '' : String(value));
       var fired = false;
       elements.forEach(function (el) {
         el.checked = (String(el.value) === v);
@@ -4172,12 +4202,17 @@ JS;
     }
     if (tag === 'select') {
       if (first.multiple) {
-        var arrSel = Array.isArray(value) ? value.map(String) : [String(value)];
+        var values = Array.isArray(value) ? value : [value];
+        var resolved = values.map(function (v) {
+          var opt = matchOptionElement(first.options, v);
+          return opt ? String(opt.value) : (v == null ? '' : String(v));
+        });
         Array.prototype.slice.call(first.options).forEach(function (o) {
-          o.selected = arrSel.indexOf(String(o.value)) !== -1;
+          o.selected = resolved.indexOf(String(o.value)) !== -1;
         });
       } else {
-        first.value = value == null ? '' : String(value);
+        var opt = matchOptionElement(first.options, value);
+        first.value = opt ? String(opt.value) : (value == null ? '' : String(value));
       }
       fire(first);
       return true;
@@ -4196,6 +4231,11 @@ JS;
     var attrLower = String(attr).toLowerCase();
 
     if (attrLower === 'disabled' || attrLower === 'readonly') {
+      // 'readonly' reports the effective lock (select/radio/checkbox cannot
+      // carry the native attribute but can be locked through setReadonly)
+      if (attrLower === 'readonly' && first.dataset && first.dataset.awfReadonly === '1') {
+        return true;
+      }
       return Boolean(first[attrLower] !== undefined ? first[attrLower] : first.hasAttribute(attrLower));
     }
     if (attrLower === 'required') {
@@ -4354,6 +4394,87 @@ JS;
       }
     });
 
+    return true;
+  }
+
+  // ---- Field locking (a "readonly" that also works on select/radio/checkbox) ----
+  // 'disabled' is NEVER used: the browser omits disabled controls from the form
+  // submission. Text-like controls get the native 'readonly' attribute; select,
+  // radio and checkbox ignore it in HTML5, so keyboard changes are blocked with
+  // a keydown listener and mouse access with pointer-events, and the control is
+  // styled as a calculated field.
+  var CALCULATED_STYLE_BG = 'rgba(0, 0, 0, 0.04)';
+  var readonlyLocks = [];   // Persistent locks: re-applied to the instance
+                            // cards added later (repeatable/optional groups)
+
+  function applyReadonlyState(el, isReadonly) {
+    var tag = el.tagName.toLowerCase();
+    var type = (el.type || '').toLowerCase();
+    var isTextLike = (tag === 'input' && type !== 'checkbox' && type !== 'radio') || tag === 'textarea';
+
+    if (isReadonly) {
+      if (el.dataset.awfReadonly === '1') return;   // Idempotent
+      el.dataset.awfReadonly = '1';
+      if (isTextLike) {
+        el.setAttribute('readonly', 'readonly');
+      } else {
+        var blocker = function (ev) {
+          if (ev.key !== 'Tab') ev.preventDefault();
+        };
+        el.awfReadonlyKeydown = blocker;
+        el.addEventListener('keydown', blocker);
+      }
+    } else {
+      if (el.dataset.awfReadonly !== '1') return;
+      delete el.dataset.awfReadonly;
+      el.removeAttribute('readonly');
+      if (el.awfReadonlyKeydown) {
+        el.removeEventListener('keydown', el.awfReadonlyKeydown);
+        delete el.awfReadonlyKeydown;
+      }
+    }
+
+    el.tabIndex = isReadonly ? -1 : 0;
+    el.style.pointerEvents = isReadonly ? 'none' : '';
+    el.style.backgroundColor = (isReadonly && (isTextLike || tag === 'select')) ? CALCULATED_STYLE_BG : '';
+
+    // The associated label can also activate the control on click: block it too
+    var lbl = findLabelFor(el);
+    if (lbl) lbl.style.pointerEvents = isReadonly ? 'none' : '';
+  }
+
+  function applyReadonlyLocks(card) {
+    readonlyLocks.forEach(function (lock) {
+      // resolve() without a card returns the scalar control AND every already
+      // rendered instance; with a card, the field's controls inside that card
+      var res = resolve(lock.fieldName, { card: card || null });
+      res.elements.forEach(function (el) { applyReadonlyState(el, true); });
+    });
+  }
+
+  // Applies the persistent locks to a card added later, and to any nested
+  // instance card rendered inside it
+  function applyReadonlyLocksInTree(card) {
+    applyReadonlyLocks(card || null);
+    if (card && card.querySelectorAll) {
+      var subCards = card.querySelectorAll(INSTANCE_SELECTOR);
+      for (var i = 0; i < subCards.length; i++) applyReadonlyLocks(subCards[i]);
+    }
+  }
+
+  // Marks/unmarks a field as read-only for the user. The state is persistent:
+  // it is automatically re-applied to the controls of the instance cards added
+  // later (repeatable/optional groups), so whole repeatable fields stay locked.
+  function setReadonly(fieldName, isReadonly, options) {
+    var name = String(fieldName || '');
+    if (name === '') return false;
+
+    // Update the persistent registry
+    readonlyLocks = readonlyLocks.filter(function (lock) { return lock.fieldName !== name; });
+    if (isReadonly) readonlyLocks.push({ fieldName: name });
+
+    // Apply now to everything already rendered
+    applyReadonlyLocks(null);
     return true;
   }
 
@@ -5033,6 +5154,8 @@ JS;
                 triggerListenerImmediate(listener, card);
               }
             });
+            // Re-apply the persistent readonly locks to the new card subtree
+            applyReadonlyLocksInTree(card);
           });
         }, 0);
       }
@@ -5066,6 +5189,8 @@ JS;
                 });
               }
             });
+            // Re-apply the persistent readonly locks to the new card subtree
+            applyReadonlyLocksInTree(c);
           });
         }, 0);
       }
@@ -5151,6 +5276,7 @@ JS;
     setAttribute: function (target, attr, value, options) { return setAttributeOn(resolve(target, options).elements, attr, value); },
     getAttributeValue: function (target, attr, options) { return getAttributeOn(resolve(target, options).elements, attr); },
     setAttributeValue: function (target, attr, value, options) { return setAttributeOn(resolve(target, options).elements, attr, value); },
+    setReadonly: function (target, isReadonly, options) { return setReadonly(target, isReadonly, options); },
     onChange: function (fieldName, callback, options) {
       if (typeof callback !== 'function') return function () {};
       var opts = options || {};
@@ -5224,6 +5350,7 @@ JS;
       setAttribute: function (target, attr, value, options) { return scoped('setAttribute', [target, attr, value, options], options); },
       getAttributeValue: function (target, attr, options) { return scoped('getAttributeValue', [target, attr, options], options); },
       setAttributeValue: function (target, attr, value, options) { return scoped('setAttributeValue', [target, attr, value, options], options); },
+      setReadonly: function (target, isReadonly, options) { return scoped('setReadonly', [target, isReadonly, options], options); },
       onChange: function (fieldName, callback, options) { return scoped('onChange', [fieldName, callback, options], options); },
       getSectionTitle: function (target, options) { return scoped('getSectionTitle', [target, options], options); },
       setSectionTitle: function (target, text, options) { return scoped('setSectionTitle', [target, text, options], options); },

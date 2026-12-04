@@ -405,9 +405,12 @@ var acepta = AWF.getValue('_detached.Contacts0.terminos');
 #### AWF.setValue(target, value, [options])
 Asigna reactivamente un valor sobre el control emitiendo los eventos nativos `input` y `change` con propagación (`bubbles: true`), lo que mantiene sincronizado el estado reactivo de Alpine.js y recalcula las validaciones. Normaliza valores booleanos equivalentes (`true`, `false`, `'1'`, `'0'`, `'true'`, `'false'`).
 
+**Resolución inteligente de opciones en desplegables y radios**: si el valor no coincide con ningún `value` interno de las opciones, se busca (sin distinción de mayúsculas) una opción cuyo **texto visible** coincida (el texto de la `<option>` o la etiqueta del radio) y se asigna su valor interno. Esto permite escribir en campos `enum`/desplegables indicando tanto el valor interno como el texto visible:
 ```javascript
 AWF.setValue('Contacts0.first_name', 'Marta');
 AWF.setValue('_detached.Contacts0.terminos', true);
+// Campo enum con opciones ("Bajo" -> valor interno 'low'):
+AWF.setValue('Encuesta0.nivel', 'Bajo'); // Equivale a AWF.setValue('Encuesta0.nivel', 'low')
 ```
 
 #### AWF.getText(target, [options])
@@ -582,6 +585,20 @@ Asigna o retira atributos en el control con total simetría respecto a `getAttri
 ```javascript
 AWF.setAttribute('Contacts0.description', 'required', true);
 AWF.setAttribute('Encuesta0.satisfaccion', 'score', 50);
+```
+
+#### AWF.setReadonly(target, isReadonly, [options])
+Marca o desmarca un campo como **de solo lectura para el usuario** (campo calculado). Es el complemento de `setAttribute('readonly')` para los controles en los que HTML5 ignora el atributo:
+* **`input` (texto, número, fecha...) y `textarea`**: aplica el atributo nativo `readonly`.
+* **`select`, `radio` y `checkbox`**: como HTML5 ignora `readonly` en estos controles, bloquea los cambios de teclado con un listener `keydown` y el acceso de ratón mediante `pointer-events: none`, también sobre la etiqueta asociada (que puede activar el control al hacer clic sobre ella). Los selects se muestran además con un fondo tenue de campo calculado.
+* **Nunca usa `disabled`**: el navegador omitiría el control del envío (`$_POST`).
+* **Persistente en repetibles**: el estado se registra y se reaplica automáticamente a los controles de las filas que se añadan después (grupos repetibles/opcionales), incluidas las sub-tarjetas anidadas.
+* **Idempotente**: los controles ya bloqueados no se procesan de nuevo (marcador `data-awf-readonly`). Al desbloquear (`isReadonly = false`) se restauran los atributos y estilos.
+* `AWF.getAttribute(target, 'readonly')` refleja el bloqueo efectivo también en `select`/`radio`/`checkbox` bloqueados.
+
+```javascript
+AWF.setReadonly('Encuesta0.total', true);   // Bloquea el campo como calculado
+AWF.setReadonly('Encuesta0.total', false);  // Lo devuelve a editable
 ```
 
 #### AWF.onChange(target, callback, [options])

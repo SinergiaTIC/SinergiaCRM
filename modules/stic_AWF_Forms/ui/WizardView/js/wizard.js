@@ -2550,7 +2550,25 @@ class WizardStep3 {
                 // Initialize empty parameters according to the definition
                 tempAction.parameters = (def.parameters || []).map(pDef => {
                   let initialValue = pDef.defaultValue;
+                  let initialValueText = '';
+                  let initialSelectedOption = '';
                   if (pDef.type === 'field_list') initialValue = [];
+
+                  // Boolean parameters render as a checkbox bound to a real
+                  // boolean: a string default ('1') would leave it unchecked
+                  if (pDef.dataType === 'boolean') {
+                    initialValue = initialValue === '1' || initialValue === 'true';
+                  }
+
+                  if (pDef.type === 'optionSelector' && pDef.defaultValue) {
+                    initialSelectedOption = pDef.defaultValue;
+                    const selectedOptionDef = (pDef.selectorOptions || []).find(o => o.name == initialSelectedOption);
+                    if (selectedOptionDef && selectedOptionDef.resolvedType === 'empty') {
+                      // Options without a value are pre-filled with their name to pass the required validation
+                      initialValue = selectedOptionDef.name;
+                      initialValueText = selectedOptionDef.text;
+                    }
+                  }
 
                   return new stic_AwfActionParameter({
                     name: pDef.name,
@@ -2559,7 +2577,8 @@ class WizardStep3 {
                     dataType: pDef.dataType,
                     required: pDef.required,
                     value: initialValue,
-                    selectedOption: ''
+                    value_text: initialValueText,
+                    selectedOption: initialSelectedOption
                   });
                 });
 
