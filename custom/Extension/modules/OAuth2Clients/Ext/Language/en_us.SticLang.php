@@ -21,5 +21,5 @@
  * You can contact SinergiaTIC Association at email address info@sinergiacrm.org.
  */
 
-$mod_strings['LNK_NEW_OAUTH2_PORTAL_CLIENT'] = 'New Portal Client (Authorization Code)';
-$mod_strings['LBL_SECRET_HASHED'] = 'Client Secret';
+$mod_strings['LNK_NEW_OAUTH2_PORTAL_CLIENT'] = 'New portal client (authorization code)';
+$mod_strings['LBL_SECRET_HASHED'] = 'Client secret';
