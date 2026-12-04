@@ -136,20 +136,6 @@ class CalculateAgeAction extends UITargetFieldActionDefinition
         }
 
         $customJsBody = <<<JS
-    // Whole years completed between the birth date and the reference date
-    function computeAge(birthRaw, refRaw) {
-        var birth = parseLocalDate(birthRaw);
-        var ref = (refRaw === '') ? startOfToday() : parseLocalDate(refRaw);
-        if (birth === null || ref === null) return null;
-        if (birth.getTime() > ref.getTime()) return null;
-
-        var age = ref.getFullYear() - birth.getFullYear();
-        var hadBirthday = (ref.getMonth() > birth.getMonth()) ||
-                          (ref.getMonth() === birth.getMonth() && ref.getDate() >= birth.getDate());
-        if (!hadBirthday) age = age - 1;
-        return age;
-    }
-
     // Parses 'YYYY-MM-DD' into a LOCAL date.
     function parseLocalDate(raw) {
         if (raw === null || raw === undefined || raw === '') return null;
