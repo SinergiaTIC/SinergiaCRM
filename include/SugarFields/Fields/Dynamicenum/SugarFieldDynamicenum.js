@@ -52,6 +52,24 @@ function addLoadEvent(func) {
     }
 }
 
+// STIC-Custom 20261201 OC - Resolve the last <select> with a given id (duplicated ids in the page)
+// In same-module subpanel quickcreates (e.g. stic_Goals quickcreate from its own DetailView subpanels) the
+// hosting DetailView may render non-select elements (hidden inputs) with the same ids as the quickcreate
+// fields, and document.getElementById() would return the first (wrong) element. The injected quickcreate
+// form is always the newest content in the DOM, so this helper returns the last <select> with the given id
+// instead, falling back to the global lookup when no select matches.
+// https://github.com/SinergiaTIC/SinergiaCRM/issues/1602
+function getLatestSelectById(id) {
+    var matches = document.querySelectorAll('[id="' + id + '"]');
+    for (var i = matches.length - 1; i >= 0; i--) {
+        if (matches[i].tagName === 'SELECT') {
+            return matches[i];
+        }
+    }
+    return document.getElementById(id);
+}
+// END STIC-Custom OC
+
 function loadDynamicEnum(field, subfield) {
     if (field != '') {
         // STIC-Custom 20260604 ART - DynamicEnum in quickcreateviews
@@ -152,6 +170,33 @@ function loadDynamicEnum(field, subfield) {
 
             subfieldElement = scopedSubfieldElement;
             // END STIC-Custom
+
+            // STIC-Custom 20261201 OC - DynamicEnum child/parent fields with duplicated ids resolved to non-select elements
+            // Same-module subpanel quickcreates: the hosting DetailView already renders hidden inputs with the same
+            // ids as the quickcreate fields (e.g. stic_Goals DetailView "area"/"subarea" vs. its own subpanel
+            // quickcreate), so the global lookups above resolve to those non-select elements and the quickcreate
+            // options are never filtered. Rescue step (extends the same-form fixes of PRs #1217 and #1499):
+            // 1) If the resolved child is not a <select>, take the last <select> with that id (the injected
+            //    quickcreate form is always the newest content in the DOM).
+            // 2) If the resolved parent is missing or not a <select>, anchor it to the child's own form via
+            //    form.elements (per-form lookup, immune to duplicated ids).
+            // https://github.com/SinergiaTIC/SinergiaCRM/issues/1602
+            if (subfieldElement && subfieldElement.tagName !== 'SELECT') {
+                var latestChildSelect = getLatestSelectById(subfield);
+                if (latestChildSelect) {
+                    subfieldElement = latestChildSelect;
+                }
+            }
+            if ((!el || el.tagName !== 'SELECT') && subfieldElement && subfieldElement.form && subfieldElement.form.elements && subfieldElement.form.elements[field]) {
+                var formScopedParent = subfieldElement.form.elements[field];
+                if (formScopedParent && formScopedParent.length && !formScopedParent.tagName) {
+                    formScopedParent = formScopedParent[0];
+                }
+                if (formScopedParent && formScopedParent.tagName === 'SELECT') {
+                    el = formScopedParent;
+                }
+            }
+            // END STIC-Custom OC
         }
 
         if (el) {
@@ -207,6 +252,18 @@ function updateDynamicEnum(field, subfield, subfieldElement) {
     // var selector = document.getElementById(subfield);
     var selector = (typeof subfieldElement !== 'undefined' && subfieldElement != null) ? subfieldElement : document.getElementById(subfield);
     // END STIC-Custom
+
+    // STIC-Custom 20261201 OC - Explicit guard instead of silent skip when the child is not a <select>
+    // When the resolved child element is not a <select> (e.g. duplicated ids resolved to a DetailView hidden
+    // input), the previous code silently skipped the filtering, which made the failure invisible. Log a
+    // warning and return early. Valid select elements continue through the filtering logic below unchanged.
+    // https://github.com/SinergiaTIC/SinergiaCRM/issues/1602
+    if (selector == null || typeof selector.options === 'undefined') {
+        var warnParentName = (typeof field === 'string') ? field : (field && field.id ? field.id : 'unknown');
+        console.warn('[DynamicEnum] could not resolve a <select> for child field "' + subfield + '" (parent "' + warnParentName + '") - option filtering skipped');
+        return;
+    }
+    // END STIC-Custom OC
 
     if (selector != null && typeof selector.options !== 'undefined') {
         // STIC-Custom 20261103 EPS - qualify the de_entries cache key with the form scope so same-named
