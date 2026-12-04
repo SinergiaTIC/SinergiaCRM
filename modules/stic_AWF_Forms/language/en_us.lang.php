@@ -708,7 +708,7 @@ $mod_strings = array (
 
   // ApplyConstantOperationAction
   'LBL_APPLY_CONSTANT_OPERATION_ACTION_TITLE' => 'Operate field with a fixed value',
-  'LBL_APPLY_CONSTANT_OPERATION_ACTION_DESC' => 'Automatically calculates a result in the form by applying an arithmetic operation (addition, subtraction, multiplication, or division) between a field and a fixed numeric value.',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_DESC' => 'Automatically calculates a result in the form by applying an arithmetic operation (addition, subtraction, multiplication or division) between a field and a fixed numeric value.',
   'LBL_APPLY_CONSTANT_OPERATION_ACTION_SOURCE_FIELD_TEXT' => 'Source field',
   'LBL_APPLY_CONSTANT_OPERATION_ACTION_SOURCE_FIELD_DESC' => 'Select the form field to which the operation will be applied (numeric or with scored options).',
   'LBL_APPLY_CONSTANT_OPERATION_ACTION_SCALAR_TEXT' => 'Fixed value',
@@ -733,12 +733,12 @@ $mod_strings = array (
 
   // CalculateAgeAction
   'LBL_CALCULATE_AGE_ACTION_TITLE' => 'Calculate age',
-  'LBL_CALCULATE_AGE_ACTION_DESC' => 'Automatically calculates the age in completed years from a birth date field (relative to the current date or a reference date) and writes it into another form field.',
+  'LBL_CALCULATE_AGE_ACTION_DESC' => 'Automatically calculates the age from a birth date field and writes it into another form field.',
   'LBL_CALCULATE_AGE_ACTION_BIRTH_DATE_FIELD_TEXT' => 'Birth date',
   'LBL_CALCULATE_AGE_ACTION_BIRTH_DATE_FIELD_DESC' => 'Select the date field containing the birth date. If it is empty or later than the reference date, the target field will remain empty.',
   'LBL_CALCULATE_AGE_ACTION_REFERENCE_DATE_TEXT' => 'Reference date',
-  'LBL_CALCULATE_AGE_ACTION_REFERENCE_DATE_DESC' => 'Specify whether the age will be calculated relative to the current date or a specific date.',
+  'LBL_CALCULATE_AGE_ACTION_REFERENCE_DATE_DESC' => 'Specify whether the age will be calculated relative to the current date or to a specific one.',
   'LBL_CALCULATE_AGE_ACTION_OPT_TODAY_TEXT' => 'Current date (today)',
   'LBL_CALCULATE_AGE_ACTION_OPT_FIXED_DATE_TEXT' => 'Specific date',
-  'LBL_CALCULATE_AGE_ACTION_TARGET_FIELD_DESC' => 'Select the form field where the calculated age (in completed years) will be written.',
+  'LBL_CALCULATE_AGE_ACTION_TARGET_FIELD_DESC' => 'Select the form field where the calculated age will be written.',
 );
