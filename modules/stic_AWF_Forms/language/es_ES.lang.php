@@ -688,7 +688,7 @@ $mod_strings = array (
   'LBL_UI_ACTION_TARGET_FIELD_TEXT' => 'Campo para el resultado',
   'LBL_UI_ACTION_TARGET_FIELD_DESC' => 'Indica el campo del formulario donde se escribirá el resultado de la acción.',
   'LBL_UI_ACTION_READONLY_TARGET_TEXT' => 'Dejar el campo de resultado en solo lectura',
-  'LBL_UI_ACTION_READONLY_TARGET_DESC' => 'Si está activado, el campo de resultado se mostrará como un campo calculado (no editable) y el usuario no podrá modificarlo, tampoco en las filas de grupos repetibles que se añadan. Desactívalo solo si quieres que el usuario pueda cambiar el resultado manualmente.',
+  'LBL_UI_ACTION_READONLY_TARGET_DESC' => 'Si está activado, el campo de resultado se mostrará como un campo calculado (no editable) y el usuario no podrá modificarlo, tampoco en las filas de grupos repetibles que se añadan. Desactívelo solo si desea que el usuario pueda cambiar el resultado manualmente.',
 
   // CalculateFieldsAction
   'LBL_CALCULATE_FIELDS_ACTION_TITLE' => 'Calcular a partir de campos',
@@ -724,12 +724,12 @@ $mod_strings = array (
 
   // MapRangeToLabelAction
   'LBL_MAP_RANGE_TO_LABEL_ACTION_TITLE' => 'Clasificar valor por rangos (baremo)',
-  'LBL_MAP_RANGE_TO_LABEL_ACTION_DESC' => ' Evalúa el valor numérico o la puntuación de un campo según una tabla de rangos (baremo) y escribe automáticamente el texto o etiqueta correspondiente en otro campo del formulario.',
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_DESC' => ' Evalúa el valor numérico o la puntuación de un campo según una tabla de rangos (baremo) y escribe automáticamente el texto o la etiqueta correspondiente en otro campo del formulario.',
   'LBL_MAP_RANGE_TO_LABEL_ACTION_SCORE_FIELD_TEXT' => 'Campo a evaluar',
   'LBL_MAP_RANGE_TO_LABEL_ACTION_SCORE_FIELD_DESC' => 'Indica el campo del formulario cuyo valor o puntuación se evaluará (por ejemplo, el resultado de un cálculo previo).',
   'LBL_MAP_RANGE_TO_LABEL_ACTION_TARGET_FIELD_DESC' => 'Indica el campo donde se escribirá el texto o etiqueta correspondiente al rango.',
   'LBL_MAP_RANGE_TO_LABEL_ACTION_RANGES_TEXT' => 'Definición de rangos',
-  'LBL_MAP_RANGE_TO_LABEL_ACTION_RANGES_DESC' => 'Indica un rango por línea (o separados por "|") con el formato "min-max: Etiqueta". Admite valores exactos y rangos abiertos (<, <=, >, >=). Ejemplo: 0-20: Dependencia total | 21-60: Severa | >60: Independiente',
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_RANGES_DESC' => 'Indique un rango por línea (o sepárelos con una barra vertical "|") con el formato "min-max: Etiqueta". Admite valores exactos y rangos abiertos (<, <=, >, >=). Ejemplo: 0-20: Dependencia total | 21-60: Severa | >60: Independiente',
 
   // CalculateAgeAction
   'LBL_CALCULATE_AGE_ACTION_TITLE' => 'Calcular la edad',
