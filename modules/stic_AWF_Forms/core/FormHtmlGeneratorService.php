@@ -2553,6 +2553,51 @@ class FormHtmlGeneratorService {
         return $classes;
     }
 
+    /** Cache of module field_defs used by getDynamicEnumParentFieldName */
+    private static $dynamicEnumVardefsCache = [];
+
+    /**
+     * Gets the name of the parent field (parentenum) of a dynamicenum
+     * field, resolved from the real module vardefs. The rendered form uses it to
+     * filter the child options with the same rule as SuiteCRM EditViews.
+     * @param FormDataBlockField $field The form field
+     * @return string The parent field name ('' when not applicable)
+     */
+    private function getDynamicEnumParentFieldName(FormDataBlockField $field): string {
+        if ($field->type !== 'dynamicenum' || empty($field->data_block->module)) {
+            return '';
+        }
+        $moduleName = $field->data_block->module;
+        if (!array_key_exists($moduleName, self::$dynamicEnumVardefsCache)) {
+            try {
+                $bean = BeanFactory::newBean($moduleName);
+                self::$dynamicEnumVardefsCache[$moduleName] = $bean ? $bean->field_defs : [];
+            } catch (\Throwable $e) {
+                $GLOBALS['log']->warn(__METHOD__ . ": Error loading vardefs for '{$moduleName}': " . $e->getMessage());
+                self::$dynamicEnumVardefsCache[$moduleName] = [];
+            }
+        }
+        $def = self::$dynamicEnumVardefsCache[$moduleName][$field->name] ?? null;
+        if (!$def || ($def['type'] ?? '') !== 'dynamicenum') {
+            return '';
+        }
+        return $def['parentenum'] ?? '';
+    }
+
+    /**
+     * Builds the data attribute that links a dynamicenum field with
+     * its parent field, so the form JS can filter its options at runtime.
+     * @param FormDataBlockField $field The form field
+     * @return string The attribute ('' when the field is not a dynamicenum with parent)
+     */
+    private function getDynamicEnumParentAttr(FormDataBlockField $field): string {
+        $parentField = $this->getDynamicEnumParentFieldName($field);
+        if ($parentField === '') {
+            return '';
+        }
+        return " data-awf-de-parent='" . htmlspecialchars($parentField, ENT_QUOTES, 'UTF-8') . "'";
+    }
+
     /**
      * Returns structural metadata used by client-side condition resolution.
      * The logical field key never contains instance indexes; loop indexes are
@@ -2755,7 +2800,9 @@ class FormHtmlGeneratorService {
                     $groupRequired = ($field->required_in_form && $isMulti) ? 'true' : 'false';
                     $requiredMessage = ($field->required_in_form && $isMulti) ? htmlspecialchars(translate('LBL_ERROR_REQUIRED_FIELD', 'stic_AWF_Responses'), ENT_QUOTES, 'UTF-8') : '';
 
-                    $controlHtml .= "<div class='awf-option-group pt-1' data-required='{$groupRequired}' data-required-message='{$requiredMessage}'>" .$this->newLine('+');
+                    $deParentAttr = $this->getDynamicEnumParentAttr($field);
+
+                    $controlHtml .= "<div class='awf-option-group pt-1' data-required='{$groupRequired}' data-required-message='{$requiredMessage}'{$deParentAttr}>" .$this->newLine('+');
                     {
                         foreach ($field->value_options as $opt) {
                             if ($opt->is_visible) {
@@ -2796,8 +2843,9 @@ class FormHtmlGeneratorService {
                     $finalNameTemplate = $isInstance ? $inputNameTemplate . ($isMultipleSelect ? '[]' : '') : $finalName;
                     $selectNameAttr = $isInstance ? ":name=\"'{$finalNameTemplate}'\"" : "name='{$finalName}'";
                     $multipleAttr = $isMultipleSelect ? 'multiple' : '';
-                    
-                    $controlHtml .= "<select {$validationsAttr} {$selectNameAttr} class='form-select' {$idExpr} {$scopeAttributes} {$multipleAttr} {$ariaDescribedBy} {$requiredAttr}>" . $this->newLine('+');
+                    $deParentAttr = $this->getDynamicEnumParentAttr($field);
+
+                    $controlHtml .= "<select {$validationsAttr} {$selectNameAttr} class='form-select' {$idExpr} {$scopeAttributes} {$multipleAttr} {$ariaDescribedBy} {$requiredAttr} {$deParentAttr}>" . $this->newLine('+');
                     {
                         // Check if a visible empty option already exists in configuration
                         $hasVisibleEmptyOption = false;
@@ -3273,7 +3321,27 @@ class FormHtmlGeneratorService {
         }
 
         // == ALPINE CORE COMPONENTS ==
-        $js .= "<script>\n" . $this->getAlpineComponentsJs($hasRating, $hasFile).$this->newLine()."</script>" . $this->newLine();
+        // Mappings of the dynamicenum fields (block, field, parent) used by the client-side parent-child filtering
+        $deMappings = [];
+        foreach ($config->data_blocks as $block) {
+            foreach ($block->fields as $field) {
+                if ($field->type_in_form !== 'select') continue; // only editors with options
+                $parentField = $this->getDynamicEnumParentFieldName($field);
+                if ($parentField === '') continue;
+                $deMappings[] = [
+                    'block' => $block->name,
+                    'field' => $field->name,
+                    'parent' => $parentField,
+                    'detached' => $field->type_field === DataBlockFieldType::UNLINKED,
+                ];
+            }
+        }
+        $deMappingsJson = json_encode($deMappings, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+        $js .= "<script>\n" . str_replace('__AWF_DE_MAPPINGS__', $deMappingsJson, $this->getAlpineComponentsJs($hasRating, $hasFile)).$this->newLine()."</script>" . $this->newLine();
+
+        // == AWF CLIENT HELPERS (window.AWF) ==
+        // Emitted BEFORE custom_js so it can use AWF.getValue/setValue/onChange.
+        $js .= "<script>\n" . $this->getAwfHelperJs($wrapperId, $formId) . $this->newLine() . "</script>" . $this->newLine();
 
         // == AWF CLIENT HELPERS (window.AWF) ==
         // Emitted BEFORE custom_js so it can use AWF.getValue/setValue/onChange.
@@ -3299,6 +3367,131 @@ class FormHtmlGeneratorService {
     private function getAlpineComponentsJs(bool $hasRating, bool $hasFile): string {
         $js = <<<'JS'
 // --- Alpine.js COMPONENTS ---
+
+// --- Dynamic enum (parent-child dropdowns) support ---
+
+// Dynamicenum fields of the form: [{ block, field, parent, detached }]
+const AWFDYNAMIC_ENUM_MAPPINGS = __AWF_DE_MAPPINGS__;
+
+const AWFDynamicEnums = {
+  ATTR: 'data-awf-de-parent',
+  INSTANCE_SELECTOR: '.awf-instance-card',
+
+  // Canonical name ("Block.field" / "_detached.Block.field") of a mapping field
+  canonical(mapping, fieldName) {
+    return (mapping.detached ? '_detached.' : '') + mapping.block + '.' + fieldName;
+  },
+
+  // Hides the options that do not belong to the given parent value and resets
+  // the child selection if it is no longer visible
+  applyFilter(child, parentValue) {
+    if (parentValue === null || parentValue === undefined) return; // no parent control: no filtering
+    if (parentValue === true) parentValue = '1';
+    if (parentValue === false) parentValue = '';
+    const hasParentValue = parentValue !== '';
+
+    if (child.tagName === 'SELECT') {
+      let selectionChanged = false;
+      Array.from(child.options).forEach(option => {
+        const visible = option.value === '' || (hasParentValue && option.value.startsWith(parentValue + '_'));
+        option.hidden = !visible;
+        if (!visible && option.selected) {
+          option.selected = false;
+          selectionChanged = true;
+        }
+      });
+      // Propagate to nested dynamicenums (this field may be another one's parent)
+      if (selectionChanged) {
+        child.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    } else if (child.classList.contains('awf-option-group')) {
+      child.querySelectorAll(':scope > .form-check').forEach(item => {
+        const input = item.querySelector('input');
+        const visible = !!input && input.value !== '' && hasParentValue && input.value.startsWith(parentValue + '_');
+        item.style.display = visible ? '' : 'none';
+        if (!visible && input && input.checked) {
+          input.checked = false;
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
+    }
+  },
+
+  // Finds the dynamicenum children of a mapping that live in the SAME scope
+  // as the changed parent element (same instance card, or scalar fields)
+  childrenInScope(form, mapping, card) {
+    const children = [];
+    form.querySelectorAll('[' + this.ATTR + ']').forEach(child => {
+      if (child.getAttribute(this.ATTR) !== mapping.parent) return;
+      const parsed = window.AWF.parseFieldName(child.name);
+      if (!parsed) return;
+      if (parsed.block !== mapping.block || parsed.detached !== mapping.detached) return;
+      const childCard = child.closest(this.INSTANCE_SELECTOR);
+      if (card) {
+        if (childCard !== card) return;
+      } else if (childCard) {
+        return; // parent changed at scalar level: skip instance children
+      }
+      children.push(child);
+    });
+    return children;
+  },
+
+  setup(form) {
+    if (!form || form.dataset.awfDeInit) return;
+    form.dataset.awfDeInit = 'true';
+    const awf = (window.AWF && window.AWF.for) ? window.AWF.for(form) : null;
+    if (!awf) {
+      console.warn('AWFDynamicEnums: window.AWF helper not available');
+      return;
+    }
+
+    // One listener per parent field
+    AWFDYNAMIC_ENUM_MAPPINGS.forEach(mapping => {
+      const parentCanonical = this.canonical(mapping, mapping.parent);
+      awf.onChange(parentCanonical, (value, info) => {
+        const children = this.childrenInScope(form, mapping, info ? info.card : null);
+        children.forEach(child => this.applyFilter(child, value));
+      }, { immediate: true });
+    });
+
+    // Initial filtering of the fields of group instances
+    if (window.MutationObserver) {
+      const observer = new MutationObserver((mutations) => {
+        setTimeout(() => {
+          mutations.forEach(mutation => mutation.addedNodes.forEach(node => {
+            if (node.nodeType !== 1) return;
+            const cards = (node.matches && node.matches(this.INSTANCE_SELECTOR)) ? [node] : Array.from(node.querySelectorAll(this.INSTANCE_SELECTOR));
+            cards.forEach(card => this.filterInstanceWhenReady(awf, card, 0));
+          }));
+        }, 0);
+      });
+      observer.observe(form, { childList: true, subtree: true });
+    }
+  },
+
+  // Applies the filter to the dynamicenum children of a (newly added or not
+  // yet initialized) instance card, waiting until Alpine binds their names
+  filterInstanceWhenReady(awf, card, attempt) {
+    if (!card.isConnected) return;
+    const controls = Array.from(card.querySelectorAll('select, input, textarea'));
+    const allBound = controls.every(el => !!el.name);
+    if (!allBound && attempt < 10) {
+      setTimeout(() => this.filterInstanceWhenReady(awf, card, attempt + 1), 0);
+      return;
+    }
+    AWFDYNAMIC_ENUM_MAPPINGS.forEach(mapping => {
+      Array.from(card.querySelectorAll('[' + this.ATTR + ']')).forEach(child => {
+        if (child.getAttribute(this.ATTR) !== mapping.parent) return;
+        const parsed = awf.parseFieldName(child.name);
+        if (!parsed || parsed.block !== mapping.block || parsed.detached !== mapping.detached) return;
+        const parentValue = awf.getValue(this.canonical(mapping, mapping.parent), { card: card });
+        this.applyFilter(child, parentValue);
+      });
+    });
+  },
+};
+
 document.addEventListener('alpine:init', () => {
 
   // Main Component of the Form
@@ -3326,6 +3519,8 @@ document.addEventListener('alpine:init', () => {
           }
         }).catch(e => console.error(e));
       }
+      // dynamic enum (parent-child) filtering support
+      AWFDynamicEnums.setup(this.$refs.form);
       this.prefillFromUrl();
     },
     
