@@ -684,11 +684,15 @@ $mod_strings = array (
   'LBL_ALLOWED_EXTENSIONS_VALIDATOR_ACTION_ERROR_MESSAGE_TEXT' => 'La extensión del fichero no está permitida.',
 
   // -- UI ACTIONS --
+  // UITargetFieldActionDefinition (common parameters of the UI actions that write into a field)
+  'LBL_UI_ACTION_TARGET_FIELD_TEXT' => 'Campo para el resultado',
+  'LBL_UI_ACTION_TARGET_FIELD_DESC' => 'Indica el campo del formulario donde se escribirá el resultado de la acción.',
+  'LBL_UI_ACTION_READONLY_TARGET_TEXT' => 'Dejar el campo de resultado en solo lectura',
+  'LBL_UI_ACTION_READONLY_TARGET_DESC' => 'Si está activado, el campo de resultado se mostrará como un campo calculado (no editable) y el usuario no podrá modificarlo, tampoco en las filas de grupos repetibles que se añadan. Desactívalo solo si quieres que el usuario pueda cambiar el resultado manualmente.',
+
   // CalculateFieldsAction
   'LBL_CALCULATE_FIELDS_ACTION_TITLE' => 'Calcular a partir de campos',
   'LBL_CALCULATE_FIELDS_ACTION_DESC' => 'Calcula automáticamente un resultado en el formulario aplicando una operación (suma, media, producto, mínimo, máximo o recuento) sobre uno o varios campos.',
-  'LBL_CALCULATE_FIELDS_ACTION_TARGET_FIELD_TEXT' => 'Campo para el resultado',
-  'LBL_CALCULATE_FIELDS_ACTION_TARGET_FIELD_DESC' => 'Indica el campo numérico donde se escribirá el resultado del cálculo.',
   'LBL_CALCULATE_FIELDS_ACTION_SOURCE_FIELDS_TEXT' => 'Campos de origen',
   'LBL_CALCULATE_FIELDS_ACTION_SOURCE_FIELDS_DESC' => 'Indica los campos del formulario que intervienen en el cálculo (campos numéricos, casillas o campos con opciones puntuadas).',
   'LBL_CALCULATE_FIELDS_ACTION_OPERATION_TEXT' => 'Operación',
@@ -705,8 +709,6 @@ $mod_strings = array (
   // ApplyConstantOperationAction
   'LBL_APPLY_CONSTANT_OPERATION_ACTION_TITLE' => 'Operar campo con un valor fijo',
   'LBL_APPLY_CONSTANT_OPERATION_ACTION_DESC' => 'Calcula automáticamente un resultado en el formulario aplicando una operación aritmética (suma, resta, multiplicación o división) entre un campo y un valor numérico fijo.',
-  'LBL_APPLY_CONSTANT_OPERATION_ACTION_TARGET_FIELD_TEXT' => 'Campo para el resultado',
-  'LBL_APPLY_CONSTANT_OPERATION_ACTION_TARGET_FIELD_DESC' => 'Indica el campo numérico donde se escribirá el resultado de la operación.',
   'LBL_APPLY_CONSTANT_OPERATION_ACTION_SOURCE_FIELD_TEXT' => 'Campo de origen',
   'LBL_APPLY_CONSTANT_OPERATION_ACTION_SOURCE_FIELD_DESC' => 'Indica el campo del formulario sobre el que se aplicará la operación (numérico o con opciones puntuadas).',
   'LBL_APPLY_CONSTANT_OPERATION_ACTION_SCALAR_TEXT' => 'Valor fijo',
@@ -725,8 +727,18 @@ $mod_strings = array (
   'LBL_MAP_RANGE_TO_LABEL_ACTION_DESC' => ' Evalúa el valor numérico o la puntuación de un campo según una tabla de rangos (baremo) y escribe automáticamente el texto o etiqueta correspondiente en otro campo del formulario.',
   'LBL_MAP_RANGE_TO_LABEL_ACTION_SCORE_FIELD_TEXT' => 'Campo a evaluar',
   'LBL_MAP_RANGE_TO_LABEL_ACTION_SCORE_FIELD_DESC' => 'Indica el campo del formulario cuyo valor o puntuación se evaluará (por ejemplo, el resultado de un cálculo previo).',
-  'LBL_MAP_RANGE_TO_LABEL_ACTION_TARGET_LABEL_FIELD_TEXT' => 'Campo para el resultado',
-  'LBL_MAP_RANGE_TO_LABEL_ACTION_TARGET_LABEL_FIELD_DESC' => 'Indica el campo donde se escribirá el texto o etiqueta correspondiente al rango.',
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_TARGET_FIELD_DESC' => 'Indica el campo donde se escribirá el texto o etiqueta correspondiente al rango.',
   'LBL_MAP_RANGE_TO_LABEL_ACTION_RANGES_TEXT' => 'Definición de rangos',
   'LBL_MAP_RANGE_TO_LABEL_ACTION_RANGES_DESC' => 'Indica un rango por línea (o separados por "|") con el formato "min-max: Etiqueta". Admite valores exactos y rangos abiertos (<, <=, >, >=). Ejemplo: 0-20: Dependencia total | 21-60: Severa | >60: Independiente',
+
+  // CalculateAgeAction
+  'LBL_CALCULATE_AGE_ACTION_TITLE' => 'Calcular la edad',
+  'LBL_CALCULATE_AGE_ACTION_DESC' => 'Calcula automáticamente la edad en años cumplidos a partir de un campo de fecha de nacimiento (respecto a la fecha actual o a una fecha de referencia) y la escribe en otro campo del formulario.',
+  'LBL_CALCULATE_AGE_ACTION_BIRTH_DATE_FIELD_TEXT' => 'Fecha de nacimiento',
+  'LBL_CALCULATE_AGE_ACTION_BIRTH_DATE_FIELD_DESC' => 'Indica el campo de tipo fecha que contiene la fecha de nacimiento. Si está vacío o es posterior a la fecha de referencia, el campo de resultado quedará vacío.',
+  'LBL_CALCULATE_AGE_ACTION_REFERENCE_DATE_TEXT' => 'Fecha de referencia',
+  'LBL_CALCULATE_AGE_ACTION_REFERENCE_DATE_DESC' => 'Indica si la edad se calculará respecto a la fecha actual o respecto a una fecha específica.',
+  'LBL_CALCULATE_AGE_ACTION_OPT_TODAY_TEXT' => 'Fecha actual (hoy)',
+  'LBL_CALCULATE_AGE_ACTION_OPT_FIXED_DATE_TEXT' => 'Fecha específica',
+  'LBL_CALCULATE_AGE_ACTION_TARGET_FIELD_DESC' => 'Indica el campo del formulario donde se escribirá la edad calculada (en años cumplidos).',
 );

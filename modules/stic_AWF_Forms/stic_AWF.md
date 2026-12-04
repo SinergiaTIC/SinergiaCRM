@@ -289,10 +289,14 @@ Inicialmente, el sistema incluye las siguientes acciones que se pueden añadir a
 
 * **Redireccionar a página (Final)**: Redirige al usuario a una página web externa una vez procesados los datos. Esta acción permite adjuntar datos recopilados en el formulario y enviarlos a la URL de destino (utilizando los métodos estándar GET o POST).
 
-* **Cálculo de escalas**: Permite construir formularios tipo test / cuestionario con puntuación automática. Aplica **una operación** a uno o más campos del formulario y vuelca el resultado en un campo numérico destino: **suma**, **media**, **producto**, **mínimo**, **máximo** o **recuento de ítems respondidos**. Los campos fuente pueden ser numéricos o campos cuyas opciones tengan **puntuación configurada** (desplegables, radios o casillas con score). Es una acción de tipo **UI**: el cálculo se ejecuta íntegramente en el navegador y en tiempo real, en cuanto el usuario modifica cualquiera de los campos fuente (requiere JavaScript). El resultado queda guardado con el envío del formulario mediante las acciones estándar de guardado. Para cálculos no triviales basta con **encadenar varias acciones de cálculo** (cada una vuelca su resultado en un campo intermedio que la siguiente puede usar como fuente).
-* **Operación con escalar**: Acción atómica que aplica **una operación aritmética** (suma, resta, multiplicación o división) entre **un campo** del formulario y un **número entero**, y vuelca el resultado en un campo numérico destino. Igual que la anterior, es una acción de tipo **UI** y el cálculo se ejecuta íntegramente en el navegador. Permite, por ejemplo, ponderar el resultado de un cálculo encadenado (cálculo → operación con escalar) o aplicar un offset constante.
+* **Calcular a partir de campos**: Permite construir formularios tipo test / cuestionario con puntuación automática. Aplica **una operación** a uno o más campos del formulario y vuelca el resultado en un campo destino: **suma**, **media**, **producto**, **mínimo**, **máximo** o **recuento de ítems respondidos**. Los campos fuente pueden ser numéricos o campos cuyas opciones tengan **puntuación configurada** (desplegables, radios o casillas con score). Es una acción de tipo **UI**: el cálculo se ejecuta íntegramente en el navegador y en tiempo real, en cuanto el usuario modifica cualquiera de los campos fuente (requiere JavaScript). El resultado queda guardado con el envío del formulario mediante las acciones estándar de guardado. Para cálculos no triviales basta con **encadenar varias acciones de cálculo** (cada una vuelca su resultado en un campo intermedio que la siguiente puede usar como fuente).
+* **Operar campo con un valor fijo**: Acción atómica que aplica **una operación aritmética** (suma, resta, multiplicación o división) entre **un campo** del formulario y un **valor numérico fijo** (entero o decimal), y vuelca el resultado en un campo destino. Igual que la anterior, es una acción de tipo **UI** y el cálculo se ejecuta íntegramente en el navegador. Permite, por ejemplo, ponderar el resultado de un cálculo encadenado (cálculo → operación con valor fijo) o aplicar un offset constante.
 
-* **Interpretación de escala (baremos)**: Interpreta la puntuación obtenida aplicando un baremo normativo: busca la etiqueta del primer rango que contenga la puntuación y la vuelca en un campo de texto destino. Los rangos se definen en formato compacto `min-max: Etiqueta`, separados por saltos de línea o barras (p. ej. `0-20: Dependencia total | 21-60: Severa | >60: Independiente`), admitiendo también valores sueltos y rangos abiertos (`>=x`, `<=x`, `>x`, `<x`). Si hay rangos solapados, tiene prioridad el primero declarado; si no hay puntuación o ningún rango coincide, el campo destino queda vacío. La interpretación también se ejecuta íntegramente en el navegador (acción de tipo **UI**). Siguiendo el principio de acciones atómicas, cada acción aplica **un único baremo**: si se necesitan varias tablas normativas (p. ej. una por rango de edad), se añade una acción por baremo y se decide cuál se aplica mediante las **condiciones de ejecución** estándar de las acciones (cada ejecución queda registrada en el log de la respuesta).
+* **Clasificar valor por rangos (baremo)**: Interpreta la puntuación obtenida aplicando un baremo normativo: busca la etiqueta del primer rango que contenga la puntuación y la vuelca en un campo destino. Los rangos se definen en formato compacto `min-max: Etiqueta`, separados por saltos de línea o barras (p. ej. `0-20: Dependencia total | 21-60: Severa | >60: Independiente`), admitiendo también valores sueltos y rangos abiertos (`>=x`, `<=x`, `>x`, `<x`). Si hay rangos solapados, tiene prioridad el primero declarado; si no hay puntuación o ningún rango coincide, el campo destino queda vacío. La interpretación también se ejecuta íntegramente en el navegador (acción de tipo **UI**). Siguiendo el principio de acciones atómicas, cada acción aplica **un único baremo**: si se necesitan varias tablas normativas (p. ej. una por rango de edad), se añade una acción por baremo y cada una escribe en su propio campo destino.
+
+* **Calcular la edad**: Calcula automáticamente la **edad en años cumplidos** a partir de un campo de fecha de nacimiento, respecto a la **fecha actual** o a una **fecha de referencia** concreta, y la escribe en un campo destino. Si la fecha de nacimiento está vacía, es inválida o es posterior a la fecha de referencia, el campo destino queda vacío (nunca se escriben edades negativas). Es una acción de tipo **UI**: se recalcula en tiempo real al modificar la fecha (requiere JavaScript).
+
+* **Bloqueo del resultado (`readonly`)**: Las cuatro acciones anteriores incluyen la opción **"Dejar el campo de resultado en solo lectura"** (activada por defecto). Al escribir el resultado, el campo destino se muestra como un campo calculado no editable —también en las filas de grupos repetibles que se añadan— sin usar `disabled`, por lo que el valor se envía igualmente con el formulario. Basta con desactivar la opción para que la persona visitante pueda modificar el resultado manualmente.
 
 * **Integración con Puntuaciones de Evaluación (stic_Assessments_Scores)**: Las acciones de escala, combinadas con un bloque de datos dirigido al módulo **Puntuaciones de Evaluación** (normalmente vinculado a una Valoración mediante su campo relacionado), permiten registrar cada evaluación como un registro con la puntuación (`score_value`), su interpretación (`classification_label`) y el enlace a la respuesta del envío (`response_id`). Al guardar el bloque, el mecanismo genérico de **auto-vinculación con la respuesta** (el mismo que utilizan el resto de módulos) rellena automáticamente `response_id` con la respuesta generada por el envío, respetando el valor informado por el propio formulario. De este modo, desde cada puntuación puede consultarse en **Respuestas** (stic_AWF_Responses) y en sus registros de detalle analítico (**stic_AWF_Response_Details**, una fila por pregunta respondida) la ficha completa de preguntas y respuestas que la generaron, sin duplicar datos en el propio registro de puntuación.
 
@@ -405,9 +409,12 @@ var acepta = AWF.getValue('_detached.Contacts0.terminos');
 #### AWF.setValue(target, value, [options])
 Asigna reactivamente un valor sobre el control emitiendo los eventos nativos `input` y `change` con propagación (`bubbles: true`), lo que mantiene sincronizado el estado reactivo de Alpine.js y recalcula las validaciones. Normaliza valores booleanos equivalentes (`true`, `false`, `'1'`, `'0'`, `'true'`, `'false'`).
 
+**Resolución inteligente de opciones en desplegables y radios**: si el valor no coincide con ningún `value` interno de las opciones, se busca (sin distinción de mayúsculas) una opción cuyo **texto visible** coincida (el texto de la `<option>` o la etiqueta del radio) y se asigna su valor interno. Esto permite escribir en campos `enum`/desplegables indicando tanto el valor interno como el texto visible:
 ```javascript
 AWF.setValue('Contacts0.first_name', 'Marta');
 AWF.setValue('_detached.Contacts0.terminos', true);
+// Campo enum con opciones ("Bajo" -> valor interno 'low'):
+AWF.setValue('Encuesta0.nivel', 'Bajo'); // Equivale a AWF.setValue('Encuesta0.nivel', 'low')
 ```
 
 #### AWF.getText(target, [options])
@@ -583,6 +590,49 @@ Asigna o retira atributos en el control con total simetría respecto a `getAttri
 AWF.setAttribute('Contacts0.description', 'required', true);
 AWF.setAttribute('Encuesta0.satisfaccion', 'score', 50);
 ```
+
+#### AWF.setReadonly(target, isReadonly, [options])
+Marca o desmarca un campo como **de solo lectura para el usuario** (campo calculado). Es el complemento de `setAttribute('readonly')` para los controles en los que HTML5 ignora el atributo:
+* **`input` (texto, número, fecha...) y `textarea`**: aplica el atributo nativo `readonly`.
+* **`select`, `radio` y `checkbox`**: como HTML5 ignora `readonly` en estos controles, bloquea los cambios de teclado con un listener `keydown` y el acceso de ratón mediante `pointer-events: none`, también sobre la etiqueta asociada (que puede activar el control al hacer clic sobre ella). Los selects se muestran además con un fondo tenue de campo calculado.
+* **Nunca usa `disabled`**: el navegador omitiría el control del envío (`$_POST`).
+* **Persistente en repetibles**: el estado se registra y se reaplica automáticamente a los controles de las filas que se añadan después (grupos repetibles/opcionales), incluidas las sub-tarjetas anidadas.
+* **Idempotente**: los controles ya bloqueados no se procesan de nuevo (marcador `data-awf-readonly`). Al desbloquear (`isReadonly = false`) se restauran los atributos y estilos.
+* `AWF.getAttribute(target, 'readonly')` refleja el bloqueo efectivo también en `select`/`radio`/`checkbox` bloqueados.
+
+```javascript
+AWF.setReadonly('Encuesta0.total', true);   // Bloquea el campo como calculado
+AWF.setReadonly('Encuesta0.total', false);  // Lo devuelve a editable
+```
+
+#### AWF.runFieldAction(cfg, impl)
+Ejecuta un **cálculo en vivo** que observa los campos indicados y escribe el resultado en `cfg.targetField` en cada cambio. Es la maquinaria que usan las acciones UI que escriben en un campo (Calcular a partir de campos, Operar campo con un valor fijo, Clasificar valor por rangos, Calcular la edad), disponible también para cálculos propios desde el **JS Personalizado**.
+
+Comportamiento:
+* **Por instancia**: el cálculo se resuelve en el ámbito de la fila que cambió (grupos repetibles) o globalmente, y se ejecuta una vez por instancia al cargar el formulario.
+* **Limpieza automática**: si el cálculo retorna `null` (o un `NaN` numérico), el campo destino **se vacía** en lugar de escribirse, de modo que al limpiar un campo de origen nunca queda un resultado obsoleto.
+* **Redondeo**: con `impl.decimals` (número), los resultados numéricos se redondean a esos decimales antes de escribirse.
+* **Solo lectura**: con `cfg.readonlyTarget` el campo destino queda bloqueado (ver `AWF.setReadonly`).
+* Las escrituras resuelven opciones de desplegables/radios por valor interno **o por texto visible** (ver `AWF.setValue`).
+
+```javascript
+// Media de un cuestionario puntuado -> campo numérico, a 2 decimales:
+AWF.runFieldAction(
+    { targetField: 'Encuesta0.total', readonlyTarget: true },
+    {
+        watch: ['Encuesta0.p1', 'Encuesta0.p2', 'Encuesta0.p3'],
+        decimals: 2,
+        compute: function (scope, helpers) {
+            var values = ['Encuesta0.p1', 'Encuesta0.p2', 'Encuesta0.p3']
+                .map(function (k) { return helpers.getScore(scope, k); })
+                .filter(function (v) { return v !== null; });
+            return values.length ? values.reduce(function (a, b) { return a + b; }, 0) / values.length : null;
+        }
+    }
+);
+```
+
+> **`helpers.getScore(scope, key)`**: retorna la puntuación de la opción seleccionada cuando las opciones la definen (`data-score`, número o array de números), o en su defecto el valor numérico del campo. Es la función que usan las acciones de cálculo y baremos, y la que debe usarse en cálculos propios sobre cuestionarios puntuados.
 
 #### AWF.onChange(target, callback, [options])
 Registra un observador mediante delegación de eventos a nivel de formulario (`<form>`). Detecta modificaciones de valor tanto en controles estáticos como en filas que el usuario añada posteriormente en grupos repetibles.

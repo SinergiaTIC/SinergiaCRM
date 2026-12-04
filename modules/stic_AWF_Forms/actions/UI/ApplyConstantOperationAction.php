@@ -32,16 +32,15 @@ include_once "modules/stic_AWF_Forms/actions/coreActions.php";
  *
  * UI action that applies ONE arithmetic operation (addition, subtraction,
  * multiplication or division) between a single form field and a scalar
- * number, and writes the result to a numeric target field. The calculation
- * runs live in the browser on every change of the source field (requires
- * JavaScript).
+ * number, and writes the result to a target field. The calculation runs live
+ * in the browser on every change of the source field (requires JavaScript).
  *
  * Complex calculations can be built by chaining several actions: this one
  * operates on the result written by a CalculateFieldsAction (or by another
  * instance of this action). For the interpretation of the result (baremos) use
  * the MapRangeToLabelAction.
  */
-class ApplyConstantOperationAction extends UIActionDefinition
+class ApplyConstantOperationAction extends UITargetFieldActionDefinition
 {
     public function __construct()
     {
@@ -52,9 +51,9 @@ class ApplyConstantOperationAction extends UIActionDefinition
     }
 
     /**
-     * Defines the parameters that will be displayed in the wizard.
+     * Custom parameters of the action (displayed before the common target parameters).
      */
-    public function getParameters(): array
+    protected function getCustomParameters(): array
     {
         // 1. Operation between the field and the scalar
         $paramOperation = new ActionParameterDefinition();
@@ -90,16 +89,7 @@ class ApplyConstantOperationAction extends UIActionDefinition
         $paramScalar->defaultValue = '1';
         $paramScalar->required = true;
 
-        // 4. Numeric result field (target field)
-        $paramTarget = new ActionParameterDefinition();
-        $paramTarget->name = 'target_field';
-        $paramTarget->text = $this->translate('TARGET_FIELD_TEXT');
-        $paramTarget->description = $this->translate('TARGET_FIELD_DESC');
-        $paramTarget->type = ActionParameterType::FIELD;
-        $paramTarget->supportedDataTypes = [ActionDataType::INTEGER, ActionDataType::FLOAT];
-        $paramTarget->required = true;
-
-        // 5. Rounding decimals
+        // 4. Rounding decimals
         $paramDecimals = new ActionParameterDefinition();
         $paramDecimals->name = 'decimals';
         $paramDecimals->text = $this->translate('DECIMALS_TEXT');
@@ -113,9 +103,18 @@ class ApplyConstantOperationAction extends UIActionDefinition
             $paramOperation,
             $paramSource,
             $paramScalar,
-            $paramTarget,
             $paramDecimals,
         ];
+    }
+
+    /**
+     * Data types supported by the target field: numeric fields, varchar and
+     * enum (dropdowns/radios admit both internal values and visible texts).
+     * @return ActionDataType[]
+     */
+    protected function getTargetSupportedDataTypes(): array
+    {
+        return [ActionDataType::INTEGER, ActionDataType::FLOAT, ActionDataType::TEXT];
     }
 
     /**
@@ -128,10 +127,11 @@ class ApplyConstantOperationAction extends UIActionDefinition
      */
     public function getFrontendAssets(array $params, ?FormConfig $formConfig = null, string $formId = ''): array
     {
+        [$targetField, $readonlyTarget] = $this->extractTargetConfig($params);
+
         $operation = 'multiply';
         $sourceField = '';
         $scalar = 1;
-        $targetField = '';
         $decimals = 2;
 
         foreach ($params as $p) {
@@ -145,9 +145,6 @@ class ApplyConstantOperationAction extends UIActionDefinition
                 case 'scalar':
                     $scalar = is_numeric($p->value) ? (float)$p->value : 1;
                     break;
-                case 'target_field':
-                    $targetField = (string)$p->value;
-                    break;
                 case 'decimals':
                     // '0' must be preserved as valid decimals (a plain falsy check would overwrite it with 2)
                     $decimals = ($p->value !== null && $p->value !== '') ? (int)$p->value : 2;
@@ -159,133 +156,32 @@ class ApplyConstantOperationAction extends UIActionDefinition
             return [];
         }
 
-        $jsConfig = json_encode([
-            'formId' => $formId,
+        $customJsBody = <<<JS
+    // Applies the arithmetic operation between the source score and the fixed
+    // value and writes the rounded result into the target field
+    // (null on division by zero or unknown operation).
+    api.runFieldAction(CFG, {
+        watch: [CFG.sourceField],
+        decimals: CFG.decimals,
+        compute: function (target, h) {
+            var source = h.getScore(target, CFG.sourceField);
+            if (source === null) return null;
+            switch (CFG.operation) {
+                case 'sum': return source + CFG.scalar;
+                case 'subtract': return source - CFG.scalar;
+                case 'multiply': return source * CFG.scalar;
+                case 'divide': return CFG.scalar === 0 ? null : source / CFG.scalar;
+                default: return null;
+            }
+        },
+    });
+JS;
+
+        return $this->buildTargetScript($formId, $targetField, $readonlyTarget, [
             'operation' => $operation,
             'sourceField' => $sourceField,
             'scalar' => $scalar,
-            'targetField' => $targetField,
             'decimals' => $decimals,
-        ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
-
-        $script = <<<JS
-document.addEventListener('DOMContentLoaded', function() {
-    var CFG = {$jsConfig};
-
-    // Documented global API: AWF.for() returns the form-bound API instance
-    var api = (window.AWF && typeof window.AWF.for === 'function') ? window.AWF.for(CFG.formId) : null;
-    if (!api || !api.form) return;
-
-    var updating = false;
-    var initializing = true;
-    var initialScopes = [];   // one {card, scope} per scope seen at load time
-
-    // Score a field contributes to the scale: the score of the selected
-    // option(s) when the options define one (AWF resolves it as number, array
-    // of numbers or null), otherwise its plain numeric value
-    function getScore(target, key) {
-        var score = target.getAttribute(key, 'score');
-        if (score !== null && score !== undefined) {
-            var value = Array.isArray(score) ? sumScores(score) : score;
-            if (value !== null) return value;
-        }
-        return numberOrNull(target.getValue(key));
-    }
-
-    // Sum of the numeric values of a list, ignoring empty and non-numeric
-    // entries (null when there is none)
-    function sumScores(values) {
-        var total = null;
-        values.forEach(function(v) {
-            var n = numberOrNull(v);
-            if (n !== null) total = (total === null ? 0 : total) + n;
-        });
-        return total;
-    }
-
-    // Numeric value of a raw value: a checked checkbox counts as 1 (an
-    // unchecked one is an unanswered item, null); non-numerics count as null
-    function numberOrNull(value) {
-        if (typeof value === 'boolean') return value ? 1 : null;
-        if (Array.isArray(value)) return sumScores(value);
-        if (value === null || value === undefined || value === '') return null;
-        var n = parseFloat(value);
-        return isNaN(n) ? null : n;
-    }
-
-    // Empties the target field when it still holds a value, so a cleared
-    // source never leaves a stale result behind
-    function clearTarget(target, key) {
-        var current = target.getValue(key);
-        if (current !== null && current !== undefined && current !== '') {
-            updating = true;
-            try { target.setValue(key, ''); } finally { updating = false; }
-        }
-    }
-
-    // Result of the operation between the source score and the scalar
-    // (null on division by zero or unknown operation)
-    function computeResult(sourceValue) {
-        switch (CFG.operation) {
-            case 'sum': return sourceValue + CFG.scalar;
-            case 'subtract': return sourceValue - CFG.scalar;
-            case 'multiply': return sourceValue * CFG.scalar;
-            case 'divide': return CFG.scalar === 0 ? null : sourceValue / CFG.scalar;
-            default: return null;
-        }
-    }
-
-    // Recalculates the target field, scoped to the changed instance (scope)
-    // or globally. Calls received during the initial batch are only recorded.
-    function recalculate(scope) {
-        if (initializing) { recordScope(scope); return; }
-        if (updating) return;
-        var target = scope || api;
-        var sourceValue = getScore(target, CFG.sourceField);
-        if (sourceValue === null) {
-            clearTarget(target, CFG.targetField);
-            return;
-        }
-        var result = computeResult(sourceValue);
-        if (result === null || isNaN(result)) {
-            clearTarget(target, CFG.targetField);
-            return;
-        }
-        result = Number(result.toFixed(CFG.decimals));
-
-        updating = true;
-        try { target.setValue(CFG.targetField, result); } finally { updating = false; }
-    }
-
-    // Records a scope seen at load time, deduplicated by instance card. The
-    // immediate callback fires synchronously at registration (once per
-    // instance): recording it lets the calculation run once per scope.
-    function recordScope(scope) {
-        var card = (scope && scope.card) ? scope.card : null;
-        for (var i = 0; i < initialScopes.length; i++) {
-            if (initialScopes[i].card === card) { initialScopes[i].scope = scope; return; }
-        }
-        initialScopes.push({ card: card, scope: scope });
-    }
-
-    // The onChange callback signature is (value, scope): forward only the scope
-    api.onChange(CFG.sourceField, function(value, scope) { recalculate(scope); }, { immediate: true });
-    initializing = false;
-
-    // Initial calculation: once per scope recorded at load (per repeatable
-    // instance, or the global scope for scalar forms). The global pass only
-    // runs as a fallback, so it never overwrites repeatable instances with
-    // the first instance's result.
-    if (initialScopes.length === 0) {
-        recalculate(null);
-    } else {
-        for (var s = 0; s < initialScopes.length; s++) {
-            recalculate(initialScopes[s].scope);
-        }
-    }
-});
-JS;
-
-        return ['script' => [$script]];
+        ], $customJsBody);
     }
 }
