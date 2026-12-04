@@ -4441,6 +4441,15 @@ JS;
     // The associated label can also activate the control on click: block it too
     var lbl = findLabelFor(el);
     if (lbl) lbl.style.pointerEvents = isReadonly ? 'none' : '';
+
+    // Rating fields: the resolved control is a phantom validation input that is
+    // already non-interactive, but the visible value buttons live in a .d-flex
+    // container and would stay clickable: block the whole container too
+    var ratingBox = el.closest ? el.closest('[x-data^="awfRating"]') : null;
+    if (ratingBox) {
+      var buttonsBox = ratingBox.querySelector('.d-flex');
+      if (buttonsBox) buttonsBox.style.pointerEvents = isReadonly ? 'none' : '';
+    }
   }
 
   function applyReadonlyLocks(card) {
@@ -4473,8 +4482,11 @@ JS;
     readonlyLocks = readonlyLocks.filter(function (lock) { return lock.fieldName !== name; });
     if (isReadonly) readonlyLocks.push({ fieldName: name });
 
-    // Apply now to everything already rendered
-    applyReadonlyLocks(null);
+    // Apply the state right now to everything already rendered. When
+    // unlocking, the resolved elements are explicitly cleaned even though the
+    // registry no longer carries the lock
+    var res = resolve(name, (options && typeof options === 'object') ? options : {});
+    res.elements.forEach(function (el) { applyReadonlyState(el, !!isReadonly); });
     return true;
   }
 
@@ -5460,7 +5472,7 @@ JS;
       getAttributeValue: function (target, attr, options) { return scoped('getAttributeValue', [target, attr, options], options); },
       setAttributeValue: function (target, attr, value, options) { return scoped('setAttributeValue', [target, attr, value, options], options); },
       setReadonly: function (target, isReadonly, options) { return scoped('setReadonly', [target, isReadonly, options], options); },
-      runFieldAction: function (cfg, impl) { return scoped('runFieldAction', [cfg, impl], options); },
+      runFieldAction: function (cfg, impl) { return scoped('runFieldAction', [cfg, impl], cfg); },
       onChange: function (fieldName, callback, options) { return scoped('onChange', [fieldName, callback, options], options); },
       getSectionTitle: function (target, options) { return scoped('getSectionTitle', [target, options], options); },
       setSectionTitle: function (target, text, options) { return scoped('setSectionTitle', [target, text, options], options); },
