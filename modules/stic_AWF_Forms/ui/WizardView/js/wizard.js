@@ -2353,8 +2353,7 @@ class WizardStep3 {
               const hasTerminal = this.flow?.hasTerminalAction();
               
               return this.allDefinitions.filter(d => {
-                // For UX, every deferred action is considered non Terminal
-                const isTerminalForUser = d.isTerminal && d.type !== 'Deferred';
+                const isTerminalForUser = d.isTerminal;
 
                 // Add Terminal button
                 if (isTerminalForUser !== this.isTerminalFilter) {

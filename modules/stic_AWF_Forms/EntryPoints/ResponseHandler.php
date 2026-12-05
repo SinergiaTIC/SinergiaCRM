@@ -387,20 +387,25 @@ class ResponseHandler
 
                 // Update status
                 $hasErrors = false;
+                $hasPendingDeferred = false;
                 foreach ($context->actionResults as $result) {
                     if ($result->isError()) {
                         $hasErrors = true;
                         break;
                     }
+                    if ($result->hasPendingDeferred()) {
+                        $hasPendingDeferred = true;
+                    }
                 }
-                if ($lastResult->isError()) {
+                if ($lastResult->isError() || $hasErrors) {
                     $responseBean->status = 'error';
                     $hasErrors = true;
-                } elseif ($lastResult->isWait()) {
-                    $responseBean->status = 'awaiting_action'; 
+                } elseif ($lastResult->hasPendingDeferred() || $hasPendingDeferred) {
+                    $responseBean->status = 'awaiting_action';
                 } else {
-                    $responseBean->status = $hasErrors ? 'error' : 'processed';
+                    $responseBean->status = 'processed';
                 }
+                $responseBean->is_automated_save = true;
                 $responseBean->save();
 
                 // Get last action and check if is Terminal
