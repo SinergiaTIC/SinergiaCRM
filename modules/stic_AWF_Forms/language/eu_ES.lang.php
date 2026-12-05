@@ -578,6 +578,22 @@ $mod_strings = array (
   'LBL_EMAIL_CONFIRMATION_ACTION_TEMPLATE_TEXT' => 'Plantilla de correo electrónico',
   'LBL_EMAIL_CONFIRMATION_ACTION_TEMPLATE_DESC' => 'La plantilla de correo electrónico deberá tener la variable {::confirmation_url::} en el cuerpo del mensaje para que se genere el enlace de confirmación.',
 
+  // AbstractSignatureAction
+  'LBL_SIGNATURE_ACTION_FLOW_SUCCESS' => 'Documento firmado',
+  'LBL_SIGNATURE_ACTION_FLOW_ERROR' => 'Error',
+  'LBL_SIGNATURE_ACTION_RECIPIENT_BLOCK_TEXT' => 'Registro de origen',
+  'LBL_SIGNATURE_ACTION_RECIPIENT_BLOCK_DESC' => 'Bloque de datos del formulario que se usará como registro de origen. El selector de proceso de firma se pre-filtra según el módulo de este bloque. La acción detecta automáticamente el bloque adecuado si este no coincide.',
+  'LBL_SIGNATURE_ACTION_SIGNATURE_PROCESS_TEXT' => 'Proceso de firma',
+  'LBL_SIGNATURE_ACTION_SIGNATURE_PROCESS_DESC' => 'Seleccione el proceso de firma al que se añadirá el usuario como firmante.',
+
+  // SignatureEmailAction
+  'LBL_SIGNATURE_EMAIL_ACTION_TITLE' => 'Firmar documento por correo electrónico',
+  'LBL_SIGNATURE_EMAIL_ACTION_DESC' => 'Añade al usuario como firmante a un proceso de firma y le envía un correo electrónico con el enlace para firmarlo en el portal de firma.',
+
+  // SignaturePortalAction
+  'LBL_SIGNATURE_PORTAL_ACTION_TITLE' => 'Firmar documento en el portal de firma',
+  'LBL_SIGNATURE_PORTAL_ACTION_DESC' => 'Añade al usuario como firmante a un proceso de firma y redirige al portal de firma.',
+
   // PaymentRouterAction
   'LBL_PAYMENT_ROUTER_ACTION_TITLE' => 'Realizar pago',
   'LBL_PAYMENT_ROUTER_ACTION_DESC' => 'Procesa el pago correspondiente a un bloque de datos en una plataforma externa.',
@@ -668,7 +684,7 @@ $mod_strings = array (
   'LBL_URL_VALIDATOR_ACTION_TITLE' => 'Validador de URL',
   'LBL_URL_VALIDATOR_ACTION_DESC' => 'Valida que un campo contenga una URL válida.',
   'LBL_URL_VALIDATOR_ACTION_ERROR_MESSAGE_TEXT' => 'La URL no es válida.',
-
+  
   // MaxDocumentSizeValidatorAction
   'LBL_MAX_DOCUMENT_SIZE_VALIDATOR_ACTION_TITLE' => 'Tamaño máximo de fichero',
   'LBL_MAX_DOCUMENT_SIZE_VALIDATOR_ACTION_DESC' => 'Valida que el fichero subido no supere el tamaño máximo permitido.',
