@@ -149,29 +149,9 @@ class ServerActionFlowExecutor {
                     // Context update
                     $this->context->addActionResult($lastResult);
 
-                    // Terminal actions run once, but only after finding the first instance that passes every gate.
-                    if ($isTerminal) {
-                        break;
-                    }
-
-                    if ($lastResult->isWait()) {
-                        // Mark the response as waiting once, but finish the
-                        // current action's remaining instances so every
-                        // deferred ticket is created before the flow pauses.
-                        if ($this->context->responseBean && $this->context->responseBean->status !== 'awaiting_action') {
-                            $this->context->responseBean->status = 'awaiting_action';
-                            $this->context->responseBean->save();
-                        }
-
-                        $GLOBALS['log']->info('Line '.__LINE__.': '.__METHOD__.': '. "Advanced Web Forms: Flow paused by action '{$actionConfig->name}'. Reason: " . $lastResult->message);
-                        $pendingWaitResult = $lastResult;
-                        continue;
-                    }
-
-                    // Error detection
+                    // Error detection (evaluated BEFORE terminal/wait checks so error flows always trigger)
                     if ($lastResult->isError()) {
-                        // If the action is marked to continue on error, log
-                        // the error and continue with the next instance.
+                        // If the action is marked to continue on error, log the error and continue with the next instance.
                         if ($actionConfig->continue_on_error) {
                             $lastResult->status = ResultStatus::SKIPPED;
                             $lastResult->message = "Ignored Error: " . $lastResult->message;
@@ -179,12 +159,50 @@ class ServerActionFlowExecutor {
                             continue;
                         }
 
+                        $this->context->setInstanceIndexes([]);
+
                         // If there's an error flow: immediately switch to the error flow
                         if ($errorFlowConfig !== null) {
                             return $this->executeFlow($errorFlowConfig);
                         }
                         // If there is no error flow, finish
                         return $lastResult;
+                    }
+                    // Non-blocking deferred action (OK_DEFERRED): mark response as waiting,
+                    // process remaining group instances, and continue with downstream actions.
+                    if ($lastResult->isDeferred()) {
+                        if ($this->context->responseBean && $this->context->responseBean->status !== 'awaiting_action') {
+                            $this->context->responseBean->is_automated_save = true;
+                            $this->context->responseBean->status = 'awaiting_action';
+                            $this->context->responseBean->save();
+                        }
+
+                        $GLOBALS['log']->info('Line '.__LINE__.': '.__METHOD__.': '. "Advanced Web Forms: Non-blocking deferred ticket created by action '{$actionConfig->name}'. Reason: " . $lastResult->message);
+                        if ($isTerminal) {
+                            break;
+                        }
+                        continue;
+                    }
+
+                    // Blocking deferred action (WAIT): mark response as waiting and pause flow after instances.
+                    if ($lastResult->isWait()) {
+                        if ($this->context->responseBean && $this->context->responseBean->status !== 'awaiting_action') {
+                            $this->context->responseBean->is_automated_save = true;
+                            $this->context->responseBean->status = 'awaiting_action';
+                            $this->context->responseBean->save();
+                        }
+
+                        $GLOBALS['log']->info('Line '.__LINE__.': '.__METHOD__.': '. "Advanced Web Forms: Flow paused by action '{$actionConfig->name}'. Reason: " . $lastResult->message);
+                        $pendingWaitResult = $lastResult;
+                        if ($isTerminal) {
+                            break;
+                        }
+                        continue;
+                    }
+
+                    // Synchronous terminal actions run once, after finding the first valid instance.
+                    if ($isTerminal) {
+                        break;
                     }
                 }
 
