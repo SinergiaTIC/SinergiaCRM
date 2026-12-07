@@ -34,6 +34,11 @@ $app_strings['LBL_EMAIL_PDF_ACTION_BUTTON'] = 'Envia PDF per correu';
 $app_strings['LBL_WHATSAPP_CONVERSATION_BUTTON'] = 'Mostra la conversa de WhatsApp';
 $app_strings['LBL_ADD_TO_SIGNATURE_PROCESS'] = 'Afegeix al procés de firma';
 $app_strings['LBL_SELECT_SIGNATURE'] = 'Seleccioneu un procés de firma';
+$app_strings['LBL_SIGNATURE_RECORDS_COUNT'] = 'Registres a afegir';
+$app_strings['LBL_SIGNATURE_ACTION'] = 'Acció';
+$app_strings['LBL_SIGNATURE_ACTION_ADD_ONLY'] = 'Només afegir';
+$app_strings['LBL_SIGNATURE_ACTION_REDIRECT_PORTAL'] = 'Afegir i obrir al portal';
+$app_strings['LBL_SIGNATURE_ACTION_SEND_EMAIL'] = 'Afegir i enviar per email';
 $app_strings['LBL_SHOW_RELATED_SIGNATURES'] = 'Mostra les firmes relacionades';
 $app_strings['LBL_SHOW_RELATED_SIGNATURES_TITLE'] = 'Firmes relacionades';
 $app_strings['LBL_SHOW_RELATED_SIGNATURES_INFO'] = 'Es mostren les firmes relacionades amb aquest registre del mòdul';
@@ -119,6 +124,10 @@ $app_strings['LBL_EMAIL_SENDING_ALERT_CURRENT_PAGE'] = "L'enviament només s'apl
 
 // Camps de filtre en relacions molts a molts
 $app_strings['LBL_SECURITYGROUPS_NAME'] = 'Grup de seguretat';
+
+// SinergiaDA: Enllaços CRM
+$app_strings['LBL_STIC_SDA_LINK_DETAIL'] = 'Enllaç a la vista de detall';
+$app_strings['LBL_STIC_SDA_LINK_EDIT'] = "Enllaç a la vista d'edició";
 
 // Mòduls propis de SinergiaCRM i mòduls de SuiteCRM reanomenats
 $app_list_strings['moduleList']['Accounts'] = 'Organitzacions';
@@ -4030,8 +4039,12 @@ $app_list_strings['stic_awf_forms_field_value_type_list']['dataBlock'] = 'Bloc d
 // Advanced Web Forms: configuration->layout->structure->containerType
 $app_list_strings['stic_awf_forms_layout_structure_container_type_list']['panel'] = 'Panell (simple)';
 $app_list_strings['stic_awf_forms_layout_structure_container_type_list']['card'] = 'Targeta (amb vora)';
-$app_list_strings['stic_awf_forms_layout_structure_container_type_list']['tabs'] = 'Pestanyes';
-$app_list_strings['stic_awf_forms_layout_structure_container_type_list']['accordion'] = 'Acordió';
+$app_list_strings['stic_awf_forms_layout_structure_container_type_list']['panel_tabs'] = 'Panell amb pestanyes';
+$app_list_strings['stic_awf_forms_layout_structure_container_type_list']['card_tabs'] = 'Targeta amb pestanyes';
+$app_list_strings['stic_awf_forms_layout_structure_container_type_list']['tab_item'] = 'Pestanya';
+$app_list_strings['stic_awf_forms_layout_structure_container_type_list']['panel_accordion'] = 'Panell amb acordió';
+$app_list_strings['stic_awf_forms_layout_structure_container_type_list']['card_accordion'] = 'Targeta amb acordió';
+$app_list_strings['stic_awf_forms_layout_structure_container_type_list']['accordion_item'] = "Element d'acordió";
 
 // Advanced Web Forms: configuration->layout->theme->shadow_intensity
 $app_list_strings['stic_awf_forms_layout_theme_shadow_intensity_list']['none'] = 'Sense ombra (pla)';
