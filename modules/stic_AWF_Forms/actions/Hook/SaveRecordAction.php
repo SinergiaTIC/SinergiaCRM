@@ -73,130 +73,180 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
         $onDuplicateAction = null;
         $modifications = [];
 
+        // Automatic linking of the saved record with the current response/form
+        $autoLinkState = [];
+        $autoLinkMetadata = [];
+
         // Duplicate detection logic
         $duplicateRules = $block->dataBlock->duplicate_detections ?? [];
-        foreach ($duplicateRules as $rule) {
-            $scalarFields = [];
-            $emailValues = [];
-            $skipRule = false;
-            $candidateIds = null;
+        $priorBeanCache = [];
 
-            $foundBean = null;
-            $tempBean = BeanFactory::newBean($module);
-            if (!$tempBean) {
-                return new ActionResult(ResultStatus::ERROR, $actionConfig, "Failed to create a new instance of the module '{$module}'.");
-            }
+        if ($bean === null) {
+            foreach ($duplicateRules as $rule) {
+                // A rule with NO fields cannot identify a duplicate: ignore it
+                if (empty($rule->fields)) continue;
 
-            // Build the search fields for this rule
-            foreach ($rule->fields as $fieldName) {
-                $fieldValue = $block->getFieldValue($fieldName)?->value;
+                // Preserve configured rule priority across beans created earlier in this request.
+                if ($block->instanceIndex !== null) {
+                    $indexedRefs = $block->dataBlock->getIndexedBeanReferences();
+                    $currentInstanceKey = $block->getInstanceIndexKey();
+                    foreach ($indexedRefs as $otherIndex => $ref) {
+                        // Compare against the FULL instance key: array keys are strings ("0", "0:1")
+                        if ((string)$otherIndex === $currentInstanceKey) continue;
 
-                // If a field in the duplicate rule is empty, do not apply the rule
-                // (Two persons cannot be the same if both have an empty email field)
-                if ($fieldValue === null || $fieldValue === '') {
-                    $skipRule = true;
-                    break; // Move to the next rule
-                }
-                if (stic_AWF_FormsUtils::isEmailField($tempBean->field_defs[$fieldName] ?? null, $fieldName)) {
-                    $emailValues[] = $fieldValue;
-                } else {
-                    $scalarFields[$fieldName] = $fieldValue;
-                }
-            }
-            if ($skipRule) {
-                continue; // Move to the next rule
-            }
+                        if (!array_key_exists($otherIndex, $priorBeanCache)) {
+                            $priorBeanCache[$otherIndex] = BeanFactory::getBean($module, $ref->beanId);
+                        }
+                        $otherBean = $priorBeanCache[$otherIndex];
+                        if (!$otherBean) continue;
 
-            // Email duplicate check
-            if (!empty($emailValues)) {
-                // Rule includes emails: JOIN with email table
-                foreach ($emailValues as $email) {
-                    // Query to find IDs that have THIS specific email
-                    $sql = "SELECT DISTINCT ebr.bean_id 
-                            FROM email_addr_bean_rel ebr
-                            INNER JOIN email_addresses ea ON ebr.email_address_id = ea.id
-                            WHERE ebr.bean_module = '{$module}'
-                                AND ebr.deleted = 0 
-                                AND ea.deleted = 0
-                                AND ea.email_address = '" . $db->quote($email) . "'";
-            
-                    $result = $db->query($sql);
-                    $idsFoundForThisEmail = [];
-                    while ($row = $db->fetchByAssoc($result)) {
-                        $idsFoundForThisEmail[] = $row['bean_id'];
+                        $matchedRule = self::matchDuplicateRule($block, $otherBean, [$rule]);
+                        if ($matchedRule === null) continue;
+
+                        $bean = $otherBean;
+                        $onDuplicateAction = $matchedRule->on_duplicate;
+
+                        $fieldLabels = [];
+                        foreach ($matchedRule->fields as $fName) {
+                            $fieldDef = $block->dataBlock->fields[$fName] ?? null;
+                            if ($fieldDef) {
+                                $label = !empty($fieldDef->label) ? $fieldDef->label : (!empty($fieldDef->text_original) ? $fieldDef->text_original : $fName);
+                                $fieldLabels[] = rtrim($label, ': ');
+                            } else {
+                                $fieldLabels[] = $fName;
+                            }
+                        }
+                        $matchedRuleFields = implode(', ', $fieldLabels);
+                        break;
                     }
-                    if ($candidateIds === null) {
-                        // Is the first email checked, the candidates are the ones we found
-                        $candidateIds = $idsFoundForThisEmail;
-                    } else {
-                        // Already had candidates from a previous email.
-                        // Do the INTERSECTION: Only use those that have THE PREVIOUS and THE CURRENT.
-                        $candidateIds = array_intersect($candidateIds, $idsFoundForThisEmail);
-                    }
-                    // If no candidates: break loop
-                    if (empty($candidateIds)) {
+
+                    if ($bean !== null) {
                         break;
                     }
                 }
-                // If after looking at the emails we have no candidates, this rule has failed
-                if (empty($candidateIds)) {
-                   continue;
+
+                $scalarFields = [];
+                $emailValues = [];
+                $skipRule = false;
+                $candidateIds = null;
+
+                $foundBean = null;
+                $tempBean = BeanFactory::newBean($module);
+                if (!$tempBean) {
+                    return new ActionResult(ResultStatus::ERROR, $actionConfig, "Failed to create a new instance of the module '{$module}'.");
                 }
-            }
 
-            // Scalar duplicate check
-            $foundBean = null;
+                // Build the search fields for this rule
+                foreach ($rule->fields as $fieldName) {
+                    $fieldValue = $block->getFieldValue($fieldName)?->value;
 
-            if ($candidateIds !== null) {
-                // Found candidates via Email.
-                // Verify if these candidates satisfy the rest of the scalar fields.
-                foreach ($candidateIds as $id) {
-                    $beanToCheck = BeanFactory::getBean($module, $id);
-                    if ($beanToCheck) {
-                        $match = true;
-                        foreach ($scalarFields as $sField => $sValue) {
-                            if (($beanToCheck->$sField ?? null) != $sValue) {
-                                $match = false;
-                                break;
+                    // If a field in the duplicate rule is empty, do not apply the rule
+                    // (Two persons cannot be the same if both have an empty email field)
+                    if ($fieldValue === null || $fieldValue === '') {
+                        $skipRule = true;
+                        break; // Move to the next rule
+                    }
+                    if (stic_AWF_FormsUtils::isEmailField($tempBean->field_defs[$fieldName] ?? null, $fieldName)) {
+                        $emailValues[] = $fieldValue;
+                    } else {
+                        $scalarFields[$fieldName] = $fieldValue;
+                    }
+                }
+                if ($skipRule) {
+                    continue; // Move to the next rule
+                }
+
+                // Email duplicate check
+                if (!empty($emailValues)) {
+                    // Rule includes emails: JOIN with email table
+                    foreach ($emailValues as $email) {
+                        // Query to find IDs that have THIS specific email
+                        $sql = "SELECT DISTINCT ebr.bean_id 
+                                FROM email_addr_bean_rel ebr
+                                INNER JOIN email_addresses ea ON ebr.email_address_id = ea.id
+                                WHERE ebr.bean_module = '{$module}'
+                                    AND ebr.deleted = 0 
+                                    AND ea.deleted = 0
+                                    AND ea.email_address = '" . $db->quote($email) . "'";
+                
+                        $result = $db->query($sql);
+                        $idsFoundForThisEmail = [];
+                        while ($row = $db->fetchByAssoc($result)) {
+                            $idsFoundForThisEmail[] = $row['bean_id'];
+                        }
+                        if ($candidateIds === null) {
+                            // Is the first email checked, the candidates are the ones we found
+                            $candidateIds = $idsFoundForThisEmail;
+                        } else {
+                            // Already had candidates from a previous email.
+                            // Do the INTERSECTION: Only use those that have THE PREVIOUS and THE CURRENT.
+                            $candidateIds = array_intersect($candidateIds, $idsFoundForThisEmail);
+                        }
+                        // If no candidates: break loop
+                        if (empty($candidateIds)) {
+                            break;
+                        }
+                    }
+                    // If after looking at the emails we have no candidates, this rule has failed
+                    if (empty($candidateIds)) {
+                    continue;
+                    }
+                }
+
+                // Scalar duplicate check
+                $foundBean = null;
+
+                if ($candidateIds !== null) {
+                    // Found candidates via Email.
+                    // Verify if these candidates satisfy the rest of the scalar fields.
+                    foreach ($candidateIds as $id) {
+                        $beanToCheck = BeanFactory::getBean($module, $id);
+                        if ($beanToCheck) {
+                            $match = true;
+                            foreach ($scalarFields as $sField => $sValue) {
+                                if (($beanToCheck->$sField ?? null) != $sValue) {
+                                    $match = false;
+                                    break;
+                                }
+                            }
+                            if ($match) {
+                                $foundBean = $beanToCheck;
+                                break; // Full match found
                             }
                         }
-                        if ($match) {
-                            $foundBean = $beanToCheck;
-                            break; // Full match found
+                    }
+                } else {
+                    // The rule did NOT have emails. Only scalar fields.
+                    if (!empty($scalarFields)) {
+                        $tempBean = BeanFactory::newBean($module);
+                        $foundBean = $tempBean->retrieve_by_string_fields($scalarFields);
+                    }
+                }
+
+                if ($foundBean !== null) {
+                    if (!empty($foundBean->id)) {
+                        $foundBean->retrieve($foundBean->id);
+                    }
+                    $bean = $foundBean; // Duplicate found
+                    $onDuplicateAction = $rule->on_duplicate;
+                    $GLOBALS['log']->info('Line ' . __LINE__ . ': ' . __METHOD__ . ": Duplicate found for module '{$module}' (rule fields: [" . implode(',', $rule->fields) . "]) — applying on_duplicate action '{$onDuplicateAction->value}'.");
+
+                    $fieldLabels = [];
+                    foreach ($rule->fields as $fName) {
+                        $fieldDef = $block->dataBlock->fields[$fName] ?? null;
+                        if ($fieldDef) {
+                            $label = !empty($fieldDef->label) ? $fieldDef->label : (!empty($fieldDef->text_original) ? $fieldDef->text_original : $fName);
+                            $fieldLabels[] = rtrim($label, ': ');
+                        } else {
+                            $fieldLabels[] = $fName;
                         }
                     }
-                }
-            } else {
-                // The rule did NOT have emails. Only scalar fields.
-                if (!empty($scalarFields)) {
-                    $tempBean = BeanFactory::newBean($module);
-                    $foundBean = $tempBean->retrieve_by_string_fields($scalarFields);
+                    $matchedRuleFields = implode(', ', $fieldLabels);
+
+                    break; // Stop searching, we found one
                 }
             }
-
-            if ($foundBean !== null) {
-                if (!empty($foundBean->id)) {
-                    $foundBean->retrieve($foundBean->id);
-                }
-                $bean = $foundBean; // Duplicate found
-                $onDuplicateAction = $rule->on_duplicate;
-                $GLOBALS['log']->info('Line ' . __LINE__ . ': ' . __METHOD__ . ": Duplicate found for module '{$module}' (rule fields: [" . implode(',', $rule->fields) . "]) — applying on_duplicate action '{$onDuplicateAction->value}'.");
-
-                $fieldLabels = [];
-                foreach ($rule->fields as $fName) {
-                    $fieldDef = $block->dataBlock->fields[$fName] ?? null;
-                    if ($fieldDef) {
-                        $label = !empty($fieldDef->label) ? $fieldDef->label : (!empty($fieldDef->text_original) ? $fieldDef->text_original : $fName);
-                        $fieldLabels[] = rtrim($label, ': ');
-                    } else {
-                        $fieldLabels[] = $fName;
-                    }
-                }
-                $matchedRuleFields = implode(', ', $fieldLabels);
-
-                break; // Stop searching, we found one
-            }
-        }
+        } // Rule-first search preserves configured priority across request and stored duplicates.
 
         // Action Logic (Create or Handle Duplicate) and performed modifications
         $modificationType = null;
@@ -222,10 +272,15 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
             // Inject FK values for outgoing 1-N relationships before save
             $injectedFks = $this->injectRelationFks($context, $actionConfig, $bean, $block);
 
+            // Auto-link the record with the current response/form when the module defines relationships towards them
+            $autoLinkState = $this->applyAutoLinkFks($context, $bean, false, $modifications);
+
             // Save without running logic hooks to avoid unwanted side effects in the creation of the record.
             $bean->save(false); 
             $this->persistNonDbRelations($context, $actionConfig, $bean, $block, $modifications);
             
+            // Add link-based auto relationships after the main save
+            $autoLinkMetadata = $this->applyAutoLinkLinks($context, $bean, $autoLinkState);
             $modificationType = BeanModificationType::CREATED;
 
         } else {
@@ -247,14 +302,20 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
                     // Inject FK values for outgoing 1-N relationships before save
                     $injectedFks = $this->injectRelationFks($context, $actionConfig, $bean, $block);
 
+                    // Auto-link the record with the current response/form when the module defines relationships towards them
+                    $autoLinkState = $this->applyAutoLinkFks($context, $bean, false, $modifications);
+
                     // Save without running logic hooks to avoid unwanted side effects in the creation of the record.
                     $bean->save(false); 
                     $this->persistNonDbRelations($context, $actionConfig, $bean, $block, $modifications);
+
+                    // Add link-based auto relationships after the main save
+                    $autoLinkMetadata = $this->applyAutoLinkLinks($context, $bean, $autoLinkState);
                     break;
 
                 case OnDuplicateAction::ENRICH:
                     // Fill only empty fields of the existing bean
-                    $modifications = $this->enrichBean($bean, $block); 
+                    $modifications = stic_AWF_FormsUtils::enrichBeanFromBlock($bean, $block); 
                     $modificationType = BeanModificationType::ENRICHED;
 
                     if (property_exists($bean, 'fromAWF')) {
@@ -263,9 +324,16 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
                     // Inject FK values for outgoing 1-N relationships before save
                     $injectedFks = $this->injectRelationFks($context, $actionConfig, $bean, $block, true);
 
+                    // Auto-link the record with the current response/form when the module defines relationships towards them 
+                    // In enrich mode, FK values already informed are protected.
+                    $autoLinkState = $this->applyAutoLinkFks($context, $bean, true, $modifications);
+
                     // Save without running logic hooks to avoid unwanted side effects in the creation of the record.
                     $bean->save(false); 
                     $this->persistNonDbRelations($context, $actionConfig, $bean, $block, $modifications);
+
+                    // Add link-based auto relationships after the main save
+                    $autoLinkMetadata = $this->applyAutoLinkLinks($context, $bean, $autoLinkState);
                     break;
                 
                 case OnDuplicateAction::SKIP:
@@ -294,7 +362,7 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
         }
 
         // If FKs were injected and this is a new bean, recalculate the name field
-        if (!empty($injectedFks) && $modificationType === BeanModificationType::CREATED) {
+        if ((!empty($injectedFks) || !empty($autoLinkState['fks_applied'])) && $modificationType === BeanModificationType::CREATED) {
             stic_AWF_FormsUtils::recalculateNameIfNeeded($bean, $block, $context);
         }
 
@@ -309,7 +377,7 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
             $dataToLog = [
                 ['key' => 'duplicate_rule_matched', 'label' => $this->translate('DUPLICATE_RULE_MATCHED_TEXT'), 'value' => $matchedRuleFields],
             ];
-            $actionResult->registerActionMetadata($bean, $dataToLog);
+            $actionResult->registerActionMetadata($bean, $dataToLog, $block->getInstanceIndexKey());
         }
 
         // Log injected FK relationships
@@ -324,71 +392,23 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
                         $idName = $cfg['id_name'] ?? '';
                         $targetBlockId = $cfg['target_block_id'] ?? '';
                         $targetBlock = $context->formConfig->data_blocks[$targetBlockId] ?? null;
-                        $targetBeanRef = $targetBlock?->getBeanReference();
+                        $targetBeanRef = $targetBlock?->getReferenceForContext($context);
                         $targetId = $targetBeanRef?->beanId ?? '';
                         $metadata[] = ['key' => 'injected_fk', 'label' => $idName, 'value' => "{$relName} → {$targetId}"];
                     }
                 }
             }
             if (!empty($metadata)) {
-                $actionResult->registerActionMetadata($bean, $metadata);
+                $actionResult->registerActionMetadata($bean, $metadata, $block->getInstanceIndexKey());
             }
+        }
+
+        // Log automatic links established with the current response/form
+        if (!empty($autoLinkMetadata)) {
+            $actionResult->registerActionMetadata($bean, $autoLinkMetadata, $block->getInstanceIndexKey());
         }
 
         return $actionResult;
-    }
-
-    /**
-     * Fills a bean only with empty fields (enriches).
-     * @param SugarBean $bean The bean to enrich
-     * @param DataBlockResolved $block The resolved data block
-     * @return array<string, FieldModification> List of modifications indexed by field name
-     */
-    private function enrichBean(SugarBean $bean, DataBlockResolved $block): array
-    {
-        $modifications = [];
-
-        foreach ($block->formData as $fieldName => $fieldResolved) {
-            if ($fieldResolved === null) continue;
-
-            $newValue = $fieldResolved->value;
-            $fieldDef = $bean->field_defs[$fieldName] ?? null;
-
-            // If it is a related field, the real field that changes in the database is the id_name
-            $isRelate = ($fieldDef && isset($fieldDef['type']) && $fieldDef['type'] === 'relate' && !empty($fieldDef['id_name']));
-            $targetField = $isRelate ? $fieldDef['id_name'] : $fieldName;
-
-            $oldValue = isset($bean->$targetField) ? $bean->$targetField : null;
-            // Check if the field in the bean is empty or null
-            $isEmpty = ($oldValue === null || $oldValue === '' || $oldValue === '^^');
-
-            // Check if the field is boolean (in that case, consider false as empty)
-            $isBoolean = ($fieldDef && isset($fieldDef['type']) && ($fieldDef['type'] === 'bool' || $fieldDef['type'] === 'boolean'));
-            if ($isBoolean) {
-                // Normalize new value to boolean true if it is sent as checked (otherside, consider it false)
-                $newValue = ($newValue === true || $newValue === 1 || $newValue === '1');
-
-                // If the field has value, consider empty old value false or null
-                if ($newValue) {
-                    $isEmpty = ($isEmpty || $oldValue === false || $oldValue === 0 || $oldValue === '0');
-                }
-            }
-
-            if ($isEmpty && $newValue !== null && $newValue !== '') {
-                // The current field is empty.
-                $bean->$targetField = $newValue;
-                $modifications[$targetField] = new FieldModification($targetField, FieldModificationStatus::APPLIED, $newValue, $oldValue);
-                
-            } elseif (!$isEmpty && $newValue !== null && $newValue !== '' && $oldValue != $newValue) {
-                // The form sends a value but there is already another one
-                $modifications[$targetField] = new FieldModification($targetField, FieldModificationStatus::IGNORED_ENRICH, $newValue, $oldValue);
-            } else {
-                // Both values ​​are equal or null
-                $modifications[$targetField] = new FieldModification($targetField, FieldModificationStatus::UNCHANGED, $newValue, $oldValue);
-            }
-        }
-
-        return $modifications;
     }
 
     /**
@@ -448,8 +468,16 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
                 continue;
             }
 
-            $targetBeanRef = $targetBlock->getBeanReference();
+            // Resolve the target using the active outer-to-inner index vector.
+            $targetBeanRef = $targetBlock->getReferenceForContext($context);
+
             if (!$targetBeanRef || empty($targetBeanRef->beanId)) {
+                // Target is optional and was not created: skip FK injection gracefully
+                if ($targetBlock->isOptional() || (isset($targetBlock->min_instances) && (int)$targetBlock->min_instances === 0)) {
+                    $GLOBALS['log']->info("SaveRecordAction: Skipped FK injection for '{$idName}' because optional target block '{$targetBlock->name}' was not created.");
+                    continue;
+                }
+
                 $GLOBALS['log']->warn("SaveRecordAction: Target block '{$targetBlock->name}' has no bean ID. Check action order.");
                 continue;
             }
@@ -468,6 +496,39 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
         }
 
         return $injectedAny;
+    }
+
+    /**
+     * Returns the first matching duplicate rule, ignoring empty rules.
+     * @param DataBlockResolved $block
+     * @param object $otherBean
+     * @param array $rules
+     * @return ?object
+     */
+    private static function matchDuplicateRule(DataBlockResolved $block, $otherBean, array $rules) {
+        foreach ($rules as $rule) {
+            if (empty($rule->fields)) continue; // empty rule cannot identify duplicates
+            $match = true;
+            foreach ($rule->fields as $fieldName) {
+                $fieldValue = $block->getFieldValue($fieldName)?->value;
+                if ($fieldValue === null || $fieldValue === '') {
+                    $match = false;
+                    break;
+                }
+                // Case-insensitive comparison (matching the DB collation)
+                // Numeric values keep numeric equality (1 == 1.0).
+                $otherValue = $otherBean->$fieldName ?? null;
+                $a = is_string($otherValue) ? trim($otherValue) : (string)($otherValue ?? '');
+                $b = is_string($fieldValue) ? trim($fieldValue) : (string)($fieldValue ?? '');
+                $same = (is_numeric($a) && is_numeric($b)) ? ((float)$a == (float)$b) : (strcasecmp($a, $b) === 0);
+                if (!$same) {
+                    $match = false;
+                    break;
+                }
+            }
+            if ($match) return $rule;
+        }
+        return null;
     }
 
     /**
@@ -496,7 +557,7 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
                         continue;
                     }
                     $targetBlock = $context->formConfig->data_blocks[$targetBlockId] ?? null;
-                    $targetBeanRef = $targetBlock?->getBeanReference();
+                    $targetBeanRef = $targetBlock?->getReferenceForContext($context);
                     if (!$targetBeanRef || empty($targetBeanRef->beanId)) {
                         continue;
                     }
@@ -513,7 +574,7 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
             if ($fieldResolved === null || empty($fieldResolved->value)) {
                 continue;
             }
-            if ($fieldResolved->definition && $fieldResolved->definition->value_type === DataBlockFieldValueType::FIXED) {
+            if ($fieldResolved->dataBlockField && $fieldResolved->dataBlockField->value_type === DataBlockFieldValueType::FIXED) {
                 continue;
             }
             $fieldDef = $bean->field_defs[$fieldName] ?? null;
@@ -555,5 +616,252 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
             }
         }
         return '';
+    }
+
+    /**
+     * Detects how the saved module can be automatically linked with the 
+     * current response (stic_AWF_Responses) or form (stic_AWF_Forms) of the submission
+     * Two mechanisms are detected in the module vardefs:
+     *  - FK candidates: relate fields resolving to a physical FK column (id_name)
+     *  - Link candidates: link fields (Link2) resolved through the relationship definitions of $dictionary
+     *
+     * @param SugarBean $bean The bean being saved.
+     * @return array{fks: array<string, array>, links: array<string, array>}
+     */
+    private function detectAutoLinkCandidates(SugarBean $bean): array {
+        $candidates = ['fks' => [], 'links' => []];
+
+        if (str_starts_with($bean->module_name, 'stic_AWF_')) {
+            return $candidates;
+        }
+
+        foreach ($bean->field_defs as $fieldName => $fieldDef) {
+            $fieldType = $fieldDef['type'] ?? '';
+
+            if ($fieldType === 'relate') {
+                $relatedModule = $fieldDef['module'] ?? '';
+                if ($relatedModule !== 'stic_AWF_Responses' && $relatedModule !== 'stic_AWF_Forms') {
+                    continue;
+                }
+                $idName = $fieldDef['id_name'] ?? '';
+                if ($idName === '' || isset($candidates['fks'][$idName])) {
+                    continue;
+                }
+                $idFieldDef = $bean->field_defs[$idName] ?? null;
+                if (!$idFieldDef || ($idFieldDef['source'] ?? 'db') === 'non-db' || ($idFieldDef['type'] ?? '') === 'link') {
+                    continue;
+                }
+                $candidates['fks'][$idName] = $fieldDef;
+
+            } elseif ($fieldType === 'link') {
+                $relName = $fieldDef['relationship'] ?? '';
+                if ($relName === '' || isset($candidates['links'][$relName])) {
+                    continue;
+                }
+                $explicitModule = $fieldDef['module'] ?? '';
+                if ($explicitModule !== '' && $explicitModule !== 'stic_AWF_Responses' && $explicitModule !== 'stic_AWF_Forms') {
+                    continue;
+                }
+                require_once 'data/Relationships/RelationshipFactory.php';
+                $relDef = SugarRelationshipFactory::getInstance()->getRelationshipDef($relName);
+                if (!is_array($relDef)) {
+                    continue;
+                }
+                // The record module must actually participate in the relationship
+                $recordIsLhs = (($relDef['lhs_module'] ?? '') === $bean->module_name);
+                if (!$recordIsLhs && ($relDef['rhs_module'] ?? '') !== $bean->module_name) {
+                    continue;
+                }
+                $otherModule = $recordIsLhs ? ($relDef['rhs_module'] ?? '') : ($relDef['lhs_module'] ?? '');
+                if ($otherModule !== 'stic_AWF_Responses' && $otherModule !== 'stic_AWF_Forms') {
+                    continue;
+                }
+                $candidates['links'][$relName] = [
+                    'link_field' => $fieldName,
+                    'rel_def' => $relDef,
+                    'record_is_lhs' => $recordIsLhs,
+                    'other_module' => $otherModule,
+                ];
+            }
+        }
+
+        return $candidates;
+    }
+
+    /**
+     * Assigns FK values for relate fields of the saved module that point to the
+     * current response/form, before the main save, so the link is persisted by
+     * $bean->save() itself without extra writes
+     *  - Values already set by the form data are respected (never overwritten).
+     *  - In enrich mode, FK values already informed in existing records are protected.
+     *  - The linked response/form record must exist.
+     * Every candidate is marked as handled (even when not assigned) so the
+     * link-based pass never duplicates or replaces the same link.
+     *
+     * @param bool $isEnrichMode True when the duplicate rule action is ENRICH.
+     * @param array<string, FieldModification> $modifications Modifications applied by the form data.
+     * @return array{
+     *   fks_applied: bool,
+     *   is_enrich_mode: bool,
+     *   link_candidates: array<string, array>,
+     *   handled_fk_columns: array<string, true>,
+     *   handled_relationships: array<string, true>,
+     *   handled_link_fields: array<string, true>,
+     *   metadata: array<int, array<string, string>>
+     * }
+     */
+    private function applyAutoLinkFks(ExecutionContext $context, SugarBean $bean, bool $isEnrichMode, array $modifications): array {
+        $candidates = $this->detectAutoLinkCandidates($bean);
+        $state = [
+            'fks_applied' => false,
+            'is_enrich_mode' => $isEnrichMode,
+            'link_candidates' => $candidates['links'],
+            'handled_fk_columns' => [],
+            'handled_relationships' => [],
+            'handled_link_fields' => [],
+            'metadata' => [],
+        ];
+
+        $isExistingRecord = !empty($bean->id) && !$bean->new_with_id;
+
+        foreach ($candidates['fks'] as $idName => $fieldDef) {
+            $relatedModule = $fieldDef['module'];
+            // Response or Form
+            $sourceId = ($relatedModule === 'stic_AWF_Responses') ? $context->responseId : $context->formId;
+            if ($sourceId === '') {
+                continue;
+            }
+
+            // Mark the relationship as owned by this mechanism
+            $state['handled_fk_columns'][$idName] = true;
+            $targets = $this->resolveRelateFieldTargets($bean, $fieldDef);
+            if ($targets['relationship'] !== '') {
+                $state['handled_relationships'][$targets['relationship']] = true;
+            }
+            if ($targets['link_field'] !== '') {
+                $state['handled_link_fields'][$targets['link_field']] = true;
+            }
+
+            // A form field already drives this FK: respect its value
+            if (isset($modifications[$idName])) {
+                $GLOBALS['log']->debug("SaveRecordAction: Auto-link skipped for FK '{$idName}': already set by the form data.");
+                continue;
+            }
+
+            // In enrich mode, protect FK values already informed in existing records
+            if ($isEnrichMode && $isExistingRecord && !empty($bean->{$idName})) {
+                $GLOBALS['log']->debug("SaveRecordAction: Enrich mode — protected existing FK '{$idName}' = '{$bean->{$idName}}'.");
+                continue;
+            }
+
+            // The linked response/form record must exist
+            $sourceBean = BeanFactory::getBean($relatedModule, $sourceId);
+            if (!$sourceBean || empty($sourceBean->id) || !empty($sourceBean->deleted)) {
+                $GLOBALS['log']->warn("SaveRecordAction: Auto-link skipped for FK '{$idName}': record '{$sourceId}' of '{$relatedModule}' not found.");
+                continue;
+            }
+
+            $bean->{$idName} = $sourceId;
+            // Populate the display relate field (e.g. response_name) for consistency
+            stic_AWF_FormsUtils::populateRelateDisplayField($bean, $idName, $sourceId);
+
+            $state['metadata'][] = ['key' => 'auto_linked_fk', 'label' => $idName, 'value' => "{$relatedModule} → {$sourceId}"];
+            $state['fks_applied'] = true;
+        }
+
+        return $state;
+    }
+
+    /**
+     * Adds link-based relationships between the saved record and the current
+     * response/form after the main save: many-to-many relationships (join table rows) 
+     * and one-to-many relationships without a physical relate field on the record. 
+     * Relationships already established through the FK mechanism are skipped.
+     *
+     * @param array $autoLinkState State returned by applyAutoLinkFks().
+     * @return array<int, array<string, string>> Metadata of the links added.
+     */
+    private function applyAutoLinkLinks(ExecutionContext $context, SugarBean $bean, array $autoLinkState): array {
+        $metadata = [];
+        $linkCandidates = $autoLinkState['link_candidates'] ?? [];
+        if (empty($linkCandidates)) {
+            return $metadata;
+        }
+
+        foreach ($linkCandidates as $relName => $candidate) {
+            $linkField = $candidate['link_field'];
+            $relDef = $candidate['rel_def'];
+            $recordIsLhs = $candidate['record_is_lhs'];
+            $otherModule = $candidate['other_module'];
+
+            // Response or Form
+            $sourceId = ($otherModule === 'stic_AWF_Responses') ? $context->responseId : $context->formId;
+            if ($sourceId === '') {
+                continue;
+            }
+
+            // Skip relationships already established through the FK mechanism
+            if (isset($autoLinkState['handled_relationships'][$relName]) || isset($autoLinkState['handled_link_fields'][$linkField])) {
+                continue;
+            }
+            $recordSideKey = $recordIsLhs ? ($relDef['lhs_key'] ?? '') : ($relDef['rhs_key'] ?? '');
+            if ($recordSideKey !== '' && isset($autoLinkState['handled_fk_columns'][$recordSideKey])) {
+                continue;
+            }
+
+            // The linked response/form record must exist
+            $sourceBean = BeanFactory::getBean($otherModule, $sourceId);
+            if (!$sourceBean || empty($sourceBean->id) || !empty($sourceBean->deleted)) {
+                $GLOBALS['log']->warn("SaveRecordAction: Auto-link skipped for relationship '{$relName}': record '{$sourceId}' of '{$otherModule}' not found.");
+                continue;
+            }
+
+            // In enrich mode, protect one-to-many links that would replace an already informed FK column on the record
+            if (!empty($autoLinkState['is_enrich_mode']) && !$recordIsLhs && in_array($relDef['relationship_type'] ?? '', ['one-to-many', 'one-to-one'], true)) {
+                $fkColumn = $relDef['rhs_key'] ?? '';
+                $fkDef = $fkColumn !== '' ? ($bean->field_defs[$fkColumn] ?? null) : null;
+                if ($fkDef && ($fkDef['source'] ?? 'db') !== 'non-db' && !empty($bean->{$fkColumn})) {
+                    $GLOBALS['log']->debug("SaveRecordAction: Enrich mode — protected existing link '{$relName}' (FK '{$fkColumn}' = '{$bean->{$fkColumn}}').");
+                    continue;
+                }
+            }
+
+            if (!$bean->load_relationship($linkField) || !($bean->$linkField instanceof Link2)) {
+                $GLOBALS['log']->warn("SaveRecordAction: Could not load link '{$linkField}' for auto-link relationship '{$relName}'.");
+                continue;
+            }
+
+            // Skip records already linked (e.g. a duplicated record processed twice in the same submission): 
+            // the relationship row already exists and Link2::add() reports that situation as a failure
+            $bean->$linkField->load();
+            if (in_array($sourceId, $bean->$linkField->get(), true)) {
+                $GLOBALS['log']->info("SaveRecordAction: Auto-link skipped: the record is already linked via '{$linkField}'.");
+                continue;
+            }
+
+            if ($bean->$linkField->add($sourceId) !== true) {
+                $GLOBALS['log']->error("SaveRecordAction: Failed to auto-link the record via '{$linkField}' with {$otherModule} '{$sourceId}'.");
+                continue;
+            }
+
+            $metadata[] = ['key' => 'auto_linked_link', 'label' => $linkField, 'value' => "{$relName} → {$sourceId}"];
+        }
+
+        return $metadata;
+    }
+
+    /**
+     * Resolves the relationship (and link field) behind a relate field, so the
+     * link-based pass can skip relationships already handled through the FK.
+     *
+     * @return array{relationship: string, link_field: string}
+     */
+    private function resolveRelateFieldTargets(SugarBean $bean, array $fieldDef): array {
+        $relationshipName = $fieldDef['relationship'] ?? '';
+        $linkField = $fieldDef['link'] ?? '';
+        if ($relationshipName === '' && $linkField !== '') {
+            $relationshipName = $bean->field_defs[$linkField]['relationship'] ?? '';
+        }
+        return ['relationship' => $relationshipName, 'link_field' => $linkField];
     }
 }
