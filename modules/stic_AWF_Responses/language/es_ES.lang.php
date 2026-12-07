@@ -79,6 +79,7 @@ $mod_strings = array (
   // Execution log: action results
   'LBL_EXECUTION_ITEM_OK' => '✅ [OK]',
   'LBL_EXECUTION_ITEM_SKIPPED' => '⏭️ [OMITIDO]',
+  'LBL_EXECUTION_ITEM_DEFERRED' => '⏳ [DIFERIDO]',
   'LBL_EXECUTION_ITEM_ERROR' => '❌ [ERROR]',
   'LBL_EXECUTION_DEFERRED' => 'Ejecución diferida',
 
@@ -113,6 +114,8 @@ $mod_strings = array (
   'LBL_ERROR_ENUM_FIELD' => 'Opción no válida para el desplegable.',
   'LBL_ERROR_EMAIL_FIELD' => 'El valor debe ser una dirección de correo válida.',
   'LBL_ERROR_VALUE_FIELD' => 'El valor no es válido para el campo.',
+  'LBL_ERROR_REPEATABLE_MAX_INSTANCES' => 'Se ha superado el número máximo de entradas.',
+  'LBL_ERROR_REPEATABLE_MIN_INSTANCES' => 'Este campo requiere un número mínimo de entradas.',
   
   // Subpanels
   'LBL_STIC_AWF_RESPONSES_STIC_AWF_LINKS_FROM_STIC_AWF_LINKS_TITLE' => 'Vínculos de la respuesta al formulario',
