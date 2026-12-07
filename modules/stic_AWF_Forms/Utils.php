@@ -112,7 +112,9 @@ class stic_AWF_FormsUtils {
 
             $result['fields'][$fieldName] = [
                 'name' => $fieldName,
-                'text' => rtrim(trim(translate($arr['vname'] ?? '', $moduleName)), ":"),
+                // Decode HTML entities so the client stores pure text in the JSON config
+                // (see getRecordsTextById for details)
+                'text' => html_entity_decode(rtrim(trim(translate($arr['vname'] ?? '', $moduleName)), ":"), ENT_QUOTES, 'UTF-8'),
                 'type' => $arr['type'],
                 'required' => isset($arr['required']) && $arr['required'],
                 'default' => $arr['default'] ?? null,
@@ -124,8 +126,14 @@ class stic_AWF_FormsUtils {
             ];
 
             // For relate fields with 'link' property: always expose link_name so fixed-value
-            // relate fields can resolve the link in RelateRecordsAction, but only populate
-            // 'options' when id_name is a real db-backed column (suitable for 1-N FK injection).
+            // relate fields can resolve the link in RelateRecordsAction. Populate 'options'
+            // (relationship name, drives the wizard's 1-N classification and relate-field
+            // detection) when the id_name is a real db-backed column (suitable for 1-N FK
+            // injection), or when the relationship is semantically 1-N even though it is
+            // implemented through a join table (true_relationship_type = 'one-to-many', e.g.
+            // Contacts <-> stic_Contacts_Relationships). Genuine many-to-many relationships
+            // with a denormalized non-db relate field (e.g. Calls.contact_name) keep 'options'
+            // empty so they are classified as N-M.
             if ($arr['type'] === 'relate' && isset($arr['link'])) {
                 $linkName = $arr['link'];
                 $linkRelName = $fieldDefs[$linkName]['relationship'] ?? '';
@@ -134,7 +142,8 @@ class stic_AWF_FormsUtils {
                     $idName = $arr['id_name'] ?? '';
                     $idFieldDef = ($idName !== '' && isset($fieldDefs[$idName])) ? $fieldDefs[$idName] : null;
                     $isDbBacked = $idFieldDef && (($idFieldDef['source'] ?? 'db') !== 'non-db');
-                    if ($isDbBacked) {
+                    $isTrueOneToMany = (($result['relationships'][$linkRelName]['true_relationship_type'] ?? '') === 'one-to-many');
+                    if ($isDbBacked || $isTrueOneToMany) {
                         $result['fields'][$fieldName]['options'] = $linkRelName;
                     }
                 }
@@ -237,6 +246,9 @@ class stic_AWF_FormsUtils {
                     $vname = $def['vname'] ?? '';
                     $linkFieldName = '';
                     $relType = $def['relationship_type'] ?? 'many-to-many';
+                    // Semantic type: vardefs-defined relationships carry it in their own def;
+                    // TableDictionary-defined ones expose it as a flat $dictionary[<relName>] entry.
+                    $trueRelType = $def['true_relationship_type'] ?? ($dictionary[$relName]['true_relationship_type'] ?? '');
 
                     // Ignore parent_type relationships
                     if (($def['relationship_role_column'] ?? '') === 'parent_type') {
@@ -250,6 +262,9 @@ class stic_AWF_FormsUtils {
                     $vname = $def['vname'] ?? '';
                     $linkFieldName = $def['name'] ?? $key;
                     $relType = $def['relationship_type'] ?? 'many-to-many';
+                    // Link fields do not carry the semantic type: look it up in the
+                    // relationship definition (module vardefs or flat TableDictionary entry).
+                    $trueRelType = $relDefs[$relName]['true_relationship_type'] ?? ($dictionary[$relName]['true_relationship_type'] ?? '');
 
                     if (empty($rhs)) {
                         try {
@@ -326,6 +341,7 @@ class stic_AWF_FormsUtils {
                     'relationship'      => $relName,
                     'link_name'         => $linkFieldName,
                     'relationship_type' => $relType,
+                    'true_relationship_type' => $trueRelType,
                 ];
             }
         }
@@ -628,6 +644,12 @@ class stic_AWF_FormsUtils {
 
             $displayField = self::detectDisplayField($bean);
             $text = isset($bean->$displayField) ? $bean->$displayField : $bean->id;
+            // The DB layer entity-encodes the value ("&quot;", "&#039;"...). If this text
+            // is stored as is in the form configuration and the configuration is saved
+            // again, from_html() (applied by the DB layer on save) decodes those entities
+            // to raw characters, producing invalid JSON. Decode here so the client always
+            // receives pure text.
+            $text = html_entity_decode($text, ENT_QUOTES, 'UTF-8');
 
             $results[] = [
                 'id' => $bean->id,
@@ -827,6 +849,72 @@ class stic_AWF_FormsUtils {
                 $modifications[$targetField] = new FieldModification($targetField, FieldModificationStatus::UNCHANGED, $newValue, $oldValue);
             }
         }
+        return $modifications;
+    }
+
+    /**
+     * Fills a bean only with empty fields (enriches).
+     * @param SugarBean $bean The bean to enrich
+     * @param DataBlockResolved $block The resolved data block
+     * @return array<string, FieldModification> List of modifications indexed by field name
+     */
+    public static function enrichBeanFromBlock(SugarBean $bean, DataBlockResolved $block): array
+    {
+        require_once 'modules/stic_AWF_Forms/core/FieldModification.php';
+
+        /** @var FieldModification[] $modifications */
+        $modifications = [];
+
+        foreach ($block->formData as $fieldName => $fieldResolved) {
+            if ($fieldResolved === null) {
+                continue;
+            }
+
+            $newValue = $fieldResolved->value;
+            $fieldDef = $bean->field_defs[$fieldName] ?? null;
+
+            // If it is a related field, the real field that changes in the database is the id_name
+            $isRelate = ($fieldDef && isset($fieldDef['type']) && $fieldDef['type'] === 'relate' && !empty($fieldDef['id_name']));
+            $targetField = $isRelate ? $fieldDef['id_name'] : $fieldName;
+
+            if (isset($bean->field_defs[$targetField]) && self::isEmailField($bean->field_defs[$targetField], $targetField)) {
+                if ($targetField === 'email') {
+                    $targetField = 'email1';
+                }
+                $oldValue = $bean->$targetField ?? null;
+            } else {
+                $oldValue = isset($bean->$targetField) ? $bean->$targetField : null;
+            }
+
+            // Check if the field in the bean is empty or null
+            $isEmpty = ($oldValue === null || $oldValue === '' || $oldValue === '^^');
+
+            // Check if the field is boolean (in that case, consider false as empty)
+            $isBoolean = ($fieldDef && isset($fieldDef['type']) && ($fieldDef['type'] === 'bool' || $fieldDef['type'] === 'boolean'));
+            if ($isBoolean) {
+                // Normalize new value to boolean true if it is sent as checked (otherside, consider it false)
+                $newValue = ($newValue === true || $newValue === 1 || $newValue === '1');
+
+                // If the field has value, consider empty old value false or null
+                if ($newValue) {
+                    $isEmpty = ($isEmpty || $oldValue === false || $oldValue === 0 || $oldValue === '0');
+                }
+            }
+
+            if ($isEmpty && $newValue !== null && $newValue !== '') {
+                // The current field is empty.
+                $bean->$targetField = $newValue;
+                $modifications[$targetField] = new FieldModification($targetField, FieldModificationStatus::APPLIED, $newValue, $oldValue);
+                
+            } elseif (!$isEmpty && $newValue !== null && $newValue !== '' && $oldValue != $newValue) {
+                // The form sends a value but there is already another one
+                $modifications[$targetField] = new FieldModification($targetField, FieldModificationStatus::IGNORED_ENRICH, $newValue, $oldValue);
+            } else {
+                // Both values ​​are equal or null
+                $modifications[$targetField] = new FieldModification($targetField, FieldModificationStatus::UNCHANGED, $newValue, $oldValue);
+            }
+        }
+
         return $modifications;
     }
 }
