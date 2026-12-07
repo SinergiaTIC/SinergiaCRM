@@ -34,11 +34,11 @@ $app_strings['LBL_EMAIL_PDF_ACTION_BUTTON'] = 'Enviar PDF por correo';
 $app_strings['LBL_WHATSAPP_CONVERSATION_BUTTON'] = 'Ver conversación de WhatsApp';
 $app_strings['LBL_ADD_TO_SIGNATURE_PROCESS'] = 'Engadir ao proceso de sinatura';
 $app_strings['LBL_SELECT_SIGNATURE'] = 'Seleccione un proceso de sinatura';
-$app_strings['LBL_SIGNATURE_RECORDS_COUNT'] = 'Registros a añadir';
+$app_strings['LBL_SIGNATURE_RECORDS_COUNT'] = 'Rexistros a engadir';
 $app_strings['LBL_SIGNATURE_ACTION'] = 'Acción';
-$app_strings['LBL_SIGNATURE_ACTION_ADD_ONLY'] = 'Solo añadir';
-$app_strings['LBL_SIGNATURE_ACTION_REDIRECT_PORTAL'] = 'Añadir y abrir en el portal';
-$app_strings['LBL_SIGNATURE_ACTION_SEND_EMAIL'] = 'Añadir y enviar por email';
+$app_strings['LBL_SIGNATURE_ACTION_ADD_ONLY'] = 'Só engadir';
+$app_strings['LBL_SIGNATURE_ACTION_REDIRECT_PORTAL'] = 'Engadir e abrir no portal';
+$app_strings['LBL_SIGNATURE_ACTION_SEND_EMAIL'] = 'Engadir e enviar por email';
 $app_strings['LBL_SHOW_RELATED_SIGNATURES'] = 'Ver sinaturas relacionadas';
 $app_strings['LBL_SHOW_RELATED_SIGNATURES_TITLE'] = 'Sinaturas relacionadas';
 $app_strings['LBL_SHOW_RELATED_SIGNATURES_INFO'] = 'Móstranse as sinaturas relacionadas con este rexistro do módulo';
@@ -4039,11 +4039,11 @@ $app_list_strings['stic_awf_forms_field_value_type_list']['dataBlock'] = 'Bloque
 // Advanced Web Forms: configuration->layout->structure->containerType
 $app_list_strings['stic_awf_forms_layout_structure_container_type_list']['panel'] = 'Panel (simple)';
 $app_list_strings['stic_awf_forms_layout_structure_container_type_list']['card'] = 'Tarxeta (con borde)';
-$app_list_strings['stic_awf_forms_layout_structure_container_type_list']['panel_tabs'] = 'Panel con pestañas';
-$app_list_strings['stic_awf_forms_layout_structure_container_type_list']['card_tabs'] = 'Tarjeta con pestañas';
-$app_list_strings['stic_awf_forms_layout_structure_container_type_list']['tab_item'] = 'Pestaña';
+$app_list_strings['stic_awf_forms_layout_structure_container_type_list']['panel_tabs'] = 'Panel con pestanas';
+$app_list_strings['stic_awf_forms_layout_structure_container_type_list']['card_tabs'] = 'Tarxeta con pestanas';
+$app_list_strings['stic_awf_forms_layout_structure_container_type_list']['tab_item'] = 'Pestana';
 $app_list_strings['stic_awf_forms_layout_structure_container_type_list']['panel_accordion'] = 'Panel con acordeón';
-$app_list_strings['stic_awf_forms_layout_structure_container_type_list']['card_accordion'] = 'Tarjeta con acordeón';
+$app_list_strings['stic_awf_forms_layout_structure_container_type_list']['card_accordion'] = 'Tarxeta con acordeón';
 $app_list_strings['stic_awf_forms_layout_structure_container_type_list']['accordion_item'] = 'Elemento de acordeón';
 
 // Advanced Web Forms: configuration->layout->theme->shadow_intensity
