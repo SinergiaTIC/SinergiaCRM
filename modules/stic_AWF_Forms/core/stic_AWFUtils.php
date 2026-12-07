@@ -116,7 +116,7 @@ class stic_AWFUtils {
     {
         $theme = $context->formConfig->layout->theme;
         $layout = $context->formConfig->layout;
-        $formData = $context->formData;
+        $state = ['renderedFields' => [], 'renderedGroups' => []];
 
         // Default options
         $title = $options['title'] ?? '';
@@ -126,7 +126,7 @@ class stic_AWFUtils {
         $fontSize = 16;
         $textColor = '#212529';
         $borderColor = '#dee2e6';
-        
+
         if ($includeCss) {
             $fontFamily = $theme->font_family ?? $fontFamily;
             $fontSize = $theme->font_size ?? $fontSize;
@@ -134,171 +134,48 @@ class stic_AWFUtils {
             $borderColor = $theme->border_color ?? $borderColor;
         }
         $formWidth = $theme->form_width ?? '800px';
-        
-        $html = '';
 
-        $html .= "<div style=\"font-family: {$fontFamily};font-size: {$fontSize}px;color: {$textColor};width: {$formWidth};margin: 0 auto;line-height: 1.5;\">";
+        $html = "<div style=\"font-family: {$fontFamily};font-size: {$fontSize}px;color: {$textColor};width: {$formWidth};margin: 0 auto;line-height: 1.5;\">";
         if ($title != '') {
             $html .= "<h1>" . htmlspecialchars($title) . "</h1>";
         }
         $html .= "<div>";
 
-        // Iterate through sections (layout)
         foreach ($layout->structure as $section) {
             $html .= "<div style=\"margin-bottom: 25px; border: 1px solid {$borderColor}; border-radius: 6px; overflow: hidden; background-color: #fff;\">";
-
-            // If the section has a title and should be displayed
             if ($section->showTitle && !empty($section->title)) {
                 $html .= "<div style=\"color: {$theme->text_color};background-color: {$theme->page_bg_color};padding: 8px 12px;margin: 0;font-size: 1.2em;font-weight: bold;border-bottom: 2px solid {$borderColor};\">" . htmlspecialchars($section->title) . "</div>";
             }
             $html .= "<table style=\"width: 100%;border-collapse: collapse;margin-bottom: 0px;\">";
             $hasFields = false;
 
-            // Elements of the section (data blocks): collect them RECURSIVELY,
-            // since the layout nests the blocks inside host sections (Paso 4
-            // composite model). Field elements (unbundled blocks) also count as
-            // block references; blocks are de-duplicated per section walk.
-            $collectBlockElements = function ($containerSection) use (&$collectBlockElements) {
-                $found = [];
-                foreach ($containerSection->elements as $element) {
-                    if ($element->type === 'datablock' || $element->type === 'field') {
-                        $found[$element->ref_id] = true;
-                    } elseif ($element->type === 'section') {
-                        foreach ($collectBlockElements($element) as $refId => $v) {
-                            $found[$refId] = true;
-                        }
-                    }
-                }
-                return $found;
-            };
-            $sectionBlockIds = $collectBlockElements($section);
+            $entries = $section instanceof FormLayoutGroupSection
+                ? self::collectSummaryGroupEntries($section, $context, $state, [], 0)
+                : self::collectSummaryElementEntries($section->elements, $context, $state, [], 1);
 
-            foreach (array_keys($sectionBlockIds) as $blockId) {
-                $block = $context->getDataBlockById($blockId);
-                if (!$block) continue;
-
-                // Child blocks are rendered together with their root when the root is repeatable/optional.
-                // Children of SIMPLE groups fall through to scalar summary rendering.
-                if (!empty($block->group_root)) {
-                    $rootBlock = $context->formConfig->data_blocks[$block->group_root] ?? null;
-                    if ($rootBlock && ($rootBlock->isRepeatable() || $rootBlock->isOptional())) {
-                        continue;
-                    }
-                }
-
-                // Repeatable and optional groups render as per-instance rows in the summary.
-                if ($block->isRepeatable() || $block->isOptional()) {
-                    // Use transitive descendants (multi-level branches);
-                    // config comes from the context ($formConfig was never defined in this scope).
-                    $formConfig = $context->formConfig;
-                    $summaryContext = new ExecutionContext('', '', $formData, $formConfig, null, '', null, '');
-                    $groupBlocks = array_merge([$block], $formConfig->getGroupDescendants($block));
-                    $instances = DataBlockResolved::resolveInstances($block, $formData, $summaryContext);
-                    $instanceNumber = 1;
-                    foreach ($instances as $instance) {
-                        $instanceLabel = rtrim($block->text, ' :') . " #" . $instanceNumber;
-                        $html .= "<tr><td colspan=\"2\" style=\"padding: 8px 12px;font-weight: bold;color: {$textColor};background-color: rgba(0,0,0,0.05);border-bottom: 1px solid {$borderColor};\">" . htmlspecialchars($instanceLabel) . "</td></tr>";
-                        $hasFields = true;
-                        $instanceNumber++;
-
-                        foreach ($groupBlocks as $groupBlock) {
-                            // Skip blocks with no visible (non-fixed, labelled) fields:
-                            // they would render empty instance sub-rows
-                            $hasVisibleFields = false;
-                            foreach ($groupBlock->fields as $visibleCheck) {
-                                if ($visibleCheck->type_field !== DataBlockFieldType::FIXED && !empty($visibleCheck->label)) {
-                                    $hasVisibleFields = true;
-                                    break;
-                                }
-                            }
-                            if (!$hasVisibleFields) continue;
-
-                            $groupBlockLoopDepth = $groupBlock->getLoopDepth();
-                            // Blocks inside nested group loops (depth >= 2, N optional
-                            // levels): one sub-row per inner instance, values read from
-                            // their RESOLVED instances (each field reads its own matrix —
-                            // linked or detached)
-                            if ($groupBlockLoopDepth >= 2) {
-                                $subInstances = DataBlockResolved::resolveInstances($groupBlock, $formData, $summaryContext, [$instance->instanceIndex]);
-                                $innerNumber = 1;
-                                foreach ($subInstances as $subInstance) {
-                                    $innerLabel = rtrim($groupBlock->text, ' :') . " #" . $innerNumber;
-                                    $html .= "<tr><td colspan=\"2\" style=\"padding: 6px 12px 6px 28px;font-weight: bold;color: {$textColor};background-color: rgba(0,0,0,0.03);border-bottom: 1px solid {$borderColor};\">" . htmlspecialchars($innerLabel) . "</td></tr>";
-                                    $hasFields = true;
-                                    $innerNumber++;
-                                    foreach ($groupBlock->fields as $fieldDef) {
-                                        // Only show visible fields in the form
-                                        if ($fieldDef->type_field === DataBlockFieldType::FIXED) continue;
-                                        // If it has no label, it is not displayed
-                                        if (empty($fieldDef->label)) continue;
-
-                                        $value = $subInstance->getFieldValue($fieldDef->name)?->value
-                                              ?? $subInstance->getDetachedFieldValue($fieldDef->name)?->value
-                                              ?? '';
-                                        $html .= self::renderSummaryFieldRow($fieldDef, $value, $borderColor, $textColor, $hasFields);
-                                    }
-                                }
-                                continue;
-                            }
-
-                            foreach ($groupBlock->fields as $fieldDef) {
-                                // Only show visible fields in the form
-                                if ($fieldDef->type_field === DataBlockFieldType::FIXED) continue;
-                                // If it has no label, it is not displayed
-                                if (empty($fieldDef->label)) continue;
-
-                                $isUnlinked = $fieldDef->type_field === DataBlockFieldType::UNLINKED;
-                                $blockArrayKey = ($isUnlinked ? '_detached_' : '') . $groupBlock->name;
-                                // Value to display: the POST matrix, or the uploaded
-                                // file's name for FILE fields (they post under the flat
-                                // per-instance key, never into the matrix)
-                                $value = $formData[$blockArrayKey][$instance->instanceIndex][$fieldDef->name] ?? '';
-                                if ($fieldDef->type_in_form === 'file') {
-                                    $fileKey = $fieldDef->getFileKeyForIndexes([$instance->instanceIndex]);
-                                    $value = $context->uploadedFiles[$fileKey]['name'] ?? '';
-                                }
-                                $html .= self::renderSummaryFieldRow($fieldDef, $value, $borderColor, $textColor, $hasFields);
-                            }
-                        }
-                    }
+            foreach ($entries as $entry) {
+                if ($entry['type'] === 'heading') {
+                    $padding = 12 + ($entry['depth'] * 12);
+                    $background = $entry['kind'] === 'group'
+                        ? 'rgba(0,0,0,0.05)'
+                        : 'rgba(0,0,0,0.03)';
+                    $html .= "<tr><td colspan=\"2\" style=\"padding: 8px 12px 8px {$padding}px;font-weight: bold;color: {$textColor};background-color: {$background};border-bottom: 1px solid {$borderColor};\">" . htmlspecialchars($entry['label']) . "</td></tr>";
+                    $hasFields = true;
                     continue;
                 }
-
-                foreach ($block->fields as $fieldDef) {
-                    // Only show visible fields in the form
-                    if ($fieldDef->type_field === DataBlockFieldType::FIXED) {
-                        continue;
-                    }
-                    // If it has no label, it is not displayed
-                    if (empty($fieldDef->label)) {
-                        continue;
-                    }
-
-                    $formKey = $fieldDef->getPhpKey();
-
-                    // Value to display
-                    $value = $formData[$formKey] ?? '';
-
-                    // For file fields, get the filename from the uploaded files data
-                    if ($fieldDef->type_in_form === 'file' && isset($context->uploadedFiles[$formKey]['name'])) {
-                        $value = $context->uploadedFiles[$formKey]['name'];
-                    }
-
-                    $html .= self::renderSummaryFieldRow($fieldDef, $value, $borderColor, $textColor, $hasFields);
-                }
+                $html .= self::renderSummaryFieldRow(
+                    $entry['field'],
+                    $entry['value'],
+                    $borderColor,
+                    $textColor,
+                    $hasFields
+                );
             }
 
-            if (!$hasFields) {
-                // If the section had no visible fields, we close the table and continue (CSS will make it invisible or minimal)
-            }
-            $html .= "</table>";
-            $html .= "</div>";
+            $html .= "</table></div>";
         }
-        
-        $html .= "</div>";
-        $html .= "</div>";
-        
-        return $html;
+
+        return $html . "</div></div>";
     }
 
     /**
@@ -332,34 +209,34 @@ class stic_AWFUtils {
                     $isLight = false;
                     $baseColors = []; 
                     
-                    // Get official icons and colors from Iconify API based on the subtype
+                    // Use bundled SVG icons so summaries do not depend on external hosts.
                     if ($subtype === 'rating_stars') {
                         $isCumulative = true;
                         for ($i = 1; $i <= 5; $i++) {
-                            $options[$i] = ['empty' => 'bi:star', 'fill' => 'bi:star-fill'];
+                            $options[$i] = ['empty' => 'star_empty', 'fill' => 'star_fill'];
                             $baseColors[$i] = 'ffc107'; // Yellow for all stars
                         }
                     } elseif ($subtype === 'rating_emoji') {
                         $options = [
-                            1 => ['empty' => 'bi:emoji-angry',   'fill' => 'bi:emoji-angry-fill'],
-                            2 => ['empty' => 'bi:emoji-frown',   'fill' => 'bi:emoji-frown-fill'],
-                            3 => ['empty' => 'bi:emoji-neutral', 'fill' => 'bi:emoji-neutral-fill'],
-                            4 => ['empty' => 'bi:emoji-smile',   'fill' => 'bi:emoji-smile-fill'],
-                            5 => ['empty' => 'bi:emoji-laughing','fill' => 'bi:emoji-laughing-fill']
+                            1 => ['empty' => 'emoji_angry_empty',   'fill' => 'emoji_angry_fill'],
+                            2 => ['empty' => 'emoji_frown_empty',   'fill' => 'emoji_frown_fill'],
+                            3 => ['empty' => 'emoji_neutral_empty', 'fill' => 'emoji_neutral_fill'],
+                            4 => ['empty' => 'emoji_smile_empty',   'fill' => 'emoji_smile_fill'],
+                            5 => ['empty' => 'emoji_laugh_empty',   'fill' => 'emoji_laugh_fill']
                         ];
                         $baseColors = [1 => 'dc3545', 2 => 'fd7e14', 3 => 'ffc107', 4 => '20c997', 5 => '198754'];
                     } elseif ($subtype === 'rating_thumbs') {
                         $options = [
-                            1 => ['empty' => 'bi:hand-thumbs-down', 'fill' => 'bi:hand-thumbs-down-fill'],
-                            5 => ['empty' => 'bi:hand-thumbs-up',   'fill' => 'bi:hand-thumbs-up-fill']
+                            1 => ['empty' => 'thumb_down_empty', 'fill' => 'thumb_down_fill'],
+                            5 => ['empty' => 'thumb_up_empty',   'fill' => 'thumb_up_fill']
                         ];
                         $baseColors = [1 => 'dc3545', 5 => '198754'];
                     } elseif ($subtype === 'rating_lights') {
                         $isLight = true;
                         $options = [
-                            1 => ['empty' => 'bi:circle-fill', 'fill' => 'bi:circle-fill'],
-                            3 => ['empty' => 'bi:circle-fill', 'fill' => 'bi:circle-fill'],
-                            5 => ['empty' => 'bi:circle-fill', 'fill' => 'bi:circle-fill']
+                            1 => ['empty' => 'circle_fill', 'fill' => 'circle_fill'],
+                            3 => ['empty' => 'circle_fill', 'fill' => 'circle_fill'],
+                            5 => ['empty' => 'circle_fill', 'fill' => 'circle_fill']
                         ];
                         $baseColors = [1 => 'dc3545', 3 => 'ffc107', 5 => '198754'];
                     }
@@ -382,21 +259,27 @@ class stic_AWFUtils {
                             $scale = '';
                         }
                         
-                        $imgUrl = "https://api.iconify.design/{$iconName}.svg?color=%23{$colorHex}";
-                        $displayValue .= "<img src='{$imgUrl}' style='{$scale} display:inline-block; vertical-align:middle; margin-right:6px;' alt='rating' />";
+                        $svg = self::getRawSvgIcon($iconName);
+                        $svg = str_replace(
+                            ['width="16"', 'height="16"'],
+                            ['width="1.5em"', 'height="1.5em"'],
+                            $svg
+                        );
+                        $svg = str_replace('<svg ', "<svg style='color:#{$colorHex};{$scale}' ", $svg);
+                        $displayValue .= "<span role='img' aria-label='rating' style='display:inline-block; vertical-align:middle; margin-right:6px;'>{$svg}</span>";
                     }
                     $displayValue .= '</div>';
                 }
 
                 // NPS (0 to 10)
                 elseif ($subtype === 'rating_nps') {
+                    $primaryColor = $fieldDef->data_block->form_config?->layout?->theme?->primary_color ?? '#0d6efd';
+                    $primaryTextColor = self::getContrastColor($primaryColor);
                     $displayValue = '<div style="display:flex; width:100%; gap:2px;">';
                     for ($i = 0; $i <= 10; $i++) {
                         $active = ($i === $rawNum);
                         if ($active) {
-                            if ($i <= 6) { $bg = '#dc3545'; $color = '#fff'; $border = '#dc3545'; }
-                            elseif ($i <= 8) { $bg = '#ffc107'; $color = '#212529'; $border = '#ffc107'; }
-                            else { $bg = '#198754'; $color = '#fff'; $border = '#198754'; }
+                            $bg = $primaryColor; $color = $primaryTextColor; $border = $primaryColor;
                         } else {
                             $bg = 'transparent'; $color = '#6c757d'; $border = '#dee2e6';
                         }
@@ -491,135 +374,283 @@ class stic_AWFUtils {
      */
     public static function generateSummaryText(ExecutionContext $context, array $options = []): string
     {
-        $text = "";
+        $layout = $context->formConfig->layout;
+        $state = ['renderedFields' => [], 'renderedGroups' => []];
+        $lines = [];
 
-        // Main title
         $title = $options['title'] ?? '';
         if ($title != '') {
-            $text .= mb_strtoupper($title) . "\n" . str_repeat('=', mb_strlen($title)) . "\n\n";
+            $lines[] = mb_strtoupper($title);
+            $lines[] = str_repeat('=', mb_strlen($title));
+            $lines[] = '';
         }
-        
-        $layout = $context->formConfig->layout;
-        $formData = $context->formData; 
-        
+
         foreach ($layout->structure as $section) {
-            
-            // Section title
             if ($section->showTitle && !empty($section->title)) {
                 $sectionTitle = mb_strtoupper($section->title);
-                $text .= $sectionTitle . "\n";
-                $text .= str_repeat('-', mb_strlen($sectionTitle)) . "\n";
+                $lines[] = $sectionTitle;
+                $lines[] = str_repeat('-', mb_strlen($sectionTitle));
             } else {
-                // Visual separator if there is no title
-                $text .= "--------------------\n";
+                $lines[] = '--------------------';
             }
 
-            foreach (array_keys(self::collectSummaryBlockIds($section)) as $blockId) {
-                $block = $context->getDataBlockById($blockId);
-                if (!$block) continue;
+            $entries = $section instanceof FormLayoutGroupSection
+                ? self::collectSummaryGroupEntries($section, $context, $state, [], 0)
+                : self::collectSummaryElementEntries($section->elements, $context, $state, [], 1);
 
-                // Child blocks are rendered together with their root when the root
-                // is repeatable/optional. Children of SIMPLE groups fall through to
-                // scalar summary rendering.
-                if (!empty($block->group_root)) {
-                    $rootBlock = $context->formConfig->data_blocks[$block->group_root] ?? null;
-                    if ($rootBlock && ($rootBlock->isRepeatable() || $rootBlock->isOptional())) {
-                        continue;
-                    }
-                }
-
-                // Repeatable and optional groups render as per-instance rows.
-                if ($block->isRepeatable() || $block->isOptional()) {
-                    $formConfig = $context->formConfig;
-                    $groupBlocks = array_merge([$block], $formConfig->getGroupDescendants($block));
-                    $summaryContext = new ExecutionContext('', '', $formData, $formConfig, null, '', null, '');
-                    $instances = DataBlockResolved::resolveInstances($block, $formData, $summaryContext);
-                    $instanceNumber = 1;
-                    foreach ($instances as $instance) {
-                        $text .= rtrim($block->text, ' :') . " #" . $instanceNumber . "\n";
-                        $instanceNumber++;
-
-                        foreach ($groupBlocks as $groupBlock) {
-                            // Skip blocks with no visible (non-fixed, labelled) fields
-                            $hasVisibleFields = false;
-                            foreach ($groupBlock->fields as $visibleCheck) {
-                                if ($visibleCheck->type_field !== DataBlockFieldType::FIXED && !empty($visibleCheck->label)) {
-                                    $hasVisibleFields = true;
-                                    break;
-                                }
-                            }
-                            if (!$hasVisibleFields) continue;
-
-                            $groupBlockLoopDepth = $groupBlock->getLoopDepth();
-                            if ($groupBlockLoopDepth >= 2) {
-                                // Nested group loops (depth >= 2, N optional levels): one
-                                // sub-block row per inner instance, values from the RESOLVED
-                                // instances (each field reads its own matrix)
-                                $subInstances = DataBlockResolved::resolveInstances($groupBlock, $formData, $summaryContext, [$instance->instanceIndex]);
-                                $innerNumber = 1;
-                                foreach ($subInstances as $subInstance) {
-                                    $text .= "  " . rtrim($groupBlock->text, ' :') . " #" . $innerNumber . "\n";
-                                    $innerNumber++;
-                                    foreach ($groupBlock->fields as $fieldDef) {
-                                        if ($fieldDef->type_field === DataBlockFieldType::FIXED) continue;
-                                        if (empty($fieldDef->label)) continue;
-                                        $value = $subInstance->getFieldValue($fieldDef->name)?->value
-                                              ?? $subInstance->getDetachedFieldValue($fieldDef->name)?->value
-                                              ?? '';
-                                        $text .= "  " . self::formatSummaryTextValue($fieldDef, $value) . "\n";
-                                    }
-                                }
-                            } else {
-                                // Depth-1: fields from the instance matrix (Block[i][field])
-                                foreach ($groupBlock->fields as $fieldDef) {
-                                    if ($fieldDef->type_field === DataBlockFieldType::FIXED) continue;
-                                    if (empty($fieldDef->label)) continue;
-                                    $isUnlinked = $fieldDef->type_field === DataBlockFieldType::UNLINKED;
-                                    $blockArrayKey = ($isUnlinked ? '_detached_' : '') . $groupBlock->name;
-                                    $value = $formData[$blockArrayKey][$instance->instanceIndex][$fieldDef->name] ?? '';
-                                    $text .= "  " . self::formatSummaryTextValue($fieldDef, $value) . "\n";
-                                }
-                            }
-                        }
-                    }
+            foreach ($entries as $entry) {
+                $indent = str_repeat('  ', $entry['depth']);
+                if ($entry['type'] === 'heading') {
+                    $label = $entry['kind'] === 'group' ? $entry['label'] : mb_strtoupper($entry['label']);
+                    $lines[] = $indent . $label;
                     continue;
                 }
-
-                foreach ($block->fields as $fieldDef) {
-                    if ($fieldDef->type_field === DataBlockFieldType::FIXED) continue;
-                    if (empty($fieldDef->label)) continue;
-
-                    $formKey = $fieldDef->getPhpKey();
-
-                    // Value to display
-                    $value = $formData[$formKey] ?? '';
-                    $text .= self::formatSummaryTextValue($fieldDef, $value) . "\n";
-                }
+                $lines[] = $indent . self::formatSummaryTextValue($entry['field'], $entry['value']);
             }
-            $text .= "\n";
+            $lines[] = '';
         }
 
-        return $text;
+        return implode("\n", $lines);
     }
 
-    /**
-     * Recursively collects the data-block IDs referenced by a section's
-     * elements (datablock AND unbundled field elements), walking nested
-     * sections, de-duplicated per section walk.
-     * @return array<string, true>
-     */
-    private static function collectSummaryBlockIds($containerSection): array {
-        $found = [];
-        foreach ($containerSection->elements as $element) {
-            if ($element->type === 'datablock' || $element->type === 'field') {
-                $found[$element->ref_id] = true;
-            } elseif ($element->type === 'section') {
-                foreach (self::collectSummaryBlockIds($element) as $refId => $v) {
-                    $found[$refId] = true;
-                }
+    /** Returns the internal instance-template section of a group, if present. */
+    private static function summaryGroupTemplate(FormLayoutSection $section): ?FormLayoutSection
+    {
+        foreach ($section->elements as $element) {
+            if ($element instanceof FormLayoutSection && $element->groupTemplate) {
+                return $element;
             }
         }
-        return $found;
+        return null;
+    }
+
+    /** Resolves the root block represented by a designated group section. */
+    private static function summaryGroupRoot(FormLayoutSection $section, FormConfig $config): ?FormDataBlock
+    {
+        if (!($section instanceof FormLayoutGroupSection)) {
+            return null;
+        }
+        return $config->data_blocks[$section->groupRootBlockId] ?? null;
+    }
+
+    /** Returns the block-local instance vector, or null when it is out of scope. */
+    private static function summaryBlockIndexes(FormDataBlock $block, array $contextIndexes): ?array
+    {
+        $depth = $block->getLoopDepth();
+        if ($depth === 0) {
+            return [];
+        }
+        if (count($contextIndexes) < $depth) {
+            return null;
+        }
+        return array_slice($contextIndexes, 0, $depth);
+    }
+
+    /** Returns the fields selected by one layout element, in layout order. */
+    private static function summaryElementFieldNames(FormLayoutElement $element, FormConfig $config): array
+    {
+        $block = $config->data_blocks[$element->ref_id] ?? null;
+        if (!$block) {
+            return [];
+        }
+
+        if ($element->type === 'field') {
+            $field = $block->fields[$element->field_name] ?? null;
+            return $field && $field->type_field !== DataBlockFieldType::FIXED
+                ? [$element->field_name]
+                : [];
+        }
+
+        if ($element->type !== 'datablock') {
+            return [];
+        }
+
+        $fieldNames = [];
+        foreach ($block->fields as $fieldName => $fieldDef) {
+            if ($fieldDef->type_field !== DataBlockFieldType::FIXED) {
+                $fieldNames[] = $fieldName;
+            }
+        }
+        return $fieldNames;
+    }
+
+    /** Resolves one field value from scalar or instance-aware form data. */
+    private static function summaryElementValue(
+        FormDataBlock $block,
+        FormDataBlockField $fieldDef,
+        array $blockIndexes,
+        ExecutionContext $context
+    ): mixed {
+        if ($blockIndexes === []) {
+            $formKey = $fieldDef->getPhpKey();
+            $value = $context->formData[$formKey] ?? '';
+            if ($fieldDef->type_in_form === 'file') {
+                $value = $context->uploadedFiles[$formKey]['name'] ?? $value;
+            }
+            return $value;
+        }
+
+        $resolved = new DataBlockResolved($block, $context->formData, $context, $blockIndexes);
+        return $resolved->getFieldValue($fieldDef->name)?->value
+            ?? $resolved->getDetachedFieldValue($fieldDef->name)?->value
+            ?? '';
+    }
+
+    /** Collects ordered summary entries for ordinary and nested sections. */
+    private static function collectSummaryElementEntries(
+        array $elements,
+        ExecutionContext $context,
+        array &$state,
+        array $contextIndexes,
+        int $depth
+    ): array {
+        $entries = [];
+        foreach ($elements as $element) {
+            if ($element instanceof FormLayoutSection) {
+                if ($element instanceof FormLayoutGroupSection) {
+                    $entries = array_merge(
+                        $entries,
+                        self::collectSummaryGroupEntries($element, $context, $state, $contextIndexes, $depth)
+                    );
+                    continue;
+                }
+                if (!$element->groupTemplate && $element->showTitle && !empty($element->title)) {
+                    $entries[] = ['type' => 'heading', 'kind' => 'section', 'label' => $element->title, 'depth' => $depth];
+                }
+                $implicitGroupRoot = self::summaryImplicitGroupRoot($element, $context->formConfig, $contextIndexes);
+                if ($implicitGroupRoot) {
+                    $entries = array_merge(
+                        $entries,
+                        self::collectSummaryBlockGroupEntries($implicitGroupRoot, $element->elements, $context, $state, $contextIndexes, $depth)
+                    );
+                    continue;
+                }
+                $entries = array_merge(
+                    $entries,
+                    self::collectSummaryElementEntries($element->elements, $context, $state, $contextIndexes, $depth + 1)
+                );
+                continue;
+            }
+
+            if (!($element instanceof FormLayoutElement)) {
+                continue;
+            }
+            $block = $context->formConfig->data_blocks[$element->ref_id] ?? null;
+            if (!$block) {
+                continue;
+            }
+            $blockIndexes = self::summaryBlockIndexes($block, $contextIndexes);
+            if ($blockIndexes === null) {
+                continue;
+            }
+
+            foreach (self::summaryElementFieldNames($element, $context->formConfig) as $fieldName) {
+                $fieldDef = $block->fields[$fieldName] ?? null;
+                if (!$fieldDef || empty($fieldDef->label)) {
+                    continue;
+                }
+                $instanceKey = implode(':', $blockIndexes);
+                $fieldKey = $block->id . '::' . $fieldName . '::' . $instanceKey;
+                if (isset($state['renderedFields'][$fieldKey])) {
+                    continue;
+                }
+                $state['renderedFields'][$fieldKey] = true;
+                $entries[] = [
+                    'type' => 'field',
+                    'field' => $fieldDef,
+                    'value' => self::summaryElementValue($block, $fieldDef, $blockIndexes, $context),
+                    'depth' => $depth,
+                ];
+            }
+        }
+        return $entries;
+    }
+
+    /** Detects legacy hosts that contain a loop head without a designated group section. */
+    private static function summaryImplicitGroupRoot(
+        FormLayoutSection $section,
+        FormConfig $config,
+        array $contextIndexes
+    ): ?FormDataBlock {
+        foreach ($section->elements as $element) {
+            if (!($element instanceof FormLayoutElement)) {
+                continue;
+            }
+            $block = $config->data_blocks[$element->ref_id] ?? null;
+            if (!$block || (!$block->isRepeatable() && !$block->isOptional())) {
+                continue;
+            }
+            if ($block->getLoopDepth() > count($contextIndexes)) {
+                return $block;
+            }
+        }
+        return null;
+    }
+
+    /** Collects one block's group instances, designated or legacy. */
+    private static function collectSummaryBlockGroupEntries(
+        FormDataBlock $rootBlock,
+        array $contentElements,
+        ExecutionContext $context,
+        array &$state,
+        array $parentIndexes,
+        int $depth
+    ): array {
+        $groupKey = $rootBlock->id . '::' . implode(':', $parentIndexes);
+        if (isset($state['renderedGroups'][$groupKey])) {
+            return [];
+        }
+        $state['renderedGroups'][$groupKey] = true;
+        $entries = [];
+
+        // Simple groups have no loop: render their content once in the parent scope.
+        if (!$rootBlock->isRepeatable() && !$rootBlock->isOptional()) {
+            return self::collectSummaryElementEntries($contentElements, $context, $state, $parentIndexes, $depth + 1);
+        }
+
+        $instances = DataBlockResolved::resolveInstances($rootBlock, $context->formData, $context, $parentIndexes);
+        foreach ($instances as $instance) {
+            $instanceIndexes = $instance->getLoopIndexes();
+            $instanceNumber = (int)end($instanceIndexes) + 1;
+            $entries[] = [
+                'type' => 'heading',
+                'kind' => 'group',
+                'label' => rtrim($rootBlock->text, ' :') . ' #' . $instanceNumber,
+                'depth' => $depth,
+            ];
+            $entries = array_merge(
+                $entries,
+                self::collectSummaryElementEntries($contentElements, $context, $state, $instanceIndexes, $depth + 1)
+            );
+        }
+        return $entries;
+    }
+
+    /** Collects group instances while preserving nested section order. */
+    private static function collectSummaryGroupEntries(
+        FormLayoutSection $section,
+        ExecutionContext $context,
+        array &$state,
+        array $parentIndexes,
+        int $depth
+    ): array {
+        $rootBlock = self::summaryGroupRoot($section, $context->formConfig);
+        if (!$rootBlock) {
+            return [];
+        }
+
+        $template = self::summaryGroupTemplate($section);
+        $contentElements = $template ? $template->elements : $section->elements;
+        $entries = [];
+
+        if ($depth > 0 && $section->showTitle && !empty($section->title)) {
+            $entries[] = ['type' => 'heading', 'kind' => 'section', 'label' => $section->title, 'depth' => $depth];
+        }
+
+        return array_merge(
+            $entries,
+            self::collectSummaryBlockGroupEntries($rootBlock, $contentElements, $context, $state, $parentIndexes, $depth)
+        );
     }
 
     /**
@@ -647,6 +678,58 @@ class stic_AWFUtils {
             $displayValue = $value;
         }
         return rtrim($fieldDef->label, ' :') . ': ' . $displayValue;
+    }
+
+    /**
+     * Replaces legacy Iconify rating images with bundled inline SVG. This keeps
+     * already stored response summaries working without rewriting their HTML.
+     */
+    public static function inlineLegacyRatingIcons(string $html): string
+    {
+        $iconMap = [
+            'bi:star' => 'star_empty',
+            'bi:star-fill' => 'star_fill',
+            'bi:emoji-angry' => 'emoji_angry_empty',
+            'bi:emoji-angry-fill' => 'emoji_angry_fill',
+            'bi:emoji-frown' => 'emoji_frown_empty',
+            'bi:emoji-frown-fill' => 'emoji_frown_fill',
+            'bi:emoji-neutral' => 'emoji_neutral_empty',
+            'bi:emoji-neutral-fill' => 'emoji_neutral_fill',
+            'bi:emoji-smile' => 'emoji_smile_empty',
+            'bi:emoji-smile-fill' => 'emoji_smile_fill',
+            'bi:emoji-laughing' => 'emoji_laugh_empty',
+            'bi:emoji-laughing-fill' => 'emoji_laugh_fill',
+            'bi:hand-thumbs-down' => 'thumb_down_empty',
+            'bi:hand-thumbs-down-fill' => 'thumb_down_fill',
+            'bi:hand-thumbs-up' => 'thumb_up_empty',
+            'bi:hand-thumbs-up-fill' => 'thumb_up_fill',
+            'bi:circle-fill' => 'circle_fill',
+        ];
+
+        return preg_replace_callback(
+            '~<img\s+src=([\'"])https://api\.iconify\.design/([^\'"]+)\.svg\?color=%23([0-9a-fA-F]{6,8})\1\s+style=([\'"])(.*?)\4\s+alt=[\'"]rating[\'"]\s*/?>~i',
+            function (array $matches) use ($iconMap): string {
+                $iconName = $iconMap[$matches[2]] ?? '';
+                if ($iconName === '') {
+                    return $matches[0];
+                }
+                $svg = self::getRawSvgIcon($iconName);
+                if ($svg === '') {
+                    return $matches[0];
+                }
+                $svg = str_replace(
+                    ['width="16"', 'height="16"'],
+                    ['width="1.5em"', 'height="1.5em"'],
+                    $svg
+                );
+                $scale = preg_match('/transform:\s*scale\(1\.6\)/', $matches[5])
+                    ? 'transform: scale(1.6);'
+                    : '';
+                $svg = str_replace('<svg ', "<svg style='color:#{$matches[3]};{$scale}' ", $svg);
+                return "<span role='img' aria-label='rating' style='display:inline-block; vertical-align:middle; margin-right:6px;'>{$svg}</span>";
+            },
+            $html
+        ) ?? $html;
     }
 
     /**
@@ -872,35 +955,8 @@ class stic_AWFUtils {
         $attachments = $emailTemplate->getAttachments() ?: [];
 
 
-        // Prepare the array of Beans for the parser
-        $beansForTemplate = [];
-        // The main Context Bean (the recipient)
-        if ($parentBeanForArchive && isset($parentBeanForArchive->module_dir)) {
-            $beansForTemplate[] = $parentBeanForArchive;
-        }
-        // The Response Bean (to access $stic_awf_responses_html_summary)
-        if ($context->responseBean) {
-            $beansForTemplate[] = $context->responseBean;
-        }
-
-        // Add all other generated Beans from the form context (DataBlocks)
-        // We only add them if a bean of that module hasn't been added yet to avoid unpredictable overwrites
-        $loadedModules = array_map(function($b) { return $b->module_dir; }, $beansForTemplate);
-        foreach ($context->actionResults as $result) {
-            foreach ($result->modifiedBeans as $modBean) {
-                // Ignore Metadata entries wich represent action logs not CRM records
-                if ($modBean->modificationType === BeanModificationType::METADATA) continue;
-
-                // Ignore beans from modules that are already loaded to avoid unpredictable overwrites in the template parser
-                if (in_array($modBean->moduleName, $loadedModules)) continue;
-
-                $loadedBean = $modBean->getBean();
-                if ($loadedBean) {
-                    $beansForTemplate[] = $loadedBean;
-                    $loadedModules[] = $modBean->moduleName;
-                }
-            }
-        }
+        // Select one consistent bean per module for the template parser.
+        $beansForTemplate = self::selectBeansForTemplate($context, $parentBeanForArchive);
 
         // Parse the email template using all relevant beans
         require_once 'SticInclude/Utils.php';
@@ -969,6 +1025,84 @@ class stic_AWFUtils {
                 $GLOBALS['log']->error('Line '.__LINE__.': '.__METHOD__.':  Email sent but error archiving: ' . $e->getMessage());
             }
         }
+    }
+
+    /**
+     * Selects one bean per module for email template parsing.
+     *
+     * The recipient/parent bean has highest priority. Grouped executions use
+     * only modifications from the active instance, with scalar modifications
+     * as a fallback for modules that have no exact instance match. Scalar
+     * executions preserve the legacy first-bean-per-module behavior and never
+     * import indexed beans from an unrelated instance.
+     *
+     * @param ExecutionContext $context
+     * @param ?SugarBean $parentBeanForArchive
+     * @return SugarBean[]
+     */
+    private static function selectBeansForTemplate(ExecutionContext $context, ?SugarBean $parentBeanForArchive): array
+    {
+        // STIC-Custom OC - 20261127 - Keep email template beans in the active instance scope
+        $beansForTemplate = [];
+        $loadedModules = [];
+        $addBean = function (?SugarBean $bean) use (&$beansForTemplate, &$loadedModules): bool {
+            $moduleDir = $bean?->module_dir ?? null;
+            if (!is_string($moduleDir) || $moduleDir === '' || isset($loadedModules[$moduleDir])) {
+                return false;
+            }
+            $beansForTemplate[] = $bean;
+            $loadedModules[$moduleDir] = true;
+            return true;
+        };
+
+        // The parser lets later beans overwrite macros from the same module,
+        // so the recipient and response keep priority over action results.
+        $addBean($parentBeanForArchive);
+        $addBean($context->responseBean);
+
+        $activeInstanceKey = $context->getInstanceIndexKey();
+        $instanceCandidates = [];
+        $scalarCandidates = [];
+        foreach ($context->actionResults as $result) {
+            foreach ($result->modifiedBeans as $modBean) {
+                if ($modBean->modificationType === BeanModificationType::METADATA) {
+                    continue;
+                }
+
+                $moduleName = $modBean->moduleName;
+                if ($moduleName === '' || isset($loadedModules[$moduleName])) {
+                    continue;
+                }
+
+                if ($modBean->instanceIndex === null) {
+                    $scalarCandidates[$moduleName][] = $modBean;
+                } elseif ($activeInstanceKey !== null && $modBean->instanceIndex === $activeInstanceKey) {
+                    $instanceCandidates[$moduleName][] = $modBean;
+                }
+            }
+        }
+
+        $addCandidates = function (array $candidates) use (&$addBean, &$loadedModules): void {
+            foreach ($candidates as $moduleName => $moduleCandidates) {
+                if (isset($loadedModules[$moduleName])) {
+                    continue;
+                }
+                foreach ($moduleCandidates as $candidate) {
+                    $loadedBean = $candidate->getBean();
+                    if ($loadedBean && $addBean($loadedBean)) {
+                        break;
+                    }
+                }
+            }
+        };
+
+        if ($activeInstanceKey !== null) {
+            $addCandidates($instanceCandidates);
+        }
+        $addCandidates($scalarCandidates);
+
+        return $beansForTemplate;
+        // END STIC-Custom OC
     }
 
     /** 
@@ -1066,6 +1200,31 @@ class stic_AWFUtils {
     }
 
     /**
+     * Calculates whether the text should be black or white according to the YIQ formula for a background color.
+     * @param string $hexColor The background color in hexadecimal format (e.g., '#ff0000' or '#f00')
+     * @return string '#000000' when the background is light, '#ffffff' when it is dark
+     */
+    public static function getContrastColor(string $hexColor): string
+    {
+        $hexColor = str_replace("#", "", $hexColor);
+
+        if (strlen($hexColor) == 3) {
+            $r = hexdec(substr($hexColor, 0, 1) . substr($hexColor, 0, 1));
+            $g = hexdec(substr($hexColor, 1, 1) . substr($hexColor, 1, 1));
+            $b = hexdec(substr($hexColor, 2, 1) . substr($hexColor, 2, 1));
+        } else {
+            $r = hexdec(substr($hexColor, 0, 2));
+            $g = hexdec(substr($hexColor, 2, 2));
+            $b = hexdec(substr($hexColor, 4, 2));
+        }
+
+        // YIQ Luminosity Formula
+        $yiq = (($r * 299) + ($g * 587) + ($b * 114)) / 1000;
+
+        // Dark background (< 128) gets white text, light background gets black text
+        return ($yiq >= 128) ? '#000000' : '#ffffff';
+    }
+    /**
      * Calculates the YIQ luminosity of a hexadecimal color.
      * @param string $hexColor The color in hexadecimal format (e.g., '#ff0000' or '#f00')
      * @return float The YIQ value (0 = black, 255 = white)
@@ -1086,17 +1245,6 @@ class stic_AWFUtils {
 
         // YIQ Luminosity Formula
         return (($r * 299) + ($g * 587) + ($b * 114)) / 1000;
-    }
-
-    /**
-     * Calculates whether the text should be black or white according to the font color using the YIQ formula.
-     * @param string $hexColor The background color in hexadecimal format (e.g., '#ff0000' or '#f00')
-     * @return string The recommended text color ('#000000' or '#ffffff')
-     */
-    public static function getContrastColor(string $hexColor): string
-    {
-        // If it is dark (<128), white text. If it is clear, black text.
-        return (self::getYiq($hexColor) >= 128) ? '#000000' : '#ffffff';
     }
 
     /**
@@ -1154,8 +1302,7 @@ class stic_AWFUtils {
      */
     public static function fillMissingBooleanFields(FormConfig $formConfig, array &$formData): void {
         foreach ($formConfig->data_blocks as $dataBlock) {
-            // Child blocks are filled together with their root when the root
-            // renders a loop (repeatable, optional OR simple with children).
+            // Enclosed blocks are filled with their loop owner.
             if (!empty($dataBlock->group_root)) {
                 $rootBlock = $formConfig->data_blocks[$dataBlock->group_root] ?? null;
                 if ($rootBlock && $rootBlock->getLoopDepth() >= 1) {
@@ -1163,10 +1310,9 @@ class stic_AWFUtils {
                 }
             }
 
-            // Group blocks process boolean fields for ALL their instances
-            // (n-dimensional matrices: one level per group head in the chain).
+            // Fill every grouped instance recursively.
             if ($dataBlock->getLoopDepth() >= 1) {
-                // Use transitive descendants (multi-level branches)
+                // Include all descendants.
                 $blocksInGroup = array_merge([$dataBlock], $formConfig->getGroupDescendants($dataBlock));
                 foreach (['', '_detached_'] as $prefix) {
                     foreach ($blocksInGroup as $blockInGroup) {
@@ -1179,7 +1325,8 @@ class stic_AWFUtils {
             }
 
             foreach ($dataBlock->fields as $field) {
-                if ($field->type_field === DataBlockFieldType::FIXED) {
+                if ($field->value_type === DataBlockFieldValueType::FIXED
+                    || $field->type_field === DataBlockFieldType::FIXED) {
                     continue;
                 }
 
@@ -1193,11 +1340,7 @@ class stic_AWFUtils {
         }
     }
 
-    /**
-     * Walks the block's n-dimensional instance matrix recursively and fills
-     * missing boolean/checkbox values ('0') at every leaf row ($indexes =
-     * the loop indexes accumulated so far, outer to inner).
-     */
+    /** Fills missing grouped booleans with '0' at every instance leaf. */
     private static function fillMissingBooleansRecursive(FormDataBlock $blockInGroup, array &$formData, string $blockKey, array $indexes): void {
         $node = &$formData[$blockKey];
         foreach ($indexes as $idx) {
@@ -1218,7 +1361,8 @@ class stic_AWFUtils {
         }
 
         foreach ($blockInGroup->fields as $field) {
-            if ($field->type_field === DataBlockFieldType::FIXED) continue;
+            if ($field->value_type === DataBlockFieldValueType::FIXED
+                || $field->type_field === DataBlockFieldType::FIXED) continue;
             if ($field->type !== 'bool' && $field->type !== 'checkbox' && !in_array($field->subtype_in_form, ['select_checkbox', 'select_switch'])) continue;
             $isUnlinked = $field->type_field === DataBlockFieldType::UNLINKED;
             if (str_starts_with($blockKey, '_detached_') !== $isUnlinked) continue;
@@ -1397,7 +1541,9 @@ class stic_AWFUtils {
                 continue;
             }
 
-            $submittedValue = self::extractScalarFieldValue($cond->field_name, $formData);
+            $submittedValue = $block !== null
+                ? self::resolveConditionFieldValue($cond, $formConfig, $formData, [])
+                : self::extractScalarFieldValue($cond->field_name, $formData);
             $results[] = self::compareConditionValue($cond, $submittedValue);
         }
 
@@ -1505,6 +1651,9 @@ class stic_AWFUtils {
         $fieldName = substr($rawField, strpos($rawField, '.') + 1);
 
         $fieldDef = $block->fields[$fieldName] ?? null;
+        if ($fieldDef !== null && $fieldDef->value_type === DataBlockFieldValueType::FIXED) {
+            return $fieldDef->value;
+        }
         $isDetached = ($fieldDef !== null && $fieldDef->type_field === DataBlockFieldType::UNLINKED);
         $blockKey = ($isDetached ? '_detached_' : '') . $block->name;
 
@@ -1597,6 +1746,7 @@ class stic_AWFUtils {
 
         $deferredContext = DeferredContextData::fromJson($ticket->context_data);
         $context->deferredContext = $deferredContext;
+        $deferredContext->restoreUploadedFiles($context);
 
         // Datablock references to beans (see applyDeferredBlockReferences)
         self::applyDeferredBlockReferences($context, $deferredContext);
@@ -1624,15 +1774,73 @@ class stic_AWFUtils {
             if ($block === null) {
                 continue;
             }
-            if ($index === null && ($block->isRepeatable() || !empty($block->group_root))) {
-                // Legacy snapshot: repeatable members without an index key cannot
-                // be restored (the instance they belong to is unknown)
+            if ($index === null && $block->getLoopDepth() > 0) {
+                // Legacy snapshot: looped members without an index key cannot
+                // be restored (the instance they belong to is unknown).
                 continue;
             }
             $block->setBeanReference($beanId, $index);
         }
         if (!empty($deferredContext->instanceIndexes)) {
             $context->setInstanceIndexes($deferredContext->instanceIndexes);
+        }
+    }
+
+    /**
+     * Aggregate all deferred tickets before marking a response as processed.
+     * Pending work always keeps the response waiting.
+     */
+    public static function aggregateDeferredResponseStatus(array $ticketStatuses, string $fallbackStatus): string
+    {
+        $statuses = array_values(array_unique(array_map(
+            fn ($status) => strtolower(trim((string)$status)),
+            $ticketStatuses
+        )));
+        if (empty($statuses)) {
+            return $fallbackStatus;
+        }
+
+        $activeStatuses = ['pending', 'processing'];
+        $failedStatuses = ['failed', 'cancelled'];
+        $successStatuses = ['resolved', 'processed'];
+
+        if (array_intersect($activeStatuses, $statuses)) {
+            return 'awaiting_action';
+        }
+        if (array_intersect($failedStatuses, $statuses)) {
+            return 'error';
+        }
+        if (array_diff($statuses, $successStatuses)) {
+            return 'awaiting_action';
+        }
+        return 'processed';
+    }
+
+    /** 
+     * Recalculates and persists the response status from all its deferred tickets. 
+     */
+    public static function syncResponseDeferredStatus(?SugarBean $responseBean, string $fallbackStatus): void
+    {
+        if (!$responseBean || empty($responseBean->id)) {
+            return;
+        }
+
+        $db = DBManagerFactory::getInstance();
+        $safeResponseId = $db->quote($responseBean->id);
+        $result = $db->query(
+            "SELECT status FROM stic_awf_deferred_tickets
+             WHERE stic_awf_responses_id_c = '{$safeResponseId}' AND deleted = 0"
+        );
+        $statuses = [];
+        while (($row = $db->fetchByAssoc($result)) !== false && $row !== null) {
+            $statuses[] = $row['status'] ?? '';
+        }
+
+        $newStatus = self::aggregateDeferredResponseStatus($statuses, $fallbackStatus);
+        if ($responseBean->status !== $newStatus) {
+            $responseBean->is_automated_save = true;
+            $responseBean->status = $newStatus;
+            $responseBean->save();
         }
     }
 
@@ -1644,7 +1852,7 @@ class stic_AWFUtils {
     {
         $blockReferences = [];
         foreach ($context->formConfig->data_blocks as $bId => $b) {
-            // Restriction: deferred actions operate on non-repeatable blocks only.
+            // This legacy map includes only scalar, ungrouped blocks.
             if ($b->isRepeatable() || !empty($b->group_root)) {
                 continue;
             }
@@ -1681,14 +1889,7 @@ class stic_AWFUtils {
             $errorFlow =  $context->formConfig->flows[$errorFlowId] ?? null;
         }
 
-        if ($flow === null) {
-            return null;
-        }
-
         $isCli = (php_sapi_name() === 'cli');
-        $executor = new ServerActionFlowExecutor($context);
-
-
         $ticketId = $contextData['ticket_id'] ?? null;
         /** @var stic_AWF_Deferred_Tickets $ticketBean */
         $ticketBean = !empty($ticketId) ? BeanFactory::getBean('stic_AWF_Deferred_Tickets', $ticketId) : null;
@@ -1696,40 +1897,68 @@ class stic_AWFUtils {
         // Check if the ticket has already been processed by a concurrent thread (e.g. Webhook)
         if ($ticketBean && $ticketBean->status === 'processed') {
             $GLOBALS['log']->info('Line ' . __LINE__ . ': ' . __METHOD__ . ": The sub-flow for this ticket has already been executed in the past. Delegating only the UI.");
+            self::syncResponseDeferredStatus($context->responseBean, 'processed');
 
             // Delegate UI rendering directly to the flow executor safely
-            if (!$isCli) {
+            if ($flow !== null && !$isCli) {
+                $executor = new ServerActionFlowExecutor($context);
                 $executor->executeTerminalActionOnly($flow);
             }
 
             return new ActionResult(ResultStatus::OK, null, "Already processed");
         }
 
+        // Valid case: no sub-flow actions configured on this branch -> finalize ticket & sync response
+        if ($flow === null || empty($flow->actions)) {
+            if ($ticketBean) {
+                if ($isSuccess && $ticketBean->status !== 'processed') {
+                    $ticketBean->status = 'processed';
+                    $ticketBean->save();
+                } elseif (!$isSuccess && !in_array($ticketBean->status, ['failed', 'cancelled'], true)) {
+                    $ticketBean->status = 'failed';
+                    $ticketBean->save();
+                }
+            }
+            self::syncResponseDeferredStatus($context->responseBean, $isSuccess ? 'processed' : 'error');
+            return null;
+        }
+
+        $executor = new ServerActionFlowExecutor($context);
+
         // REGULAR EXECUTION: First time processing the data flow
         if ($isSuccess) {
             // Success flow execution
             $lastResult = $executor->executeFlow($flow, $errorFlow);
-            if (!$lastResult->isError()) {
-                if ($context->responseBean && $context->responseBean->status === 'awaiting_action') {
-                    $context->responseBean->status = 'processed';
-                    $context->responseBean->save();
+            $hasErrors = $lastResult->isError();
+            if (!$hasErrors) {
+                foreach ($context->actionResults as $res) {
+                    if ($res->isError()) {
+                        $hasErrors = true;
+                        break;
+                    }
                 }
+            }
+            if (!$hasErrors) {
                 if ($ticketBean && $ticketBean->status === 'resolved') {
                     $ticketBean->status = 'processed';
                     $ticketBean->save();
                 }
+                self::syncResponseDeferredStatus($context->responseBean, 'processed');
+            } else {
+                if ($ticketBean) {
+                    $ticketBean->status = 'failed';
+                    $ticketBean->save();
+                }
+                self::syncResponseDeferredStatus($context->responseBean, 'error');
             }
         } else {
             // Error flow execution
             $lastResult = $executor->executeFlow($flow);
-            if ($context->responseBean && $context->responseBean->status === 'awaiting_action') {
-                $context->responseBean->status = 'error';
-                $context->responseBean->save();
-            }
-            if ($ticketBean) {
+            if ($ticketBean && !in_array($ticketBean->status, ['failed', 'cancelled'], true)) {
                 $ticketBean->status = 'failed';
                 $ticketBean->save();
             }
+            self::syncResponseDeferredStatus($context->responseBean, 'error');
         }
         self::updateResponseExecutionLog($context);
 
@@ -1762,6 +1991,7 @@ class stic_AWFUtils {
 
             if ($isSuccess && $ticketStatus === 'processed' && !$isCli) {
                 $GLOBALS['log']->info('Line ' . __LINE__ . ': ' . __METHOD__ . ": The ticket has already been processed. Ticket ID: {$ticket->id}");
+                self::syncResponseDeferredStatus($context->responseBean, 'processed');
                 
                 $customTitle = $context->deferredContext?->alreadyProcessedTitle;
                 $customMsg = $context->deferredContext?->alreadyProcessedMessage;
@@ -1777,7 +2007,7 @@ class stic_AWFUtils {
 
             $lastResult = self::resumeDeferredFlow($context, $contextData, $isSuccess);
             if ($lastResult === null) {
-                $GLOBALS['log']->fatal('Line ' . __LINE__ . ': ' . __METHOD__ . ": No flow configured for this ticket with status '$ticketStatus'. Ticket ID: {$ticket->id}");
+                $GLOBALS['log']->info('Line ' . __LINE__ . ': ' . __METHOD__ . ": No sub-flow actions configured for ticket status '$ticketStatus'. Ticket ID: {$ticket->id}");
             }
 
             if (!$isCli) {
@@ -1834,6 +2064,8 @@ class stic_AWFUtils {
                 $icon = translate('LBL_EXECUTION_ITEM_ERROR', 'stic_AWF_Responses');
             } elseif ($result->isSkipped()) {
                 $icon = translate('LBL_EXECUTION_ITEM_SKIPPED', 'stic_AWF_Responses');
+            } elseif ($result->hasPendingDeferred()) {
+                $icon = translate('LBL_EXECUTION_ITEM_DEFERRED', 'stic_AWF_Responses');
             } else {
                 $icon = translate('LBL_EXECUTION_ITEM_OK', 'stic_AWF_Responses');
             }

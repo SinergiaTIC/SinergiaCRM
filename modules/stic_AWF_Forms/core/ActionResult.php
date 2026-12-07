@@ -26,10 +26,11 @@ if (!defined('sugarEntry') || !sugarEntry) {
 }
 
 enum ResultStatus: string {
-    case OK      = 'ok';
-    case SKIPPED = 'skipped';
-    case WAIT    = 'wait';
-    case ERROR   = 'error';
+    case OK          = 'ok';          // Action completed successfully
+    case SKIPPED     = 'skipped';     // Action was skipped
+    case WAIT        = 'wait';        // Action is waiting
+    case OK_DEFERRED = 'ok_deferred'; // Action completed but is waiting a deferred response (e.g., email confirmation)
+    case ERROR       = 'error';       // Action failed
 }
 
 /**
@@ -110,8 +111,7 @@ class ActionResult {
         $modifiedBean = new BeanModified($bean->id, $bean->module_name, $action, $submittedData, $block->getInstanceIndexKey());
         $this->addModifiedBean($modifiedBean);
 
-        // The resolved block carries the instance indexes (null for scalar
-        // blocks, "i" for depth-1, "i:j" for depth-2),
+        // Register the reference under the full instance index vector.
         $block->dataBlock->setBeanReference($bean->id, $block->getInstanceIndexKey());
     }
 
@@ -121,8 +121,9 @@ class ActionResult {
      *
      * @param SugarBean $bean The bean on which the action was performed
      * @param array $metadata Array of associative arrays [['key' => string, 'label' => string, 'value' => mixed]]
+     * @param ?string $instanceIndex Instance index vector, or null for scalar actions
      */
-    public function registerActionMetadata(SugarBean $bean, array $metadata): void
+    public function registerActionMetadata(SugarBean $bean, array $metadata, ?string $instanceIndex = null): void
     {
         require_once 'modules/stic_AWF_Forms/core/FieldModification.php';
 
@@ -144,7 +145,8 @@ class ActionResult {
         }
 
         // Save actions as a METADATA injection in the record context
-        $modifiedBean = new BeanModified($bean->id, $bean->module_name, BeanModificationType::METADATA, $logData);
+        // Keep metadata in the same bean instance scope
+        $modifiedBean = new BeanModified($bean->id, $bean->module_name, BeanModificationType::METADATA, $logData, $instanceIndex);
         
         $this->addModifiedBean($modifiedBean);
     }
@@ -173,7 +175,15 @@ class ActionResult {
         return $this->status === ResultStatus::OK;
     }
 
+    public function isDeferred(): bool {
+        return $this->status === ResultStatus::OK_DEFERRED;
+    }
+
     public function isWait(): bool {
         return $this->status === ResultStatus::WAIT;
+    }
+
+    public function hasPendingDeferred(): bool {
+        return $this->status === ResultStatus::WAIT || $this->status === ResultStatus::OK_DEFERRED;
     }
 }

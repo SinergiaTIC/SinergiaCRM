@@ -578,6 +578,22 @@ $mod_strings = array (
   'LBL_EMAIL_CONFIRMATION_ACTION_TEMPLATE_TEXT' => 'Plantilla de correu electrònic', 
   'LBL_EMAIL_CONFIRMATION_ACTION_TEMPLATE_DESC' => "La plantilla de correu electrònic ha de tenir la variable {::confirmation_url::} al cos del missatge perquè es generi l'enllaç de confirmació.", 
 
+  // AbstractSignatureAction
+  'LBL_SIGNATURE_ACTION_FLOW_SUCCESS' => 'Document signat',
+  'LBL_SIGNATURE_ACTION_FLOW_ERROR' => 'Error',
+  'LBL_SIGNATURE_ACTION_RECIPIENT_BLOCK_TEXT' => 'Registre origen',
+  'LBL_SIGNATURE_ACTION_RECIPIENT_BLOCK_DESC' => "Bloc de dades del formulari que s'usarà com a registre d'origen. El selector de procés de signatura es pre-filtra segons el mòdul d'aquest bloc. L'acció detecta automàticament el bloc adequat si aquest no coincideix.",
+  'LBL_SIGNATURE_ACTION_SIGNATURE_PROCESS_TEXT' => 'Procés de signatura',
+  'LBL_SIGNATURE_ACTION_SIGNATURE_PROCESS_DESC' => "Seleccioneu el procés de signatura al qual s'afegirà l'usuari com a signant.",
+
+  // SignatureEmailAction
+  'LBL_SIGNATURE_EMAIL_ACTION_TITLE' => 'Signar document per correu electrònic',
+  'LBL_SIGNATURE_EMAIL_ACTION_DESC' => "Afegeix l'usuari com a signant a un procés de signatura i li envia un correu electrònic amb l'enllaç per signar-lo al portal de signatura.",
+
+  // SignaturePortalAction
+  'LBL_SIGNATURE_PORTAL_ACTION_TITLE' => 'Signar document al portal de signatura',
+  'LBL_SIGNATURE_PORTAL_ACTION_DESC' => "Afegeix l'usuari com a signant a un procés de signatura i redirigeix al portal de signatura.",
+
   // PaymentRouterAction
   'LBL_PAYMENT_ROUTER_ACTION_TITLE' => 'Fes un pagament',
   'LBL_PAYMENT_ROUTER_ACTION_DESC' => 'Processa en una plataforma externa el pagament corresponent a un bloc de dades.',

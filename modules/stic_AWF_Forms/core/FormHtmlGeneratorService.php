@@ -47,6 +47,19 @@ class FormHtmlGeneratorService {
     }
 
     /**
+     * Helper to check if a block has any input that must be emitted.
+     * Hidden fields count because they still carry submitted values; fixed
+     * fields do not because they are resolved from the form configuration.
+     */
+    private static function blockHasRenderableInputs(FormDataBlock $block): bool {
+        foreach ($block->fields as $field) {
+            if ($field->type_field === DataBlockFieldType::FIXED) continue;
+            return true;
+        }
+        return false;
+    }
+
+    /**
      * Helper to check if a group has any renderable field
      */
     private static function groupHasRenderableFields(array $groupBlocks): bool {
@@ -87,34 +100,41 @@ class FormHtmlGeneratorService {
     }
 
     /**
-     * Helper to check if a block or ANY of its descendants (subgroup tree)
-     * has renderable fields. Mirrors the design-side filtering: a group head is
-     * kept if the root OR any descendant has at least one visible field.
+     * Whether a block or any descendant has an input to emit. Unlike the
+     * visible-field predicate, this includes hidden fields so their values are
+     * not lost inside a group that renders for another visible member.
      */
-    private static function groupSubtreeHasRenderableFields(FormDataBlock $block, FormConfig $config): bool {
-        if (self::blockHasRenderableFields($block)) return true;
+    private static function groupSubtreeHasRenderableInputs(FormDataBlock $block, FormConfig $config): bool {
+        if (self::blockHasRenderableInputs($block) || self::isServerDataOptionalGroup($block, $config)) return true;
         foreach ($config->getGroupChildren($block) as $child) {
-            if (self::groupSubtreeHasRenderableFields($child, $config)) return true;
+            if (self::groupSubtreeHasRenderableInputs($child, $config)) return true;
         }
         return false;
     }
 
     /**
-     * A SERVER-DATA OPTIONAL group (spec §1.36): an optional, non-repeatable
-     * group whose whole subtree draws NO input (all its fields are FIXED/hidden
-     * or the data is server-resolved) but which has at least one field. It
-     * renders as a SINGLE activation switch — no section title and no body — so
-     * the user can choose to include the server-side record (e.g. "include
-     * registration to the assembly", whose data is a fixed event plus the
-     * relation to the answer). Never repeatable: N instances of an input-less
-     * group would be indistinguishable.
+     * Server-data optional groups render one activation switch and no fields.
+     * Nested optional/repeatable heads keep their own controls.
      */
     private static function isServerDataOptionalGroup(FormDataBlock $rootBlock, FormConfig $config): bool {
         if (!$rootBlock->isOptional() || $rootBlock->isRepeatable()) return false;
         $groupBlocks = array_merge([$rootBlock], $config->getGroupDescendants($rootBlock));
         if (self::groupHasRenderableFields($groupBlocks)) return false;
         foreach ($groupBlocks as $b) {
+            // Nested heads own their activation or loop and cannot be collapsed.
+            if ($b->id !== $rootBlock->id && ($b->isRepeatable() || $b->isOptional())) return false;
+        }
+        foreach ($groupBlocks as $b) {
             if (!empty($b->fields)) return true;
+        }
+        return false;
+    }
+
+    /** A group renders when it has visible fields or any server-data switch. */
+    private static function groupHasRenderableContent(array $groupBlocks, FormConfig $config): bool {
+        if (self::groupHasRenderableFields($groupBlocks)) return true;
+        foreach ($groupBlocks as $block) {
+            if (self::isServerDataOptionalGroup($block, $config)) return true;
         }
         return false;
     }
@@ -188,7 +208,7 @@ class FormHtmlGeneratorService {
             // Styles and Content
             $htmlRaw .= $this->generateCss($config, $wrapperId);
             $htmlRaw .= $this->generateBody($config, $wrapperId, $actionUrl, $isPreview);
-            $htmlRaw .= $this->generateJs($config, $formId);
+            $htmlRaw .= $this->generateJs($config, $formId, $wrapperId);
         }
         $htmlRaw .= "</div>" .$this->newLine('-');
 
@@ -569,42 +589,48 @@ class FormHtmlGeneratorService {
      * @param FormTheme $theme The form theme
      * @param ?string $instanceIndexVar Alpine index variable for instance-aware rendering, or null for scalar
      * @param ?string $currentGroupRootId ID of the group root whose loop we are already inside (null outside any loop)
-     * @param array $outerIndexVars Alpine variables of the ENCLOSING repeatable loops, outer to inner
+     * @param array $outerIndexVars Alpine variables of the enclosing group loops, outer to inner
      * @return string The generated HTML
      */
     private function renderSectionNode(FormLayoutSection $section, FormConfig $config, FormTheme $theme, ?string $instanceIndexVar = null, ?string $currentGroupRootId = null, array $outerIndexVars = [], bool $withChrome = true): string {
         $groupRootBlock = null;
-        // Check if is Top Level Group section (not nested inside another group loop)
-        if ($section instanceof FormLayoutGroupSection && $currentGroupRootId === null) {
+        if ($section instanceof FormLayoutGroupSection) {
             /** @var FormLayoutGroupSection $section */
-            $groupRootBlock = self::resolveGroupRootBlock($config, $section->groupRootBlockId);
+            if ($currentGroupRootId === null) {
+                $groupRootBlock = self::resolveGroupRootBlock($config, $section->groupRootBlockId);
+            } else {
+                // Designated subgroups render once by explicit identity.
+                $candidate = $config->data_blocks[$section->groupRootBlockId] ?? null;
+                if ($candidate && $candidate->id !== $currentGroupRootId
+                    && self::blockBelongsToGroupInstance($candidate, $config, $currentGroupRootId)) {
+                    $groupRootBlock = $candidate;
+                }
+            }
             if (!$groupRootBlock) {
                 return "<!-- Group section has an invalid or missing group root reference -->" . $this->newLine();
             }
         } else if ($currentGroupRootId !== null && empty($section->groupTemplate)) {
-            // Inside a group's loop: a nested section holding a subgroup head (a
-            // group head of depth 2, different from the current loop's root)
-            // renders that subgroup's own loop
-            //
-            // The loop's OWN element template is excluded: it is instance
-            // STRUCTURE rendered by the loop, not a section to be re-evaluated.
-            // Detecting a subgroup there would make it hijack the whole template
-            // (the sibling content would be lost and the subgroup would inherit
-            // the parent's titles and micro-copy). Subgroups are detected in the
-            // template's CHILDREN, each with its own designated section.
-            $groupRootBlock = $this->findGroupRootInSection($config, $section, $currentGroupRootId);
+            // Legacy nested hosts may announce a subgroup; the loop's own template is structural.
+            $currentRoot = $config->data_blocks[$currentGroupRootId] ?? null;
+            if (!$currentRoot || $currentRoot->isRepeatable() || $currentRoot->isOptional()) {
+                $groupRootBlock = $this->findGroupRootInSection($config, $section, $currentGroupRootId);
+            }
         }
 
         if ($groupRootBlock) {
             $groupBlocks = array_merge([$groupRootBlock], $config->getGroupDescendants($groupRootBlock));
             // A server-data optional group has no visible field but still
             // renders (its activation switch): never drop it here.
-            if (!self::groupHasRenderableFields($groupBlocks) && !self::isServerDataOptionalGroup($groupRootBlock, $config)) return '';
+            if (!self::groupHasRenderableContent($groupBlocks, $config)) return '';
         } elseif (!self::sectionHasRenderableContent($section, $config, $currentGroupRootId)) {
             return '';
         }
 
         if ($groupRootBlock) {
+            // Simple mandatory groups have no loop in the backend contract. Render them once with scalar field names.
+            if (!$groupRootBlock->isRepeatable() && !$groupRootBlock->isOptional()) {
+                return $this->generateSimpleGroupHtml($groupRootBlock, $section, $config, $theme, $instanceIndexVar, $outerIndexVars);
+            }
             // Groups always render with their own chrome (the loop provides it)
             return $this->generateGroupHtml($groupRootBlock, $theme, $config, $instanceIndexVar, $section, $outerIndexVars);
         }
@@ -800,7 +826,7 @@ class FormHtmlGeneratorService {
                 // Alpine initializes.
                 $tabsHtml .= "<div class='tab-pane' data-awf-pane='{$pane->id}' style='display: none;' :style=\"'display: ' + (activeTab === '{$pane->id}' ? 'block' : 'none')\">" . $this->newLine('+');
                 {
-                    // Unified visual for EVERY tab body (spec §2.1): the content
+                    // Use the same framed body for every tab.
                     // always boxed inside a bordered white card. The pane's
                     // SUBTITLE (when set) shows as the pane's header (gray).
                     // The card KEEPS its top border on purpose: the tab bar has
@@ -1101,7 +1127,7 @@ class FormHtmlGeneratorService {
      * @param FormTheme $theme The form theme
      * @param ?string $instanceIndexVar Alpine index variable for instance-aware rendering, or null for scalar
      * @param ?FormLayoutSection $parentSection The section that contains the element (labels context for groups)
-     * @param array $outerIndexVars Alpine variables of the ENCLOSING repeatable loops, outer to inner
+     * @param array $outerIndexVars Alpine variables of the enclosing group loops, outer to inner
      * @return string The generated HTML
      */
     private function renderElementNode(FormLayoutElement $element, FormConfig $config, FormTheme $theme, ?string $instanceIndexVar = null, ?FormLayoutSection $parentSection = null, ?string $currentGroupRootId = null, array $outerIndexVars = []): string {
@@ -1129,6 +1155,25 @@ class FormHtmlGeneratorService {
             return $this->renderField($field, $theme, $currentGroupRootId !== null ? $instanceIndexVar : null, $outerIndexVars);
         }
 
+        $currentRoot = $currentGroupRootId !== null ? ($config->data_blocks[$currentGroupRootId] ?? null) : null;
+        $isSimpleGroupContext = $currentRoot !== null
+            && !$currentRoot->isRepeatable()
+            && !$currentRoot->isOptional();
+        if ($isSimpleGroupContext) {
+            if ($block->isRepeatable() || $block->isOptional()) {
+                return $this->generateGroupHtml($block, $theme, $config, $instanceIndexVar, $parentSection, $outerIndexVars);
+            }
+            if ($parentSection !== null && self::sectionIsDedicatedBlockHost($parentSection, $block->id)) {
+                $html = '';
+                foreach ($block->fields as $field) {
+                    if ($field->type_field === DataBlockFieldType::FIXED) continue;
+                    $html .= $this->renderField($field, $theme, $instanceIndexVar, $outerIndexVars);
+                }
+                return $html;
+            }
+            return $this->renderBlockPanel($block, $theme, $instanceIndexVar, $outerIndexVars);
+        }
+
         $isGroupHead = $block->isRepeatable() || $block->isOptional() || !empty($config->getGroupChildren($block));
 
         if ($isGroupHead) {
@@ -1139,7 +1184,7 @@ class FormHtmlGeneratorService {
                 // The head block element inside its own group loop: the head's
                 // OWN fields are addressed by its own loop index (plus the
                 // enclosing ones) — the head is one instance per loop iteration
-                // (a repeatable subgroup head repeats per [i][j]).
+                // (a looped subgroup head repeats per [i][j]).
                 // Inside its DEDICATED host section the host's chrome (title +
                 // frame) already represents the block: render the fields without
                 // a nested panel (no duplicated title)
@@ -1149,6 +1194,12 @@ class FormHtmlGeneratorService {
                 return $this->renderBlockInstancePanel($block, $theme, $instanceIndexVar, $outerIndexVars);
             }
             if ($currentGroupRootId === null) {
+                // The group section already renders the head block's fields inside its own loop, so the head block element is redundant and skipped.
+                $alreadyInGroup = $parentSection instanceof FormLayoutGroupSection && $parentSection->groupRootBlockId === $block->id;
+                $siblingGroup = $parentSection !== null && self::sectionHasGroupForBlock($parentSection, $block->id);
+                if ($alreadyInGroup || $siblingGroup) {
+                    return "<!-- Group head '{$block->name}' is already rendered by its group section -->" . $this->newLine();
+                }
                 $labelSection = $parentSection ? $this->topLevelAncestorSection($config, $parentSection) : $parentSection;
                 return $this->generateDataBlockHtml($block, $theme, $config, $instanceIndexVar, $labelSection, $outerIndexVars);
             }
@@ -1204,6 +1255,14 @@ class FormHtmlGeneratorService {
         return false;
     }
 
+    /** Whether a direct child section already renders `blockId` as its group root. */
+    private static function sectionHasGroupForBlock(FormLayoutSection $section, string $blockId): bool {
+        foreach ($section->elements as $element) {
+            if ($element instanceof FormLayoutGroupSection && $element->groupRootBlockId === $blockId) return true;
+        }
+        return false;
+    }
+
     /**
      * Helper to check if a layout element produces renderable content.
      * Children of a group root are covered by their root's element and never
@@ -1211,14 +1270,14 @@ class FormHtmlGeneratorService {
      */
     private static function elementHasRenderableContent(FormLayoutElement $element, FormConfig $config, ?string $currentGroupRootId = null): bool {
         if ($element->type === 'field') {
-            // Unbundled field element: renderable only when the field exists and is
-            // actually rendered (fixed/hidden fields produce no visible HTML)
+            // Unbundled field element: fixed fields are resolved server-side;
+            // hidden fields still produce an input and must not be dropped.
             $block = $config->data_blocks[$element->ref_id] ?? null;
             if (!$block) return false;
             if ($currentGroupRootId !== null && !self::blockBelongsToGroupInstance($block, $config, $currentGroupRootId)) return false;
             $field = $block->fields[$element->field_name] ?? null;
             if (!$field) return false;
-            return $field->type_field !== DataBlockFieldType::FIXED && $field->type_in_form !== 'hidden';
+            return $field->type_field !== DataBlockFieldType::FIXED;
         }
         if ($element->type !== 'datablock') return true;
         $block = $config->data_blocks[$element->ref_id] ?? null;
@@ -1237,10 +1296,10 @@ class FormHtmlGeneratorService {
         if (!empty($blockChildren)) {
             $descendants = $config->getGroupDescendants($block);
             $groupBlocks = array_merge([$block], $descendants);
-            return self::groupHasRenderableFields($groupBlocks) || self::isServerDataOptionalGroup($block, $config);
+            return self::groupHasRenderableContent($groupBlocks, $config);
         }
 
-        return self::blockHasRenderableFields($block);
+        return self::blockHasRenderableInputs($block);
     }
 
     private static function resolveGroupRootBlock(FormConfig $config, string $blockId): ?FormDataBlock {
@@ -1255,9 +1314,19 @@ class FormHtmlGeneratorService {
 
     private static function blockBelongsToGroupInstance(FormDataBlock $block, FormConfig $config, string $groupRootId): bool {
         if ($block->id === $groupRootId) return true;
-        $ownerId = $block->group_root !== '' ? $block->group_root : $block->id;
-        $owner = $config->data_blocks[$ownerId] ?? null;
-        return $owner !== null && $owner->id === $groupRootId;
+        // Walk the full chain for unlimited optional nesting; stop on malformed cycles.
+        $current = $block;
+        $visited = [$current->id => true];
+        while ($current->group_root !== '') {
+            $parentId = $current->group_root;
+            if ($parentId === $groupRootId) return true;
+            if (isset($visited[$parentId])) break;
+            $visited[$parentId] = true;
+            $parent = $config->data_blocks[$parentId] ?? null;
+            if (!$parent) break;
+            $current = $parent;
+        }
+        return false;
     }
 
     /**
@@ -1269,7 +1338,7 @@ class FormHtmlGeneratorService {
             $rootBlock = self::resolveGroupRootBlock($config, $section->groupRootBlockId);
             if (!$rootBlock) return false;
             $groupBlocks = array_merge([$rootBlock], $config->getGroupDescendants($rootBlock));
-            return self::groupHasRenderableFields($groupBlocks) || self::isServerDataOptionalGroup($rootBlock, $config);
+            return self::groupHasRenderableContent($groupBlocks, $config);
         }
         foreach ($section->elements as $childNode) {
             if ($childNode instanceof FormLayoutSection) {
@@ -1292,16 +1361,66 @@ class FormHtmlGeneratorService {
                 $block = $config->data_blocks[$el->ref_id] ?? null;
                 if (!$block) continue;
                 $isHead = $block->isRepeatable() || $block->isOptional() || !empty($config->getGroupChildren($block));
-                if ($isHead && $block->id !== $currentGroupRootId
-                    && ($currentGroupRootId === null || self::blockBelongsToGroupInstance($block, $config, $currentGroupRootId))) {
+                if (!$isHead) continue;
+                if ($block->id === $currentGroupRootId) continue;
+                // An element can only announce its subgroup FROM INSIDE the
+                // block's OWN designated group section. An element moved into a
+                // FOREIGN host (manual edit, cross-host move or corruption)
+                // would otherwise hijack that host as the subgroup's loop and
+                // REPLACE the host block's own fields (content lost). Without
+                // this guard, a fully-unbundled nested head would also lose
+                // its instance loop.
+                $ownDesignated = $this->findDesignatedGroupSectionFor($config->layout, $block->id);
+                if ($ownDesignated !== null && !$this->sectionIsInsideSubtree($ownDesignated, $section)) continue;
+                if ($currentGroupRootId === null || self::blockBelongsToGroupInstance($block, $config, $currentGroupRootId)) {
                     return $block;
                 }
-            } elseif ($el instanceof FormLayoutSection) {
+            } elseif ($el instanceof FormLayoutSection && $el->groupTemplate === true) {
+                // Only the group's OWN template is structural depth for head
+                // detection. Recursing into any nested section would let a
+                // subgroup designated inside this host hijack it and REPLACE
+                // the host block's fields (e.g. Persona disappearing).
                 $found = $this->findGroupRootInSection($config, $el, $currentGroupRootId);
                 if ($found) return $found;
             }
         }
         return null;
+    }
+
+    /**
+     * Finds the designated group section of a block (the FormLayoutGroupSection
+     * whose groupRootBlockId is the block's id), wherever it lives in the layout.
+     */
+    private function findDesignatedGroupSectionFor(FormLayout $layout, string $blockId): ?FormLayoutSection {
+        foreach ($layout->structure ?? [] as $section) {
+            $found = $this->findDesignatedGroupSectionInSection($section, $blockId);
+            if ($found) return $found;
+        }
+        return null;
+    }
+
+    private function findDesignatedGroupSectionInSection(FormLayoutSection $section, string $blockId): ?FormLayoutSection {
+        if ($section instanceof FormLayoutGroupSection && $section->groupRootBlockId === $blockId) return $section;
+        foreach ($section->elements ?? [] as $el) {
+            if ($el instanceof FormLayoutSection) {
+                $found = $this->findDesignatedGroupSectionInSection($el, $blockId);
+                if ($found) return $found;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Whether $section lives inside the subtree of $subtreeRoot (itself included).
+     */
+    private function sectionIsInsideSubtree(FormLayoutSection $subtreeRoot, FormLayoutSection $section): bool {
+        if ($subtreeRoot === $section) return true;
+        foreach ($subtreeRoot->elements ?? [] as $el) {
+            if ($el instanceof FormLayoutSection) {
+                if ($el === $section || $this->sectionIsInsideSubtree($el, $section)) return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -1332,7 +1451,7 @@ class FormHtmlGeneratorService {
      * @param FormConfig $config The full form configuration
      * @param ?string $instanceIndexVar Alpine index variable for instance-aware rendering, or null for scalar
      * @param ?FormLayoutSection $section The layout section that contains the block (source of the group labels and title)
-     * @param array $outerIndexVars Alpine variables of the ENCLOSING repeatable loops, outer to inner
+     * @param array $outerIndexVars Alpine variables of the enclosing group loops, outer to inner
      * @return string The generated HTML for the data block as a string
      */
     private function generateDataBlockHtml(FormDataBlock $block, FormTheme $theme, FormConfig $config, ?string $instanceIndexVar = null, ?FormLayoutSection $section = null, array $outerIndexVars = []): string {
@@ -1345,25 +1464,77 @@ class FormHtmlGeneratorService {
             return $this->generateGroupHtml($block, $theme, $config, $instanceIndexVar, $section, $outerIndexVars);
         }
         $html = "";
-        // Root block fields (scalar rendering)
+        // Root block fields (scalar rendering, or enclosing-loop aware when this
+        // simple group is nested inside a repeatable/optional parent).
         foreach ($block->fields as $field) {
             if ($field->type_field === DataBlockFieldType::FIXED) continue;
-            $html .= $this->renderField($field, $theme);
+            $html .= $this->renderField($field, $theme, $instanceIndexVar, $outerIndexVars);
         }
-        // Simple group with children: render children inline (static, no instance index)
+        // Simple group with children: render descendants inline. Looped children
+        // keep their own instance loop; simple descendants remain scalar.
         foreach ($children as $childBlock) {
-            // Skip blocks with no renderable fields anywhere in their subtree
-            // (matches the design filtering: empty blocks/groups are not shown)
-            if (!self::groupSubtreeHasRenderableFields($childBlock, $config)) continue;
-            $html .= $this->renderBlockPanel($childBlock, $theme);
+            // Skip blocks with no input to emit anywhere in their subtree.
+            // Hidden fields count because they still carry submitted values.
+            if (!self::groupSubtreeHasRenderableInputs($childBlock, $config)) continue;
+            if ($childBlock->isRepeatable() || $childBlock->isOptional()) {
+                $html .= $this->generateGroupHtml($childBlock, $theme, $config, $instanceIndexVar, $section, $outerIndexVars);
+            } else {
+                $html .= $this->generateDataBlockHtml($childBlock, $theme, $config, $instanceIndexVar, $section, $outerIndexVars);
+            }
         }
         return $html;
     }
 
     /**
+     * Render a mandatory simple group once, using the backend's scalar naming contract while preserving its layout chrome.
+     */
+    private function generateSimpleGroupHtml(FormDataBlock $rootBlock, FormLayoutSection $section, FormConfig $config, FormTheme $theme, ?string $instanceIndexVar, array $outerIndexVars): string {
+        $templateSection = null;
+        foreach ($section->elements as $element) {
+            if ($element instanceof FormLayoutSection && (!empty($element->groupTemplate) || $element->containerType === 'tab_item')) {
+                $templateSection = $element;
+                break;
+            }
+        }
+        $contentSection = $templateSection ?? $section;
+
+        $staticSection = new FormLayoutSection();
+        $staticSection->id = $section->id;
+        $staticSection->type = 'section';
+        $staticSection->title = $section->title;
+        $staticSection->subtitle = $section->subtitle;
+        $staticSection->containerType = $section->containerType;
+        $staticSection->showTitle = $section->showTitle;
+        $staticSection->is_custom_title = $section->is_custom_title;
+        $staticSection->isCollapsible = $section->isCollapsible;
+        $staticSection->isCollapsed = $section->isCollapsed;
+        $staticSection->toggle_label = $section->toggle_label;
+        $staticSection->add_button_label = $section->add_button_label;
+        $staticSection->remove_button_label = $section->remove_button_label;
+        $staticSection->elements = $contentSection->elements;
+
+        // Legacy/manual layouts may omit whole block hosts. Add only missing
+        // blocks so every descendant is emitted once with scalar names.
+        $groupBlocks = array_merge([$rootBlock], $config->getGroupDescendants($rootBlock));
+        foreach ($groupBlocks as $groupBlock) {
+            if (self::sectionContainsElementForBlock($staticSection, $groupBlock->id)) continue;
+            if (!self::groupSubtreeHasRenderableInputs($groupBlock, $config)
+                && !self::isServerDataOptionalGroup($groupBlock, $config)) {
+                continue;
+            }
+            $staticSection->elements[] = FormLayoutElement::fromJsonArray($staticSection, [
+                'type' => 'datablock',
+                'ref_id' => $groupBlock->id,
+            ]);
+        }
+
+        return $this->renderSectionNode($staticSection, $config, $theme, $instanceIndexVar, $rootBlock->id, $outerIndexVars, true);
+    }
+
+    /**
      * Renders the OPTIONAL group activation switch (a checkbox that posts the
      * `_toggle_{BlockName}` signal the server reads to decide whether to persist
-     * the block). Inside an enclosing repeatable loop the signal name and the
+     * the block). Inside an enclosing group loop the signal name and the
      * DOM id/for are indexed by the enclosing loop variables, so each repetition
      * gets its own switch (a static id would make every label toggle the first
      * repetition's switch).
@@ -1390,7 +1561,7 @@ class FormHtmlGeneratorService {
             $switchIdAttr = "id='switch_{$rootBlock->id}'";
             $switchForAttr = "for='switch_{$rootBlock->id}'";
         }
-        $html = "<div class='form-check form-switch mb-3'>" . $this->newLine('+');
+        $html = "<div class='form-check form-switch mb-3 awf-optional-switch'>" . $this->newLine('+');
         {
             $html .= "<input class='form-check-input' type='checkbox' role='switch' {$switchIdAttr} {$switchNameAttr} value='1' x-model='active' " .
                     "@change=\"if (!active) { instances = []; } else if (instances.length === 0) { instances.push({ id: nextInstanceId++ }); }\">" . $this->newLine();
@@ -1401,7 +1572,7 @@ class FormHtmlGeneratorService {
     }
 
     /**
-     * Renders a SERVER-DATA optional group (spec §1.36) as a SINGLE activation
+     * Renders a server-data optional group as a single activation switch.
      * switch: no section title, no card frame and no body. When the user turns
      * it on, the server persists the block's server-resolved data (FIXED fields,
      * relations); when off, nothing is sent.
@@ -1414,7 +1585,10 @@ class FormHtmlGeneratorService {
     private function renderServerDataOptionalGroup(FormDataBlock $rootBlock, ?FormLayoutSection $section, array $contentOuterVars, FormConfig $config, FormTheme $theme): string {
         $sectionTitle = ($section && $section->title !== '') ? $section->title : ($rootBlock->group_title ?: $rootBlock->text);
         $toggleLabel = htmlspecialchars(($section && $section->toggle_label !== '') ? $section->toggle_label : (translate('LBL_DATABLOCK_INCLUDE_LABEL_DEFAULT', 'stic_AWF_Forms') . " " . $sectionTitle), ENT_QUOTES, 'UTF-8');
-        $html = "<div class='awf-group-container mb-4' x-data=\"{ active: false, nextInstanceId: 1, instances: [] }\">" . $this->newLine('+');
+        // Stable JS hooks for AWF.setGroupOptional / isGroupOptional: server-data
+        // groups are ALWAYS Wizard-optional (min_instances = 0 by definition)
+        $safeBlockName = htmlspecialchars($rootBlock->name, ENT_QUOTES, 'UTF-8');
+        $html = "<div class='awf-group-container mb-4' data-awf-group='{$safeBlockName}' data-awf-optional='1' x-data=\"{ active: false, nextInstanceId: 1, instances: [] }\">" . $this->newLine('+');
         {
             $html .= $this->renderOptionalToggleSwitch($rootBlock, $toggleLabel, $contentOuterVars);
             // Instance materialization: the server discovers group instances from
@@ -1495,7 +1669,7 @@ class FormHtmlGeneratorService {
      * @param FormConfig $config The full form configuration
      * @param ?string $instanceIndexVar Alpine index variable for the x-for loop ('index' by default)
      * @param ?FormLayoutSection $section The layout section that contains the group (title and micro-copy labels)
-     * @param array $outerIndexVars Alpine variables of the ENCLOSING repeatable loops, outer to inner
+     * @param array $outerIndexVars Alpine variables of the enclosing group loops, outer to inner
      * @return string The generated HTML for the group
      */
     private function generateGroupHtml(FormDataBlock $rootBlock, FormTheme $theme, FormConfig $config, ?string $instanceIndexVar = null, ?FormLayoutSection $section = null, array $outerIndexVars = []): string {
@@ -1506,7 +1680,7 @@ class FormHtmlGeneratorService {
         if ($groupTitleExpression === false) $groupTitleExpression = '""';
         $groupTitleExpression = htmlspecialchars($groupTitleExpression, ENT_QUOTES, 'UTF-8');
 
-        // The group's TEMPLATE child (2-level model, spec §3.B): identified by
+        // The group's instance-template child is identified by its marker.
         // the persistent groupTemplate marker (legacy: the tab_item container).
         // Its title names the INSTANCES ("Template #N" / "Template"); fallback
         // to the group title for legacy layouts without the template child.
@@ -1514,6 +1688,17 @@ class FormHtmlGeneratorService {
         if ($section !== null) {
             foreach ($section->elements as $el) {
                 if ($el instanceof FormLayoutSection && (!empty($el->groupTemplate) || $el->containerType === 'tab_item')) { $templateSection = $el; break; }
+            }
+        }
+        if ($templateSection === null) {
+            // A nested head is detected from its own host section, not from the
+            // designated group section: use the latter's template so instance
+            // cards keep the group's card/panel flavor (border, radius, title).
+            $designated = $this->findDesignatedGroupSectionFor($config->layout, $rootBlock->id);
+            if ($designated !== null) {
+                foreach ($designated->elements as $el) {
+                    if ($el instanceof FormLayoutSection && !empty($el->groupTemplate)) { $templateSection = $el; break; }
+                }
             }
         }
         $instanceBaseTitle = ($templateSection !== null && $templateSection->title !== '') ? $templateSection->title : $sectionTitle;
@@ -1533,16 +1718,10 @@ class FormHtmlGeneratorService {
         $isAccordionGroup = $section !== null && in_array($section->containerType, ['panel_accordion', 'card_accordion'], true);
         // Both tabs flavors render the same FLAT chrome for a group (see the
         // tabs branch below), so card_tabs no longer adds a card frame here.
-        // Per-level loop variables (idx_l1, idx_l2) keep the Alpine scopes of
-        // nested groups from shadowing each other
-        // Generic per-level loop variables (idx_l1, idx_l2, ... idx_lN) keep the
-        // Alpine scopes of nested groups from shadowing each other, for ANY
-        // nesting depth (N optional levels; at most 2 repeatable levels). The
-        // level counts the enclosing loops: those in $outerIndexVars plus the
-        // loop the group itself renders inside ($instanceIndexVar, if any).
+        // Per-level variables (idx_l1 ... idx_lN) prevent nested-loop shadowing.
+        // The level counts enclosing loops plus this group's own loop, if any.
         $instanceVar = 'idx_l' . (count($outerIndexVars) + ($instanceIndexVar !== null ? 1 : 0) + 1);
-        // Full index stack of this group's subtree: enclosing loops first, own loop last.
-        // Depth-2 fields build POST names Block[outer][inner][field] from it.
+        // Full outer-to-inner index stack used to build grouped POST names.
         $indexStack = array_merge($outerIndexVars, [$instanceVar]);
         // The group's content lives INSIDE its own loop: the enclosing vars for
         // the content include the loop the group itself is inside (if any).
@@ -1558,28 +1737,18 @@ class FormHtmlGeneratorService {
         }
 
         // Chrome-less single-box groups (STACKED panel/card flavor only): the
-        // group container IS the only box — the internal "element" template
-        // card and the block's host card are suppressed, so the fields render
-        // directly inside the group container. Two cases share this
-        // representation:
-        //  - A single-block OPTIONAL group (spec §1.35): one possible instance,
-        //    no instance identity is needed (any number of fields).
-        //  - A single-VISIBLE-FIELD group: when the whole group draws exactly
-        //    ONE input, the per-instance card would be the only wrapper around
-        //    a lone field; the field's own label identifies the instances and
-        //    a compact inline remove control replaces the card's one. This
-        //    unifies the representation with the optional-only flavor, which
-        //    already rendered the field bare.
-        // Groups whose designated section is TABS or ACCORDION keep their own
-        // instance navigation (tab bar / accordion items) in every case: that
-        // chrome is the point of those flavors, single visible field or not.
+        // Single-box groups: the group container IS the only box — the
+        // internal element template and the host section cards are suppressed
+        // so ONE visible field renders directly, with its label identifying
+        // the instance. More fields always keep the normal card wrapper,
+        // whether the group is optional or repeatable. Tabs/accordion groups
+        // keep their instance navigation in every case.
         $templateContentSections = ($templateSection !== null)
             ? array_filter($templateSection->elements, fn ($el) => $el instanceof FormLayoutSection)
             : [];
         $singleContentSection = count($children) === 0 && count($templateContentSections) === 1;
-        $isSingleVisibleFieldGroup = $singleContentSection
+        $singleBoxGroup = $singleContentSection
             && self::countContentSectionVisibleFields(reset($templateContentSections), $config) === 1;
-        $singleBoxGroup = ($isOptional && !$isRepeatable && $singleContentSection) || $isSingleVisibleFieldGroup;
 
         // Alpine initialization:
         // - Optional: start inactive with empty instances []
@@ -1596,7 +1765,12 @@ class FormHtmlGeneratorService {
         // user can see. Same contract as the regular tabs container: the pane
         // publishes its instance index and the owner of `activeTab` switches.
         $paneActivation = "@invalid.capture=\"const gp = \$event.target.closest('[data-awf-group-pane]'); if (gp && gp.closest('.awf-group-container') === \$el) activeTab = +gp.dataset.awfGroupPane; const gi = \$event.target.closest('[data-awf-group-item]'); if (gi && gi.closest('.awf-group-container') === \$el) openItem = +gi.dataset.awfGroupItem\" @awf-show-group-pane=\"if (\$event.target.closest('.awf-group-container') === \$el) activeTab = +\$event.detail\" @awf-show-group-item=\"if (\$event.target.closest('.awf-group-container') === \$el) openItem = +\$event.detail\"";
-        $html = "<div class='awf-group-container mb-4' x-data=\"{ active: {$initialActive}, nextInstanceId: 1, instances: {$initialInstances}, activeTab: 0, openItem: 0 }\" {$paneActivation}>" . $this->newLine('+');
+        // Stable JS hooks for AWF.setGroupOptional / isGroupOptional: the block
+        // name plus the Wizard-optional flag (only optional groups may be
+        // toggled programmatically — see getAwfHelperJs)
+        $safeBlockName = htmlspecialchars($rootBlock->name, ENT_QUOTES, 'UTF-8');
+        $optionalAttr = $isOptional ? " data-awf-optional='1'" : '';
+        $html = "<div class='awf-group-container mb-4' data-awf-group='{$safeBlockName}'{$optionalAttr} x-data=\"{ active: {$initialActive}, nextInstanceId: 1, instances: {$initialInstances}, activeTab: 0, openItem: 0, titleOverrides: {}, titleOverrideFor: function (index, fallback) { var o = this.titleOverrides[index]; return (o === undefined || o === null) ? fallback : o; } }\" {$paneActivation}>" . $this->newLine('+');
         {
             // The group section's header (title/subtitle) is rendered by the
             // loop paths below (stacked cards) or by the tabs chrome — both
@@ -1605,7 +1779,7 @@ class FormHtmlGeneratorService {
             // 1. Optional activation switch: below the section title/subtitle, styled as a normal field.
             // The switch posts a REAL activation signal `_toggle_{BlockName}`:
             // scalar for a top-level optional group, indexed by the enclosing loop
-            // variables for optional subgroups rendered inside a repeatable loop.
+            // variables for optional subgroups rendered inside a group loop.
             if ($isOptional) {
                 $html .= $this->renderOptionalToggleSwitch($rootBlock, $toggleLabel, $contentOuterVars);
             }
@@ -1624,7 +1798,7 @@ class FormHtmlGeneratorService {
                     {
                         $tabsHtml .= "<template x-for='(instance, index) in instances' :key='instance.id'>" . $this->newLine('+');
                         {
-                            $tabsHtml .= "<button type='button' class='nav-link' :class=\"activeTab === index ? 'active' : ''\" @click=\"activeTab = index; \$el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })\" x-text=\"{$instanceTitle}\"></button>" . $this->newLine();
+                            $tabsHtml .= "<button type='button' class='nav-link' :class=\"activeTab === index ? 'active' : ''\" @click=\"activeTab = index; \$el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })\" x-text=\"titleOverrideFor(index, {$instanceTitle})\"></button>" . $this->newLine();
                         }
                         $tabsHtml .= "</template>" . $this->newLine('-');
                         if ($isRepeatable) {
@@ -1643,7 +1817,7 @@ class FormHtmlGeneratorService {
                     {
                         $tabsHtml .= "<template x-for='(instance, index) in instances' :key='instance.id'>" . $this->newLine('+');
                         {
-                            $tabsHtml .= "<div class='tab-pane' x-data=\"{ {$instanceVar}: index }\" :data-awf-group-pane='index' :style=\"'display: ' + (activeTab === index ? 'block' : 'none')\">" . $this->newLine('+');
+                            $tabsHtml .= "<div class='tab-pane awf-instance-card' :data-awf-instance=\"{$instanceVar}\" x-data=\"{ {$instanceVar}: index }\" :data-awf-group-pane='index' :style=\"'display: ' + (activeTab === index ? 'block' : 'none')\">" . $this->newLine('+');
                             {
                                 // The pane content is boxed in the SAME card a
                                 // plain tab pane uses, with the subtitle as the
@@ -1773,7 +1947,7 @@ class FormHtmlGeneratorService {
                             {
                                 $accHtml .= "<div class='awf-accordion-header' :class=\"openItem === index ? 'is-open' : ''\" @click=\"openItem = (openItem === index ? null : index)\" style='cursor: pointer;'>" . $this->newLine('+');
                                 {
-                                    $accHtml .= "<span class='awf-accordion-title' x-text=\"{$instanceTitle}\"></span>" . $this->newLine();
+                                    $accHtml .= "<span class='awf-accordion-title' x-text=\"titleOverrideFor(index, {$instanceTitle})\"></span>" . $this->newLine();
                                     $accHtml .= "<span class='d-flex align-items-center gap-2'>" . $this->newLine();
                                     if ($isRepeatable) {
                                         $accHtml .= "<button type='button' class='btn btn-sm btn-outline-danger' x-show='index > 0' @click.stop=\"instances = instances.filter(i => i !== instance); if (activeTab >= instances.length) activeTab = Math.max(0, instances.length - 1); if (openItem >= instances.length) openItem = Math.max(0, instances.length - 1)\">" . $this->newLine('+');
@@ -1786,7 +1960,7 @@ class FormHtmlGeneratorService {
                                     $accHtml .= "</span>" . $this->newLine();
                                 }
                                 $accHtml .= "</div>" . $this->newLine('-');
-                                $accHtml .= "<div class='awf-accordion-body' x-show='openItem === index' x-transition x-data=\"{ {$instanceVar}: index }\">" . $this->newLine('+');
+                                $accHtml .= "<div class='awf-accordion-body awf-instance-card' :data-awf-instance=\"{$instanceVar}\" x-show='openItem === index' x-transition x-data=\"{ {$instanceVar}: index }\">" . $this->newLine('+');
                                 {
                                     if ($accSubtitle !== '') $accHtml .= "<div class='awf-section-subtitle text-muted mb-2' style='font-size: 0.9em; font-weight: normal; line-height: 1.4;'>{$accSubtitle}</div>" . $this->newLine();
                                     $accHtml .= $this->renderGroupInstanceContent($rootBlock, $templateSection, $children, $config, $theme, $instanceVar, $contentOuterVars) . $this->newLine();
@@ -1938,33 +2112,24 @@ class FormHtmlGeneratorService {
                     $html .= "<div class='card-body' {$groupShowAttr}>" . $this->newLine('+');
                     {
                     if ($singleBoxGroup) {
-                        // Single-box group: the group container is the ONLY box for the
-                        // root block — the internal "element" template card and the
-                        // block's host card are suppressed, so the root fields render
-                        // directly. Two flavors share this representation (see the
-                        // $singleBoxGroup condition above): single-block OPTIONAL
-                        // groups and single-VISIBLE-FIELD groups (repeatable included).
+                        // Single-box group: the group container is the ONLY box
+                        // for the root block — the internal template card and
+                        // the host card are suppressed, so its single visible
+                        // field renders directly (optional or repeatable).
                         // The content section renders CHROME-LESS (not
                         // `renderBlockInstanceFields`) so its NESTED subsections
                         // (user structure inside the host) are still rendered with
                         // their own chrome instead of being dropped.
-                        //
-                        // The `x-for` + `x-data` bridge is kept (even though the
-                        // group holds a single instance): it HIDES the content
-                        // while the optional group is inactive AND defines the
-                        // instance index variable the fields reference. Dropping
-                        // it left the fields with an undefined idx_lN (Alpine
-                        // "idx_lN is not defined") when the group was nested.
+                        // The `x-for` + `x-data` bridge is kept: it HIDES the
+                        // content while an optional group is inactive AND
+                        // defines the instance index variable the field uses.
+                        // Dropping it left the field with an undefined idx_lN
+                        // (Alpine "idx_lN is not defined") in nested groups.
                         $html .= "<template x-for='(instance, index) in instances' :key='instance.id'>" . $this->newLine('+');
                         {
                             if ($isRepeatable) {
-                                // Repeatable single-field group: the lone field renders
-                                // bare, with a compact inline remove control for
-                                // instances beyond the first — the per-instance card
-                                // chrome that used to carry the remove button is
-                                // suppressed in this representation, and without the
-                                // inline control an added instance could never be removed
-                                $html .= "<div class='d-flex align-items-start gap-2' x-data=\"{ {$instanceVar}: index }\">" . $this->newLine('+');
+                                // Bare single-field groups keep an inline remove control.
+                                $html .= "<div class='awf-instance-card d-flex align-items-start gap-2' :data-awf-instance=\"{$instanceVar}\" x-data=\"{ {$instanceVar}: index }\">" . $this->newLine('+');
                                 {
                                     $html .= "<div class='flex-grow-1'>" . $this->newLine('+');
                                     {
@@ -1980,7 +2145,7 @@ class FormHtmlGeneratorService {
                                 }
                                 $html .= "</div>" . $this->newLine('-');
                             } else {
-                                $html .= "<div x-data=\"{ {$instanceVar}: index }\">" . $this->newLine('+');
+                                $html .= "<div class='awf-instance-card' :data-awf-instance=\"{$instanceVar}\" x-data=\"{ {$instanceVar}: index }\">" . $this->newLine('+');
                                 {
                                     $contentSection = reset($templateContentSections);
                                     if ($contentSection instanceof FormLayoutSection) {
@@ -2018,14 +2183,13 @@ class FormHtmlGeneratorService {
                     $instanceXData = $tCollapsible
                         ? "x-data=\"{ {$instanceVar}: index, open: {$tStartOpen} }\" @invalid.capture=\"open = true\""
                         : "x-data=\"{ {$instanceVar}: index }\"";
-                    // The instance card shows the template's normal card frame
-                    // (no extra border/tint from the old instance CSS)
+                    // Use the template's normal card frame.
                     $instanceStyle = $tCollapsible ? 'height: auto !important;' : '';
                     $instanceStyleAttr = $instanceStyle !== '' ? " style='{$instanceStyle}'" : '';
                     $instanceTitle = $isRepeatable ? "{$instanceTitleExpression} + ' #' + ({$instanceVar} + 1)" : $instanceTitleExpression;
                 $html .= "<template x-for='(instance, index) in instances' :key='instance.id'>" . $this->newLine('+');
                 {
-                    $html .= "<div class='card " . ($tIsCard ? 'awf-section-card' : 'awf-section-panel') . " mb-3' {$instanceXData}{$instanceStyleAttr}>" . $this->newLine('+');
+                    $html .= "<div class='card " . ($tIsCard ? 'awf-section-card' : 'awf-section-panel') . " awf-instance-card mb-3' :data-awf-instance=\"{$instanceVar}\" {$instanceXData}{$instanceStyleAttr}>" . $this->newLine('+');
                     {
                         if ($templateSection !== null) {
                             // Template chrome as the instance chrome
@@ -2055,7 +2219,7 @@ class FormHtmlGeneratorService {
                                 {
                                     $html .= "<div class='awf-section-title-wrapper'>" . $this->newLine('+');
                                     {
-                                        $html .= "<span x-text=\"{$instanceTitle}\"></span>" . $this->newLine();
+                                        $html .= "<span x-text=\"titleOverrideFor(index, {$instanceTitle})\"></span>" . $this->newLine();
                                         if ($tSubtitle !== '') $html .= "<span class='awf-section-subtitle text-muted d-block mt-1' style='font-size: 0.85em; font-weight: normal; line-height: 1.4;'>{$tSubtitle}</span>" . $this->newLine();
                                     }
                                     $html .= "</div>" . $this->newLine('-');
@@ -2072,7 +2236,7 @@ class FormHtmlGeneratorService {
                                 {
                                     $html .= "<div class='awf-section-title-wrapper'>" . $this->newLine('+');
                                     {
-                                        $html .= "<h4 class='awf-section-title-panel mb-0 border-0 pb-0' x-text=\"{$instanceTitle}\"></h4>" . $this->newLine();
+                                        $html .= "<h4 class='awf-section-title-panel mb-0 border-0 pb-0' x-text=\"titleOverrideFor(index, {$instanceTitle})\"></h4>" . $this->newLine();
                                         if ($tSubtitle !== '') $html .= "<div class='awf-section-subtitle text-muted mt-1' style='font-size: 0.9em; font-weight: normal; line-height: 1.4;'>{$tSubtitle}</div>" . $this->newLine();
                                     }
                                     $html .= "</div>" . $this->newLine('-');
@@ -2097,7 +2261,7 @@ class FormHtmlGeneratorService {
                             // without a tinted background)
                             $html .= "<div class='card-header d-flex justify-content-between align-items-center py-2'>" . $this->newLine('+');
                             {
-                                $html .= "<span class='fw-bold text-secondary' x-text=\"{$instanceTitle}\"></span>" . $this->newLine();
+                                $html .= "<span class='fw-bold text-secondary' x-text=\"titleOverrideFor(index, {$instanceTitle})\"></span>" . $this->newLine();
                                 if ($isRepeatable) {
                                     $html .= "<button type='button' class='btn btn-sm btn-outline-danger' x-show='index > 0' @click=\"instances = instances.filter(i => i !== instance)\">" . $this->newLine('+');
                                     {
@@ -2165,12 +2329,17 @@ class FormHtmlGeneratorService {
         }
 
         // Older or manually edited configurations can leave the group template
-        // empty after a child block is assigned to its group. In that case the
-        // root fallback above makes $inner non-empty and would suppress the
-        // flat root + children fallback below, silently losing every child.
-        if ($section !== null && empty($section->elements)) {
+        // empty, or a legacy host can contain only the root element. In
+        // those cases render children not already represented; otherwise a
+        // hidden-only root input can suppress visible members. Designated group
+        // templates keep their existing representation to avoid duplicates.
+        $isLegacyHost = $section !== null
+            && empty($section->groupTemplate)
+            && self::sectionContainsElementForBlock($section, $rootBlock->id);
+        if ($section !== null && (empty($section->elements) || $isLegacyHost)) {
             foreach ($children as $childBlock) {
-                if (!self::groupSubtreeHasRenderableFields($childBlock, $config)
+                if (self::sectionContainsElementForBlock($section, $childBlock->id)) continue;
+                if (!self::groupSubtreeHasRenderableInputs($childBlock, $config)
                     && !self::isServerDataOptionalGroup($childBlock, $config)) {
                     continue;
                 }
@@ -2191,7 +2360,7 @@ class FormHtmlGeneratorService {
         // without nested sections
         $inner = $this->renderBlockInstancePanel($rootBlock, $theme, $instanceVar, $contentOuterVars);
         foreach ($children as $childBlock) {
-            if (!self::groupSubtreeHasRenderableFields($childBlock, $config)) continue;
+            if (!self::groupSubtreeHasRenderableInputs($childBlock, $config)) continue;
             $childHasChildren = !empty($config->getGroupChildren($childBlock));
             $childIsGroupHead = $childBlock->isRepeatable() || $childBlock->isOptional() || $childHasChildren;
             if ($childIsGroupHead) {
@@ -2233,9 +2402,16 @@ class FormHtmlGeneratorService {
      * @param FormTheme $theme The form theme
      * @return string Generated HTML for the block panel
      */
-    private function renderBlockPanel(FormDataBlock $block, FormTheme $theme): string {
-        // A block with no renderable fields renders nothing (empty sub-section)
-        if (!self::blockHasRenderableFields($block)) return "";
+    private function renderBlockPanel(FormDataBlock $block, FormTheme $theme, ?string $instanceIndexVar = null, array $outerIndexVars = []): string {
+        if (!self::blockHasRenderableInputs($block)) return "";
+        if (!self::blockHasRenderableFields($block)) {
+            $html = '';
+            foreach ($block->fields as $field) {
+                if ($field->type_field === DataBlockFieldType::FIXED) continue;
+                $html .= $this->renderField($field, $theme, $instanceIndexVar, $outerIndexVars);
+            }
+            return $html;
+        }
         $blockTitle = htmlspecialchars($block->text, ENT_QUOTES, 'UTF-8');
 
         $html = "<div class='awf-block-panel mb-3'>" . $this->newLine('+');
@@ -2245,7 +2421,7 @@ class FormHtmlGeneratorService {
             {
                 foreach ($block->fields as $field) {
                     if ($field->type_field === DataBlockFieldType::FIXED) continue;
-                    $html .= $this->renderField($field, $theme);
+                    $html .= $this->renderField($field, $theme, $instanceIndexVar, $outerIndexVars);
                 }
             }
             $html .= "</div>" . $this->newLine('-');
@@ -2265,8 +2441,10 @@ class FormHtmlGeneratorService {
      * @return string Generated HTML for the block panel
      */
     private function renderBlockInstancePanel(FormDataBlock $block, FormTheme $theme, string $instanceIndexVar, array $outerIndexVars = []): string {
-        // A block with no renderable fields renders nothing (empty sub-section)
-        if (!self::blockHasRenderableFields($block)) return "";
+        // Blocks without visible fields still need an instance marker.
+        if (!self::blockHasRenderableFields($block)) {
+            return $this->renderBlockInstanceFields($block, $theme, $instanceIndexVar, $outerIndexVars);
+        }
         $blockTitle = htmlspecialchars($block->text, ENT_QUOTES, 'UTF-8');
 
         $html = "<div class='awf-block-panel mb-3'>" . $this->newLine('+');
@@ -2279,15 +2457,28 @@ class FormHtmlGeneratorService {
         return $html;
     }
 
-    /**
-     * Renders a block instance's fields WITHOUT the panel wrapper (no title,
-     * no frame): used when the block already lives in its own dedicated host
-     * section — the host's chrome (title + frame) is the block's representation
-     * and a nested panel would duplicate it.
-     */
+    /** Emits a hidden row marker for every group instance, even without fields. */
+    private function renderBlockInstanceMarker(FormDataBlock $block, string $instanceIndexVar, array $outerIndexVars): string {
+        $vars = array_merge($outerIndexVars, [$instanceIndexVar]);
+        $nameExpr = "'{$block->name}[' + " . implode(" + '][' + ", $vars) . " + '][_awf_server_data]'";
+        return "<input type='hidden' :name=\"{$nameExpr}\" value='1'>" . $this->newLine();
+    }
+
+    /** Renders instance fields without adding another block panel. */
     private function renderBlockInstanceFields(FormDataBlock $block, FormTheme $theme, string $instanceIndexVar, array $outerIndexVars = []): string {
-        if (!self::blockHasRenderableFields($block)) return "";
-        $html = "<div class='awf-grid-fields'>" . $this->newLine('+');
+        $marker = $this->renderBlockInstanceMarker($block, $instanceIndexVar, $outerIndexVars);
+        if (!self::blockHasRenderableInputs($block)) {
+            return $marker;
+        }
+        if (!self::blockHasRenderableFields($block)) {
+            $html = $marker;
+            foreach ($block->fields as $field) {
+                if ($field->type_field === DataBlockFieldType::FIXED) continue;
+                $html .= $this->renderField($field, $theme, $instanceIndexVar, $outerIndexVars);
+            }
+            return $html;
+        }
+        $html = $marker . "<div class='awf-grid-fields'>" . $this->newLine('+');
         {
             foreach ($block->fields as $field) {
                 if ($field->type_field === DataBlockFieldType::FIXED) {
@@ -2363,18 +2554,36 @@ class FormHtmlGeneratorService {
     }
 
     /**
+     * Returns structural metadata used by client-side condition resolution.
+     * The logical field key never contains instance indexes; loop indexes are
+     * bound separately to the real Alpine variables for this control.
+     */
+    private function getFieldScopeAttributes(FormDataBlockField $field, ?string $instanceIndexVar, array $outerIndexVars): string {
+        $fieldKey = htmlspecialchars($field->getKey(), ENT_QUOTES, 'UTF-8');
+        if ($instanceIndexVar === null) {
+            return " data-awf-field-key='{$fieldKey}' data-awf-loop-depth='0' data-awf-loop-indexes='[]'";
+        }
+
+        $allVars = array_merge($outerIndexVars, [$instanceIndexVar]);
+        $indexesExpr = implode(', ', $allVars);
+        $depth = count($allVars);
+        return " data-awf-field-key='{$fieldKey}' data-awf-loop-depth='{$depth}' :data-awf-loop-indexes=\"JSON.stringify([{$indexesExpr}])\"";
+    }
+
+    /**
      * Internal field renderer that supports both scalar and instance-aware rendering.
-     * Depth-2 fields receive the enclosing loop variables in $outerIndexVars
-     * and build two-level POST names: Block[outer][inner][field].
+     * Instance-aware fields receive every enclosing loop variable in $outerIndexVars
+     * and build nested POST names: Block[outer]...[inner][field] at any depth.
      * @param FormDataBlockField $field The field to render
      * @param FormTheme $theme The form theme
      * @param ?string $instanceIndexVar The Alpine variable for the innermost instance index, or null for scalar fields
-     * @param array $outerIndexVars Alpine variables of the enclosing repeatable loops, outer to inner
+     * @param array $outerIndexVars Alpine variables of the enclosing group loops, outer to inner
      * @return string The generated HTML
      */
     private function renderField(FormDataBlockField $field, FormTheme $theme, ?string $instanceIndexVar = null, array $outerIndexVars = []): string {
-        // Instance-aware field rendering for repeatable groups
+        // Instance-aware field rendering for group loops
         $isInstance = $instanceIndexVar !== null;
+        $scopeAttributes = $this->getFieldScopeAttributes($field, $instanceIndexVar, $outerIndexVars);
         $inputName = $isInstance ? $field->getKeyForInstance(0) : $field->getKey();
         $namePrefix = $field->type_field === DataBlockFieldType::UNLINKED ? '_detached.' : '';
 
@@ -2405,7 +2614,7 @@ class FormHtmlGeneratorService {
         // Render hidden fields differently: only input without label or wrapper
         if ($field->type_in_form === 'hidden') {
             $val = htmlspecialchars($field->value ?? '', ENT_QUOTES, 'UTF-8');
-            return "<input type='hidden' {$nameAttr} {$idExpr} value='{$val}'>" . $this->newLine();
+            return "<input type='hidden' {$nameAttr} {$idExpr} {$scopeAttributes} value='{$val}'>" . $this->newLine();
         }
 
         $label = htmlspecialchars($field->label);
@@ -2461,7 +2670,7 @@ class FormHtmlGeneratorService {
         if ($field->subtype_in_form === 'select_checkbox') {
             $html = "<div class='form-check awf-field {$layoutClasses}'>" .$this->newLine('+');
             {
-                $html .= "<input type='checkbox' {$nameAttr} class='form-check-input' value='1' {$idExpr} {$ariaDescribedBy} {$requiredAttr} {$validationsAttr} >" .$this->newLine();
+                $html .= "<input type='checkbox' {$nameAttr} class='form-check-input' value='1' {$idExpr} {$scopeAttributes} {$ariaDescribedBy} {$requiredAttr} {$validationsAttr} >" .$this->newLine();
                 $html .= "<label class='form-check-label' {$forExpr}>" . $this->newLine('+');
                 {
                     $html .= $label . $this->newLine();
@@ -2479,7 +2688,7 @@ class FormHtmlGeneratorService {
         if ($field->subtype_in_form === 'select_switch') {
             $html = "<div class='form-check form-switch awf-field {$layoutClasses}'>" .$this->newLine('+');
             {
-                $html .= "<input type='checkbox' role='switch' {$nameAttr} class='form-check-input' value='1' {$idExpr} {$ariaDescribedBy} {$requiredAttr} {$validationsAttr}>" .$this->newLine();
+                $html .= "<input type='checkbox' role='switch' {$nameAttr} class='form-check-input' value='1' {$idExpr} {$scopeAttributes} {$ariaDescribedBy} {$requiredAttr} {$validationsAttr}>" .$this->newLine();
                 $html .= "<label class='form-check-label' {$forExpr}>" . $this->newLine('+');
                 {
                     $html .= $label . $this->newLine();
@@ -2510,7 +2719,7 @@ class FormHtmlGeneratorService {
                 $fileKeyExpr = "'{$filePrefix}{$field->data_block->name}_' + {$indexChain} + '_{$field->name}'";
                 $fileIdExpr = $inputKeyExpr;
             }
-            return $this->generateFileField($field, $theme, $fileKeyExpr, $fileIdExpr, $layoutClasses) .$this->newLine();
+            return $this->generateFileField($field, $theme, $fileKeyExpr, $fileIdExpr, $layoutClasses, $scopeAttributes) .$this->newLine();
         }
 
         // --- COMMON CASES ---
@@ -2530,7 +2739,7 @@ class FormHtmlGeneratorService {
 
             // Text Areas
             if ($field->type_in_form == 'textarea') {
-                $controlHtml .= "<textarea {$validationsAttr} {$nameAttr} class='form-control' {$idExpr} ".
+                $controlHtml .= "<textarea {$validationsAttr} {$nameAttr} class='form-control' {$idExpr} {$scopeAttributes} ".
                                 "placeholder='{$placeholder}' style='height: 100px' {$ariaDescribedBy} {$requiredAttr}></textarea>" .$this->newLine();
 
             // Selects & Lists
@@ -2566,7 +2775,7 @@ class FormHtmlGeneratorService {
                                 $resetAttr = ($field->required_in_form && $isMulti) ? " @change='resetError(\$el.closest(\".awf-option-group\").nextElementSibling)'" : '';
                                 $controlHtml .= "<div class='form-check'>" .$this->newLine('+');
                                 {
-                                    $controlHtml .= "<input {$validationsAttr}{$resetAttr} type='{$inputType}' {$optNameAttr} {$optIdExpr} value='{$val}' class='form-check-input' {$req}{$scoreAttr}>" .$this->newLine();
+                                    $controlHtml .= "<input {$validationsAttr}{$resetAttr} type='{$inputType}' {$optNameAttr} {$optIdExpr} {$scopeAttributes} value='{$val}' class='form-check-input' {$req}{$scoreAttr}>" .$this->newLine();
                                     $controlHtml .= "<label class='form-check-label' {$optForExpr}>{$txt}</label>" .$this->newLine();
                                 }
                                 $controlHtml .= "</div>" .$this->newLine('-');
@@ -2588,7 +2797,7 @@ class FormHtmlGeneratorService {
                     $selectNameAttr = $isInstance ? ":name=\"'{$finalNameTemplate}'\"" : "name='{$finalName}'";
                     $multipleAttr = $isMultipleSelect ? 'multiple' : '';
                     
-                    $controlHtml .= "<select {$validationsAttr} {$selectNameAttr} class='form-select' {$idExpr} {$multipleAttr} {$ariaDescribedBy} {$requiredAttr}>" . $this->newLine('+');
+                    $controlHtml .= "<select {$validationsAttr} {$selectNameAttr} class='form-select' {$idExpr} {$scopeAttributes} {$multipleAttr} {$ariaDescribedBy} {$requiredAttr}>" . $this->newLine('+');
                     {
                         // Check if a visible empty option already exists in configuration
                         $hasVisibleEmptyOption = false;
@@ -2649,7 +2858,7 @@ class FormHtmlGeneratorService {
                 }
                 $iconClass = $this->getIconClass($field->subtype_in_form);
                 $cssClasses = 'form-control ' . ($iconClass ?? '');
-                $controlHtml .= "<input {$validationsAttr} type='{$controlType}' {$nameAttr} class='{$cssClasses}' {$idExpr} ".
+                $controlHtml .= "<input {$validationsAttr} type='{$controlType}' {$nameAttr} class='{$cssClasses}' {$idExpr} {$scopeAttributes} ".
                                 "placeholder='{$placeholder}' autocomplete='{$autocomplete}' {$ariaDescribedBy} {$requiredAttr}>" .$this->newLine();
             }
 
@@ -2695,7 +2904,7 @@ class FormHtmlGeneratorService {
      * @param string $layoutClasses
      * @return string
      */
-    private function generateFileField(FormDataBlockField $field, FormTheme $theme, ?string $instanceKeyTemplate = null, ?string $instanceIdTemplate = null, string $layoutClasses = ''): string {
+    private function generateFileField(FormDataBlockField $field, FormTheme $theme, ?string $instanceKeyTemplate = null, ?string $instanceIdTemplate = null, string $layoutClasses = '', string $scopeAttributes = ''): string {
         $inputName = $field->getKey();
         $label = htmlspecialchars($field->label);
         $requiredAttr = $field->required_in_form ? 'required' : '';
@@ -2800,7 +3009,7 @@ class FormHtmlGeneratorService {
             $html .= "</div>" .$this->newLine('-');
 
             // Actual file input
-            $html .= "<input type='file' {$fileNameAttr} x-ref='fileInput' {$fileIdAttr} " .
+            $html .= "<input type='file' {$fileNameAttr} x-ref='fileInput' {$fileIdAttr} {$scopeAttributes} " .
                      "style='display: none !important;' @change='updateFileInfo()' {$requiredAttr} {$acceptAttr} {$ariaDescribedBy} {$validationsAttr}>" .$this->newLine();
 
             $html .= $description .$this->newLine();
@@ -2823,6 +3032,7 @@ class FormHtmlGeneratorService {
      */
     private function generateRatingField(FormDataBlockField $field, ?string $instanceIndexVar = null, array $outerIndexVars = []): string {
         $isInstance = $instanceIndexVar !== null;
+        $scopeAttributes = $this->getFieldScopeAttributes($field, $instanceIndexVar, $outerIndexVars);
         $inputName = $isInstance ? $field->getKeyForInstance(0) : $field->getKey();
         $namePrefix = $field->type_field === DataBlockFieldType::UNLINKED ? '_detached.' : '';
 
@@ -2899,7 +3109,7 @@ class FormHtmlGeneratorService {
             // Phantom input for HTML5 validation
             $errorMsg = translate('LBL_REQUIRED_FIELD_MESSAGE', 'stic_AWF_Forms');
             $requiredAttr = $isRequired ? 'required' : '';
-            $html .= "<input type='text' x-ref=\"input\" {$nameAttr} {$idExpr} :value=\"val\" {$ariaDescribedBy} {$requiredAttr} tabindex='-1'" .
+            $html .= "<input type='text' x-ref=\"input\" {$nameAttr} {$idExpr} {$scopeAttributes} :value=\"val\" {$ariaDescribedBy} {$requiredAttr} tabindex='-1'" .
                     "style='opacity:0; width:100%; height:1px; position:absolute; bottom:0; left:0; z-index:-1; pointer-events:none;'" .
                     "oninvalid=\"this.setCustomValidity('{$errorMsg}')\" oninput=\"this.setCustomValidity('')\"> " . $this->newLine();
 
@@ -2995,7 +3205,7 @@ class FormHtmlGeneratorService {
         return $html;
     }
 
-    private function generateJs(FormConfig $config, string $formId): string {
+    private function generateJs(FormConfig $config, string $formId, string $wrapperId = ''): string {
         $js = "";
 
         // == VALIDATORS ==
@@ -3065,11 +3275,20 @@ class FormHtmlGeneratorService {
         // == ALPINE CORE COMPONENTS ==
         $js .= "<script>\n" . $this->getAlpineComponentsJs($hasRating, $hasFile).$this->newLine()."</script>" . $this->newLine();
 
+        // == AWF CLIENT HELPERS (window.AWF) ==
+        // Emitted BEFORE custom_js so it can use AWF.getValue/setValue/onChange.
+        $js .= "<script>\n" . $this->getAwfHelperJs($wrapperId, $formId) . $this->newLine() . "</script>" . $this->newLine();
+
         // == CUSTOM JS ==
         // Add custom JS from layout
         $customJs = $this->decode($config->layout->custom_js);
         if (!empty($customJs)) {
-            $js .= "<script>\ndocument.addEventListener('DOMContentLoaded', function() {\n{$customJs}\n});".$this->newLine()."</script>" .$this->newLine();
+            // Expose THIS form's scoped helper as a local `AWF` inside custom_js,
+            // so multiple AWF forms on the same page do not clobber each other.
+            $safeFormId = json_encode((string)$formId, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+            $js .= "<script>\ndocument.addEventListener('DOMContentLoaded', function() {\n"
+                 . "var AWF = (window.AWF && window.AWF.for) ? (window.AWF.for({$safeFormId}) || window.AWF) : window.AWF;\n"
+                 . "{$customJs}\n});".$this->newLine()."</script>" .$this->newLine();
         }
         return $js;
     }
@@ -3217,6 +3436,35 @@ document.addEventListener('alpine:init', () => {
       }
     },
 
+    getFieldScopeIndexes(input) {
+      if (!input || !input.dataset) return [];
+      try {
+        const indexes = JSON.parse(input.dataset.awfLoopIndexes || '[]');
+        return Array.isArray(indexes) ? indexes : [];
+      } catch (e) {
+        return [];
+      }
+    },
+
+    resolveConditionControls(input, logicalKey) {
+      const form = input && typeof input.closest === 'function' ? input.closest('form') : null;
+      if (!form) return [];
+      const candidates = Array.from(form.querySelectorAll('[data-awf-field-key]'))
+        .filter(control => control.dataset.awfFieldKey === logicalKey);
+      if (candidates.length === 0) return [];
+
+      const depth = Number(candidates[0].dataset.awfLoopDepth || 0);
+      const wanted = this.getFieldScopeIndexes(input).slice(0, depth);
+      while (wanted.length < depth) wanted.push(0);
+
+      return candidates.filter(control => {
+        if (Number(control.dataset.awfLoopDepth || 0) !== depth) return false;
+        const actual = this.getFieldScopeIndexes(control);
+        return actual.length === depth
+          && wanted.every((value, index) => String(value) === String(actual[index]));
+      });
+    },
+
     validateInput(input) {
       this.resetError(input);
       this.serverErrors = {};
@@ -3231,9 +3479,10 @@ document.addEventListener('alpine:init', () => {
               if (rule.conditions && rule.conditions.length > 0) {
                 for (const cond of rule.conditions) {
                   if (!cond.field_name) continue;
-                  const condInput = form.querySelector('[id="f_' + cond.field_name + '"]');
-                  if (!condInput) continue;
-                    
+                  const condControls = this.resolveConditionControls(input, cond.field_name);
+                  if (condControls.length === 0) { conditionsMet = false; break; }
+
+                  const condInput = condControls[0];
                   const isMatch = (condInput.value == cond.value);
                   if (cond.operator === 'Equal_To' && !isMatch) { conditionsMet = false; break; }
                   if (cond.operator === 'Not_Equal_To' && isMatch) { conditionsMet = false; break; }
@@ -3335,8 +3584,12 @@ document.addEventListener('alpine:init', () => {
 
       // Validate required checkbox/radio groups (no native HTML5 support)
       formElement.querySelectorAll('.awf-option-group[data-required="true"]').forEach(group => {
-        const inputs = Array.from(group.querySelectorAll('input[type="checkbox"], input[type="radio"]'));
-        const checked = inputs.some(input => input.checked);
+        const name = group.dataset.fieldName;
+        const selector = name
+          ? `input[name="${name}[]"], input[name="${name}"]`
+          : 'input[type="checkbox"], input[type="radio"]';
+        const inputs = Array.from(formElement.querySelectorAll(selector));
+        const checked = inputs.some(i => i.checked && (i.value || '').trim() !== '');
         if (!checked) {
           formValid = false;
           const anchor = group.nextElementSibling;
@@ -3357,6 +3610,20 @@ document.addEventListener('alpine:init', () => {
 
       formElement.querySelectorAll('input, select, textarea').forEach(input => {
         if (input.willValidate && !this.validateInput(input)) formValid = false;
+      });
+
+      // Validate required select-multiple: a selection made only of empty values
+      // (e.g. the blank option of the source list) is treated as not filled,
+      // because native HTML5 validation only counts selected options (issue #1475)
+      formElement.querySelectorAll('select[multiple][required]').forEach(select => {
+        const selected = Array.from(select.selectedOptions || []);
+        if (selected.length > 0 && selected.every(option => (option.value || '').trim() === '')) {
+          formValid = false;
+          const fieldName = (select.id || '').replace(/^f_/, '');
+          if (fieldName) {
+            this.showServerError(fieldName, config.requiredFieldMessage);
+          }
+        }
       });
       if (!formValid) {
         formElement.classList.add('was-validated');
@@ -3488,7 +3755,1524 @@ JS;
 
         $js .= "\n});";
         return $js;
-    }    
+    }
+
+    /**
+     * Client-side helper exposed as `window.AWF` for custom_js / frontend actions.
+     * Resolves fields using strictly canonical internal names across scalar and repeatable blocks.
+     */
+    private function getAwfHelperJs(string $wrapperId = '', string $formId = ''): string {
+        $js = <<<'JS'
+// --- AWF CLIENT HELPERS (window.AWF) ---
+// Read/write fields and attributes of scalar and repeatable/optional blocks from custom_js.
+// Strictly scoped to canonical internal names: 'Block.field' and '_detached.Block.field'.
+(function () {
+  'use strict';
+
+  var FORM_ID = __AWF_FORM_ID__;
+  var WRAPPER_ID = __AWF_WRAPPER_ID__;
+  var INSTANCE_SELECTOR = '.awf-instance-card';
+
+  function getWrapper() {
+    return WRAPPER_ID ? document.getElementById(WRAPPER_ID) : null;
+  }
+  function getForm() {
+    var wrapper = getWrapper();
+    return wrapper ? wrapper.querySelector('form') : null;
+  }
+
+  // Fast memoization cache for parsed field names
+  var parseCache = Object.create(null);
+
+  // Parse a control name into { detached, block, indexes, field, multi }.
+  function parseFieldName(name) {
+    if (name == null) return null;
+    var n = String(name).trim();
+    if (n === '') return null;
+    if (n in parseCache) return parseCache[n];
+
+    var multi = false;
+    var raw = n;
+    if (raw.slice(-2) === '[]') { multi = true; raw = raw.slice(0, -2); }
+    var detached = false;
+    if (raw.indexOf('_detached.') === 0) { detached = true; raw = raw.slice(10); }
+
+    // Matches indexed group: Block[0][field] or Block[0][1][field]
+    var m = raw.match(/^([^\[\].]+)((?:\[\d+\])+)\[(.*)\]$/);
+    if (m) {
+      return (parseCache[n] = {
+        detached: detached,
+        block: m[1],
+        indexes: (m[2].match(/\d+/g) || []).map(Number),
+        field: m[3],
+        multi: multi
+      });
+    }
+
+    var dot = raw.indexOf('.');
+    if (dot >= 0) {
+      return (parseCache[n] = {
+        detached: detached,
+        block: raw.slice(0, dot),
+        indexes: [],
+        field: raw.slice(dot + 1),
+        multi: multi
+      });
+    }
+
+    return (parseCache[n] = null);
+  }
+
+  function getMatchSpecificity(parsed, targetName) {
+    var t = parseFieldName(targetName);
+    if (!parsed || !t) return 0;
+    if (!t.block) return 0;
+    if (parsed.detached !== t.detached) return 0;
+    if (parsed.block !== t.block) return 0;
+    if (parsed.field !== t.field) return 0;
+
+    if (t.indexes.length > 0) {
+      if (parsed.indexes.length !== t.indexes.length) return 0;
+      for (var i = 0; i < t.indexes.length; i++) {
+        if (parsed.indexes[i] !== t.indexes[i]) return 0;
+      }
+    }
+    return 2;
+  }
+
+  function controls(scope) {
+    var root = scope || getForm();
+    if (!root) return [];
+    var all = Array.prototype.slice.call(root.querySelectorAll('input[name], select[name], textarea[name]'));
+    if (scope) {
+      return all.filter(function (el) {
+        return el.closest(INSTANCE_SELECTOR) === scope;
+      });
+    }
+    return all;
+  }
+
+  function matches(parsed, target, options) {
+    if (!parsed) return 0;
+    var specificity = getMatchSpecificity(parsed, target);
+    if (specificity === 0) return 0;
+
+    if (options && options.instanceIndex != null) {
+      var idx = parsed.indexes.length ? parsed.indexes[parsed.indexes.length - 1] : null;
+      if (String(idx) !== String(options.instanceIndex)) return 0;
+    }
+    return specificity;
+  }
+
+  function resolve(target, options) {
+    options = options || {};
+    var scope = options.card || options.scope || null;
+    if (target && target.nodeType === 1) {
+      return {
+        elements: [target],
+        element: target,
+        card: target.closest(INSTANCE_SELECTOR),
+        parsed: parseFieldName(target.name)
+      };
+    }
+    if (target && typeof target === 'object' && target.element) {
+      return {
+        elements: [target.element],
+        element: target.element,
+        card: target.element.closest(INSTANCE_SELECTOR),
+        parsed: parseFieldName(target.element.name)
+      };
+    }
+
+    var targetStr = String(target || '');
+    var elements = controls(scope).filter(function (el) {
+      return matches(parseFieldName(el.name), targetStr, options) > 0;
+    });
+
+    return {
+      elements: elements,
+      element: elements[0] || null,
+      card: scope || (elements[0] ? elements[0].closest(INSTANCE_SELECTOR) : null),
+      parsed: parseFieldName(targetStr)
+    };
+  }
+
+  function resolveForInfo(target, card, parsedCurrent) {
+    if (target && target.nodeType === 1) {
+      return resolve(target);
+    }
+
+    var t = parseFieldName(target);
+    if (!t) return { elements: [], element: null, card: null, parsed: null };
+
+    if (t.indexes.length > 0) {
+      return resolve(target, { card: null });
+    }
+
+    if (parsedCurrent && t.block === parsedCurrent.block && t.detached === parsedCurrent.detached) {
+      if (card) {
+        var local = resolve(target, { card: card });
+        if (local.elements.length > 0) return local;
+        return { elements: [], element: null, card: card, parsed: t };
+      }
+
+      var scalarSameBlock = resolve(target, { card: null }).elements.filter(function (el) {
+        var p = parseFieldName(el.name);
+        return p && p.indexes.length === 0;
+      });
+      return {
+        elements: scalarSameBlock,
+        element: scalarSameBlock[0] || null,
+        card: null,
+        parsed: t
+      };
+    }
+
+    if (card) {
+      var ancestorCard = card.parentElement ? card.parentElement.closest(INSTANCE_SELECTOR) : null;
+      while (ancestorCard) {
+        var ancestorMatches = controls(ancestorCard).filter(function (el) {
+          return matches(parseFieldName(el.name), target) > 0;
+        });
+
+        if (ancestorMatches.length > 0) {
+          var firstP = parseFieldName(ancestorMatches[0].name);
+          var prefixOk = true;
+          if (parsedCurrent && firstP && firstP.indexes.length > 0) {
+            for (var k = 0; k < firstP.indexes.length; k++) {
+              if (firstP.indexes[k] !== parsedCurrent.indexes[k]) {
+                prefixOk = false;
+                break;
+              }
+            }
+          }
+          if (prefixOk) {
+            return {
+              elements: ancestorMatches,
+              element: ancestorMatches[0],
+              card: ancestorCard,
+              parsed: t
+            };
+          }
+        }
+        ancestorCard = ancestorCard.parentElement ? ancestorCard.parentElement.closest(INSTANCE_SELECTOR) : null;
+      }
+    }
+
+    if (card) {
+      var allDescendants = Array.prototype.slice.call(card.querySelectorAll('input[name], select[name], textarea[name]'));
+      var matchedInSubtree = allDescendants.filter(function (el) {
+        var p = parseFieldName(el.name);
+        if (!p || matches(p, target) === 0) return false;
+        if (parsedCurrent && parsedCurrent.indexes.length > 0) {
+          for (var i = 0; i < parsedCurrent.indexes.length; i++) {
+            if (p.indexes[i] !== parsedCurrent.indexes[i]) return false;
+          }
+        }
+        return true;
+      });
+
+      if (matchedInSubtree.length > 0) {
+        var firstCard = matchedInSubtree[0].closest(INSTANCE_SELECTOR);
+        var firstBaseName = matchedInSubtree[0].name.replace(/\[\]$/, '');
+        var isAmbiguous = false;
+        for (var m = 1; m < matchedInSubtree.length; m++) {
+          var curBaseName = matchedInSubtree[m].name.replace(/\[\]$/, '');
+          if (curBaseName !== firstBaseName || matchedInSubtree[m].closest(INSTANCE_SELECTOR) !== firstCard) {
+            isAmbiguous = true;
+            break;
+          }
+        }
+        if (isAmbiguous) {
+          console.warn('AWF: Ambiguous resolution for "' + target + '" across multiple nested instances. Specify instance index.');
+          return { elements: [], element: null, card: null, parsed: t };
+        }
+        return {
+          elements: matchedInSubtree,
+          element: matchedInSubtree[0],
+          card: firstCard,
+          parsed: t
+        };
+      }
+    }
+
+    var globalRes = resolve(target, { card: null });
+    var scalarElements = globalRes.elements.filter(function (el) {
+      var p = parseFieldName(el.name);
+      return p && p.indexes.length === 0;
+    });
+
+    if (scalarElements.length > 0) {
+      return {
+        elements: scalarElements,
+        element: scalarElements[0],
+        card: null,
+        parsed: t
+      };
+    }
+
+    return { elements: [], element: null, card: null, parsed: t };
+  }
+
+  function containerOf(elements) {
+    if (!elements || elements.length === 0) return null;
+    return elements[0].closest('.awf-field') || elements[0].closest('.form-check') || elements[0].parentElement;
+  }
+
+  function findLabelFor(el) {
+    if (!el) return null;
+    if (el.id) {
+      var wrapper = el.closest('.awf-field') || el.closest('.form-check') || el.parentElement;
+      if (wrapper) {
+        var labels = wrapper.querySelectorAll('label');
+        for (var i = 0; i < labels.length; i++) {
+          if (labels[i].htmlFor === el.id) return labels[i];
+        }
+      }
+      try {
+        var escapedId = (window.CSS && CSS.escape) ? CSS.escape(el.id) : el.id.replace(/([ #;&,.+*~':"!^$[\]()=>|\/@])/g, '\\$1');
+        var docLbl = document.querySelector('label[for="' + escapedId + '"]');
+        if (docLbl) return docLbl;
+      } catch (e) {}
+    }
+    return el.closest('.form-check') ? el.closest('.form-check').querySelector('label') : null;
+  }
+
+  function labelTextOf(container) {
+    if (!container) return '';
+    var lbl = container.querySelector('label.form-label') || container.querySelector('label');
+    if (!lbl) return '';
+    var textNode = Array.prototype.slice.call(lbl.childNodes).filter(function (n) {
+      return n.nodeType === 3;
+    })[0];
+    if (textNode) {
+      return textNode.nodeValue.trim();
+    }
+    var clone = lbl.cloneNode(true);
+    var req = clone.querySelector('.awf-required');
+    if (req) req.remove();
+    return clone.textContent.trim();
+  }
+
+  function setLabelTextOn(container, text) {
+    if (!container) return false;
+    var lbl = container.querySelector('label.form-label') || container.querySelector('label');
+    if (!lbl) return false;
+
+    var strVal = (text === null || text === undefined) ? '' : String(text);
+    var formatted = strVal.trim() ? strVal.trim() + ' ' : '';
+
+    var textNode = Array.prototype.slice.call(lbl.childNodes).filter(function (n) {
+      return n.nodeType === 3;
+    })[0];
+
+    if (textNode) {
+      textNode.nodeValue = formatted;
+    } else {
+      lbl.insertBefore(document.createTextNode(formatted), lbl.firstChild);
+    }
+    return true;
+  }
+
+  function valueOf(elements) {
+    if (!elements || elements.length === 0) return null;
+    var first = elements[0];
+    var tag = first.tagName.toLowerCase();
+    var type = (first.type || '').toLowerCase();
+    var multi = String(first.name).slice(-2) === '[]';
+
+    if (type === 'checkbox') {
+      if (multi) {
+        return elements.filter(function (el) { return el.checked; }).map(function (el) { return el.value; });
+      }
+      return Boolean(first.checked);
+    }
+    if (type === 'radio') {
+      var checked = elements.filter(function (el) { return el.checked; })[0];
+      return checked ? checked.value : '';
+    }
+    if (tag === 'select') {
+      if (first.multiple) {
+        return Array.prototype.slice.call(first.selectedOptions).map(function (o) { return o.value; });
+      }
+      return first.value;
+    }
+    return first.value;
+  }
+
+  function textOf(elements) {
+    if (!elements || elements.length === 0) return '';
+    var first = elements[0];
+    var tag = first.tagName.toLowerCase();
+    var type = (first.type || '').toLowerCase();
+    var multi = String(first.name).slice(-2) === '[]';
+
+    if (tag === 'select') {
+      if (first.multiple) {
+        return Array.prototype.slice.call(first.selectedOptions).map(function (opt) {
+          return opt.text.trim();
+        });
+      }
+      var sel = first.selectedOptions[0];
+      return sel ? sel.text.trim() : '';
+    }
+
+    if (type === 'radio') {
+      var checked = elements.filter(function (el) { return el.checked; })[0];
+      if (!checked) return '';
+      var lbl = findLabelFor(checked);
+      return lbl ? lbl.textContent.trim() : checked.value;
+    }
+
+    if (type === 'checkbox') {
+      if (multi) {
+        return elements.filter(function (el) { return el.checked; }).map(function (el) {
+          var elLbl = findLabelFor(el);
+          return elLbl ? elLbl.textContent.trim() : el.value;
+        });
+      }
+      var singleLbl = findLabelFor(first);
+      return singleLbl ? singleLbl.textContent.trim() : (first.checked ? 'true' : 'false');
+    }
+
+    return first.value;
+  }
+
+  function fire(el) {
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function isTruthyBool(val) {
+    if (val === false || val === null || val === undefined || val === 0 || val === '0' || val === 'false' || val === '') {
+      return false;
+    }
+    return true;
+  }
+
+  function parseScoreValue(val) {
+    if (val === null || val === undefined || val === '') return null;
+    var num = parseFloat(val);
+    return isNaN(num) ? null : num;
+  }
+
+  function setValueOn(elements, value) {
+    if (!elements || elements.length === 0) return false;
+    var first = elements[0];
+    var tag = first.tagName.toLowerCase();
+    var type = (first.type || '').toLowerCase();
+    var multi = String(first.name).slice(-2) === '[]';
+
+    if (type === 'checkbox') {
+      if (multi) {
+        var arr = Array.isArray(value) ? value.map(String) : [String(value)];
+        elements.forEach(function (el) { el.checked = arr.indexOf(String(el.value)) !== -1; });
+        fire(first);
+      } else {
+        var boolVal = isTruthyBool(value);
+        elements.forEach(function (el) {
+          el.checked = boolVal;
+          fire(el);
+        });
+      }
+      return true;
+    }
+    if (type === 'radio') {
+      var v = (value == null) ? '' : String(value);
+      var fired = false;
+      elements.forEach(function (el) {
+        el.checked = (String(el.value) === v);
+        if (el.checked && !fired) { fire(el); fired = true; }
+      });
+      if (!fired) fire(first);
+      return true;
+    }
+    if (tag === 'select') {
+      if (first.multiple) {
+        var arrSel = Array.isArray(value) ? value.map(String) : [String(value)];
+        Array.prototype.slice.call(first.options).forEach(function (o) {
+          o.selected = arrSel.indexOf(String(o.value)) !== -1;
+        });
+      } else {
+        first.value = value == null ? '' : String(value);
+      }
+      fire(first);
+      return true;
+    }
+
+    elements.forEach(function (el) {
+      el.value = value == null ? '' : String(value);
+      fire(el);
+    });
+    return true;
+  }
+
+  function getAttributeOn(elements, attr) {
+    if (!elements || elements.length === 0 || !attr) return null;
+    var first = elements[0];
+    var attrLower = String(attr).toLowerCase();
+
+    if (attrLower === 'disabled' || attrLower === 'readonly') {
+      return Boolean(first[attrLower] !== undefined ? first[attrLower] : first.hasAttribute(attrLower));
+    }
+    if (attrLower === 'required') {
+      if (first.getAttribute('aria-required') === 'true') {
+        return true;
+      }
+      return Boolean(first.required || first.hasAttribute('required'));
+    }
+    if (attrLower === 'checked' && (first.type === 'checkbox' || first.type === 'radio')) {
+      return Boolean(first.checked);
+    }
+    if (attrLower === 'value') {
+      return valueOf(elements);
+    }
+
+    // Special resolution for data-score / score
+    if (attrLower === 'data-score' || attrLower === 'score') {
+      if (first.tagName.toLowerCase() === 'select') {
+        if (first.multiple) {
+          return Array.prototype.slice.call(first.selectedOptions).map(function (opt) {
+            return parseScoreValue(opt.getAttribute('data-score') || opt.getAttribute('score'));
+          });
+        }
+        var selOpt = first.selectedOptions[0];
+        if (!selOpt) return null;
+        return parseScoreValue(selOpt.getAttribute('data-score') || selOpt.getAttribute('score'));
+      }
+
+      if (first.type === 'radio') {
+        var checkedRadio = elements.filter(function (el) { return el.checked; })[0];
+        if (!checkedRadio) return null;
+        return parseScoreValue(checkedRadio.getAttribute('data-score') || checkedRadio.getAttribute('score'));
+      }
+
+      if (first.type === 'checkbox' && String(first.name).slice(-2) === '[]') {
+        return elements.filter(function (el) { return el.checked; }).map(function (el) {
+          return parseScoreValue(el.getAttribute('data-score') || el.getAttribute('score'));
+        });
+      }
+
+      return parseScoreValue(first.getAttribute('data-score') || first.getAttribute('score'));
+    }
+
+    return first.getAttribute(attr);
+  }
+
+  function setAttributeOn(elements, attr, value) {
+    if (!elements || elements.length === 0 || !attr) return false;
+    var first = elements[0];
+    var attrLower = String(attr).toLowerCase();
+    var multi = String(first.name).slice(-2) === '[]';
+
+    if (attrLower === 'value') {
+      return setValueOn(elements, value);
+    }
+
+    if (attrLower === 'data-score' || attrLower === 'score') {
+      var validatedScore = parseScoreValue(value);
+      var scoreStr = validatedScore !== null ? String(validatedScore) : null;
+
+      var setScoreAttr = function(targetEl) {
+        if (scoreStr !== null) {
+          targetEl.setAttribute('data-score', scoreStr);
+        } else {
+          targetEl.removeAttribute('data-score');
+        }
+        targetEl.removeAttribute('score');
+      };
+
+      if (first.tagName.toLowerCase() === 'select') {
+        var optsToUpdate = first.multiple ? Array.prototype.slice.call(first.selectedOptions) : [first.selectedOptions[0]];
+        optsToUpdate.forEach(function(opt) { if (opt) setScoreAttr(opt); });
+        return true;
+      }
+
+      if (first.type === 'radio') {
+        var activeRadio = elements.filter(function(el) { return el.checked; })[0];
+        if (activeRadio) setScoreAttr(activeRadio);
+        return true;
+      }
+
+      if (first.type === 'checkbox' && multi) {
+        elements.filter(function(el) { return el.checked; }).forEach(function(chk) { setScoreAttr(chk); });
+        return true;
+      }
+
+      elements.forEach(function(el) { setScoreAttr(el); });
+      return true;
+    }
+
+    var isBoolAttr = (attrLower === 'disabled' || attrLower === 'readonly' || attrLower === 'required');
+    var isTruthy = isTruthyBool(value);
+
+    if (attrLower === 'checked') {
+      if (first.type === 'radio') {
+        elements.forEach(function (el) {
+          var shouldCheck = isTruthy && (value === true ? el === first : String(el.value) === String(value));
+          el.checked = shouldCheck;
+          if (shouldCheck) el.setAttribute('checked', 'checked');
+          else el.removeAttribute('checked');
+          fire(el);
+        });
+        return true;
+      }
+      elements.forEach(function (el) {
+        el.checked = isTruthy;
+        if (isTruthy) {
+          el.setAttribute('checked', 'checked');
+        } else {
+          el.removeAttribute('checked');
+        }
+        fire(el);
+      });
+      return true;
+    }
+
+    if (attrLower === 'required' && multi && first.type === 'checkbox') {
+      if (isTruthy) {
+        first.setAttribute('aria-required', 'true');
+        updateAsterisk(first, true);
+      } else {
+        first.removeAttribute('aria-required');
+        updateAsterisk(first, false);
+      }
+      return true;
+    }
+
+    var forbiddenProps = ['id', 'name', 'type', 'form', 'tagname'];
+
+    elements.forEach(function (el) {
+      if (isBoolAttr) {
+        if (isTruthy) {
+          el.setAttribute(attrLower, attrLower);
+          if (attrLower in el) el[attrLower] = true;
+          if (attrLower === 'required') {
+            el.setAttribute('aria-required', 'true');
+            updateAsterisk(el, true);
+          }
+        } else {
+          el.removeAttribute(attrLower);
+          if (attrLower in el) el[attrLower] = false;
+          if (attrLower === 'required') {
+            el.removeAttribute('aria-required');
+            updateAsterisk(el, false);
+          }
+        }
+      } else {
+        if (value === null || value === undefined) {
+          el.removeAttribute(attr);
+        } else {
+          el.setAttribute(attr, String(value));
+          if (attrLower in el && typeof el[attrLower] !== 'function' && forbiddenProps.indexOf(attrLower) === -1) {
+            try { el[attrLower] = String(value); } catch (e) {}
+          }
+        }
+      }
+    });
+
+    return true;
+  }
+
+  function updateAsterisk(el, isRequired) {
+    var wrapper = el.closest('.awf-field') || el.closest('.form-check') || el.parentElement;
+    if (!wrapper) return;
+    var label = wrapper.querySelector('label.form-label') || wrapper.querySelector('label');
+    if (!label) return;
+
+    var asterisk = label.querySelector('.awf-required');
+    if (isRequired) {
+      if (!asterisk) {
+        var span = document.createElement('span');
+        span.className = 'awf-required ms-1';
+        span.setAttribute('aria-hidden', 'true');
+        span.textContent = '*';
+        label.appendChild(span);
+      }
+    } else if (asterisk) {
+      asterisk.remove();
+    }
+  }
+
+  function helpTextOf(container) {
+    if (!container) return '';
+    var helpEl = container.querySelector('.awf-help-text');
+    return helpEl ? helpEl.textContent.trim() : '';
+  }
+
+  function setHelpTextOn(container, text) {
+    if (!container) return false;
+    var helpEl = container.querySelector('.awf-help-text');
+    var strVal = (text === null || text === undefined) ? '' : String(text);
+
+    // Fallback: if container doesn't have .awf-help-text (e.g. legacy/custom templates), create it
+    if (!helpEl) {
+      helpEl = document.createElement('div');
+      helpEl.className = 'form-text awf-help-text';
+      container.appendChild(helpEl);
+    }
+
+    helpEl.textContent = strVal;
+    return true;
+  }
+
+  // --- Section title (getSectionTitle / setSectionTitle) -----------------
+  // Locates the VISIBLE title element of the section that renders a field.
+  // The title "lives" in a different place per representation: section header
+  // (card/panel), layout tab label, layout accordion header, or group
+  // instance chrome (stacked card header, tab button, accordion header).
+  // Returns null when the field's section renders no title (chrome-less).
+
+  function sectionTitleElOf(elements) {
+    var field = containerOf(elements);
+    if (!field || !field.closest) return null;
+
+    // Repeatable/optional groups: per-instance chrome
+    var inst = field.closest('.awf-instance-card');
+    if (inst) {
+      if (inst.dataset.awfGroupPane !== undefined && inst.dataset.awfGroupPane !== '') {
+        // Group tabs: the title is the tab button, outside the pane
+        var gWrap = inst.closest('.awf-group-container');
+        var gNav = gWrap ? gWrap.querySelector('.nav-tabs') : null;
+        return gNav ? (gNav.querySelectorAll('.nav-link')[Number(inst.dataset.awfGroupPane)] || null) : null;
+      }
+      var gItem = inst.closest('.awf-accordion-item');
+      if (gItem) return gItem.querySelector('.awf-accordion-title');
+      // Stacked instance cards: header inside the instance card itself
+      var own = inst.querySelector('.awf-section-title-wrapper > :not(.awf-section-subtitle), .card-header .fw-bold');
+      if (own) return own;
+      // Suppressed instance chrome (single-block optional groups): the visible
+      // title is the ancestor group section's static header — climb to it
+      var outer = inst.parentElement ? inst.parentElement.closest('.card') : null;
+      var depth = 0;
+      while (outer && depth < 5) {
+        var hdr = outer.querySelector(':scope > .card-header .awf-section-title-wrapper > :not(.awf-section-subtitle), :scope > .awf-section-header-panel .awf-section-title-wrapper > :not(.awf-section-subtitle)');
+        if (hdr) return hdr;
+        outer = outer.parentElement ? outer.parentElement.closest('.card') : null;
+        depth++;
+      }
+      return null;
+    }
+
+    // Layout tabs: the title is the tab label, outside the pane
+    var pane = field.closest('[data-awf-pane]');
+    if (pane) {
+      var wrap = pane.closest('.awf-tabs-container');
+      var nav = wrap ? wrap.querySelector('.nav-tabs') : null;
+      if (!nav) return null;
+      var paneIdx = Array.prototype.indexOf.call(pane.parentElement.children, pane);
+      return nav.querySelectorAll('.nav-link')[paneIdx] || null;
+    }
+
+    // Layout accordion: the title is the item header, outside the body
+    var accItem = field.closest('.awf-accordion-item');
+    if (accItem) return accItem.querySelector('.awf-accordion-title');
+
+    // Plain section (card or panel flavor): nearest card owning a header,
+    // climbing over chrome-less nested cards
+    var sec = field.closest('.card');
+    var depth = 0;
+    while (sec && depth < 5) {
+      var own = sec.querySelector(':scope > .card-header .awf-section-title-wrapper > :not(.awf-section-subtitle), :scope > .awf-section-header-panel .awf-section-title-wrapper > :not(.awf-section-subtitle)');
+      if (own) return own;
+      sec = sec.parentElement ? sec.parentElement.closest('.card') : null;
+      depth++;
+    }
+    return null;
+  }
+
+  function getSectionTitleFrom(elements) {
+    var el = sectionTitleElOf(elements);
+    return el ? el.textContent.trim() : null;
+  }
+
+  // Writes one title element: static titles directly (keeping the original in
+  // data-awf-base-title), Alpine-bound titles through the group container's
+  // reactive `titleOverrides` state so the override survives re-renders.
+  function writeSectionTitleEl(el, text) {
+    if (el.hasAttribute('x-text')) {
+      var owner = null;
+      var idx = null;
+      var item = el.closest('.awf-accordion-item');
+      if (item && item.dataset.awfGroupItem !== undefined) {
+        // Group accordion: header and body share the accordion item
+        owner = item.closest('.awf-group-container');
+        idx = item.dataset.awfGroupItem;
+      } else {
+        var inst = el.closest('.awf-instance-card');
+        if (inst && inst.dataset.awfInstance !== undefined) {
+          // Stacked instance cards: the header lives inside the instance card
+          owner = inst.closest('.awf-group-container');
+          idx = inst.dataset.awfInstance;
+        } else {
+          var nav = el.closest('.nav-tabs');
+          if (nav) {
+            // Group tabs: tab buttons and panes iterate `instances` in parallel
+            idx = String(Array.prototype.indexOf.call(nav.querySelectorAll('.nav-link'), el));
+            owner = nav.closest('.awf-group-container');
+          }
+        }
+      }
+      if (owner === null || idx === null || idx < 0) return false;
+      if (!window.Alpine || typeof window.Alpine.$data !== 'function') return false;
+      var groupData = window.Alpine.$data(owner);
+      if (!groupData || !groupData.titleOverrides) return false;
+      groupData.titleOverrides[idx] = text;
+      return true;
+    }
+    // Static titles: `null` restores the original text (cached on first write);
+    // any other value is written, keeping the original for later restores
+    if (text === null) {
+      if (el.dataset.awfBaseTitle !== undefined) el.textContent = el.dataset.awfBaseTitle;
+      return true;
+    }
+    if (el.dataset.awfBaseTitle === undefined) el.dataset.awfBaseTitle = el.textContent.trim();
+    el.textContent = text;
+    return true;
+  }
+
+  function setSectionTitleOn(elements, text) {
+    if (!elements || elements.length === 0) return false;
+    // Global calls on repeatable blocks resolve EVERY instance (same contract
+    // as setValue): each row's title receives the text. Per-instance writes
+    // come from scope.setSectionTitle, scoped to the event's card.
+    var applied = false;
+    var seen = [];
+    elements.forEach(function (control) {
+      var el = sectionTitleElOf([control]);
+      if (!el || seen.indexOf(el) !== -1) return;
+      seen.push(el);
+      if (writeSectionTitleEl(el, text)) applied = true;
+    });
+    return applied;
+  }
+
+  // --- Optional group control (setGroupOptional / isGroupOptional) -------
+  // Only groups flagged `data-awf-optional="1"` (Wizard-defined optional,
+  // min_instances = 0) may be toggled programmatically: the server contract
+  // for mandatory blocks expects their rows to always be posted.
+
+  function findGroupContainers(groupName, card, options) {
+    var name = String(groupName || '').trim();
+    if (name === '') return [];
+    var search = function (root) {
+      if (!root || !root.querySelectorAll) return [];
+      // Compare the dataset value directly: no CSS-escaping pitfalls
+      var found = Array.prototype.slice.call(root.querySelectorAll('[data-awf-group]'))
+        .filter(function (el) { return el.dataset.awfGroup === name; });
+      var idx = options && options.instanceIndex;
+      if (idx != null) {
+        // Optional subgroups render one container per parent row: keep only
+        // the copy living inside the requested parent instance
+        found = found.filter(function (el) {
+          var inst = el.closest('.awf-instance-card');
+          return inst && inst.dataset.awfInstance === String(idx);
+        });
+      }
+      return found;
+    };
+    // Prefer the instance card scope when called from inside an instance
+    var local = (card && card.querySelectorAll) ? search(card) : [];
+    return local.length > 0 ? local : search(getForm());
+  }
+
+  function applyGroupOptionalState(container, isOptional, resetWhenOptional, keepForcedMarker) {
+    if (!container || !container.querySelectorAll) return false;
+    if (container.dataset.awfOptional !== '1') return false;
+    var state = groupState(container);
+    if (!state) {
+      // Alpine not initialized yet: re-apply once it is
+      document.addEventListener('alpine:initialized', function () {
+        applyGroupOptionalState(container, isOptional, resetWhenOptional, keepForcedMarker);
+      }, { once: true });
+      return false;
+    }
+    var prevActive = !!state.active;
+    var switchWrap = container.querySelector('.awf-optional-switch');
+    var switchInput = container.querySelector('input[name^="_toggle_"]');
+
+    if (!isOptional) {
+      // Force MANDATORY: hide the switch (display:none keeps the input in the
+      // POST), check it and make sure at least one instance row is rendered.
+      // Setting `active` through x-model mirrors the checked state.
+      if (switchWrap) switchWrap.style.display = 'none';
+      if (switchInput && !switchInput.checked) switchInput.checked = true;
+      state.active = true;
+      if (Array.isArray(state.instances) && state.instances.length === 0) {
+        state.instances.push({ id: state.nextInstanceId++ });
+      }
+      container.dataset.awfForcedMandatory = '1';
+    } else {
+      // Back to OPTIONAL: show the switch again. Rendered rows and the values
+      // the user already typed are NEVER touched unless resetWhenOptional.
+      if (switchWrap) switchWrap.style.display = '';
+      if (resetWhenOptional) {
+        state.active = false;
+        if (Array.isArray(state.instances)) state.instances = [];
+        if (switchInput) switchInput.checked = false;
+      }
+      // A temporary deactivation (e.g. setGroupVisible hiding the group) keeps
+      // the forced-mandatory intent so the group reactivates when shown again
+      if (!keepForcedMarker) delete container.dataset.awfForcedMandatory;
+    }
+    // Broadcast the change (only when the state actually changed)
+    var nowActive = !!state.active;
+    if (nowActive !== prevActive) notifyGroupChange(container, nowActive);
+    return true;
+  }
+
+  function setGroupOptional(groupName, isOptional, options) {
+    var opts = options || {};
+    var containers = findGroupContainers(groupName, opts.card, opts);
+    var eligible = containers.filter(function (c) { return c.dataset.awfOptional === '1'; });
+    if (eligible.length === 0) {
+      console.warn('AWF.setGroupOptional: no Wizard-optional group "' + groupName + '" found' +
+        (containers.length > 0 ? ' (the group is not optional: min_instances > 0)' : ''));
+      return false;
+    }
+    var applied = false;
+    eligible.forEach(function (c) {
+      if (applyGroupOptionalState(c, !!isOptional, !!opts.resetWhenOptional)) applied = true;
+    });
+    return applied;
+  }
+
+  function isGroupOptional(groupName, options) {
+    var opts = options || {};
+    var containers = findGroupContainers(groupName, opts.card, opts);
+    if (containers.length === 0) return false;
+    var c = containers[0];
+    if (c.dataset.awfOptional !== '1') return false;
+    // `data-awf-forced-mandatory="1"` marks a group a rule forced mandatory
+    return c.dataset.awfForcedMandatory !== '1';
+  }
+
+  // --- Group visibility & group change events ------------------------------
+  // setGroupVisible / isGroupVisible / onGroupChange work on ANY group
+  // container (data-awf-group), optional or not. Hiding an optional group
+  // deactivates it (unless options.preserveState) so nothing residual reaches
+  // the POST; hiding a non-optional group disables its inner controls (marked
+  // with data-awf-vis-disabled) so hidden required fields cannot block the
+  // HTML5 submit. State changes are broadcast to onGroupChange subscribers.
+
+  var groupListeners = [];
+
+  function groupState(container) {
+    return (container._x_dataStack && container._x_dataStack[0]) || null;
+  }
+
+  function dispatchGroupListener(listener, container, isActive) {
+    var opts = listener.options || {};
+    var parentCard = container.closest('.awf-instance-card');
+    if (opts.instanceIndex != null) {
+      var idx = parentCard ? parentCard.dataset.awfInstance : null;
+      if (String(idx) !== String(opts.instanceIndex)) return;
+    }
+    var swInput = container.querySelector('input[name^="_toggle_"]');
+    var parentIndexes = (parentCard && parentCard.dataset.awfInstance !== undefined)
+      ? [Number(parentCard.dataset.awfInstance)] : [];
+    // Same context object onChange delivers: scope.card / scope.instanceIndex
+    // point at the PARENT row for nested optional groups
+    var scope = buildInfo(swInput || container, parentCard, {
+      detached: false, block: container.dataset.awfGroup, field: '', indexes: parentIndexes, multi: false
+    });
+    try { listener.callback(isActive, scope); } catch (err) { console.error('AWF.onGroupChange callback error', err); }
+  }
+
+  function notifyGroupChange(container, isActive) {
+    var name = container.dataset.awfGroup;
+    if (!name) return;
+    // Manual toggles reach the delegated handler twice (input + change):
+    // only broadcast actual state transitions
+    if (container._awfGroupLastActive === isActive) return;
+    container._awfGroupLastActive = isActive;
+    groupListeners.slice().forEach(function (listener) {
+      if (listener.groupName !== name) return;
+      dispatchGroupListener(listener, container, isActive);
+    });
+  }
+
+  function triggerGroupListenersImmediate(listener) {
+    var run = function () {
+      findGroupContainers(listener.groupName, listener.options && listener.options.card, listener.options)
+        .forEach(function (c) {
+          var st = groupState(c);
+          if (st) dispatchGroupListener(listener, c, !!st.active);
+        });
+    };
+    // Wait for Alpine when it has not initialized the groups yet
+    var form = getForm();
+    var first = form ? form.querySelector('[data-awf-group]') : null;
+    if (!first || !groupState(first)) {
+      document.addEventListener('alpine:initialized', run, { once: true });
+      return;
+    }
+    run();
+  }
+
+  function applyGroupVisibility(container, makeVisible, options) {
+    if (!container || !container.querySelectorAll) return false;
+    var opts = options || {};
+    var state = groupState(container);
+    var needsState = container.dataset.awfOptional === '1' || container.dataset.awfForcedMandatory === '1';
+    if (!state && needsState) {
+      // Alpine not initialized yet: re-apply once it is
+      document.addEventListener('alpine:initialized', function () {
+        applyGroupVisibility(container, makeVisible, opts);
+      }, { once: true });
+      return false;
+    }
+
+    if (makeVisible) {
+      container.dataset.awfHidden = '0';
+      container.style.display = '';
+      // Re-enable ONLY the controls this API disabled when hiding
+      var reenable = container.querySelectorAll('[data-awf-vis-disabled]');
+      for (var i = 0; i < reenable.length; i++) {
+        reenable[i].disabled = false;
+        delete reenable[i].dataset.awfVisDisabled;
+      }
+      // A group a rule forced mandatory becomes active again
+      if (container.dataset.awfForcedMandatory === '1' && state && !state.active) {
+        applyGroupOptionalState(container, false);
+      }
+      return true;
+    }
+
+    container.dataset.awfHidden = '1';
+    container.style.display = 'none';
+    if (container.dataset.awfOptional === '1') {
+      // Deactivate so nothing residual reaches the POST (unless preserved).
+      // keepForcedMarker: hiding must not drop the forced-mandatory intent,
+      // so the group reactivates automatically when shown again
+      if (!opts.preserveState) applyGroupOptionalState(container, true, true, true);
+    } else {
+      // Non-optional group: disable its controls (keeping a marker so only
+      // these are re-enabled later; pre-existing disabled ones are untouched)
+      var controls = container.querySelectorAll('input, select, textarea');
+      for (var j = 0; j < controls.length; j++) {
+        var ctl = controls[j];
+        if (!ctl.disabled) { ctl.disabled = true; ctl.dataset.awfVisDisabled = '1'; }
+      }
+    }
+    return true;
+  }
+
+  function setGroupVisible(groupName, isVisible, options) {
+    var opts = options || {};
+    var containers = findGroupContainers(groupName, opts.card, opts);
+    if (containers.length === 0) {
+      console.warn('AWF.setGroupVisible: no group "' + groupName + '" found');
+      return false;
+    }
+    var applied = false;
+    containers.forEach(function (c) {
+      if (applyGroupVisibility(c, !!isVisible, opts)) applied = true;
+    });
+    return applied;
+  }
+
+  function isGroupVisible(groupName, options) {
+    var opts = options || {};
+    var containers = findGroupContainers(groupName, opts.card, opts);
+    if (containers.length === 0) return null;
+    var c = containers[0];
+    return c.dataset.awfHidden !== '1' && c.style.display !== 'none';
+  }
+
+  function isGroupActive(groupName, options) {
+    var opts = options || {};
+    var containers = findGroupContainers(groupName, opts.card, opts);
+    if (containers.length === 0) return null;
+    var c = containers[0];
+    var state = groupState(c);
+    if (state) return !!state.active;
+    // Pre-Alpine fallback: the switch mirrors the initial activation state
+    var sw = c.querySelector('input[name^="_toggle_"]');
+    if (sw) return !!sw.checked;
+    // Groups without a switch are mandatory: always active
+    return true;
+  }
+
+  function onGroupChange(groupName, callback, options) {
+    if (typeof callback !== 'function') return function () {};
+    var opts = options || {};
+    var listener = { groupName: String(groupName || '').trim(), callback: callback, options: opts };
+    groupListeners.push(listener);
+    if (opts.immediate) triggerGroupListenersImmediate(listener);
+    return function off() {
+      var i = groupListeners.indexOf(listener);
+      if (i >= 0) groupListeners.splice(i, 1);
+    };
+  }
+
+  var listeners = [];
+  var delegatedForm = null;
+
+  function buildInfo(el, card, parsed) {
+    var currentCanonical = parsed ? ((parsed.detached ? '_detached.' : '') + parsed.block + '.' + parsed.field) : null;
+    var rawIndex = (card && card.dataset && card.dataset.awfInstance !== undefined)
+      ? Number(card.dataset.awfInstance)
+      : (parsed && parsed.indexes.length ? parsed.indexes[parsed.indexes.length - 1] : null);
+
+    var info = {
+      element: el,
+      card: card,
+      block: parsed ? parsed.block : null,
+      field: parsed ? parsed.field : null,
+      detached: parsed ? parsed.detached : false,
+      instanceIndexes: parsed && parsed.indexes ? parsed.indexes.slice() : [],
+      instanceIndex: rawIndex,
+      getFieldContainer: function (target) {
+        var res = resolveForInfo(target || currentCanonical, card, parsed);
+        return containerOf(res.elements);
+      },
+      getValue: function (target) {
+        var res = resolveForInfo(target || currentCanonical, card, parsed);
+        return valueOf(res.elements);
+      },
+      setValue: function (target, val) {
+        var t = (arguments.length === 1) ? currentCanonical : target;
+        var v = (arguments.length === 1) ? target : val;
+        var res = resolveForInfo(t, card, parsed);
+        return setValueOn(res.elements, v);
+      },
+      getLabel: function (target) {
+        var res = resolveForInfo(target || currentCanonical, card, parsed);
+        return labelTextOf(containerOf(res.elements));
+      },
+      setLabel: function (target, text) {
+        var t = (arguments.length === 1) ? currentCanonical : target;
+        var val = (arguments.length === 1) ? target : text;
+        var res = resolveForInfo(t, card, parsed);
+        return setLabelTextOn(containerOf(res.elements), val);
+      },
+      getHelp: function (target) {
+        var res = resolveForInfo(target || currentCanonical, card, parsed);
+        return helpTextOf(containerOf(res.elements));
+      },
+      setHelp: function (target, text) {
+        var t = (arguments.length === 1) ? currentCanonical : target;
+        var val = (arguments.length === 1) ? target : text;
+        var res = resolveForInfo(t, card, parsed);
+        return setHelpTextOn(containerOf(res.elements), val);
+      },
+      getSectionTitle: function (target) {
+        var res = resolveForInfo(target || currentCanonical, card, parsed);
+        return getSectionTitleFrom(res.elements);
+      },
+      setSectionTitle: function (target, text) {
+        var t = (arguments.length === 1) ? currentCanonical : target;
+        var val = (arguments.length === 1) ? target : text;
+        var res = resolveForInfo(t, card, parsed);
+        return setSectionTitleOn(res.elements, val);
+      },
+      setGroupOptional: function (groupName, isOptional, options) {
+        // From inside an instance, prefer the optional groups of THIS card
+        var o = {};
+        if (options && typeof options === 'object') { for (var k in options) o[k] = options[k]; }
+        o.card = o.card || card;
+        return setGroupOptional(groupName, isOptional, o);
+      },
+      isGroupOptional: function (groupName, options) {
+        var o = {};
+        if (options && typeof options === 'object') { for (var k in options) o[k] = options[k]; }
+        o.card = o.card || card;
+        return isGroupOptional(groupName, o);
+      },
+      setGroupVisible: function (groupName, isVisible, options) {
+        var o = {};
+        if (options && typeof options === 'object') { for (var k in options) o[k] = options[k]; }
+        o.card = o.card || card;
+        return setGroupVisible(groupName, isVisible, o);
+      },
+      isGroupVisible: function (groupName, options) {
+        var o = {};
+        if (options && typeof options === 'object') { for (var k in options) o[k] = options[k]; }
+        o.card = o.card || card;
+        return isGroupVisible(groupName, o);
+      },
+      isGroupActive: function (groupName, options) {
+        var o = {};
+        if (options && typeof options === 'object') { for (var k in options) o[k] = options[k]; }
+        o.card = o.card || card;
+        return isGroupActive(groupName, o);
+      },
+      onGroupChange: function (groupName, callback, options) {
+        var o = {};
+        if (options && typeof options === 'object') { for (var k in options) o[k] = options[k]; }
+        o.card = o.card || card;
+        // Subscriptions from inside an instance only follow THAT parent row
+        if (o.instanceIndex == null && card && card.dataset.awfInstance !== undefined) {
+          o.instanceIndex = card.dataset.awfInstance;
+        }
+        return onGroupChange(groupName, callback, o);
+      },
+      getText: function (target) {
+        var res = resolveForInfo(target || currentCanonical, card, parsed);
+        return textOf(res.elements);
+      },
+      getAttribute: function (target, attr) {
+        var t = (arguments.length === 1) ? currentCanonical : target;
+        var a = (arguments.length === 1) ? target : attr;
+        var res = resolveForInfo(t, card, parsed);
+        return getAttributeOn(res.elements, a);
+      },
+      setAttribute: function (target, attr, val) {
+        var t = (arguments.length === 2) ? currentCanonical : target;
+        var a = (arguments.length === 2) ? target : attr;
+        var v = (arguments.length === 2) ? attr : val;
+        var res = resolveForInfo(t, card, parsed);
+        return setAttributeOn(res.elements, a, v);
+      },
+      getAttributeValue: function (target, attr) {
+        return this.getAttribute.apply(this, arguments);
+      },
+      setAttributeValue: function (target, attr, val) {
+        return this.setAttribute.apply(this, arguments);
+      }
+    };
+
+    Object.defineProperty(info, 'fieldContainer', {
+      get: function () {
+        return containerOf([el]);
+      },
+      enumerable: true,
+      configurable: true
+    });
+
+    return info;
+  }
+
+  function triggerListenerImmediate(listener, targetCard) {
+    var form = getForm();
+    if (!form) return;
+    if (!parseFieldName(listener.fieldName)) return;
+
+    if (targetCard) {
+      targetCard._awfRanListeners = targetCard._awfRanListeners || [];
+      if (targetCard._awfRanListeners.indexOf(listener) !== -1) {
+        return;
+      }
+      targetCard._awfRanListeners.push(listener);
+
+      var cardControls = controls(targetCard).filter(function (el) {
+        return matches(parseFieldName(el.name), listener.fieldName, listener.options) > 0;
+      });
+      if (cardControls.length > 0) {
+        var firstEl = cardControls[0];
+        var cardParsed = parseFieldName(firstEl.name);
+        var val = valueOf(cardControls);
+        try {
+          listener.callback(val, buildInfo(firstEl, targetCard, cardParsed));
+        } catch (err) {
+          console.error('AWF.onChange immediate instance error', err);
+        }
+      }
+      return;
+    }
+
+    var cards = Array.prototype.slice.call(form.querySelectorAll(INSTANCE_SELECTOR));
+    var executedOnAnyCard = false;
+
+    if (cards.length > 0) {
+      cards.forEach(function (card) {
+        var cardControls = controls(card).filter(function (el) {
+          return matches(parseFieldName(el.name), listener.fieldName, listener.options) > 0;
+        });
+        if (cardControls.length > 0) {
+          executedOnAnyCard = true;
+          card._awfRanListeners = card._awfRanListeners || [];
+          if (card._awfRanListeners.indexOf(listener) === -1) {
+            card._awfRanListeners.push(listener);
+            var firstEl = cardControls[0];
+            var cardParsed = parseFieldName(firstEl.name);
+            var val = valueOf(cardControls);
+            try {
+              listener.callback(val, buildInfo(firstEl, card, cardParsed));
+            } catch (err) {
+              console.error('AWF.onChange immediate card error', err);
+            }
+          }
+        }
+      });
+    }
+
+    if (!executedOnAnyCard) {
+      var resolved = resolve(listener.fieldName, listener.options);
+      if (resolved.element) {
+        var val = valueOf(resolved.elements);
+        try {
+          listener.callback(val, buildInfo(resolved.element, resolved.card, resolved.parsed));
+        } catch (err) {
+          console.error('AWF.onChange immediate scalar error', err);
+        }
+      }
+    }
+  }
+
+  function initMutationObserver(form) {
+    if (typeof MutationObserver === 'undefined' || form._awfObserverInitialized) return;
+    form._awfObserverInitialized = true;
+
+    function collectCards(node, acc) {
+      if (!node || node.nodeType !== 1) return;
+      if (node.matches && node.matches(INSTANCE_SELECTOR)) {
+        acc.push(node);
+      }
+      if (node.querySelectorAll) {
+        var sub = node.querySelectorAll(INSTANCE_SELECTOR);
+        for (var i = 0; i < sub.length; i++) {
+          acc.push(sub[i]);
+        }
+      }
+    }
+
+    var observer = new MutationObserver(function (mutations) {
+      var addedCards = [];
+
+      mutations.forEach(function (mutation) {
+        if (!mutation.addedNodes || mutation.addedNodes.length === 0) return;
+        for (var i = 0; i < mutation.addedNodes.length; i++) {
+          collectCards(mutation.addedNodes[i], addedCards);
+        }
+      });
+
+      if (addedCards.length > 0) {
+        var uniqueCards = addedCards.filter(function (c, idx, arr) {
+          return arr.indexOf(c) === idx;
+        });
+
+        setTimeout(function () {
+          uniqueCards.forEach(function (card) {
+            listeners.forEach(function (listener) {
+              if (listener.options && listener.options.immediate) {
+                triggerListenerImmediate(listener, card);
+              }
+            });
+          });
+        }, 0);
+      }
+    });
+
+    observer.observe(form, { childList: true, subtree: true });
+
+    form.addEventListener('awf:instance-added', function (ev) {
+      var card = ev.detail && ev.detail.card ? ev.detail.card : ev.target;
+      if (card && card.nodeType === 1) {
+        var cardsToInit = [];
+        collectCards(card, cardsToInit);
+        var uniqueCards = cardsToInit.filter(function (c, idx, arr) {
+          return arr.indexOf(c) === idx;
+        });
+
+        setTimeout(function () {
+          uniqueCards.forEach(function (c) {
+            listeners.forEach(function (listener) {
+              if (listener.options && listener.options.immediate) {
+                triggerListenerImmediate(listener, c);
+              }
+            });
+            // A new instance card may carry optional subgroups: run immediate
+            // group listeners for the copies living inside the new card
+            groupListeners.forEach(function (gl) {
+              if (gl.options && gl.options.immediate) {
+                findGroupContainers(gl.groupName, c, gl.options).forEach(function (gc) {
+                  var st = groupState(gc);
+                  if (st) dispatchGroupListener(gl, gc, !!st.active);
+                });
+              }
+            });
+          });
+        }, 0);
+      }
+    });
+  }
+
+  function ensureDelegation() {
+    var form = getForm();
+    if (!form || delegatedForm === form) return;
+    delegatedForm = form;
+    
+    var handler = function (event) {
+      var el = event.target;
+      if (!el || !el.name) return;
+      // Group activation switches (_toggle_{Block}[i]...): notify onGroupChange
+      // subscribers about the manual activation state change
+      if (/^_toggle_([^\[\]]+)((?:\[\d+\])*)$/.test(el.name)) {
+        var groupContainer = el.closest('.awf-group-container');
+        if (groupContainer && groupContainer.dataset.awfGroup) {
+          notifyGroupChange(groupContainer, !!el.checked);
+        }
+      }
+      var parsed = parseFieldName(el.name);
+      if (!parsed) return;
+
+      var card = el.closest(INSTANCE_SELECTOR);
+      var canonical = (parsed.detached ? '_detached.' : '') + parsed.block + '.' + parsed.field;
+
+      listeners.slice().forEach(function (listener) {
+        if (matches(parsed, listener.fieldName, listener.options) === 0) return;
+        
+        var groupEls = controls(card).filter(function (e) {
+          return matches(parseFieldName(e.name), canonical, listener.options) > 0;
+        });
+
+        var value = valueOf(groupEls.length ? groupEls : [el]);
+
+        listener._lastValues = listener._lastValues || Object.create(null);
+        var controlKey = el.name;
+        var serializedVal = JSON.stringify(value);
+
+        if (listener._lastValues[controlKey] === serializedVal) {
+          return;
+        }
+        listener._lastValues[controlKey] = serializedVal;
+
+        try { 
+          listener.callback(value, buildInfo(el, card, parsed)); 
+        } catch (err) { 
+          console.error('AWF.onChange callback error', err); 
+        }
+      });
+    };
+       
+    form.addEventListener('change', handler);
+    form.addEventListener('input', handler);
+
+    initMutationObserver(form);
+  }
+
+  var api = {
+    form: getForm(),
+    wrapper: getWrapper(),
+    parseFieldName: parseFieldName,
+    resolve: function (target, options) { return resolve(target, options); },
+    getFieldContainer: function (target, options) { return containerOf(resolve(target, options).elements); },
+    getValue: function (target, options) { return valueOf(resolve(target, options).elements); },
+    setValue: function (target, value, options) { return setValueOn(resolve(target, options).elements, value); },
+    getText: function (target, options) { return textOf(resolve(target, options).elements); },
+    getLabel: function (target, options) { return labelTextOf(containerOf(resolve(target, options).elements)); },
+    setLabel: function (target, text, options) { return setLabelTextOn(containerOf(resolve(target, options).elements), text); },
+    getHelp: function (target, options) { return helpTextOf(containerOf(resolve(target, options).elements)); },
+    setHelp: function (target, text, options) { return setHelpTextOn(containerOf(resolve(target, options).elements), text); },
+    getSectionTitle: function (target, options) { return getSectionTitleFrom(resolve(target, options).elements); },
+    setSectionTitle: function (target, text, options) { return setSectionTitleOn(resolve(target, options).elements, text); },
+    setGroupOptional: function (groupName, isOptional, options) { return setGroupOptional(groupName, isOptional, options); },
+    isGroupOptional: function (groupName, options) { return isGroupOptional(groupName, options); },
+    setGroupVisible: function (groupName, isVisible, options) { return setGroupVisible(groupName, isVisible, options); },
+    isGroupVisible: function (groupName, options) { return isGroupVisible(groupName, options); },
+    isGroupActive: function (groupName, options) { return isGroupActive(groupName, options); },
+    onGroupChange: function (groupName, callback, options) { return onGroupChange(groupName, callback, options); },
+    getAttribute: function (target, attr, options) { return getAttributeOn(resolve(target, options).elements, attr); },
+    setAttribute: function (target, attr, value, options) { return setAttributeOn(resolve(target, options).elements, attr, value); },
+    getAttributeValue: function (target, attr, options) { return getAttributeOn(resolve(target, options).elements, attr); },
+    setAttributeValue: function (target, attr, value, options) { return setAttributeOn(resolve(target, options).elements, attr, value); },
+    onChange: function (fieldName, callback, options) {
+      if (typeof callback !== 'function') return function () {};
+      var opts = options || {};
+      var listener = { fieldName: fieldName, callback: callback, options: opts };
+      listeners.push(listener);
+      ensureDelegation();
+
+      if (opts.immediate) {
+        triggerListenerImmediate(listener);
+      }
+
+      return function off() {
+        var i = listeners.indexOf(listener);
+        if (i >= 0) listeners.splice(i, 1);
+      };
+    }
+  };
+
+  window.AWF_FORMS = window.AWF_FORMS || {};
+  window.AWF_LIST = window.AWF_LIST || [];
+  window.AWF_FORMS[FORM_ID] = api;
+  if (WRAPPER_ID) window.AWF_FORMS[WRAPPER_ID] = api;
+  if (window.AWF_LIST.indexOf(api) < 0) window.AWF_LIST.push(api);
+  if (api.wrapper) api.wrapper.AWF = api;
+
+  function findApi(target) {
+    if (target == null) {
+      return window.AWF_LIST.length === 1 ? window.AWF_LIST[0] : null;
+    }
+    if (typeof target === 'string') {
+      return window.AWF_FORMS[target] || null;
+    }
+    if (target.nodeType === 1) {
+      var f = target.closest ? target.closest('form') : null;
+      if (f) {
+        for (var i = 0; i < window.AWF_LIST.length; i++) {
+          if (window.AWF_LIST[i].form === f) return window.AWF_LIST[i];
+        }
+      }
+      var w = target.closest ? target.closest('[id^="stic-awf-"]') : null;
+      if (w && window.AWF_FORMS[w.id]) return window.AWF_FORMS[w.id];
+    }
+    return null;
+  }
+
+  function scoped(method, args, options) {
+    var formTarget = options && typeof options === 'object' ? options.form : null;
+    var resolved = findApi(formTarget);
+    if (!resolved) {
+      console.error('AWF: no form resolved. With several AWF forms on a page pass options.form (or use AWF.for(formId)).');
+      return null;
+    }
+    return resolved[method].apply(resolved, args);
+  }
+
+  if (!window.AWF) {
+    window.AWF = {
+      forms: window.AWF_FORMS,
+      list: window.AWF_LIST,
+      for: function (target) { return findApi(target); },
+      resolve: function (target, options) { return scoped('resolve', [target, options], options); },
+      getFieldContainer: function (target, options) { return scoped('getFieldContainer', [target, options], options); },
+      getValue: function (target, options) { return scoped('getValue', [target, options], options); },
+      setValue: function (target, value, options) { return scoped('setValue', [target, value, options], options); },
+      getText: function (target, options) { return scoped('getText', [target, options], options); },
+      getLabel: function (target, options) { return scoped('getLabel', [target, options], options); },
+      setLabel: function (target, text, options) { return scoped('setLabel', [target, text, options], options); },
+      getHelp: function (target, options) { return helpTextOf(containerOf(resolve(target, options).elements)); },
+      setHelp: function (target, text, options) { return setHelpTextOn(containerOf(resolve(target, options).elements), text); },
+      getAttribute: function (target, attr, options) { return scoped('getAttribute', [target, attr, options], options); },
+      setAttribute: function (target, attr, value, options) { return scoped('setAttribute', [target, attr, value, options], options); },
+      getAttributeValue: function (target, attr, options) { return scoped('getAttributeValue', [target, attr, options], options); },
+      setAttributeValue: function (target, attr, value, options) { return scoped('setAttributeValue', [target, attr, value, options], options); },
+      onChange: function (fieldName, callback, options) { return scoped('onChange', [fieldName, callback, options], options); },
+      getSectionTitle: function (target, options) { return scoped('getSectionTitle', [target, options], options); },
+      setSectionTitle: function (target, text, options) { return scoped('setSectionTitle', [target, text, options], options); },
+      setGroupOptional: function (groupName, isOptional, options) { return scoped('setGroupOptional', [groupName, isOptional, options], options); },
+      isGroupOptional: function (groupName, options) { return scoped('isGroupOptional', [groupName, options], options); },
+      setGroupVisible: function (groupName, isVisible, options) { return scoped('setGroupVisible', [groupName, isVisible, options], options); },
+      isGroupVisible: function (groupName, options) { return scoped('isGroupVisible', [groupName, options], options); },
+      isGroupActive: function (groupName, options) { return scoped('isGroupActive', [groupName, options], options); },
+      onGroupChange: function (groupName, callback, options) { return scoped('onGroupChange', [groupName, callback, options], options); },
+      parseFieldName: parseFieldName
+    };
+  } else {
+    window.AWF.forms = window.AWF_FORMS;
+    window.AWF.list = window.AWF_LIST;
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', ensureDelegation);
+  } else {
+    ensureDelegation();
+  }
+})();
+JS;
+        return str_replace(
+            ['__AWF_FORM_ID__', '__AWF_WRAPPER_ID__'],
+            [
+                json_encode((string)$formId, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP),
+                json_encode((string)$wrapperId, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP)
+            ],
+            $js
+        );
+    }
 
     /**
      * Helper to decode Base64 safely
