@@ -387,20 +387,25 @@ class ResponseHandler
 
                 // Update status
                 $hasErrors = false;
+                $hasPendingDeferred = false;
                 foreach ($context->actionResults as $result) {
                     if ($result->isError()) {
                         $hasErrors = true;
                         break;
                     }
+                    if ($result->hasPendingDeferred()) {
+                        $hasPendingDeferred = true;
+                    }
                 }
-                if ($lastResult->isError()) {
+                if ($lastResult->isError() || $hasErrors) {
                     $responseBean->status = 'error';
                     $hasErrors = true;
-                } elseif ($lastResult->isWait()) {
-                    $responseBean->status = 'awaiting_action'; 
+                } elseif ($lastResult->hasPendingDeferred() || $hasPendingDeferred) {
+                    $responseBean->status = 'awaiting_action';
                 } else {
-                    $responseBean->status = $hasErrors ? 'error' : 'processed';
+                    $responseBean->status = 'processed';
                 }
+                $responseBean->is_automated_save = true;
                 $responseBean->save();
 
                 // Get last action and check if is Terminal
@@ -589,6 +594,22 @@ class ResponseHandler
         }
     }
 
+    /**
+     * Determines if a submitted value must be considered empty for validation.
+     * Multi-selection fields are submitted as arrays; an array is considered
+     * empty when none of its elements has a non-empty value, so selecting only
+     * the blank option of the source list (e.g. [""]) is treated as an empty
+     * selection for required-field validation.
+     * @param mixed $value Value received in the submission
+     * @return bool True when the value is considered empty
+     */
+    private function isEmptySubmissionValue(mixed $value): bool {
+        if (is_array($value)) {
+            return array_filter($value, fn($element) => trim((string)$element) !== '') === [];
+        }
+        return $value === null || $value === '';
+    }
+
     /** Returns true when any ancestor owns a repeatable/optional loop. */
     private function hasEnclosingGroupLoop(FormDataBlock $block, FormConfig $config): bool {
         $seen = [$block->id => true];
@@ -628,6 +649,7 @@ class ResponseHandler
 
         return $errors;
     }
+
 
     /** Validates one group's cardinality and fields per direct-parent instance. */
     private function validateGroupInstances(FormDataBlock $group, array $data, ExecutionContext $context, array &$errors, array $prefix, array $ancestors = []): void {
@@ -725,7 +747,7 @@ class ResponseHandler
 
             // Validation of required field (Required) (in Form)
             if ($formField->required_in_form) {
-                if ($value === null || $value === '' || (is_array($value) && empty($value))) {
+                if ($this->isEmptySubmissionValue($value)) {
                     $errors['errorDescriptions'][$inputKeyInForm] = translate('LBL_FIELD', 'stic_AWF_Responses') ." '{$label}': ".
                                                                     translate('LBL_ERROR_REQUIRED_FIELD', 'stic_AWF_Responses');
                     $errors['errors'][$inputKeyInForm] = translate('LBL_ERROR_REQUIRED_FIELD', 'stic_AWF_Responses');

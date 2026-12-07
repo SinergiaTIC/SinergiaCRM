@@ -26,10 +26,11 @@ if (!defined('sugarEntry') || !sugarEntry) {
 }
 
 enum ResultStatus: string {
-    case OK      = 'ok';
-    case SKIPPED = 'skipped';
-    case WAIT    = 'wait';
-    case ERROR   = 'error';
+    case OK          = 'ok';          // Action completed successfully
+    case SKIPPED     = 'skipped';     // Action was skipped
+    case WAIT        = 'wait';        // Action is waiting
+    case OK_DEFERRED = 'ok_deferred'; // Action completed but is waiting a deferred response (e.g., email confirmation)
+    case ERROR       = 'error';       // Action failed
 }
 
 /**
@@ -174,7 +175,15 @@ class ActionResult {
         return $this->status === ResultStatus::OK;
     }
 
+    public function isDeferred(): bool {
+        return $this->status === ResultStatus::OK_DEFERRED;
+    }
+
     public function isWait(): bool {
         return $this->status === ResultStatus::WAIT;
+    }
+
+    public function hasPendingDeferred(): bool {
+        return $this->status === ResultStatus::WAIT || $this->status === ResultStatus::OK_DEFERRED;
     }
 }
