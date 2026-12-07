@@ -34,6 +34,11 @@ $app_strings['LBL_EMAIL_PDF_ACTION_BUTTON'] = 'Send PDF by email';
 $app_strings['LBL_WHATSAPP_CONVERSATION_BUTTON'] = 'View WhatsApp conversation';
 $app_strings['LBL_ADD_TO_SIGNATURE_PROCESS'] = 'Add to signature process';
 $app_strings['LBL_SELECT_SIGNATURE'] = 'Select a signature process';
+$app_strings['LBL_SIGNATURE_RECORDS_COUNT'] = 'Records to add';
+$app_strings['LBL_SIGNATURE_ACTION'] = 'Action';
+$app_strings['LBL_SIGNATURE_ACTION_ADD_ONLY'] = 'Add only';
+$app_strings['LBL_SIGNATURE_ACTION_REDIRECT_PORTAL'] = 'Add and open in portal';
+$app_strings['LBL_SIGNATURE_ACTION_SEND_EMAIL'] = 'Add and send email';
 $app_strings['LBL_SHOW_RELATED_SIGNATURES'] = 'Show related signatures';
 $app_strings['LBL_SHOW_RELATED_SIGNATURES_TITLE'] = 'Related signatures';
 $app_strings['LBL_SHOW_RELATED_SIGNATURES_INFO'] = 'Signatures related to this module record are shown';
@@ -116,6 +121,10 @@ $app_strings['LBL_EMAIL_SENDING_ALERT_CURRENT_PAGE'] = 'Email sending will only 
 
 // Many to Many filter fields
 $app_strings['LBL_SECURITYGROUPS_NAME'] = 'Security Group';
+
+// SinergiaDA: CRM links
+$app_strings['LBL_STIC_SDA_LINK_DETAIL'] = 'Detail view link';
+$app_strings['LBL_STIC_SDA_LINK_EDIT'] = 'Edit view link';
 
 // SinergiaCRM own modules and SuiteCRM renamed modules
 $app_list_strings['moduleList']['Accounts'] = 'Accounts';

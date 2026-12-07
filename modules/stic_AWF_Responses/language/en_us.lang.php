@@ -79,6 +79,7 @@ $mod_strings = array (
   // Execution log: action results
   'LBL_EXECUTION_ITEM_OK' => '✅ [OK]',
   'LBL_EXECUTION_ITEM_SKIPPED' => '⏭️ [SKIPPED]',
+  'LBL_EXECUTION_ITEM_DEFERRED' => '⏳ [DEFERRED]',
   'LBL_EXECUTION_ITEM_ERROR' => '❌ [ERROR]',
   'LBL_EXECUTION_DEFERRED' => 'Deferred execution',
 

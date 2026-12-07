@@ -27,11 +27,12 @@ if (!defined('sugarEntry') || !sugarEntry) {
 
 /**
  * EmailConfirmationAction
- * Deferred action that halts the form processing to wait for an email confirmation.
- * Generates a unique URL, emails it using a custom macro {::confirmation_url::}, 
- * and waits for the user to visit it via ReturnHandler.
+ * Non-blocking deferred action that sends an email confirmation link using the
+ * custom macro {::confirmation_url::}, marks the response as awaiting action
+ * (OK_DEFERRED) while allowing downstream main-flow actions to run, and resumes
+ * its configured sub-flow when the recipient visits the callback URL.
  */
-class EmailConfirmationAction extends DeferredBeanActionDefinition
+class EmailConfirmationAction extends DeferredBeanActionDefinition implements IWebhookDecodable
 {
     public function __construct() {
         $this->isActive = true;
@@ -102,42 +103,30 @@ class EmailConfirmationAction extends DeferredBeanActionDefinition
     public function executeWithBean(ExecutionContext $context, FormAction $actionConfig, SugarBean $bean, DataBlockResolved $block): ActionResult {
         // Get additional parameters (ParameterResolver ensures they are not null because they are required)
 
-        /** @var BeanReference $templateRef */
+        /** @var ?BeanReference $templateRef */
         $templateRef = $actionConfig->getResolvedParameter('email_template');
-        if (empty($templateRef)) {
+        if (empty($templateRef) || empty($templateRef->beanId)) {
             return new ActionResult(ResultStatus::ERROR, $actionConfig, "Email template parameter is missing.");
         }
 
-        // Get email from Bean. We assume the standard field 'email1'
-        $emailAddress = $bean->email1 ?? null;
+        // Get email from Bean (with fallback to block's email1 if bean was skipped on duplicate)
+        $emailAddress = trim((string)($bean->email1 ?? $block->getFieldValue('email1')?->value ?? ''));
         // Validate that the email is correct
         if (empty($emailAddress) || !filter_var($emailAddress, FILTER_VALIDATE_EMAIL)) {
             return new ActionResult(ResultStatus::ERROR, $actionConfig, "DataBlock '{$block->dataBlock->name}' does not have a valid 'email1' field ('{$emailAddress}').");
         }
 
-        // Create a deferred ticket
-        $ticket = $this->createDeferredTicket(
-            $context,
-            $actionConfig,
-            $bean,
-            [
-                // Custom data
-                'email' => $emailAddress
-            ], 
-            'Email Confirmation: ' . $emailAddress, 
-            $this->defaultExpirationDays
-        );
-        
-        // Save the Ticket to DB
-        $ticket->save();
+        // 1. Prepare deferred ticket in memory (createDeferredTicket already assigns GUID + token_hash)
+        $customData = ['email' => $emailAddress];
+        $ticket = $this->createDeferredTicket($context, $actionConfig, $bean, $customData, 'Email Confirmation: ' . $emailAddress, (int)$this->defaultExpirationDays);
 
-        // Generate the confirmation URL
+        // 2. Build callback URL and macro
         $confirmationUrl = $this->getAsyncCallbackUrl('email_confirmation_action', $ticket, ['redirect' => 1]);
 
         // Insert the confirmation URL into the email template using a custom macro
         $customVars = [ '{::confirmation_url::}' => $confirmationUrl ];
 
-        // Send the email and update Email Opt-in status
+        // 3. Send email BEFORE saving the ticket to avoid orphan pending tickets on SMTP failure
         try {
             stic_AWFUtils::sendTemplateEmail($emailAddress, $templateRef->beanId, $context, $bean, $customVars);
             $this->updateEmailOptInStatus($emailAddress, 'sent', $ticket->token_hash);
@@ -151,8 +140,18 @@ class EmailConfirmationAction extends DeferredBeanActionDefinition
             return new ActionResult(ResultStatus::ERROR, $actionConfig, $e->getMessage());
         }
 
-        // Return a WAIT result to halt the flow until the user confirms via email
-        return new ActionResult(ResultStatus::OK, $actionConfig, "Confirmation email sent to {$emailAddress}. Continuing the flow execution");
+        // 4. Persist ticket now that the email is dispatched
+        $ticket->save();
+
+        // 5. Return OK_DEFERRED: downstream actions in Flow 0 continue, response stays 'awaiting_action'
+        $actionResult = new ActionResult(ResultStatus::OK_DEFERRED, $actionConfig, "Confirmation email sent to {$emailAddress}. Awaiting confirmation.");
+
+        $actionResult->registerActionMetadata($bean, [
+            ['key' => 'email_confirmation', 'label' => $this->translate('RECIPIENT_BLOCK_TEXT'), 'value' => $emailAddress],
+            ['key' => 'email_template', 'label' => $this->translate('TEMPLATE_TEXT'), 'value' => $templateRef->beanId],
+        ], $block->getInstanceIndexKey());
+
+        return $actionResult;
     }
 
     /**
@@ -165,7 +164,7 @@ class EmailConfirmationAction extends DeferredBeanActionDefinition
      */
     public function processWebhook(ExecutionContext $context, array $requestData): ActionResult {
         // Email confirmation received: extract the email address from the context data and update the opt-in status
-        $emailAddress = $context->deferredContext?->getCustom('email');
+        $emailAddress = trim((string)($context->deferredContext?->getCustom('email') ?? ''));
         if (empty($emailAddress)) {
             $GLOBALS['log']->error('Line ' . __LINE__ . ': ' . __METHOD__ . ": AWF EmailConfirmationAction: Email address missing in Webhook request");
             return new ActionResult(ResultStatus::ERROR, null, "No valid email address found in the context data.");
@@ -177,30 +176,40 @@ class EmailConfirmationAction extends DeferredBeanActionDefinition
             $GLOBALS['log']->error('Line ' . __LINE__ . ': ' . __METHOD__ . ": Error trying to set Opt-in as confirmed: " . $e->getMessage());
             return new ActionResult(ResultStatus::ERROR, null, "Error confirming email: " . $e->getMessage());
         }
-    
-        return new ActionResult(ResultStatus::OK, null, "Email confirmed.");
+
+        return new ActionResult(ResultStatus::OK, null, "Email confirmed: {$emailAddress}");
     }
 
     /**
      * Updates the opt-in status of the email address in the email_addresses table.
+     * Case-insensitive lookup via email_address_caps and preserves existing confirmed-opt-in on 'sent'.
+     *
      * @param string $email The email address to update.
      * @param string $action The action performed ('sent', 'confirmed', 'failed').
      * @param string|null $token The confirmation token (only for 'sent' action).
      */
-    private function updateEmailOptInStatus(string $email, string $action, ?string $token = null)
-    {
+    private function updateEmailOptInStatus(string $email, string $action, ?string $token = null): void {
         $now = TimeDate::getInstance()->nowDb();
+        $emailCaps = strtoupper(trim($email));
 
         /** @var EmailAddress $emailBean */
         $emailBean = BeanFactory::newBean('EmailAddresses');
-        $emailBean->retrieve_by_string_fields([ 'email_address' => $email, 'deleted' => 0 ]);
+        $emailBean->retrieve_by_string_fields([ 'email_address_caps' => $emailCaps, 'deleted' => 0 ]);
+
+        if (empty($emailBean->id)) {
+            // Fallback to exact email_address match
+            $emailBean->retrieve_by_string_fields([ 'email_address' => trim($email), 'deleted' => 0 ]);
+        }
 
         if (empty($emailBean->id)) {
             throw new \Exception("Email record not found for '{$email}' to update opt-in status.");
         }
 
         if ($action === 'sent') {
-            $emailBean->confirm_opt_in = 'not-opt-in';
+            // Protect previously confirmed GDPR opt-in: do not downgrade if already confirmed
+            if ($emailBean->confirm_opt_in !== 'confirmed-opt-in') {
+                $emailBean->confirm_opt_in = 'not-opt-in';
+            }
             $emailBean->confirm_opt_in_sent_date = $now;
             $emailBean->confirm_opt_in_token = $token ?? '';
             
@@ -237,6 +246,19 @@ class EmailConfirmationAction extends DeferredBeanActionDefinition
      */
     public function extractTokenFromEvent(string $source, array $requestData, string $rawPayload, array $headers): ?string 
     { 
-        return $_REQUEST['token'] ?? null; 
+        return $requestData['token'] ?? $_REQUEST['token'] ?? null;
+    }
+
+    /**
+     * Handles incoming callbacks whose ticket does not exist or was deleted.
+     * @param ExecutionContext $context The global context.
+     * @param string $source The source url parameter
+     * @param array $rawData The raw request data received (POST or GET)
+     * @return ActionResult Result of the execution of the action.
+     */
+    public function processOrphanWebhook(ExecutionContext $context, string $source, array $rawData): ActionResult
+    {
+        $GLOBALS['log']->warn('Line ' . __LINE__ . ': ' . __METHOD__ . ": Orphan or invalid email confirmation callback received.");
+        return new ActionResult(ResultStatus::ERROR, null, "Invalid or unknown email confirmation token.");
     }
 }
