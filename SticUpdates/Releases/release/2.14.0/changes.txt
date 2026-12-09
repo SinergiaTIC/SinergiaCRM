@@ -10,9 +10,14 @@ custom/Extension/modules/AOW_Actions/Ext/Language/eu_ES.Sticlang.php
 custom/Extension/modules/AOW_Actions/Ext/Language/gl_ES.Sticlang.php
 custom/metadata/SticRelationshipsMetaData.php
 custom/modules/AOW_Actions/actions/actionSendToSign.php
+custom/modules/Calls/views/view.edit.php
+custom/modules/Meetings/views/view.edit.php
 include/javascript/sugar_3.js
 include/ListView/ListViewData.php
 jssource/src_files/include/javascript/sugar_3.js
+ModuleInstall/ModuleInstaller.php
+modules/ModuleBuilder/parsers/relationships/DeployedRelationships.php
+modules/ModuleBuilder/tpls/studioRelationship.tpl
 modules/stic_AWF_Forms/actions/Deferred/AbstractSignatureAction.php
 modules/stic_AWF_Forms/actions/Deferred/EmailConfirmationAction.php
 modules/stic_AWF_Forms/actions/Deferred/ExampleDeferredAction.php
