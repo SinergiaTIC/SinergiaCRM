@@ -147,13 +147,6 @@
       background: #8a8f27;
     }
 
-    .btn-magic {
-      background: #2e7d32;
-    }
-
-    .btn-magic:hover {
-      background: #1b5e20;
-    }
 
     .links {
       text-align: center;
