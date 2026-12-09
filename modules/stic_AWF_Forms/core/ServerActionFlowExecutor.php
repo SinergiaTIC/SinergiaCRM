@@ -162,7 +162,6 @@ class ServerActionFlowExecutor {
                         // If there is no error flow, finish
                         return $lastResult;
                     }
-
                     // Non-blocking deferred action (OK_DEFERRED): mark response as waiting,
                     // process remaining group instances, and continue with downstream actions.
                     if ($lastResult->isDeferred()) {
