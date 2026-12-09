@@ -25,8 +25,7 @@ if (!defined('sugarEntry') || !sugarEntry) {
     die('Not A Valid Entry Point');
 }
 
-$mod_strings ['LBL_SENDMESSAGE'] = 'Enviar mensaje';
-
+$mod_strings['LBL_SENDMESSAGE'] = 'Enviar mensaje';
 $mod_strings['LBL_PORTALACTIONS'] = 'Acciones del portal';
 $mod_strings['LBL_PORTAL_ACTIONS_TYPE'] = 'Acción';
 $mod_strings['LBL_PORTAL_ACTIONS_TARGET_APP'] = 'Aplicación de destino para la redirección';
@@ -39,3 +38,8 @@ $mod_strings['LBL_PORTAL_ACTIONS_TYPE_HELP'] = '<b>Enviar invitación</b> — cr
 $mod_strings['LBL_PORTAL_ACTIONS_TARGET_APP_HELP'] = 'Aplicación del portal a la que apunta la invitación. Se registra en el registro de auditoría, rellena la variable $portal_app_name de la plantilla y se usa como redirección tras establecer la contraseña. «Genérica (sin aplicación específica)» no envía ninguna referencia a la aplicación.';
 $mod_strings['LBL_PORTAL_ACTIONS_INDIVIDUAL_HELP'] = 'Marcado: un correo por registro (cada destinatario recibe un mensaje separado). Sin marcar: un único correo con todas las direcciones en el campo «Para».';
 $mod_strings['LBL_PORTAL_ACTIONS_TEMPLATE_HELP'] = 'Por defecto usa la plantilla seleccionada en la Configuración del portal para el tipo de acción actual; elija otra para sobrescribirla en este flujo. Variables disponibles en la plantilla:<br><br>• Cualquier campo del módulo base (Personas / Organizaciones), incluidos los campos personalizados creados en Estudio, p. ej. $contact_first_name, $account_name<br>• <b>$portal_app_name</b> — nombre de la aplicación de destino (si no hay, usa el título del portal)<br>• <b>$portal_address</b> — URL del portal/aplicación<br>• <b>$portal_reset_link</b> — enlace para establecer la contraseña (invitación, 24 h) o restablecerla (restablecimiento, 1 h)<br>• <b>$portal_title</b> — título del portal';
+$mod_strings['LBL_SENDTOSIGN'] = 'Enviar a firma';
+$mod_strings['LBL_SENDTOSIGN_SIGNATURE'] = 'Proceso de firma';
+$mod_strings['LBL_SENDTOSIGN_ACTION_TYPE'] = 'Tipo de acción';
+$mod_strings['LBL_SENDTOSIGN_ADD_ONLY'] = 'Añadir al proceso de firma';
+$mod_strings['LBL_SENDTOSIGN_ADD_AND_EMAIL'] = 'Añadir al proceso de firma y enviar email';
