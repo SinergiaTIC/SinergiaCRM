@@ -54,6 +54,11 @@ class ServerActionFlowExecutor {
             foreach ($actions as $actionConfig) {
                 $lastActionConfig = $actionConfig;
 
+                // UI actions run entirely in the browser, so they never appear in the execution log
+                if ($this->isUiAction($actionConfig->name)) {
+                    continue;
+                }
+
                 // Requisite actions verification
                 foreach ($actionConfig->requisite_actions as $reqActionId) {
                     if ($this->context->getResultForAction($reqActionId) === null) {
@@ -155,6 +160,7 @@ class ServerActionFlowExecutor {
                         }
 
                         $this->context->setInstanceIndexes([]);
+
                         // If there's an error flow: immediately switch to the error flow
                         if ($errorFlowConfig !== null) {
                             return $this->executeFlow($errorFlowConfig);
@@ -162,7 +168,6 @@ class ServerActionFlowExecutor {
                         // If there is no error flow, finish
                         return $lastResult;
                     }
-
                     // Non-blocking deferred action (OK_DEFERRED): mark response as waiting,
                     // process remaining group instances, and continue with downstream actions.
                     if ($lastResult->isDeferred()) {
@@ -406,6 +411,11 @@ class ServerActionFlowExecutor {
 
         foreach ($flowConfig->actions as $actionConfig) {
             try {
+                // UI actions run entirely in the browser: nothing to execute on the server
+                if ($this->isUiAction($actionConfig->name)) {
+                    continue;
+                }
+
                 // Instantiate the action executor to check its type and interface
                 $actionExecutor = $this->factory->createAction($actionConfig);
 
@@ -456,6 +466,23 @@ class ServerActionFlowExecutor {
                 $GLOBALS['log']->error('Line '.__LINE__.': '.__METHOD__.': '. "Advanced Web Forms: Failed to evaluate or execute terminal action '{$actionConfig->name}': " . $t->getMessage());
             }
         }
+    }
+
+    /**
+     * Whether the action is a UI action: it runs entirely in the browser
+     * (its assets are injected into the form at render time) and must be
+     * skipped by the server-side flow execution.
+     */
+    private function isUiAction(string $actionName): bool
+    {
+        static $uiActions = null;
+        if ($uiActions === null) {
+            $uiActions = [];
+            foreach (ActionDiscoveryService::discoverActions([ActionType::UI]) as $uiAction) {
+                $uiActions[] = $uiAction->getName();
+            }
+        }
+        return in_array($actionName, $uiActions, true);
     }
 
     /**

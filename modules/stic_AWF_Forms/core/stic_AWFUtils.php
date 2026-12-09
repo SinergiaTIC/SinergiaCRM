@@ -1943,7 +1943,7 @@ class stic_AWFUtils {
             if ($isSuccess && $ticketStatus === 'processed' && !$isCli) {
                 $GLOBALS['log']->info('Line ' . __LINE__ . ': ' . __METHOD__ . ": The ticket has already been processed. Ticket ID: {$ticket->id}");
                 self::syncResponseDeferredStatus($context->responseBean, 'processed');
-                
+
                 $customTitle = $context->deferredContext?->alreadyProcessedTitle;
                 $customMsg = $context->deferredContext?->alreadyProcessedMessage;
                 if (!empty($customTitle) || !empty($customMsg)) {
