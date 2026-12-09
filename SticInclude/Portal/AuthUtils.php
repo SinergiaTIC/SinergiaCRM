@@ -165,7 +165,7 @@ class SticPortalAuthUtils
         $locked = $bean->stic_portal_locked_until;
         if (!empty($locked) && $locked !== '0000-00-00 00:00:00') {
             $lockDate = self::td()->fromDb($locked);
-            if ($lockDate !== null) {
+            if (!empty($lockDate)) {
                 $ts = $lockDate->getTimestamp();
                 if ($ts > time()) {
                     return array('locked' => true, 'remaining_seconds' => $ts - time());
@@ -215,7 +215,7 @@ class SticPortalAuthUtils
         $row = $db->fetchByAssoc($result);
         if ($row && !empty($row['locked_until'])) {
             $lockDate = self::td()->fromDb($row['locked_until']);
-            if ($lockDate !== null && $lockDate->getTimestamp() > time()) {
+            if (!empty($lockDate) && $lockDate->getTimestamp() > time()) {
                 return true;
             }
         }
@@ -416,7 +416,7 @@ class SticPortalAuthUtils
             return false;
         }
         $expireDate = self::td()->fromDb($expires);
-        return ($expireDate !== null && $expireDate->getTimestamp() <= time());
+        return (!empty($expireDate) && $expireDate->getTimestamp() <= time());
     }
 
     public static function setPasswordExpiration($bean)
