@@ -20,6 +20,7 @@
  *
  * You can contact SinergiaTIC Association at email address info@sinergiacrm.org.
  */
+if (!defined('sugarEntry') || !sugarEntry) die('Not A Valid Entry Point');
 
 require_once 'modules/Accounts/views/view.list.php';
 require_once 'SticInclude/Views.php';
@@ -45,6 +46,12 @@ class CustomAccountsViewList extends AccountsViewList
         parent::display();
 
         SticViews::display($this);
+
+        // Portal Actions popup (bulk invitation / password reset). Injected
+        // BEFORE SticUtils.js, which creates the list-view action button.
+        require_once 'SticInclude/Portal/PortalPopupUtils.php';
+        SticPortalPopupUtils::echoPortalActionsPopup('Accounts');
+
         echo getVersionedScript("custom/modules/Accounts/SticUtils.js");
         require_once('modules/stic_Messages/Utils.php');
         stic_MessagesUtils::echoIsMessagesModuleActive();

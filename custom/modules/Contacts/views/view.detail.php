@@ -20,6 +20,7 @@
  *
  * You can contact SinergiaTIC Association at email address info@sinergiacrm.org.
  */
+if (!defined('sugarEntry') || !sugarEntry) die('Not A Valid Entry Point');
 
 require_once 'modules/Contacts/views/view.detail.php';
 require_once 'SticInclude/Views.php';
@@ -48,11 +49,18 @@ class CustomContactsViewDetail extends ContactsViewDetail
         parent::display();
 
         SticViews::display($this);
+        require_once 'SticInclude/Portal/PortalPopupUtils.php';
+        SticPortalPopupUtils::echoPortalActionsPopup('Contacts');
+        
         echo getVersionedScript("custom/modules/Contacts/SticUtils.js");
+
+
+
         echo getVersionedScript("modules/stic_Messages/include/ConversationView/ConversationView.js");
 
         require_once('modules/stic_Messages/Utils.php');
         stic_MessagesUtils::echoIsMessagesModuleActive();
+
 
         // Write here you custom code
     }
