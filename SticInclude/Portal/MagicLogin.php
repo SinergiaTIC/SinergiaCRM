@@ -24,6 +24,9 @@ if (!defined('sugarEntry') || !sugarEntry) {
     die('Not A Valid Entry Point');
 }
 
+// Portal pages use the current language (instance default for anonymous visitors)
+$portalLang = return_module_language($GLOBALS['current_language'], 'Administration');
+
 require_once 'SticInclude/Portal/AuthUtils.php';
 require_once 'SticInclude/Portal/ConfigUtils.php';
 require_once 'SticInclude/Portal/OAuthRepository.php';
@@ -61,13 +64,14 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     $ss->assign('OAUTH_REDIRECT_URI', $oauthRedirectUri);
     $ss->assign('OAUTH_STATE', $oauthState);
     $ss->assign('CSRF_TOKEN', $csrfToken);
+    $ss->assign('MOD', $portalLang); // STIC-Custom 20261209 AAM - portal UI labels from language files
     $ss->display('custom/themes/SuiteP/tpls/SticPortalMagicConfirm.tpl');
     exit;
 }
 
 // POST: validate CSRF
 if (empty($_POST['csrf_token']) || empty($_SESSION['portal_csrf_token']) || !hash_equals((string)$_SESSION['portal_csrf_token'], (string)$_POST['csrf_token'])) {
-    header('Location: index.php?entryPoint=sticPortalLogin&error=invalid_link'); exit;
+        header('Location: index.php?entryPoint=sticPortalLogin&error=invalid_link'); exit;
 }
 
 // Atomic consumption of the magic link token (review H-7)
@@ -75,24 +79,27 @@ global $db;
 $tbl = ($type === 'Account') ? 'accounts' : 'contacts';
 $result = $db->query("UPDATE $tbl SET stic_portal_magic_token = '', stic_portal_magic_expires = NULL WHERE id = " . $db->quoted($bean->id) . " AND stic_portal_magic_token = " . $db->quoted(hash('sha256', $token)));
 if ($db->getAffectedRowCount($result) !== 1) {
-    header('Location: index.php?entryPoint=sticPortalLogin&error=invalid_link'); exit;
+        header('Location: index.php?entryPoint=sticPortalLogin&error=invalid_link'); exit;
 }
 
 // Check lockout
 $lockout = SticPortalAuthUtils::checkLockout($bean);
 if ($lockout['locked']) {
+    $GLOBALS['log']->debug('MagicLogin DEBUG: account locked');
     header('Location: index.php?entryPoint=sticPortalLogin&error=invalid_link');
     exit;
 }
 
 // Check if disabled
 if (!$bean->stic_portal_enabled) {
+    $GLOBALS['log']->debug('MagicLogin DEBUG: user disabled');
     header('Location: index.php?entryPoint=sticPortalLogin&error=invalid_link');
     exit;
 }
 
 // IP lockout applies to magic-link auto-login too (brute-force resilience)
 if (SticPortalAuthUtils::isIpLocked($_SERVER['REMOTE_ADDR'] ?? '')) {
+    $GLOBALS['log']->debug('MagicLogin DEBUG: ip locked');
     header('Location: index.php?entryPoint=sticPortalLogin&error=invalid_link');
     exit;
 }
@@ -126,7 +133,8 @@ if ($oauthClientId !== '' && $oauthRedirectUri !== '') {
     }
 }
 
-$home = SticPortalConfigUtils::get('PORTAL_HOME_URL', '');
+// The portal home is always the instance site_url (no PORTAL_HOME_URL setting)
+$home = SticPortalConfigUtils::getPortalUrl() . '/index.php';
 if ($bean->stic_portal_force_pw_change || SticPortalAuthUtils::isPasswordExpired($bean)) {
     header('Location: index.php?entryPoint=sticPortalChangePassword');
     exit;

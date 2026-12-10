@@ -26,7 +26,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Change Password</title>
+    <title>{/literal}{$MOD.LBL_PORTAL_UI_CHANGE_PASSWORD|escape}{literal}</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lato:400,700&display=swap">
     <style>
       * {
@@ -174,45 +174,42 @@
         var show = input.type === 'password';
         input.type = show ? 'text' : 'password';
         btn.innerHTML = show ? STIC_EYE_OFF : STIC_EYE;
-        btn.title = show ? 'Hide password' : 'Show password';
+        btn.title = show ? '{/literal}{$MOD.LBL_PORTAL_UI_HIDE_PASSWORD|escape:javascript}{literal}' : '{/literal}{$MOD.LBL_PORTAL_UI_SHOW_PASSWORD|escape:javascript}{literal}';
         btn.setAttribute('aria-label', btn.title);
       }
     </script>
-  </head>
+  </head>{/literal}
 
   <body>
     <div class="card">
-      <h1>Change Password</h1>
-{/literal}
+      <h1>{$MOD.LBL_PORTAL_UI_CHANGE_PASSWORD}</h1>
     {if $ERROR}<div class="msg msg-error">{$ERROR|escape}</div>{/if}
     {if $SUCCESS}
-      <div class="msg msg-success">Password changed successfully.</div>
-      <div class="links"><a href="index.php?entryPoint=sticPortalLogin">Back to portal</a></div>
+      <div class="msg msg-success">{$MOD.LBL_PORTAL_UI_PASSWORD_SUCCESS}</div>
+      <div class="links"><a href="index.php?entryPoint=sticPortalLogin">{$MOD.LBL_PORTAL_UI_BACK_PORTAL}</a></div>
     {else}
-      <div class="help">Minimum {$PW_MIN_LENGTH} characters.{if $PW_REQUIRE_UPPER eq "1"} Must contain an uppercase
-          letter.{/if}{if $PW_REQUIRE_LOWER eq "1"} Must contain a lowercase letter.{/if}{if $PW_REQUIRE_NUMBER eq "1"} Must
-          contain a number.{/if}{if $PW_REQUIRE_SPECIAL eq "1"} Must contain a special character.{/if}</div>
+      <div class="help">{$PW_POLICY_HELP}</div>
         <form method="post">
           <input type="hidden" name="csrf_token" value="{$CSRF_TOKEN}">
-          <label>Current Password</label>
+          <label>{$MOD.LBL_PORTAL_UI_CURRENT_PASSWORD}</label>
           <div style="position:relative;">
             <input type="password" class="pw-input" name="current_password" required autocomplete="current-password" style="padding-right:40px;">
-            <button type="button" class="pw-toggle" onclick="sticPwToggle(this)" title="Show password" aria-label="Show password"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            <button type="button" class="pw-toggle" onclick="sticPwToggle(this)" title="{$MOD.LBL_PORTAL_UI_SHOW_PASSWORD}" aria-label="{$MOD.LBL_PORTAL_UI_SHOW_PASSWORD}"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
-          <label>New Password</label>
+          <label>{$MOD.LBL_PORTAL_UI_NEW_PASSWORD}</label>
           <div style="position:relative;">
             <input type="password" class="pw-input" name="new_password" required autocomplete="new-password" style="padding-right:40px;">
-            <button type="button" class="pw-toggle" onclick="sticPwToggle(this)" title="Show password" aria-label="Show password"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            <button type="button" class="pw-toggle" onclick="sticPwToggle(this)" title="{$MOD.LBL_PORTAL_UI_SHOW_PASSWORD}" aria-label="{$MOD.LBL_PORTAL_UI_SHOW_PASSWORD}"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
-          <label>Confirm New Password</label>
+          <label>{$MOD.LBL_PORTAL_UI_CONFIRM_NEW_PASSWORD}</label>
           <div style="position:relative;">
             <input type="password" class="pw-input" name="confirm_password" required autocomplete="new-password" style="padding-right:40px;">
-            <button type="button" class="pw-toggle" onclick="sticPwToggle(this)" title="Show password" aria-label="Show password"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            <button type="button" class="pw-toggle" onclick="sticPwToggle(this)" title="{$MOD.LBL_PORTAL_UI_SHOW_PASSWORD}" aria-label="{$MOD.LBL_PORTAL_UI_SHOW_PASSWORD}"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
-          <button type="submit" class="btn">Change Password</button>
+          <button type="submit" class="btn">{$MOD.LBL_PORTAL_UI_CHANGE_PASSWORD}</button>
         </form>
       {/if}
-      <div class="links"><a href="index.php?entryPoint=sticPortalLogout">Logout</a></div>
+      <div class="links"><a href="index.php?entryPoint=sticPortalLogout">{$MOD.LBL_PORTAL_UI_LOGOUT}</a></div>
     </div>
   </body>
 

@@ -4300,5 +4300,22 @@ $app_list_strings['stic_portal_auth_method_list'] = array(
     'admin_reset' => 'Reset por el administrador',
     'magic_link' => 'Enlace mágico',
     'remember' => 'Recordarme',
+    'reset_request' => 'Solicitud de restablecimiento (portal)',
+    'reset' => 'Restablecimiento de contraseña',
+    'magic_link_request' => 'Solicitud de enlace mágico',
+    'password_change' => 'Cambio de contraseña',
 );
 
+
+// Portal Actions popup labels (application level: shared by Contacts, Accounts
+// and the AOW Portal Actions workflow)
+$app_strings['LBL_STIC_PORTAL_POPUP_ACTION'] = 'Acción';
+$app_strings['LBL_STIC_PORTAL_POPUP_INVITATION'] = 'Enviar correo de invitación';
+$app_strings['LBL_STIC_PORTAL_POPUP_RESET'] = 'Enviar restablecimiento de contraseña';
+$app_strings['LBL_STIC_PORTAL_POPUP_TARGET_APP'] = 'Aplicación de destino para la redirección';
+$app_strings['LBL_STIC_PORTAL_POPUP_APP_GENERIC'] = 'Genérica (sin aplicación específica)';
+$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE'] = 'Plantilla de correo';
+$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE_HELP'] = 'Por defecto se usa la plantilla seleccionada en Configuración del portal (según el tipo de acción). Elija otra plantilla para sobrescribirla en este envío.';
+$app_strings['LBL_STIC_PORTAL_POPUP_CANCEL'] = 'Cancelar';
+$app_strings['LBL_STIC_PORTAL_POPUP_EXECUTE'] = 'Enviar';
+$app_strings['LBL_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] = 'Predeterminada (de la Configuración del portal)';

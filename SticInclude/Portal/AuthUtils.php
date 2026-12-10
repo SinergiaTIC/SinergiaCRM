@@ -188,15 +188,18 @@ class SticPortalAuthUtils
         $lockMins    = (int)SticPortalConfigUtils::get('PORTAL_LOCKOUT_DURATION_MINUTES', 30);
         $newCount = (int)$bean->stic_portal_failed_attempts + 1;
         $bean->stic_portal_failed_attempts = $newCount;
+        $lockedNow = false;
         if ($newCount >= $maxAttempts) {
             $bean->stic_portal_locked_until = self::futureDb($lockMins * 60);
             self::sendSecurityNotification($bean, 'account_locked');
+            $lockedNow = true;
             $GLOBALS['log']->info(__METHOD__ . " - Account locked: {$bean->stic_portal_username}");
         }
         $bean->save();
         if ($ipAddress) {
             self::recordIpFailedAttempt($ipAddress);
         }
+        return $lockedNow;
     }
 
     public static function resetFailedAttempts($bean)
@@ -349,24 +352,24 @@ class SticPortalAuthUtils
         $violations = array();
         $minLen = (int)SticPortalConfigUtils::get('PORTAL_PASSWORD_MIN_LENGTH', 8);
         if (strlen($password) < $minLen) {
-            $violations[] = "Minimum length is {$minLen} characters";
+            $violations[] = sprintf(translate('LBL_PORTAL_MSG_POLICY_MINLEN', 'Administration'), $minLen);
         }
         // bcrypt silently truncates input at 72 bytes; reject longer passwords
         // to avoid two different passwords mapping to the same hash (review B-2).
         if (strlen($password) > 72) {
-            $violations[] = "Maximum length is 72 characters";
+            $violations[] = translate('LBL_PORTAL_MSG_POLICY_MAXLEN', 'Administration');
         }
         if (SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_UPPER', '0') === '1' && !preg_match('/[A-Z]/', $password)) {
-            $violations[] = 'At least one uppercase letter required';
+            $violations[] = translate('LBL_PORTAL_MSG_POLICY_UPPER', 'Administration');
         }
         if (SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_LOWER', '0') === '1' && !preg_match('/[a-z]/', $password)) {
-            $violations[] = 'At least one lowercase letter required';
+            $violations[] = translate('LBL_PORTAL_MSG_POLICY_LOWER', 'Administration');
         }
         if (SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_NUMBER', '0') === '1' && !preg_match('/[0-9]/', $password)) {
-            $violations[] = 'At least one digit required';
+            $violations[] = translate('LBL_PORTAL_MSG_POLICY_NUMBER', 'Administration');
         }
         if (SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_SPECIAL', '0') === '1' && !preg_match('/[^A-Za-z0-9]/', $password)) {
-            $violations[] = 'At least one special character required';
+            $violations[] = translate('LBL_PORTAL_MSG_POLICY_SPECIAL', 'Administration');
         }
         return $violations;
     }
@@ -518,23 +521,19 @@ class SticPortalAuthUtils
         global $db;
         $hashed = $db->quoted(hash('sha256', $token));
         $id = $db->quoted($recordId);
+        // Validation is side-effect free: the token is consumed atomically
+        // by MagicLogin on the actual POST (review H-7/H-11). Consuming it
+        // here would break the interstitial flow — the GET renders the
+        // confirmation page and the POST validates the same token again.
         $result = $db->limitQuery("SELECT c.id FROM contacts c WHERE c.id=$id AND c.deleted=0 AND c.stic_portal_magic_token=$hashed AND c.stic_portal_magic_expires > UTC_TIMESTAMP()", 0, 1);
         $row = $db->fetchByAssoc($result);
         if ($row) {
-            $bean = BeanFactory::getBean('Contacts', $row['id']);
-            $bean->stic_portal_magic_token = '';
-            $bean->stic_portal_magic_expires = '';
-            $bean->save();
-            return array('bean' => $bean, 'type' => 'Contact');
+            return array('bean' => BeanFactory::getBean('Contacts', $row['id']), 'type' => 'Contact');
         }
         $result = $db->limitQuery("SELECT a.id FROM accounts a WHERE a.id=$id AND a.deleted=0 AND a.stic_portal_magic_token=$hashed AND a.stic_portal_magic_expires > UTC_TIMESTAMP()", 0, 1);
         $row = $db->fetchByAssoc($result);
         if ($row) {
-            $bean = BeanFactory::getBean('Accounts', $row['id']);
-            $bean->stic_portal_magic_token = '';
-            $bean->stic_portal_magic_expires = '';
-            $bean->save();
-            return array('bean' => $bean, 'type' => 'Account');
+            return array('bean' => BeanFactory::getBean('Accounts', $row['id']), 'type' => 'Account');
         }
         return null;
     }
@@ -622,8 +621,7 @@ class SticPortalAuthUtils
         require_once 'include/SugarPHPMailer.php';
         $to = self::getPrimaryEmail($bean);
         if (empty($to)) return false;
-        $link = rtrim(SticPortalConfigUtils::get('PORTAL_HOME_URL', ''), '/');
-        if (empty($link)) $link = rtrim((string)($GLOBALS['sugar_config']['site_url'] ?? ''), '/');
+        $link = SticPortalConfigUtils::getPortalUrl();
         $link .= '/index.php?entryPoint=sticPortalMagicLogin&token=' . urlencode($rawToken) . '&id=' . urlencode($bean->id);
         // A magic link requested from an OAuth app carries the app context, so
         // clicking it continues the authorization back to that app (same
@@ -656,7 +654,14 @@ class SticPortalAuthUtils
             $mail->AltBody = $tpl->body;
             $mail->isHTML(true);
         }
-        return $mail->Send();
+        $sent = $mail->Send();
+        if ($sent) {
+            // Archive in the record's History so every portal email is related
+            // to its Contact/Account (tokens are redacted by the archiver).
+            require_once 'SticInclude/Portal/ActionsUtils.php';
+            SticPortalActionsUtils::archiveSentEmail($bean, $tpl->subject, !empty($tpl->body_html) ? $tpl->body_html : $tpl->body, array($to));
+        }
+        return $sent;
     }
 
     // ── Session management ────────────────────────────
@@ -736,7 +741,7 @@ class SticPortalAuthUtils
         if (!$result) {
             self::recordLoginAudit(null, null, $username, $ipAddress, $_SERVER['HTTP_USER_AGENT'] ?? '', false, 'not_found', 'password', $oauthClientId, $oauthClientName);
             $GLOBALS['log']->info(__METHOD__ . " - User not found: $username");
-            return array('success' => false, 'error_code' => 'invalid_credentials', 'error' => 'Invalid credentials');
+            return array('success' => false, 'error_code' => 'invalid_credentials', 'error' => translate('LBL_PORTAL_MSG_INVALID_CREDENTIALS', 'Administration'));
         }
         $bean = $result['bean'];
         $type = $result['type'];
@@ -745,19 +750,25 @@ class SticPortalAuthUtils
             $mins = max(1, ceil($lockout['remaining_seconds'] / 60));
             self::recordLoginAudit($bean, $type, $username, $ipAddress, $_SERVER['HTTP_USER_AGENT'] ?? '', false, 'locked_out', 'password', $oauthClientId, $oauthClientName);
             $GLOBALS['log']->info(__METHOD__ . " - Account locked: $username, remaining: {$mins}min");
-            return array('success' => false, 'error_code' => 'locked', 'error' => "Account locked. Try again in {$mins} minutes");
+            return array('success' => false, 'error_code' => 'locked', 'error' => sprintf(translate('LBL_PORTAL_MSG_ACCOUNT_LOCKED_RETRY', 'Administration'), $mins));
         }
         if (self::isIpLocked($ipAddress)) {
             self::recordLoginAudit($bean, $type, $username, $ipAddress, $_SERVER['HTTP_USER_AGENT'] ?? '', false, 'ip_locked', 'password', $oauthClientId, $oauthClientName);
             $GLOBALS['log']->info(__METHOD__ . " - IP locked: $ipAddress");
-            return array('success' => false, 'error_code' => 'ip_locked', 'error' => 'Too many attempts. Try again later');
+            return array('success' => false, 'error_code' => 'ip_locked', 'error' => translate('LBL_PORTAL_MSG_IP_LOCKED', 'Administration'));
         }
         if (!self::verifyPassword($password, $bean->stic_portal_hashed)) {
             $GLOBALS['log']->error(__METHOD__ . " - Password verification FAILED for: $username, stored hash length=" . strlen($bean->stic_portal_hashed ?? ''));
-            self::recordFailedAttempt($bean, $ipAddress);
+            $lockedNow = self::recordFailedAttempt($bean, $ipAddress);
             self::recordLoginAudit($bean, $type, $username, $ipAddress, $_SERVER['HTTP_USER_AGENT'] ?? '', false, 'invalid_credentials', 'password', $oauthClientId, $oauthClientName);
             $GLOBALS['log']->info(__METHOD__ . " - Invalid password for: $username");
-            return array('success' => false, 'error_code' => 'invalid_credentials', 'error' => 'Invalid credentials');
+            if ($lockedNow) {
+                // The lock (and its notification email) was triggered by this very
+                // attempt: report it now instead of showing "Invalid credentials"
+                // and deferring the lockout message to the next attempt.
+                return array('success' => false, 'error_code' => 'locked', 'error' => translate('LBL_PORTAL_MSG_ACCOUNT_LOCKED_RETRY', 'Administration'));
+            }
+            return array('success' => false, 'error_code' => 'invalid_credentials', 'error' => translate('LBL_PORTAL_MSG_INVALID_CREDENTIALS', 'Administration'));
         }
         $GLOBALS['log']->info(__METHOD__ . " - Password verification PASSED for: $username");
         if (self::needsRehash($bean->stic_portal_hashed)) {
@@ -940,7 +951,14 @@ class SticPortalAuthUtils
         $mail->Body     = $bodyHtml;
         $mail->AltBody  = $bodyText;
         $mail->isHTML(true);
-        return $mail->Send();
+        $sent = $mail->Send();
+        if ($sent) {
+            // Archive in the record's History so every portal email is related
+            // to its Contact/Account (tokens are redacted by the archiver).
+            require_once 'SticInclude/Portal/ActionsUtils.php';
+            SticPortalActionsUtils::archiveSentEmail($bean, $subject, $bodyHtml, array($to));
+        }
+        return $sent;
     }
 
     // ── Login audit ──────────────────────────────────
@@ -1050,8 +1068,8 @@ class SticPortalAuthUtils
     // ── Password change ──────────────────────────────
     public static function changePassword($bean, $currentPassword, $newPassword, $confirmPassword)
     {
-        if ($newPassword !== $confirmPassword) return array('success' => false, 'error' => 'Passwords do not match');
-        if (!self::verifyPassword($currentPassword, $bean->stic_portal_hashed)) return array('success' => false, 'error' => 'Current password is incorrect');
+        if ($newPassword !== $confirmPassword) return array('success' => false, 'error' => translate('LBL_PORTAL_MSG_PASSWORDS_MISMATCH', 'Administration'));
+        if (!self::verifyPassword($currentPassword, $bean->stic_portal_hashed)) return array('success' => false, 'error' => translate('LBL_PORTAL_MSG_CURRENT_PASSWORD_WRONG', 'Administration'));
         $GLOBALS['log']->debug(__METHOD__ . " - current password verified for {$bean->id}, setting hashed_c with plaintext");
         // Set hashed_c directly with plaintext — processBeforeSave validates policy, checks history, and hashes
         $bean->stic_portal_hashed = $newPassword;

@@ -114,19 +114,19 @@ class SticPortalActionsUtils
         global $sugar_config;
 
         if (!$bean || !$bean->id) {
-            return array('success' => false, 'error' => 'record not found');
+            return array('success' => false, 'error' => translate('LBL_PORTAL_ERR_RECORD_NOT_FOUND', 'Administration'));
         }
 
         $emailAddr = SticPortalAuthUtils::getPrimaryEmail($bean);
 
         $username = self::ensurePortalUsername($bean);
         if ($username === '') {
-            return array('success' => false, 'error' => 'no email address available');
+            return array('success' => false, 'error' => translate('LBL_PORTAL_ERR_NO_EMAIL_AVAILABLE', 'Administration'));
         }
 
         $allConfig   = SticPortalConfigUtils::getAll();
         $portalTitle = !empty($allConfig['PORTAL_TITLE']) ? $allConfig['PORTAL_TITLE'] : 'SinergiaCRM Portal';
-        $portalUrl   = !empty($allConfig['PORTAL_HOME_URL']) ? rtrim($allConfig['PORTAL_HOME_URL'], '/') : $sugar_config['site_url'];
+        $portalUrl   = SticPortalConfigUtils::getPortalUrl();
         $loginUrl    = $portalUrl . '/index.php?entryPoint=sticPortalLogin';
         // If a specific external app was selected, use its URL; otherwise show the portal login URL
         $appUrl      = !empty($redirectUri) ? $redirectUri : $loginUrl;
@@ -191,7 +191,7 @@ class SticPortalActionsUtils
         $toList = array_values(array_filter(array_map('trim', (array) ($options['to'] ?? array()))));
         if (empty($toList)) {
             if (empty($emailAddr)) {
-                return array('success' => false, 'error' => 'no email address');
+                return array('success' => false, 'error' => translate('LBL_PORTAL_ERR_NO_EMAIL', 'Administration'));
             }
             $toList = array($emailAddr);
         }
@@ -202,7 +202,7 @@ class SticPortalActionsUtils
             ? self::sendMailEach($subject, $bodyHtml, $toList, $ccList, $bccList, $options)
             : self::sendMail($subject, $bodyHtml, $toList, $ccList, $bccList, $options);
         if (!$sent) {
-            return array('success' => false, 'error' => 'email failed');
+            return array('success' => false, 'error' => translate('LBL_PORTAL_ERR_EMAIL_FAILED', 'Administration'));
         }
 
         // Email sent successfully: NOW persist the token so it is only
@@ -239,15 +239,15 @@ class SticPortalActionsUtils
         global $sugar_config;
 
         if (!$bean || !$bean->id) {
-            return array('success' => false, 'error' => 'record not found');
+            return array('success' => false, 'error' => translate('LBL_PORTAL_ERR_RECORD_NOT_FOUND', 'Administration'));
         }
 
         $username = self::ensurePortalUsername($bean);
         if ($username === '') {
-            return array('success' => false, 'error' => 'no email address available');
+            return array('success' => false, 'error' => translate('LBL_PORTAL_ERR_NO_EMAIL_AVAILABLE', 'Administration'));
         }
 
-        $portalUrl   = rtrim(SticPortalConfigUtils::get('PORTAL_HOME_URL', '') ?: $sugar_config['site_url'], '/');
+        $portalUrl   = SticPortalConfigUtils::getPortalUrl();
         $portalTitle = SticPortalConfigUtils::get('PORTAL_TITLE', 'SinergiaCRM Portal');
         // Workflow override: an explicit template wins; '' (default) uses the
         // template selected in Portal Configuration (same as the UI popup).
@@ -289,7 +289,7 @@ class SticPortalActionsUtils
             ? self::sendMailEach($subjectParsed, $bodyHtmlParsed, $toList, $ccList, $bccList, $options)
             : self::sendMail($subjectParsed, $bodyHtmlParsed, $toList, $ccList, $bccList, $options);
         if (!$sent) {
-            return array('success' => false, 'error' => 'email failed');
+            return array('success' => false, 'error' => translate('LBL_PORTAL_ERR_EMAIL_FAILED', 'Administration'));
         }
 
         // Email sent successfully: NOW persist the token so it is only
@@ -415,7 +415,7 @@ class SticPortalActionsUtils
      * @param array $options Optional mailer overrides (same keys as sendMail()).
      * @return string|false The archived Emails id, or false on failure.
      */
-    private static function archiveSentEmail($bean, $subject, $bodyHtml, $toList, $ccList = array(), $bccList = array(), array $options = array())
+    public static function archiveSentEmail($bean, $subject, $bodyHtml, $toList, $ccList = array(), $bccList = array(), array $options = array())
     {
         try {
             $toList = array_values(array_filter(array_map('trim', (array) $toList)));

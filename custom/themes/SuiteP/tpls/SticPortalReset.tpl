@@ -140,12 +140,11 @@
       border-radius: 4px;
     }
   </style>
-</head>
+</head>{/literal}
 
 <body>
   <div class="card">
-    <h1>Reset Password</h1>
-{/literal}
+    <h1>{$MOD.LBL_PORTAL_UI_RESET_PASSWORD}</h1>
 {if $ERROR}
   <div class="msg msg-error">{$ERROR|escape}</div>
 {/if}
@@ -155,11 +154,11 @@
     <form method="post">
       <input type="hidden" name="csrf_token" value="{$CSRF_TOKEN}">
       <input type="text" name="reset_hp" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;">
-      <label>Username</label>
+      <label>{$MOD.LBL_PORTAL_UI_USERNAME}</label>
       <input type="text" name="username" autocomplete="username" required>
-      <button type="submit" class="btn">Send Reset Link</button>
+      <button type="submit" class="btn">{$MOD.LBL_PORTAL_UI_SEND_RESET}</button>
     </form>
-    <div class="links"><a href="index.php?entryPoint=sticPortalLogin">Back to login</a></div>
+    <div class="links"><a href="index.php?entryPoint=sticPortalLogin">{$MOD.LBL_PORTAL_UI_BACK_LOGIN}</a></div>
   </div>
 </body>
 

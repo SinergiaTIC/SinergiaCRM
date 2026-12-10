@@ -19,14 +19,13 @@
  *
  * You can contact SinergiaTIC Association at email address info@sinergiacrm.org.
  *}
-{literal}
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign In</title>
-  <style>
+  <title>{$MOD.LBL_PORTAL_UI_SIGN_IN}</title>
+  <style>{literal}
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: "Lato", Lato, Arial, sans-serif; background: #f5f5f5; color: #333; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
     .card { background: #fff; max-width: 400px; width: 100%; margin: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.1); padding: 30px; }
@@ -35,12 +34,12 @@
     .btn:hover { background: #8a8f27; }
     .links { text-align: center; margin-top: 15px; }
     .links a { color: #b5bc31; text-decoration: none; }
-  </style>
+  </style>{/literal}
 </head>
 <body>
   <div class="card">
-    <h1>Sign In</h1>
-    <p style="text-align:center; margin-bottom:20px;">Click the button below to complete your login.</p>
+    <h1>{$MOD.LBL_PORTAL_UI_SIGN_IN}</h1>
+    <p style="text-align:center; margin-bottom:20px;">{$MOD.LBL_PORTAL_UI_MAGIC_CONFIRM}</p>
     <form method="post">
       <input type="hidden" name="csrf_token" value="{$CSRF_TOKEN}">
       <input type="hidden" name="token" value="{$TOKEN}">
@@ -48,10 +47,9 @@
       {if $OAUTH_CLIENT_ID}<input type="hidden" name="client_id" value="{$OAUTH_CLIENT_ID}">{/if}
       {if $OAUTH_REDIRECT_URI}<input type="hidden" name="redirect_uri" value="{$OAUTH_REDIRECT_URI}">{/if}
       {if $OAUTH_STATE}<input type="hidden" name="state" value="{$OAUTH_STATE}">{/if}
-      <button type="submit" class="btn">Sign In</button>
+      <button type="submit" class="btn">{$MOD.LBL_PORTAL_UI_SIGN_IN}</button>
     </form>
-    <div class="links"><a href="index.php?entryPoint=sticPortalLogin">Back to login</a></div>
+    <div class="links"><a href="index.php?entryPoint=sticPortalLogin">{$MOD.LBL_PORTAL_UI_BACK_LOGIN}</a></div>
   </div>
 </body>
 </html>
-{/literal}

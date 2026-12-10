@@ -4282,5 +4282,22 @@ $app_list_strings['stic_portal_auth_method_list'] = array(
     'admin_reset' => 'Admin password reset',
     'magic_link' => 'Magic link',
     'remember' => 'Remember me',
+    'reset_request' => 'Reset requested (portal)',
+    'reset' => 'Password reset (portal)',
+    'magic_link_request' => 'Magic link requested',
+    'password_change' => 'Password changed',
 );
 
+
+// Portal Actions popup labels (application level: shared by Contacts, Accounts
+// and the AOW Portal Actions workflow)
+$app_strings['LBL_STIC_PORTAL_POPUP_ACTION'] = 'Action';
+$app_strings['LBL_STIC_PORTAL_POPUP_INVITATION'] = 'Send Invitation Email';
+$app_strings['LBL_STIC_PORTAL_POPUP_RESET'] = 'Send Password Reset';
+$app_strings['LBL_STIC_PORTAL_POPUP_TARGET_APP'] = 'Target App for Redirect';
+$app_strings['LBL_STIC_PORTAL_POPUP_APP_GENERIC'] = 'Generic (no specific app)';
+$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE'] = 'Email Template';
+$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE_HELP'] = 'Defaults to the template selected in Portal Configuration (per action type). Choose another template to override it for this send.';
+$app_strings['LBL_STIC_PORTAL_POPUP_CANCEL'] = 'Cancel';
+$app_strings['LBL_STIC_PORTAL_POPUP_EXECUTE'] = 'Send';
+$app_strings['LBL_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] = 'Default (from Portal Configuration)';

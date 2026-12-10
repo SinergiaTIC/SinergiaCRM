@@ -59,13 +59,6 @@
         <div class="inline-help-content">{$MOD.LBL_STIC_PORTAL_TITLE_HELP}</div>
     </td>
     <td width="25%" valign="middle"><input type="text" name="PORTAL_TITLE" value="{$SETTINGS.PORTAL_TITLE|escape}" size="40" style="max-width:100%;"></td>
-    <td width="25%" scope="row" valign="middle">
-        {$MOD.LBL_STIC_PORTAL_HOME_URL}
-        <i class="inline-help glyphicon glyphicon-info-sign" data-hasqtip="2" aria-describedby="qtip-2"></i>
-<script>$(this).prev("i.inline-help").removeAttr("data-hasqtip");setInlineHelpQtip();</script>
-        <div class="inline-help-content">{$MOD.LBL_STIC_PORTAL_HOME_URL_HELP}</div>
-    </td>
-    <td width="25%" valign="middle"><input type="text" name="PORTAL_HOME_URL" value="{$SETTINGS.PORTAL_HOME_URL|escape}" size="40" style="max-width:100%;"></td>
 </tr>
 {if $PORTAL_LOGO_ERROR}
 <script type='text/javascript'>

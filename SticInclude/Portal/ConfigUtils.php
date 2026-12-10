@@ -74,8 +74,6 @@ class SticPortalConfigUtils
         'PORTAL_PASSWORD_REQUIRE_NUMBER'    => '0',
         'PORTAL_PASSWORD_REQUIRE_SPECIAL'   => '0',
         'PORTAL_PASSWORD_EXPIRATION_DAYS'   => '0',
-        // Portal home URL (empty => site_url fallback, see ActionsUtils)
-        'PORTAL_HOME_URL'                   => '',
         'PORTAL_LOGO_WIDTH'                 => '212',
         'PORTAL_MAX_FAILED_ATTEMPTS'        => '5',
         'PORTAL_LOCKOUT_DURATION_MINUTES'   => '30',
@@ -168,6 +166,17 @@ class SticPortalConfigUtils
     }
 
     /**
+     * Base URL for every portal link and redirect (login, magic link, reset...).
+     * Always the instance site_url: the former PORTAL_HOME_URL setting was
+     * removed from Portal Configuration (the portal home IS the site URL).
+     * @return string site_url without a trailing slash.
+     */
+    public static function getPortalUrl()
+    {
+        return rtrim((string)($GLOBALS['sugar_config']['site_url'] ?? ''), '/');
+    }
+
+    /**
      * Save portal configuration settings from a POST array.
      * Only keys starting with 'PORTAL_' will be saved. Uses the core
      * Administration bean's saveSetting() to persist each key.
@@ -188,9 +197,6 @@ class SticPortalConfigUtils
                 }
                 if (in_array($k, array('PORTAL_MAGIC_LINK_ENABLED', 'PORTAL_NOTIFY_PASSWORD_CHANGED', 'PORTAL_NOTIFY_NEW_LOGIN', 'PORTAL_NOTIFY_ACCOUNT_LOCKED', 'PORTAL_NOTIFY_RESET_REQUESTED', 'PORTAL_PASSWORD_REQUIRE_UPPER', 'PORTAL_PASSWORD_REQUIRE_LOWER', 'PORTAL_PASSWORD_REQUIRE_NUMBER', 'PORTAL_PASSWORD_REQUIRE_SPECIAL', 'PORTAL_ALLOW_CONCURRENT_SESSIONS'), true)) {
                     $val = ($val === '1') ? '1' : '0';
-                }
-                if ($k === 'PORTAL_HOME_URL' && $val !== '' && !filter_var($val, FILTER_VALIDATE_URL)) {
-                    continue; // skip invalid URL
                 }
                 if (in_array($k, array('PORTAL_USERNAME_FIELD_CONTACTS', 'PORTAL_USERNAME_FIELD_ACCOUNTS'), true)) {
                     // Validate against allowed field names
@@ -294,8 +300,10 @@ class SticPortalConfigUtils
     public static function clearAllLockouts()
     {
         global $db;
-        $db->query("UPDATE contacts c SET c.stic_portal_failed_attempts = 0, cc.stic_portal_locked_until = NULL WHERE c.deleted = 0");
-        $db->query("UPDATE accounts a SET a.stic_portal_failed_attempts = 0, ac.stic_portal_locked_until = NULL WHERE a.deleted = 0");
+        // Portal fields live in the CORE tables (contacts/accounts), so no
+        // _cstm alias is needed (the old cc./ac. references broke the query).
+        $db->query("UPDATE contacts SET stic_portal_failed_attempts = 0, stic_portal_locked_until = NULL WHERE deleted = 0");
+        $db->query("UPDATE accounts SET stic_portal_failed_attempts = 0, stic_portal_locked_until = NULL WHERE deleted = 0");
         $db->query("DELETE FROM stic_portal_login_attempts WHERE 1=1");
         $GLOBALS['log']->info(__METHOD__ . " - All lockouts cleared");
     }
@@ -342,8 +350,9 @@ class SticPortalConfigUtils
     public static function clearAllSessions()
     {
         global $db;
-        $db->query("UPDATE contacts c SET c.stic_portal_session_id = NULL, cc.stic_portal_remember_token = NULL WHERE c.deleted = 0");
-        $db->query("UPDATE accounts a SET a.stic_portal_session_id = NULL, ac.stic_portal_remember_token = NULL WHERE a.deleted = 0");
+        // Portal fields live in the CORE tables (no _cstm aliases)
+        $db->query("UPDATE contacts SET stic_portal_session_id = NULL, stic_portal_remember_token = NULL WHERE deleted = 0");
+        $db->query("UPDATE accounts SET stic_portal_session_id = NULL, stic_portal_remember_token = NULL WHERE deleted = 0");
         $db->query("UPDATE oauth2tokens SET token_is_revoked = 1 WHERE description LIKE 'Contact|%' OR description LIKE 'Account|%'");
         self::set('PORTAL_SESSIONS_INVALIDATED_AT', (string) time());
         $GLOBALS['log']->info(__METHOD__ . " - All sessions cleared");

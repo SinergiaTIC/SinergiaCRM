@@ -85,7 +85,7 @@ function openPortalActionsPopup() {
     }
     var genOpt = document.createElement("option");
     genOpt.value = "";
-    genOpt.textContent = "Generic (no specific app)";
+    genOpt.textContent = STIC.portalGenericLabel || "Generic (no specific app)";
     sel.appendChild(genOpt);
     // Default to the first option: the first app; Generic is only preselected
     // when it is the sole option (no specific apps defined).
@@ -110,7 +110,7 @@ function portalActionSyncTemplateSelect() {
     var defOpt = document.createElement("option");
     defOpt.value = "";
     var _tplDef = SUGAR.language.get("Administration", "LBL_PORTAL_ACTIONS_TEMPLATE_DEFAULT");
-    defOpt.textContent = (_tplDef && _tplDef !== "undefined") ? _tplDef : "Default (Portal Configuration)";
+    defOpt.textContent = (_tplDef && _tplDef !== "undefined") ? _tplDef : (STIC.portalTemplateDefaultLabel || "Default (Portal Configuration)");
     tplSel.appendChild(defOpt);
     (STIC.portalTemplates || []).forEach(function(t) {
         var opt = document.createElement("option");

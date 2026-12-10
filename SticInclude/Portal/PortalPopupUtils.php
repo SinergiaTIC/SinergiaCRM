@@ -41,7 +41,7 @@ class SticPortalPopupUtils
      */
     public static function echoPortalActionsPopup($module)
     {
-        global $db, $mod_strings;
+        global $db, $mod_strings, $app_strings;
 
         if (empty($mod_strings)) {
             $mod_strings = return_module_language($GLOBALS['current_language'], $module);
@@ -63,6 +63,8 @@ class SticPortalPopupUtils
         while ($row = $db->fetchByAssoc($r)) {
             $templates[] = array('id' => $row['id'], 'name' => $row['name']);
         }
+        echo '<script>STIC.portalGenericLabel = ' . json_encode($app_strings['LBL_STIC_PORTAL_POPUP_APP_GENERIC'] ?? 'Generic (no specific app)', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . '</script>' . "\n";
+        echo '<script>STIC.portalTemplateDefaultLabel = ' . json_encode($app_strings['LBL_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] ?? 'Default (from Portal Configuration)', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . '</script>' . "\n";
         echo '<script>STIC.portalTemplates = ' . json_encode($templates, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . "</script>\n";
         $templateDefaults = array(
             'invitation' => SticPortalConfigUtils::get(($module === 'Accounts') ? 'PORTAL_TMPL_CRED_ACCOUNTS' : 'PORTAL_TMPL_CRED_CONTACTS', ''),
@@ -98,18 +100,18 @@ class SticPortalPopupUtils
     </h3>
     <div class="pap-field">
         <label class="pap-label">
-            ' . htmlspecialchars($mod_strings['LBL_STIC_PORTAL_POPUP_ACTION'] ?? 'Action') . '
+            ' . htmlspecialchars($app_strings['LBL_STIC_PORTAL_POPUP_ACTION'] ?? 'Action') . '
             <i class="inline-help glyphicon glyphicon-info-sign" data-hasqtip="2" aria-describedby="qtip-2"></i>
             <div class="inline-help-content" style="display:none;">' . $actionHelp . '</div>
         </label>
         <select id="portalActionType" class="form-control" style="width:100%" onchange="portalActionSyncTemplateSelect()">
-            <option value="invitation">' . htmlspecialchars($mod_strings['LBL_STIC_PORTAL_POPUP_INVITATION'] ?? 'Send Invitation Email') . '</option>
-            <option value="pwreset">' . htmlspecialchars($mod_strings['LBL_STIC_PORTAL_POPUP_RESET'] ?? 'Send Password Reset') . '</option>
+            <option value="invitation">' . htmlspecialchars($app_strings['LBL_STIC_PORTAL_POPUP_INVITATION'] ?? 'Send Invitation Email') . '</option>
+            <option value="pwreset">' . htmlspecialchars($app_strings['LBL_STIC_PORTAL_POPUP_RESET'] ?? 'Send Password Reset') . '</option>
         </select>
     </div>
     <div class="pap-field">
         <label class="pap-label">
-            ' . htmlspecialchars($mod_strings['LBL_STIC_PORTAL_POPUP_TARGET_APP'] ?? 'Target App for Redirect') . '
+            ' . htmlspecialchars($app_strings['LBL_STIC_PORTAL_POPUP_TARGET_APP'] ?? 'Target App for Redirect') . '
             <i class="inline-help glyphicon glyphicon-info-sign" data-hasqtip="3" aria-describedby="qtip-3"></i>
             <div class="inline-help-content" style="display:none;">' . $appHelp . '</div>
         </label>
@@ -117,15 +119,15 @@ class SticPortalPopupUtils
     </div>
     <div class="pap-field">
         <label class="pap-label">
-            ' . htmlspecialchars($mod_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE'] ?? 'Email Template') . '
+            ' . htmlspecialchars($app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE'] ?? 'Email Template') . '
             <i class="inline-help glyphicon glyphicon-info-sign" data-hasqtip="4" aria-describedby="qtip-4"></i>
-            <div class="inline-help-content" style="display:none;">' . htmlspecialchars($mod_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE_HELP'] ?? 'Defaults to the template selected in Portal Configuration (per action type). Choose another template to override it for this send.') . '</div>
+            <div class="inline-help-content" style="display:none;">' . htmlspecialchars($app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE_HELP'] ?? 'Defaults to the template selected in Portal Configuration (per action type). Choose another template to override it for this send.') . '</div>
         </label>
         <select id="portalTemplateSelect" class="form-control" style="width:100%"></select>
     </div>
     <div class="pap-actions">
-        <button onclick="closePortalActionsPopup()" class="pap-btn-cancel">' . htmlspecialchars($mod_strings['LBL_STIC_PORTAL_POPUP_CANCEL'] ?? 'Cancel') . '</button>
-        <button onclick="executePortalAction()" class="pap-btn-execute">' . htmlspecialchars($mod_strings['LBL_STIC_PORTAL_POPUP_EXECUTE'] ?? 'Send') . '</button>
+        <button onclick="closePortalActionsPopup()" class="pap-btn-cancel">' . htmlspecialchars($app_strings['LBL_STIC_PORTAL_POPUP_CANCEL'] ?? 'Cancel') . '</button>
+        <button onclick="executePortalAction()" class="pap-btn-execute">' . htmlspecialchars($app_strings['LBL_STIC_PORTAL_POPUP_EXECUTE'] ?? 'Send') . '</button>
     </div>
 </div></div>
 <script>

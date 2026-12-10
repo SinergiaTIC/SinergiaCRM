@@ -22,6 +22,9 @@
  */
 if (!defined('sugarEntry') || !sugarEntry) die('Not A Valid Entry Point');
 
+// Portal pages use the current language (instance default for anonymous visitors)
+$portalLang = return_module_language($GLOBALS['current_language'], 'Administration');
+
 require_once 'SticInclude/Portal/AuthUtils.php';
 require_once 'SticInclude/Portal/ConfigUtils.php';
 require_once 'SticInclude/Portal/OAuthRepository.php';
@@ -47,7 +50,7 @@ if ($isOAuth) {
         && $oauthClient->allowed_grant_type === 'portal_authorization_code'
         && !empty($registeredUrl) && $oauthRedirectUri === $registeredUrl;
     if (!$validClient) {
-        $error = 'Invalid OAuth client or redirect URI.'; $isOAuth = false;
+        $error = $portalLang['LBL_PORTAL_MSG_INVALID_OAUTH']; $isOAuth = false;
     } else {
         // Show the human-readable client name on the consent notice (fall back to the raw id)
         $oauthClientName = $oauthClient->name ?: $oauthClientId;
@@ -61,20 +64,25 @@ if ($isOAuth) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!empty($_POST['portal_hp'])) {
-        $error = 'Invalid credentials.';
+        $error = $portalLang['LBL_PORTAL_MSG_INVALID_CREDENTIALS'];
     } elseif (empty($_POST['csrf_token']) || empty($_SESSION['portal_csrf_token']) || !hash_equals((string)$_SESSION['portal_csrf_token'], (string)$_POST['csrf_token'])) {
-        $error = 'Invalid request. Please try again.';
+        $error = $portalLang['LBL_PORTAL_MSG_INVALID_REQUEST'];
     } else {
         $username = $_POST['username'] ?? '';
         $mode = $_POST['portal_mode'] ?? 'password';
         if ($mode === 'magic_link' && SticPortalConfigUtils::get('PORTAL_MAGIC_LINK_ENABLED','0') === '1') {
             $ip = $_SERVER['REMOTE_ADDR'] ?? '';
             if (SticPortalAuthUtils::isMagicLinkRateLimited($username,'username') || SticPortalAuthUtils::isMagicLinkRateLimited($ip,'ip')) {
-                $message = 'If the account exists, a magic link has been sent to your email.';
+                $message = $portalLang['LBL_PORTAL_MSG_MAGIC_SENT'];
             } else {
                 $result = SticPortalAuthUtils::getPortalUserByUsername($username);
-                if ($result) SticPortalAuthUtils::generateMagicLinkToken($result['bean'], $isOAuth ? $oauthClientId : '', $isOAuth ? $oauthRedirectUri : '', $isOAuth ? $oauthState : '');
-                $message = 'If the account exists, a magic link has been sent to your email.';
+                if ($result) {
+                    SticPortalAuthUtils::generateMagicLinkToken($result['bean'], $isOAuth ? $oauthClientId : '', $isOAuth ? $oauthRedirectUri : '', $isOAuth ? $oauthState : '');
+                    // Audit: magic link requested from the portal login form
+                    SticPortalAuthUtils::recordLoginAudit($result['bean'], $result['type'], $result['bean']->stic_portal_username,
+                        $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'magic_link_request');
+                }
+                $message = $portalLang['LBL_PORTAL_MSG_MAGIC_SENT'];
             }
         } else {
             $password = $_POST['password'] ?? '';
@@ -88,22 +96,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $redirect = 'index.php?entryPoint=sticPortalChangePassword';
                 } else {
                     if ($isOAuth) SticPortalAuthCodeGenerator::generateAndRedirect($auth['bean']->id, $auth['type'], $oauthClientId, $oauthRedirectUri, $oauthState, $oauthCodeChallenge, $oauthCodeChallengeMethod);
-                    $redirect = SticPortalConfigUtils::get('PORTAL_HOME_URL', '');
-                    if ($redirect === '' || $redirect === 'index.php?entryPoint=sticPortalLogin') {
-                        $redirect = 'index.php?entryPoint=sticPortalLogin';
-                    }
+                    $redirect = SticPortalConfigUtils::getPortalUrl() . '/index.php';
                 }
-                // Avoid blank page after generic login — redirect back to login with success flag
-                if (!$isOAuth && $redirect === 'index.php?entryPoint=sticPortalLogin') $redirect .= '&logged_in=1';
                 header('Location: ' . $redirect); exit;
             }
             if ($auth['error_code'] === 'locked' || $auth['error_code'] === 'ip_locked') {
                 $notifyEnabled = SticPortalConfigUtils::get('PORTAL_NOTIFY_ACCOUNT_LOCKED', '0') === '1';
                 $error = $notifyEnabled
-                    ? 'Too many failed attempts. If the account exists and exceeded the limit, an email has been sent with instructions.'
-                    : 'Too many failed attempts. Please try again later or contact support.';
+                    ? $portalLang['LBL_PORTAL_MSG_LOCKED_NOTIFY']
+                    : $portalLang['LBL_PORTAL_MSG_LOCKED'];
             } else {
-                $error = 'Invalid credentials.';
+                $error = $portalLang['LBL_PORTAL_MSG_INVALID_CREDENTIALS'];
             }
         }
     }
@@ -111,10 +114,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 if (empty($_SESSION['portal_csrf_token'])) $_SESSION['portal_csrf_token'] = bin2hex(random_bytes(32));
 $csrfToken = $_SESSION['portal_csrf_token'];
-if (isset($_GET['error']) && $_GET['error'] === 'invalid_link') $error = 'Invalid or expired link. Please request a new one.';
-if (isset($_GET['error']) && $_GET['error'] === 'session_expired') $error = 'Session expired. Please log in again.';
-if (isset($_GET['logged_in'])) $message = 'You are now logged in.';
-if (isset($_GET['info']) && $_GET['info'] === 'password_changed') $message = 'Your password has been changed. Please sign in with your new password.';
+if (isset($_GET['error']) && $_GET['error'] === 'invalid_link') $error = $portalLang['LBL_PORTAL_MSG_INVALID_LINK'];
+if (isset($_GET['error']) && $_GET['error'] === 'session_expired') $error = $portalLang['LBL_PORTAL_MSG_SESSION_EXPIRED'];
+if (isset($_GET['logged_in'])) $message = $portalLang['LBL_PORTAL_MSG_LOGGED_IN'];
+if (isset($_GET['info']) && $_GET['info'] === 'password_changed') $message = $portalLang['LBL_PORTAL_MSG_PASSWORD_CHANGED_LOGIN'];
 
 $sessionBean = SticPortalAuthUtils::validatePortalSession();
 $loggedIn = $sessionBean !== null;
@@ -135,10 +138,8 @@ if (!$loggedIn && $_SERVER['REQUEST_METHOD'] !== 'POST' && !empty($_COOKIE['port
         // the authorization code instead of sending the user to the portal home,
         // so returning popup users skip the login form entirely.
         if ($isOAuth) SticPortalAuthCodeGenerator::generateAndRedirect($remembered['bean']->id, $remembered['type'], $oauthClientId, $oauthRedirectUri, $oauthState, $oauthCodeChallenge, $oauthCodeChallengeMethod);
-        $redirect = SticPortalConfigUtils::get('PORTAL_HOME_URL', '');
-        // Empty/absent PORTAL_HOME_URL (or pointing back at the login page)
-        // falls back to the login page with a success flag
-        if ($redirect === '' || $redirect === 'index.php?entryPoint=sticPortalLogin') $redirect = 'index.php?entryPoint=sticPortalLogin&logged_in=1';
+        // The portal home is always the instance site_url (no PORTAL_HOME_URL setting)
+        $redirect = SticPortalConfigUtils::getPortalUrl() . '/index.php';
         header('Location: ' . $redirect);
         exit;
     }
@@ -163,6 +164,7 @@ $ss->assign('LOGO_URL', SticPortalConfigUtils::getLogoUrl());
 $ss->assign('LOGO_WIDTH', SticPortalConfigUtils::get('PORTAL_LOGO_WIDTH', '212'));
 $ss->assign('MAGIC_ENABLED', SticPortalConfigUtils::get('PORTAL_MAGIC_LINK_ENABLED', '0'));
 $ss->assign('ERROR', $error); $ss->assign('MESSAGE', $message);
+$ss->assign('MOD', $portalLang); // STIC-Custom 20261209 AAM - portal UI labels from language files
 $ss->assign('MODE', $mode); $ss->assign('CSRF_TOKEN', $csrfToken);
 $ss->assign('OAUTH_CLIENT_ID', $oauthClientId); $ss->assign('OAUTH_REDIRECT_URI', $oauthRedirectUri);
 $ss->assign('OAUTH_CLIENT_NAME', $oauthClientName);

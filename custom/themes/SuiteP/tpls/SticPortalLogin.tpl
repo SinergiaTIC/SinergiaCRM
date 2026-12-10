@@ -261,9 +261,8 @@
     {if $MAGIC_ENABLED}
       <div class="tabs">
         <button id="tab-pw" class="{if $MODE neq 'magic_link'}active{/if}"
-          onclick="switchTab('password')">Password</button>
-        <button id="tab-ml" class="{if $MODE eq 'magic_link'}active{/if}" onclick="switchTab('magic_link')">Magic
-          Link</button>
+          onclick="switchTab('password')">{$MOD.LBL_PORTAL_UI_PASSWORD}</button>
+        <button id="tab-ml" class="{if $MODE eq 'magic_link'}active{/if}" onclick="switchTab('magic_link')">{$MOD.LBL_PORTAL_UI_MAGIC_LINK}</button>
       </div>
     {/if}
     <form method="post">
@@ -275,24 +274,24 @@
         <input type="hidden" name="client_id" value="{$OAUTH_CLIENT_ID|escape}">
         <input type="hidden" name="redirect_uri" value="{$OAUTH_REDIRECT_URI|escape}">
         <input type="hidden" name="state" value="{$OAUTH_STATE|escape}">
-        <div class="help">You are signing in to authorize: <strong>{$OAUTH_CLIENT_NAME|default:$OAUTH_CLIENT_ID|escape|truncate:60}</strong></div>
+        <div class="help">{$MOD.LBL_PORTAL_UI_AUTHORIZE} <strong>{$OAUTH_CLIENT_NAME|default:$OAUTH_CLIENT_ID|escape|truncate:60}</strong></div>
       {/if}
       <div id="ct-password" class="tab-content {if $MODE neq 'magic_link'}active{/if}">
-        <label>Username</label><input type="text" name="username" autocomplete="username" required>
-        <label>Password</label><div style="position:relative;"><input type="password" class="pw-input" name="password" autocomplete="current-password" style="padding-right:40px;"><button type="button" class="pw-toggle" onclick="sticPwToggle(this)" title="Show password" aria-label="Show password"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-        <label class="checkbox-label"><input type="checkbox" name="remember" value="1">Remember me</label>
-        <button type="submit" class="btn">Sign In</button>
+        <label>{$MOD.LBL_PORTAL_UI_USERNAME}</label><input type="text" name="username" autocomplete="username" required>
+        <label>{$MOD.LBL_PORTAL_UI_PASSWORD}</label><div style="position:relative;"><input type="password" class="pw-input" name="password" autocomplete="current-password" style="padding-right:40px;"><button type="button" class="pw-toggle" onclick="sticPwToggle(this)" title="{$MOD.LBL_PORTAL_UI_SHOW_PASSWORD}" aria-label="{$MOD.LBL_PORTAL_UI_SHOW_PASSWORD}"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <label class="checkbox-label"><input type="checkbox" name="remember" value="1">{$MOD.LBL_PORTAL_UI_REMEMBER_ME}</label>
+        <button type="submit" class="btn">{$MOD.LBL_PORTAL_UI_SIGN_IN}</button>
       </div>
       {if $MAGIC_ENABLED}
         <div id="ct-magic" class="tab-content {if $MODE eq 'magic_link'}active{/if}">
-            <label>Username</label><input type="text" name="username_magic"
+            <label>{$MOD.LBL_PORTAL_UI_USERNAME}</label><input type="text" name="username_magic"
               onchange="document.querySelector('[name=username]').value=this.value">
-            <button type="submit" class="btn btn-magic">Send Magic Link</button>
+            <button type="submit" class="btn btn-magic">{$MOD.LBL_PORTAL_UI_SEND_MAGIC}</button>
           </div>
         {/if}
       </form>
 
-      <div class="links"><a href="index.php?entryPoint=sticPortalReset">Forgot password?</a></div>
+      <div class="links"><a href="index.php?entryPoint=sticPortalReset{if $OAUTH_CLIENT_ID}&client_id={$OAUTH_CLIENT_ID|escape:url}&redirect_uri={$OAUTH_REDIRECT_URI|escape:url}{if $OAUTH_STATE}&state={$OAUTH_STATE|escape:url}{/if}{/if}">{$MOD.LBL_PORTAL_UI_FORGOT}</a></div>
     </div>
 
           {literal}
@@ -309,7 +308,7 @@
             var show = input.type === 'password';
             input.type = show ? 'text' : 'password';
             btn.innerHTML = show ? STIC_EYE_OFF : STIC_EYE;
-            btn.title = show ? 'Hide password' : 'Show password';
+            btn.title = show ? '{/literal}{$MOD.LBL_PORTAL_UI_HIDE_PASSWORD|escape:javascript}{literal}' : '{/literal}{$MOD.LBL_PORTAL_UI_SHOW_PASSWORD|escape:javascript}{literal}';
             btn.setAttribute('aria-label', btn.title);
         }
       </script>
