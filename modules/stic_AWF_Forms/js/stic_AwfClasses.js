@@ -1034,6 +1034,7 @@ class stic_AwfField {
       value_text: '',          // The text to display for the field value
       related_module: '',      // Related module (if applicable)
       validations: [],         // Field validations
+      deleted_automatic_validations: [], // Validators explicitly deleted by the user (never re-applied automatically)
       start_new_row: false,    // Indicates if the field should start a new row in the form
       full_width: false,       // Indicates if the field should take full width in the form
     });
@@ -1044,6 +1045,8 @@ class stic_AwfField {
     // 3. Map sub-objects and arrays to their classes
     this.value_options = (data.value_options || this.value_options).map(d => new stic_AwfValueOption(d));
     this.validations = (data.validations || this.validations).map(v => new stic_AwfFieldValidation(v));
+    // Copy the explicit-deletion list to a fresh array (avoids shared references between field instances)
+    this.deleted_automatic_validations = Array.isArray(this.deleted_automatic_validations) ? [...this.deleted_automatic_validations] : [];
 
     if (!data.in_form) {
       this.in_form = this.type_field != 'fixed';
@@ -1385,8 +1388,24 @@ class stic_AwfField {
     return this.value_options.some(o => !o.is_visible || o.text_original !== o.text);
   }
 
+  /**
+   * Records the explicit deletion of a validation by the user, so
+   * syncAutomaticValidators() does not re-apply it automatically.
+   * @param {stic_AwfFieldValidation} validation The deleted validation
+   */
+  markValidationDeleted(validation) {
+    if (!validation) return;
+    if (!this.deleted_automatic_validations.includes(validation.validator)) {
+      this.deleted_automatic_validations.push(validation.validator);
+    }
+  }
+
   addOrUpdateValidation(validation) {
     let newValidation = new stic_AwfFieldValidation(validation);
+
+    // A manual (re-)add clears the explicit-deletion marker, so the
+    // automatic validators sync no longer skips this validator.
+    this.deleted_automatic_validations = this.deleted_automatic_validations.filter(v => v !== newValidation.validator);
 
     const index = this.validations.findIndex(v => v.name === validation.name);
     if (index == -1) {
@@ -1446,8 +1465,9 @@ class stic_AwfField {
       // Actions
       const existingIndex = this.validations.findIndex(v => v.validator === actionDef.name);
       if (isMatch) {
-        // If it needs to be applied and it doesn't exist, we add it.
-        if (existingIndex === -1) {
+        // If it needs to be applied and it doesn't exist, we add it,
+        // unless the user explicitly deleted it.
+        if (existingIndex === -1 && !this.deleted_automatic_validations.includes(actionDef.name)) {
           const defaultParams = {};
           (actionDef.parameters || []).forEach(p => { defaultParams[p.name] = p.defaultValue || ''; });
           this.validations.push(new stic_AwfFieldValidation({
