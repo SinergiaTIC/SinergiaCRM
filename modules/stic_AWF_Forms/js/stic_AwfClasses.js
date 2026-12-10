@@ -4785,6 +4785,69 @@ class stic_AwfConfiguration {
     // These are skipped when generating RelateRecordsAction later.
     const handledRelationshipNames = new Set();
 
+    // Detect FK injection cycles during action generation.
+    // For each cycle in the FK dependency graph (block A informs B, B informs C,
+    // C informs A), break ONE edge so that the broken relationship is handled by
+    // RelateRecordsAction (post-save FK injection) instead of SaveRecordAction
+    // (pre-save FK injection). This avoids "FK to a not-yet-saved block" errors.
+    const deferredFkEdges = new Set();
+
+    // 1. Collect all candidate FK edges (initiator block -> target block)
+    const fkEdgeCandidates = [];
+    this.data_blocks.forEach(block => {
+      if (!block.module || block.is_document_block) return;
+      const allRels = this.getAllDataBlockRelationships();
+      const blockRels = allRels[block.id] || [];
+      const activeRels = blockRels.filter(r => r.datablock_orig && r.datablock_dest);
+      const moduleInfo = utils.getModuleInformation(block.module);
+      activeRels.forEach(r => {
+        if (r.datablock_orig !== block.id) return;
+        if (!r.name) return;
+        if (r.initiator_id && r.initiator_id !== block.id) return;
+        if (r.datablock_orig === r.datablock_dest) return;
+        const relateField = moduleInfo && Object.values(moduleInfo.fields).find(
+          f => f.type === 'relate' && f.options === r.name
+        );
+        if (relateField && relateField.id_name) {
+          fkEdgeCandidates.push({
+            initiatorBlockId: block.id,
+            targetBlockId: r.datablock_dest,
+            relName: r.name,
+            key: `${block.id}|${r.datablock_dest}|${r.name}`
+          });
+        }
+      });
+    });
+
+    // 2. Iteratively defer ONE edge of each detected cycle until the FK dependency graph is acyclic.
+    while (true) {
+      // Dependency graph: edge target -> initiator 
+      const adjacency = new Map();
+      this.data_blocks.forEach(b => adjacency.set(b.id, []));
+      fkEdgeCandidates.forEach(edge => {
+        if (deferredFkEdges.has(edge.key)) return;
+        if (!adjacency.has(edge.initiatorBlockId)) return;
+        const neighbors = adjacency.get(edge.targetBlockId);
+        if (neighbors) neighbors.push(edge.initiatorBlockId);
+      });
+
+      const cyclicComponent = this._getStronglyConnectedComponents(adjacency)
+        .find(component => component.length > 1);
+      if (!cyclicComponent) break; // No more cycles: the graph is acyclic
+
+      const componentSet = new Set(cyclicComponent);
+      // Defer the first candidate edge whose endpoints belong to the cyclic component
+      const cycleEdge = fkEdgeCandidates.find(edge =>
+        !deferredFkEdges.has(edge.key) &&
+        componentSet.has(edge.initiatorBlockId) &&
+        componentSet.has(edge.targetBlockId)
+      );
+      if (!cycleEdge) break; // Defensive: unreachable while a cyclic component exists
+
+      // Break this single edge
+      deferredFkEdges.add(cycleEdge.key);
+    }
+
     // Generate SAVE actions for each DataBlock.
     // Uses SaveRecordAction when the block has outgoing 1-N relationships,
     // so that FK values are injected before the first save.
@@ -4824,6 +4887,8 @@ class stic_AwfConfiguration {
         if (r.initiator_id && r.initiator_id !== block.id) return false;
         // Self-referencing: cannot inject FK before save (target not yet saved)
         if (r.datablock_orig === r.datablock_dest) return false;
+        // Skip cycle-breaking (deferred) edges: handled as RelateRecordsAction instead of FK injection.
+        if (deferredFkEdges.has(`${block.id}|${r.datablock_dest}|${r.name}`)) return false;
         const relateField = moduleInfo && Object.values(moduleInfo.fields).find(
           f => f.type === 'relate' && f.options === r.name
         );
@@ -4877,7 +4942,8 @@ class stic_AwfConfiguration {
       if (block.save_action_id) {
         const allRels = this.getAllDataBlockRelationships();
         (allRels[block.id] || [])
-          .filter(r => r.datablock_orig && r.datablock_dest && handledRelationshipNames.has(r.name) && r.initiator_id === block.id)
+          .filter(r => r.datablock_orig && r.datablock_dest && handledRelationshipNames.has(r.name) && r.initiator_id === block.id && 
+                       !deferredFkEdges.has(`${block.id}|${r.datablock_dest}|${r.name}`))
           .forEach(r => {
             const targetBlock = this.data_blocks.find(b => b.id === r.datablock_dest);
             if (targetBlock && targetBlock.save_action_id && targetBlock.save_action_id !== block.save_action_id) {
@@ -4943,7 +5009,8 @@ class stic_AwfConfiguration {
       // See SinergiaTIC/SinergiaCRM#1345.
       activeRels.forEach(rel => {
         if (rel.datablock_orig === blockId) {
-          if (handledRelationshipNames.has(rel.name) && rel.datablock_orig !== rel.datablock_dest) return;
+          // Skip only if handled by SaveRecordAction AND not deferred (cycle-breaking): deferred edges must be handled by RelateRecordsAction.
+          if (handledRelationshipNames.has(rel.name) && !deferredFkEdges.has(`${blockId}|${rel.datablock_dest}|${rel.name}`)) return;
           // Skip non-initiator: N-M is bidirectional (one action suffices),
           // 1-N fallback FK injection is done on the initiator side.
           if (rel.initiator_id && rel.initiator_id !== blockId) return;
@@ -5011,8 +5078,16 @@ class stic_AwfConfiguration {
   }
 
   /**
-   * Sorts actions by requisite dependencies, using the saved relative order as
-   * a stable tie-breaker whenever dependencies allow it.
+   * Sorts the actions of a flow topologically using Kahn's algorithm based on requisite_actions.
+   * The sort is STABLE with respect to the saved relative order: when two actions have no
+   * pending dependency between them, the priority of each action (its saved array index,
+   * provided by the caller) — or its current array index by default — decides which one is
+   * sorted first. This keeps the order chosen by the user wherever the dependencies
+   * (requisite_actions) allow it.
+   * While unsorted actions remain, it locates ONE requirement cycle (a strongly connected
+   * component) and breaks ONE of its edges (removes it from requisites) before resuming the
+   * sort, preserving every other ordering constraint. Broken (deferred) edges are returned
+   * so the caller knows which RelateRecordsAction dependencies were broken.
    * @param {stic_AwfFlow} flow The flow to sort
    * @param {Map<string, number>} priority Saved action positions
    * @returns {Array} Deferred cycle edges
@@ -5038,68 +5113,78 @@ class stic_AwfConfiguration {
       });
     });
 
-    // Kahn's algorithm: ready actions are selected by saved position, then
-    // current position, then discovery order for deterministic ties.
-    const sorted = [];
-    const queue = [];
-    let sequence = 0;
-    const currentIndexOf = new Map();
-    flow.actions.forEach((action, index) => currentIndexOf.set(action.id, index));
-    const priorityValueOf = id =>
+    // Kahn's algorithm (BFS) with STABLE candidate selection: among the actions
+    // ready to be executed, the one with the lowest saved index goes first, so
+    // the user-defined relative order survives whenever the dependencies allow it.
+    // Sort keys: (saved priority, current array index, discovery order). The last
+    // one makes the result deterministic on any ECMAScript engine.
+    let sorted = [];
+    let sortedSet = new Set();
+    let queue = []; // Entries: { id, value, fallback, seq }
+    let seq = 0;
+    let currentIndexOf = new Map();
+    flow.actions.forEach((a, index) => currentIndexOf.set(a.id, index));
+    const priorityValueOf = (id) =>
       priority && priority.has(String(id)) ? priority.get(String(id)) : Infinity;
-    const enqueue = id => queue.push({
-      id,
+    const enqueue = (id) => queue.push({
+      id: id,
       value: priorityValueOf(id),
       fallback: currentIndexOf.get(id) ?? Number.MAX_SAFE_INTEGER,
-      sequence: sequence++,
+      seq: seq++,
     });
     const dequeue = () => {
-      queue.sort((a, b) =>
-        (a.value - b.value) || (a.fallback - b.fallback) || (a.sequence - b.sequence)
-      );
+      queue.sort((a, b) => (a.value - b.value) || (a.fallback - b.fallback) || (a.seq - b.seq));
       return queue.shift().id;
     };
 
-    inDegree.forEach((degree, id) => { if (degree === 0) enqueue(id); });
-    while (queue.length > 0) {
-      const currentId = dequeue();
-      sorted.push(currentId);
-      dependents.get(currentId).forEach(depId => {
-        inDegree.set(depId, inDegree.get(depId) - 1);
-        if (inDegree.get(depId) === 0) enqueue(depId);
-      });
-    }
+    inDegree.forEach((deg, id) => { if (deg === 0) enqueue(id); });
 
-    const deferred = [];
-    if (sorted.length < flow.actions.length) {
-      const remaining = new Set(flow.actions.filter(action => !sorted.includes(action.id)).map(action => action.id));
-      remaining.forEach(actionId => {
-        const action = actionMap.get(actionId);
-        const cycleReq = (action.requisite_actions || []).find(reqId => remaining.has(reqId));
-        if (cycleReq) {
-          deferred.push({ from: cycleReq, to: actionId });
-          action.requisite_actions = action.requisite_actions.filter(reqId => reqId !== cycleReq);
-          inDegree.set(actionId, inDegree.get(actionId) - 1);
-          if (inDegree.get(actionId) === 0) enqueue(actionId);
-        }
-      });
-
+    const runQueue = () => {
       while (queue.length > 0) {
         const currentId = dequeue();
         sorted.push(currentId);
+        sortedSet.add(currentId);
         dependents.get(currentId).forEach(depId => {
           inDegree.set(depId, inDegree.get(depId) - 1);
           if (inDegree.get(depId) === 0) enqueue(depId);
         });
       }
+    };
+    runQueue();
 
-      // Defensive fallback for complex, multi-edge cycles.
-      flow.actions.forEach(action => {
-        if (!sorted.includes(action.id)) sorted.push(action.id);
-      });
+    // Cycle handling: while unsorted actions remain, break ONE edge of ONE
+    // requirement cycle per iteration and resume the sort. Cycle edges are found
+    // inside strongly connected components, so actions merely blocked downstream
+    // of a cycle never get their requisites broken.
+    let deferred = [];
+    while (sorted.length < flow.actions.length) {
+      const cycleEdge = this._findCycleEdgeInRemaining(actionMap, sortedSet);
+      if (!cycleEdge) break; // No breakable cycle edge found (unexpected): stop breaking
+
+      deferred.push({ from: cycleEdge.from, to: cycleEdge.to });
+
+      // Remove the deferred edge so the sort can proceed. It is dropped from both
+      // sides (requisites and dependents) so the BFS propagation cannot account
+      // for it twice.
+      const action = actionMap.get(cycleEdge.to);
+      action.requisite_actions = action.requisite_actions.filter(r => r !== cycleEdge.from);
+      dependents.set(cycleEdge.from, dependents.get(cycleEdge.from).filter(depId => depId !== cycleEdge.to));
+      inDegree.set(cycleEdge.to, inDegree.get(cycleEdge.to) - 1);
+      if (inDegree.get(cycleEdge.to) === 0) enqueue(cycleEdge.to);
+      runQueue();
     }
 
-    const sortedMap = new Map();
+    // If there are still unsorted actions (no cycle edge could be broken),
+    // force them at the end preserving their original order (resilience).
+    flow.actions.forEach(a => {
+      if (!sortedSet.has(a.id)) {
+        sorted.push(a.id);
+        sortedSet.add(a.id);
+      }
+    });
+
+    // Reorder flow.actions according to topological order
+    let sortedMap = new Map();
     sorted.forEach((id, index) => sortedMap.set(id, index));
     flow.actions.sort((a, b) => (sortedMap.get(a.id) ?? 0) - (sortedMap.get(b.id) ?? 0));
 
@@ -5118,6 +5203,119 @@ class stic_AwfConfiguration {
     });
 
     return deferred;
+  }
+
+  /**
+   * Finds an edge that belongs to a requirement cycle among the not-yet-sorted
+   * actions. Uses strongly connected components so that only edges INSIDE a cycle
+   * are returned: actions merely blocked downstream of a cycle are never chosen,
+   * so their requisites are always preserved.
+   * @param {Map} actionMap Map of actionId -> action
+   * @param {Set} sortedSet Set of actionIds already sorted
+   * @returns {Object|null} { from, to } edge inside a cycle, or null if none
+   */
+  _findCycleEdgeInRemaining(actionMap, sortedSet) {
+    // Build the dependency graph of the remaining actions
+    // (edge: dependent -> requisite; the direction is irrelevant for SCCs)
+    const adjacency = new Map();
+    actionMap.forEach((action, actionId) => {
+      if (sortedSet.has(actionId)) return;
+      adjacency.set(actionId, []);
+      (action.requisite_actions || []).forEach(reqId => {
+        if (!sortedSet.has(reqId) && actionMap.has(reqId)) {
+          adjacency.get(actionId).push(reqId);
+        }
+      });
+    });
+
+    // Any edge inside a strongly connected component closes (part of) a cycle.
+    // Single-node components only yield an edge for self-requisites (degenerate
+    // one-node cycles).
+    const components = this._getStronglyConnectedComponents(adjacency);
+    for (const component of components) {
+      const componentSet = new Set(component);
+      for (const actionId of component) {
+        const action = actionMap.get(actionId);
+        const cycleReq = (action.requisite_actions || []).find(reqId => componentSet.has(reqId));
+        if (cycleReq) return { from: cycleReq, to: actionId };
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Computes the strongly connected components (SCCs) of a directed graph using
+   * an iterative Tarjan's algorithm. Nodes in the same SCC can reach each other,
+   * so a component with more than one node always contains at least one cycle,
+   * while edges that merely leave a component can never close one. Used to decide
+   * which dependency can safely be deferred when breaking cycles.
+   * @param {Map} adjacency Map of nodeId -> Array of reachable nodeIds (directed edges)
+   * @returns {Array} Array of components, each an Array of nodeIds
+   */
+  _getStronglyConnectedComponents(adjacency) {
+    const indexMap = new Map(); // Discovery index of each node
+    const lowLink = new Map();  // Smallest discovery index reachable from each node
+    const onStack = new Set();
+    const nodeStack = [];
+    let nextIndex = 0;
+    const components = [];
+
+    const visit = (rootId) => {
+      // Explicit DFS stack of [nodeId, neighborCursor] to avoid deep recursion
+      const frames = [[rootId, 0]];
+      indexMap.set(rootId, nextIndex);
+      lowLink.set(rootId, nextIndex);
+      nextIndex++;
+      nodeStack.push(rootId);
+      onStack.add(rootId);
+
+      while (frames.length > 0) {
+        const frame = frames[frames.length - 1];
+        const nodeId = frame[0];
+        const neighbors = adjacency.get(nodeId) || [];
+
+        if (frame[1] < neighbors.length) {
+          const neighborId = neighbors[frame[1]++];
+          if (!indexMap.has(neighborId)) {
+            // Tree edge: descend
+            indexMap.set(neighborId, nextIndex);
+            lowLink.set(neighborId, nextIndex);
+            nextIndex++;
+            nodeStack.push(neighborId);
+            onStack.add(neighborId);
+            frames.push([neighborId, 0]);
+          } else if (onStack.has(neighborId)) {
+            // Neighbor is on the stack: update the low link
+            lowLink.set(nodeId, Math.min(lowLink.get(nodeId), indexMap.get(neighborId)));
+          }
+        } else {
+          // Node finished: propagate the low link to its parent, then check
+          // whether it is the root of a strongly connected component
+          frames.pop();
+          if (frames.length > 0) {
+            const parentId = frames[frames.length - 1][0];
+            lowLink.set(parentId, Math.min(lowLink.get(parentId), lowLink.get(nodeId)));
+          }
+          if (lowLink.get(nodeId) === indexMap.get(nodeId)) {
+            // SCC root: pop the component members off the stack
+            const component = [];
+            let memberId;
+            do {
+              memberId = nodeStack.pop();
+              onStack.delete(memberId);
+              component.push(memberId);
+            } while (memberId !== nodeId);
+            components.push(component);
+          }
+        }
+      }
+    };
+
+    adjacency.forEach((_, nodeId) => {
+      if (!indexMap.has(nodeId)) visit(nodeId);
+    });
+
+    return components;
   }
 
   /**
