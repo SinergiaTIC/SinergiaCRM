@@ -207,7 +207,7 @@ class FormHtmlGeneratorService {
         {
             // Styles and Content
             $htmlRaw .= $this->generateCss($config, $wrapperId);
-            $htmlRaw .= $this->generateBody($config, $wrapperId, $actionUrl, $isPreview);
+            $htmlRaw .= $this->generateBody($config, $wrapperId, $actionUrl, $isPreview, $formId);
             $htmlRaw .= $this->generateJs($config, $formId, $wrapperId);
         }
         $htmlRaw .= "</div>" .$this->newLine('-');
@@ -404,7 +404,7 @@ class FormHtmlGeneratorService {
      * @param bool $isPreview Whether the form is being generated for preview (in the builder) or for actual use, to conditionally include preview-only elements and skip the status check in preview mode
      * @return string The generated HTML for the body of the form as a string
      */
-    private function generateBody(FormConfig $config, string $wrapperId, string $actionUrl, bool $isPreview): string {
+    private function generateBody(FormConfig $config, string $wrapperId, string $actionUrl, bool $isPreview, string $formId = ''): string {
         $layout = $config->layout;
         
         $headerHtml = $this->decode($layout->header_html);
@@ -508,14 +508,10 @@ class FormHtmlGeneratorService {
                     }
                     $html .= "</div>" .$this->newLine('-');
 
-                    // TimeTrap: Hidden field to track time spent on form. V2: Server-side + HMAC
-                    global $sugar_config;
-                    $secretKey = $sugar_config['unique_key'] ?? 'default_fallback_key';
-                    // Convert to string to ensure the full precision of microtime is preserved for the HMAC signature
-                    $serverTs = (string)microtime(true);
-                    $signature = hash_hmac('sha256', $serverTs, $secretKey);
-                    $html .= "<input type='hidden' name='awf_submission_ts' value='{$serverTs}'>" .$this->newLine();
-                    $html .= "<input type='hidden' name='awf_submission_token' value='{$signature}'>" .$this->newLine();
+                    // TimeTrap: Hidden field to track time spent on form. Signed context bound to the form (single source of truth in AntiSpamService)
+                    $timeTrapContext = AntiSpamService::mintTimeTrapContext($formId);
+                    $html .= "<input type='hidden' name='awf_submission_ts' value='{$timeTrapContext['ts']}'>" .$this->newLine();
+                    $html .= "<input type='hidden' name='awf_submission_token' value='{$timeTrapContext['token']}'>" .$this->newLine();
 
                     // Capture the URL of the page where the form is embedded
                     $html .= "<input type='hidden' name='awf_form_url' x-init=\"\$el.value = (window.self !== window.top) ? document.referrer : window.location.href\">" . $this->newLine();
