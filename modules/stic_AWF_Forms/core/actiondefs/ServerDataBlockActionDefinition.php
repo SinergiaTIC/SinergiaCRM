@@ -31,6 +31,10 @@ if (!defined('sugarEntry') || !sugarEntry) {
  */
 abstract class ServerDataBlockActionDefinition extends ServerActionDefinition {
 
+    // Default base label for the runtime messages of the data block action base.
+    // Concrete actions override it with their own baseLabel.
+    protected string $baseLabel = 'LBL_SERVER_DATABLOCK_ACTION';
+
     /** 
      * (Optional) Override to change the name of the parameter that contains the data block.
      * @return string
@@ -103,13 +107,13 @@ abstract class ServerDataBlockActionDefinition extends ServerActionDefinition {
         $block = $actionConfig->getResolvedParameter($this->getDataBlockParameterName());
 
         if ($block === null) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Can not resolve DataBlock parameter '{$this->getDataBlockParameterName()}'.");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('CANNOT_RESOLVE_PARAMETER', $this->getDataBlockParameterName()));
         }
 
         // Guard for optional blocks
         if (!$block->isActivated()) {
             $GLOBALS['log']->info('Line ' . __LINE__ . ': ' . __METHOD__ . ": Advanced Web Forms: DataBlock '{$block->dataBlock->name}' skipped because it is optional and was not activated.");
-            return new ActionResult(ResultStatus::SKIPPED, $actionConfig, "DataBlock '{$block->dataBlock->name}' was skipped because it is optional and was not activated.");
+            return new ActionResult(ResultStatus::SKIPPED, $actionConfig, $this->translateMsg('DATABLOCK_NOT_ACTIVATED', $block->dataBlock->name));
         }
 
         // Call the method implemented in the child action

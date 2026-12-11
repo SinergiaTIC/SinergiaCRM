@@ -454,16 +454,37 @@ $mod_strings = array (
   // -- SUBPANELS --
   'LBL_STIC_AWF_FORMS_STIC_AWF_RESPONSES_FROM_STIC_AWF_RESPONSES_TITLE' => 'Respostes a formularis',
 
+  // -- ACTION FLOW ENGINE --
+  'LBL_ENGINE_MSG_FORM_TYPE_NOT_SUPPORTED' => "El tipus de formulari '%s' no està suportat.",
+  'LBL_ENGINE_MSG_REPEATABLE_NO_INSTANCES' => "El grup repetible '%s' no té instàncies en l'àmbit actual.",
+  'LBL_ENGINE_MSG_CONDITION_NOT_MET' => 'No es compleix la condició.',
+  'LBL_ENGINE_MSG_CONDITION_NOT_MET_INSTANCE' => 'No es compleix la condició per a la instància %s.',
+  'LBL_ENGINE_MSG_REQUISITE_ACTION_FAILED' => "Ha fallat l'acció prerequisit.",
+  'LBL_ENGINE_MSG_OPTIONAL_BLOCK_NOT_ACTIVATED' => "Acció omesa perquè el paràmetre requerit '%s' fa referència a un bloc de dades opcional no activat '%s'.",
+  'LBL_ENGINE_MSG_IGNORED_ERROR' => 'Error ignorat: %s',
+  'LBL_ENGINE_MSG_ALREADY_PROCESSED' => 'Ja processat',
+  'LBL_ENGINE_MSG_HANDLER_CLASS_NOT_FOUND' => "Classe gestora '%s' no trobada per processar el webhook.",
+
   // -- HOOK ACTIONS --
   // Generic 
   'LBL_CUSTOM_ACTION_DATABLOCK_PARAM_TEXT' => 'Bloc de dades',
   'LBL_CUSTOM_ACTION_DATABLOCK_PARAM_DESC' => "Seleccioneu el bloc de dades que serà utilitzat com a paràmetre a l'acció.",
+  // Base classes: data block / bean runtime messages
+  'LBL_SERVER_DATABLOCK_ACTION_MSG_CANNOT_RESOLVE_PARAMETER' => "No es pot resoldre el paràmetre de bloc de dades '%s'.",
+  'LBL_SERVER_DATABLOCK_ACTION_MSG_DATABLOCK_NOT_ACTIVATED' => "El bloc de dades '%s' s'ha omès perquè és opcional i no s'ha activat.",
+  'LBL_SERVER_BEAN_ACTION_MSG_DATABLOCK_NOT_CREATED' => "El bloc de dades '%s' és opcional i no s'ha creat.",
+  'LBL_SERVER_BEAN_ACTION_MSG_NO_SAVED_BEAN' => "No hi ha cap registre desat per al bloc de dades '%s'.",
+  'LBL_SERVER_BEAN_ACTION_MSG_BEAN_NOT_LOADED' => "No es pot carregar el registre amb ID '%s' del mòdul '%s'.",
+
 
   // SaveRecordAction
   'LBL_SAVE_RECORD_ACTION_TITLE' => 'Desa el registre',
   'LBL_SAVE_RECORD_ACTION_DESC' => 'Desa o actualitza un registre a partir de les dades del formulari.',
   'LBL_SAVE_RECORD_ACTION_DUPLICATE_RULE_MATCHED_TEXT' => 'Coincidència per camps',
   'LBL_SAVE_RECORD_ACTION_RELATION_CONFIGS_TEXT' => 'Camps de relació',
+  'LBL_SAVE_RECORD_ACTION_MSG_MODULE_NOT_AVAILABLE' => "El mòdul configurat '%s' no està disponible en el sistema.",
+  'LBL_SAVE_RECORD_ACTION_MSG_CREATE_FAILED' => "No s'ha pogut crear una nova instància del mòdul '%s'.",
+  'LBL_SAVE_RECORD_ACTION_MSG_DUPLICATE_FOUND' => "S'ha trobat un registre duplicat per al mòdul '%s'.",
 
   // RelateRecordsAction
   'LBL_RELATE_RECORDS_ACTION_TITLE' => 'Crea la relació',
@@ -476,11 +497,29 @@ $mod_strings = array (
   'LBL_RELATE_RECORDS_ACTION_RELATIONSHIP_TEXT' => 'Relació a actualitzar',
   'LBL_RELATE_RECORDS_ACTION_RELATIONSHIP_DESC' => 'El nom intern de la relació que enllaça amb el bloc de dades destí.',
   'LBL_RELATE_RECORDS_ACTION_RELATION_ID_NAME_TEXT' => 'Camp relacionat',
+  'LBL_RELATE_RECORDS_ACTION_MSG_INVALID_TARGET_TYPE' => "Tipus de paràmetre 'Destí de la relació' no vàlid.",
+  'LBL_RELATE_RECORDS_ACTION_MSG_RELATIONSHIP_MISSING' => "No s'ha especificat el nom de la relació.",
+  'LBL_RELATE_RECORDS_ACTION_MSG_INVALID_TARGET_DATABLOCK' => "Valor no vàlid en el paràmetre 'Destí de la relació' com a bloc de dades: no és un DataBlockResolved vàlid.",
+  'LBL_RELATE_RECORDS_ACTION_MSG_TARGET_NOT_CREATED' => "El bloc de dades de destí '%s' és opcional i no s'ha creat.",
+  'LBL_RELATE_RECORDS_ACTION_MSG_TARGET_NO_ID' => "El bloc de dades de destí '%s' no té ID. Comproveu l'ordre d'accions.",
+  'LBL_RELATE_RECORDS_ACTION_MSG_INVALID_TARGET_VALUE' => "Valor no vàlid en el paràmetre 'Destí de la relació' com a valor: ha de ser una cadena no buida.",
+  'LBL_RELATE_RECORDS_ACTION_MSG_INVALID_OPTION' => "Opció no vàlida seleccionada en el paràmetre 'Destí de la relació'.",
+  'LBL_RELATE_RECORDS_ACTION_MSG_NO_TARGET_ID' => "La relació '%s' ha fallat: no s'ha trobat l'ID de destí.",
+  'LBL_RELATE_RECORDS_ACTION_MSG_LINKED_FK' => "Vinculat mitjançant FK '%s' a l'ID %s",
+  'LBL_RELATE_RECORDS_ACTION_MSG_RELATIONSHIP_NOT_LOADED' => "No s'ha pogut carregar la relació '%s' en el mòdul '%s'. Comproveu el nom del link als vardefs.",
+  'LBL_RELATE_RECORDS_ACTION_MSG_NOT_A_RELATIONSHIP_LINK' => "Error: '%s' actua com a '%s', no com a un Link de relació. Comproveu si s'està usant el nom de camp en lloc del nom de link a la configuració.",
+  'LBL_RELATE_RECORDS_ACTION_MSG_LINK_ERROR' => 'Error en vincular registres: %s',
+  'LBL_RELATE_RECORDS_ACTION_MSG_LINKED' => "Vinculat mitjançant '%s' a l'ID %s",
 
   // SaveDocumentBlockAction
   'LBL_SAVE_DOCUMENT_BLOCK_ACTION_TITLE' => 'Desa el document',
   'LBL_SAVE_DOCUMENT_BLOCK_ACTION_DESC' => "Crea un registre de document a partir d'un bloc de dades de document i el vincula a la resposta.",
   'LBL_SAVE_DOCUMENT_BLOCK_ACTION_FILENAME_TEXT' => 'Nom del fitxer',
+  'LBL_SAVE_DOCUMENT_BLOCK_ACTION_MSG_NOT_DOCUMENT_BLOCK' => 'No és un bloc de documents.',
+  'LBL_SAVE_DOCUMENT_BLOCK_ACTION_MSG_NO_FILE_FIELD' => 'El bloc de documents no té un camp de fitxer.',
+  'LBL_SAVE_DOCUMENT_BLOCK_ACTION_MSG_FILE_NOT_UPLOADED' => "No s'ha pujat el fitxer requerit.",
+  'LBL_SAVE_DOCUMENT_BLOCK_ACTION_MSG_STORE_FAILED' => 'Error en desar el document pujat.',
+  'LBL_SAVE_DOCUMENT_BLOCK_ACTION_MSG_DOCUMENT_CREATED' => "Document '%s' creat.",
   
   // AddToTargetListAction
   'LBL_ADD_TO_TARGET_LIST_ACTION_TITLE' => 'Afegeix a una Llista de Públic Objectiu',
@@ -488,6 +527,9 @@ $mod_strings = array (
   'LBL_ADD_TO_TARGET_LIST_ACTION_CONTACT_TO_ADD_TEXT' => 'Destinatari',
   'LBL_ADD_TO_TARGET_LIST_ACTION_CONTACT_TO_ADD_DESC' => "Indica el bloc de dades que conté el destinatari que s'afegirà a la Llista de Públic Objectiu.",
   'LBL_ADD_TO_TARGET_LIST_ACTION_TARGET_LIST_RECORD_TEXT' => 'Llista de Públic Objectiu (LPO)',
+  'LBL_ADD_TO_TARGET_LIST_ACTION_MSG_RELATION_NOT_FOUND' => "El mòdul '%s' no té la relació '%s' o no es pot carregar.",
+  'LBL_ADD_TO_TARGET_LIST_ACTION_MSG_ADD_ERROR' => "Error en afegir a la Llista de Públic Objectiu '%s'",
+  'LBL_ADD_TO_TARGET_LIST_ACTION_MSG_ADDED' => "Afegit a la Llista de Públic Objectiu '%s'",
   
   // SendEmailToDataBlockAction
   'LBL_SEND_EMAIL_TO_DATABLOCK_ACTION_TITLE' => 'Envia un correu al remitent del formulari',
@@ -495,12 +537,20 @@ $mod_strings = array (
   'LBL_SEND_EMAIL_TO_DATABLOCK_ACTION_RECIPIENT_BLOCK_TEXT' => 'Destinatari',
   'LBL_SEND_EMAIL_TO_DATABLOCK_ACTION_RECIPIENT_BLOCK_DESC' => 'Indica el bloc de dades que conté el destinatari del correu electrònic.',
   'LBL_SEND_EMAIL_TO_DATABLOCK_ACTION_TEMPLATE_TEXT' => 'Plantilla de correu electrònic',
+  'LBL_SEND_EMAIL_TO_DATABLOCK_ACTION_MSG_TEMPLATE_MISSING' => "Falta el paràmetre de 'Plantilla de correu electrònic'.",
+  'LBL_SEND_EMAIL_TO_DATABLOCK_ACTION_MSG_BLOCK_NO_EMAIL' => "El bloc de dades '%s' no té un camp 'email1' vàlid ('%s').",
+  'LBL_SEND_EMAIL_TO_DATABLOCK_ACTION_MSG_SEND_ERROR' => "Error en enviar el correu: '%s'",
+  'LBL_SEND_EMAIL_TO_DATABLOCK_ACTION_MSG_SENT' => "Correu enviat a: '%s'",
 
   // SendEmailToAddressAction
   'LBL_SEND_EMAIL_TO_ADDRESS_ACTION_TITLE' => 'Envia un correu a una adreça',
   'LBL_SEND_EMAIL_TO_ADDRESS_ACTION_DESC' => 'Envia un correu electrònic a una adreça de correu electrònic concreta.',
   'LBL_SEND_EMAIL_TO_ADDRESS_ACTION_EMAIL_TEXT' => 'Correu electrònic',
   'LBL_SEND_EMAIL_TO_ADDRESS_ACTION_TEMPLATE_TEXT' => 'Plantilla de correu electrònic',
+  'LBL_SEND_EMAIL_TO_ADDRESS_ACTION_MSG_INVALID_EMAIL' => "El paràmetre 'Correu electrònic' no és vàlid o falta ('%s').",
+  'LBL_SEND_EMAIL_TO_ADDRESS_ACTION_MSG_TEMPLATE_MISSING' => "Falta el paràmetre de 'Plantilla de correu electrònic'.",
+  'LBL_SEND_EMAIL_TO_ADDRESS_ACTION_MSG_SEND_ERROR' => "Error en enviar el correu: '%s'",
+  'LBL_SEND_EMAIL_TO_ADDRESS_ACTION_MSG_SENT' => "Correu enviat a: '%s'",
   
   // SendEmailToAssignedAction
   'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_TITLE' => 'Envia un correu a un usuari assignat',
@@ -513,6 +563,11 @@ $mod_strings = array (
   'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_OPT_RECORD_TEXT' => 'Registre fix',
   'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_OPT_RELATE_TEXT' => 'Camp relacionat',
   'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_TEMPLATE_TEXT' => 'Plantilla de correu electrònic',
+  'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_MSG_TEMPLATE_MISSING' => "Falta el paràmetre de 'Plantilla de correu electrònic'.",
+  'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_MSG_CANNOT_DETERMINE_ASSIGNED' => "No es pot determinar l'usuari assignat o el registre origen.",
+  'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_MSG_ASSIGNED_NOT_FOUND' => "No s'ha trobat l'usuari assignat (ID: '%s').",
+  'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_MSG_ASSIGNED_NO_EMAIL' => "L'usuari assignat '%s' no té un camp 'email1' vàlid.",
+  'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_MSG_SENT' => "Correu enviat a: '%s' (%s)",
   
   // RedirectAction
   'LBL_REDIRECT_ACTION_TITLE' => 'Ves a una pàgina web',
@@ -527,6 +582,7 @@ $mod_strings = array (
   'LBL_REDIRECT_ACTION_FIELDS_DESC' => "Indica els camps a enviar a la URL de redirecció. Si no cal enviar dades deixeu-lo en blanc.",
   'LBL_REDIRECT_ACTION_REDIRECTING' => 'Redireccionant...',
   'LBL_REDIRECT_ACTION_SUBMIT_BUTTON' => 'Premeu aquí per continuar',
+  'LBL_REDIRECT_ACTION_MSG_REDIRECTING' => 'Redireccionant a %s',
 
   // RedirectToRecordAction
   'LBL_REDIRECT_TO_RECORD_ACTION_TITLE' => "Ves a un registre",
@@ -536,12 +592,15 @@ $mod_strings = array (
   'LBL_REDIRECT_TO_RECORD_ACTION_CRM_VIEW_TEXT' => 'Vista del CRM',
   'LBL_REDIRECT_TO_RECORD_ACTION_CRM_VIEW_DETAILVIEW_TEXT' => 'Vista de detall',
   'LBL_REDIRECT_TO_RECORD_ACTION_CRM_VIEW_EDITVIEW_TEXT' => "Vista d'edició",
+  'LBL_REDIRECT_TO_RECORD_ACTION_MSG_NO_RECORD_ID' => 'El bloc de dades seleccionat no té ID de registre desat.',
+  'LBL_REDIRECT_TO_RECORD_ACTION_MSG_REDIRECTING' => 'Redireccionant al registre del CRM: %s',
 
   // RedirectSummaryPageAction
   'LBL_REDIRECT_SUMMARY_PAGE_ACTION_TITLE' => 'Mostra el resum de dades',
   'LBL_REDIRECT_SUMMARY_PAGE_ACTION_DESC' => "Redirecciona el navegador de l'usuari final a una pàgina on es mostren les dades facilitades.",
   'LBL_REDIRECT_SUMMARY_PAGE_ACTION_TITLE_TEXT' => 'Títol de la pàgina',
   'LBL_REDIRECT_SUMMARY_PAGE_ACTION_TITLE_DEFAULT' => 'Resum de les dades facilitades',
+  'LBL_REDIRECT_SUMMARY_PAGE_ACTION_MSG_REDIRECTING' => 'Redireccionant a la pàgina de resum',
 
   // CheckSessionAction
   'LBL_CHECK_SESSION_ACTION_TITLE' => 'Verifica la sessió i els permisos',
@@ -551,6 +610,10 @@ $mod_strings = array (
   'LBL_CHECK_SESSION_ACTION_CHECKING' => 'Verificant accés i permisos...',
   'LBL_CHECK_SESSION_ACTION_DENIED_TITLE' => '🚫 Accés denegat',
   'LBL_CHECK_SESSION_ACTION_ACTIVE_SESSION' => 'Sessió activa',
+  'LBL_CHECK_SESSION_ACTION_MSG_FORM_NOT_FOUND' => 'Formulari no trobat',
+  'LBL_CHECK_SESSION_ACTION_MSG_NO_SESSION' => "No s'ha trobat sessió d'usuari",
+  'LBL_CHECK_SESSION_ACTION_MSG_USER_NOT_FOUND' => "No s'ha trobat l'usuari autenticat",
+  'LBL_CHECK_SESSION_ACTION_MSG_USER_VALIDATED' => "Usuari validat: '%s'",
 
   // -- DEFERRED ACTIONS --
   'LBL_PARAM_EXPIRATION_DAYS' => 'Dies per a la caducitat',
@@ -577,6 +640,13 @@ $mod_strings = array (
   'LBL_EMAIL_CONFIRMATION_ACTION_RECIPIENT_BLOCK_DESC' => "Indica el bloc de dades que conté el correu electrònic a verificar i al qual s'enviarà l'enllaç de confirmació.", 
   'LBL_EMAIL_CONFIRMATION_ACTION_TEMPLATE_TEXT' => 'Plantilla de correu electrònic', 
   'LBL_EMAIL_CONFIRMATION_ACTION_TEMPLATE_DESC' => "La plantilla de correu electrònic ha de tenir la variable {::confirmation_url::} al cos del missatge perquè es generi l'enllaç de confirmació.", 
+  'LBL_EMAIL_CONFIRMATION_ACTION_MSG_TEMPLATE_MISSING' => "Falta el paràmetre de 'Plantilla de correu electrònic'.",
+  'LBL_EMAIL_CONFIRMATION_ACTION_MSG_BLOCK_NO_EMAIL' => "El bloc de dades '%s' no té un camp 'email1' vàlid ('%s').",
+  'LBL_EMAIL_CONFIRMATION_ACTION_MSG_CONFIRMATION_SENT' => "Correu de confirmació enviat a '%s'. Pendent de confirmació.",
+  'LBL_EMAIL_CONFIRMATION_ACTION_MSG_NO_VALID_EMAIL' => "No s'ha trobat cap adreça de correu vàlida a les dades del context.",
+  'LBL_EMAIL_CONFIRMATION_ACTION_MSG_CONFIRM_ERROR' => 'Error en confirmar el correu: %s',
+  'LBL_EMAIL_CONFIRMATION_ACTION_MSG_CONFIRMED' => 'Correu confirmat: %s',
+  'LBL_EMAIL_CONFIRMATION_ACTION_MSG_INVALID_TOKEN' => 'Token de confirmació de correu no vàlid o desconegut.',
 
   // AbstractSignatureAction
   'LBL_SIGNATURE_ACTION_FLOW_SUCCESS' => 'Document signat',
@@ -585,14 +655,33 @@ $mod_strings = array (
   'LBL_SIGNATURE_ACTION_RECIPIENT_BLOCK_DESC' => "Bloc de dades del formulari que s'usarà com a registre d'origen. El selector de procés de signatura es pre-filtra segons el mòdul d'aquest bloc. L'acció detecta automàticament el bloc adequat si aquest no coincideix.",
   'LBL_SIGNATURE_ACTION_SIGNATURE_PROCESS_TEXT' => 'Procés de signatura',
   'LBL_SIGNATURE_ACTION_SIGNATURE_PROCESS_DESC' => "Seleccioneu el procés de signatura al qual s'afegirà l'usuari com a signant.",
+  'LBL_SIGNATURE_ACTION_MSG_INVALID_TOKEN' => 'Token de retorn de signatura no vàlid o desconegut.',
+  'LBL_SIGNATURE_ACTION_MSG_PROCESS_MISSING' => 'Falta el paràmetre del procés de signatura.',
+  'LBL_SIGNATURE_ACTION_MSG_PROCESS_NOT_FOUND' => "No s'ha trobat el procés de signatura (ID: %s).",
+  'LBL_SIGNATURE_ACTION_MSG_NOT_OPEN' => "El procés de signatura '%s' no està obert (estat: %s).",
+  'LBL_SIGNATURE_ACTION_MSG_EXPIRED' => "El procés de signatura '%s' ha caducat.",
+  'LBL_SIGNATURE_ACTION_MSG_NOT_ACTIVE' => "El procés de signatura '%s' encara no està activat.",
+  'LBL_SIGNATURE_ACTION_MSG_NO_BLOCK_FOR_MODULE' => "El procés de signatura seleccionat és del mòdul '%s'. No s'ha trobat cap bloc de dades actiu d'aquest mòdul en l'àmbit actual.",
+  'LBL_SIGNATURE_ACTION_MSG_NO_SIGNER_PATH' => "El procés de signatura '%s' no té configurada la Ruta del signant. Editeu el procés de signatura i indiqueu com obtenir el signant a partir del registre (p. ex., una Persona vinculada al pagament).",
+  'LBL_SIGNATURE_ACTION_MSG_NO_SIGNER_EMAIL' => "El registre '%s' no té una adreça de correu de signant vàlida.",
+  'LBL_SIGNATURE_ACTION_MSG_ADD_SIGNER_FAILED' => 'Error en afegir el signant: %s',
+  'LBL_SIGNATURE_ACTION_MSG_DEFERRED_CONTEXT_NOT_FOUND' => "No s'ha trobat el context diferit per resoldre la signatura.",
+  'LBL_SIGNATURE_ACTION_MSG_PROCESS_GONE' => 'El procés de signatura ja no existeix (ID: %s).',
+  'LBL_SIGNATURE_ACTION_MSG_NO_ACTIVE_SIGNERS' => "No s'han trobat signants actius per a la signatura '%s'.",
+  'LBL_SIGNATURE_ACTION_MSG_DOCUMENT_SIGNED' => "Document signat per a '%s'.",
+  'LBL_SIGNATURE_ACTION_MSG_CLOSED_OR_CANCELLED' => "El procés de signatura '%s' està tancat o cancel·lat (estat: %s).",
+  'LBL_SIGNATURE_ACTION_MSG_REQUIREMENTS_NOT_MET' => "No queden signants pendents i no s'han complert els requisits de signatura per a '%s'.",
+  'LBL_SIGNATURE_ACTION_MSG_STILL_PENDING' => 'La signatura encara està pendent.',
 
   // SignatureEmailAction
   'LBL_SIGNATURE_EMAIL_ACTION_TITLE' => 'Signar document per correu electrònic',
   'LBL_SIGNATURE_EMAIL_ACTION_DESC' => "Afegeix l'usuari com a signant a un procés de signatura i li envia un correu electrònic amb l'enllaç per signar-lo al portal de signatura.",
+  'LBL_SIGNATURE_EMAIL_ACTION_MSG_PREPARED_NO_EMAIL' => "Signatura preparada per a '%s', però no s'ha pogut enviar el correu de signatura (%s errors).",
 
   // SignaturePortalAction
   'LBL_SIGNATURE_PORTAL_ACTION_TITLE' => 'Signar document al portal de signatura',
   'LBL_SIGNATURE_PORTAL_ACTION_DESC' => "Afegeix l'usuari com a signant a un procés de signatura i redirigeix al portal de signatura.",
+  'LBL_SIGNATURE_PORTAL_ACTION_MSG_REDIRECTING' => "Redireccionant al portal de signatures per a '%s' (%s).",
 
   // PaymentRouterAction
   'LBL_PAYMENT_ROUTER_ACTION_TITLE' => 'Fes un pagament',
@@ -601,6 +690,14 @@ $mod_strings = array (
   'LBL_PAYMENT_ROUTER_ACTION_FLOW_ERROR' => 'Error',
   'LBL_PAYMENT_ROUTER_ACTION_PAYMENT_COMMITMENT_TEXT' => 'Compromís de pagament',
   'LBL_PAYMENT_ROUTER_ACTION_PAYMENT_COMMITMENT_DESC' => "Selecciona el bloc de dades que conté el compromís de pagament del qual s'haurà de fer el pagament en una plataforma externa.",
+  'LBL_PAYMENT_ROUTER_ACTION_MSG_INVALID_AMOUNT' => 'Import no vàlid en el compromís de pagament (ID: %s). Import: %s',
+  'LBL_PAYMENT_ROUTER_ACTION_MSG_EMPTY_METHOD' => 'El mètode de pagament és buit en el compromís de pagament (ID: %s)',
+  'LBL_PAYMENT_ROUTER_ACTION_MSG_INACTIVE_COMMITMENT' => 'Compromís de pagament inactiu (ID: %s)',
+  'LBL_PAYMENT_ROUTER_ACTION_MSG_STRATEGY_ERROR' => "Error en obtenir l'estratègia de pagament per al compromís de pagament (ID: %s): %s",
+  'LBL_PAYMENT_ROUTER_ACTION_MSG_GET_PAYMENTS_ERROR' => 'Error en obtenir els pagaments del compromís de pagament (ID: %s)',
+  'LBL_PAYMENT_ROUTER_ACTION_MSG_WEBHOOK_ERROR' => 'Error en processar la resposta del webhook: %s',
+  'LBL_PAYMENT_ROUTER_ACTION_MSG_UNKNOWN_STRATEGY' => "Identificador d'estratègia origen desconegut '%s'",
+  'LBL_PAYMENT_ROUTER_ACTION_MSG_ORPHAN_EXECUTION_FAILED' => "Error en l'execució òrfena de PaymentRouter: %s",
 
   // -- VALIDATOR ACTIONS --
   // RegexValidatorAction

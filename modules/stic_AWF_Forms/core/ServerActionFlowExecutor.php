@@ -68,7 +68,7 @@ class ServerActionFlowExecutor {
                 if (!empty($this->context->formType) && !empty($actionExecutor->supportedFormTypes)) {
                     if (!in_array($this->context->formType, $actionExecutor->supportedFormTypes)) {
                         $GLOBALS['log']->info('Line '.__LINE__.': '.__METHOD__.': '. "Advanced Web Forms: Skipping action '{$actionConfig->text}' because it does not support form type '{$this->context->formType}'.");
-                        $skippedResult = new ActionResult(ResultStatus::SKIPPED, $actionConfig, "Form type '{$this->context->formType}' not supported.");
+                        $skippedResult = new ActionResult(ResultStatus::SKIPPED, $actionConfig, stic_AWFUtils::engineMsg('FORM_TYPE_NOT_SUPPORTED', $this->context->formType));
                         $this->context->addActionResult($skippedResult);
                         continue;
                     }
@@ -87,7 +87,7 @@ class ServerActionFlowExecutor {
                 if (empty($instanceDescriptors)) {
                     // Group with zero active instances, or no instance in the
                     // current deferred ticket scope: skip the action.
-                    $skippedResult = new ActionResult(ResultStatus::SKIPPED, $actionConfig, "Repeatable group '{$motorBlock?->name}' has no instances in the current scope.");
+                    $skippedResult = new ActionResult(ResultStatus::SKIPPED, $actionConfig, stic_AWFUtils::engineMsg('REPEATABLE_NO_INSTANCES', $motorBlock?->name));
                     $this->context->addActionResult($skippedResult);
                     $lastResult = $skippedResult;
                     continue;
@@ -97,7 +97,7 @@ class ServerActionFlowExecutor {
                 // instance loop. Instance-bound conditions are evaluated below.
                 if (!stic_AWFUtils::evaluateScalarConditions($actionConfig->conditions, $this->context->formConfig, $this->context->formData)) {
                     $GLOBALS['log']->info('Line '.__LINE__.': '.__METHOD__.': '."Advanced Web Forms: Skipping action '{$actionConfig->text}' because scalar condition failed.");
-                    $skippedResult = new ActionResult(ResultStatus::SKIPPED, $actionConfig, "Condition not met.");
+                    $skippedResult = new ActionResult(ResultStatus::SKIPPED, $actionConfig, stic_AWFUtils::engineMsg('CONDITION_NOT_MET'));
                     $this->context->addActionResult($skippedResult);
                     continue;
                 }
@@ -110,7 +110,7 @@ class ServerActionFlowExecutor {
 
                     // Requisite check per instance
                     if (!$this->requisiteAllowsInstance($actionConfig, $descriptor)) {
-                        $skippedResult = new ActionResult(ResultStatus::SKIPPED, $actionConfig, "Requisite action failed.");
+                        $skippedResult = new ActionResult(ResultStatus::SKIPPED, $actionConfig, stic_AWFUtils::engineMsg('REQUISITE_ACTION_FAILED'));
                         $this->context->addActionResult($skippedResult);
                         $lastResult = $skippedResult;
                         continue;
@@ -119,7 +119,7 @@ class ServerActionFlowExecutor {
                     // Per-instance conditions evaluation (inside loop)
                     if ($motorBlock !== null && !stic_AWFUtils::evaluateConditionsForInstance($actionConfig->conditions, $this->context->formConfig, $this->context->formData, $this->context->getInstanceIndexes())) {
                         $GLOBALS['log']->info('Line '.__LINE__.': '.__METHOD__.': '."Advanced Web Forms: Skipping instance of action '{$actionConfig->text}' (" . implode(':', $descriptor) . ") because condition failed.");
-                        $skippedResult = new ActionResult(ResultStatus::SKIPPED, $actionConfig, "Condition not met for instance " . implode(':', $descriptor) . ".");
+                        $skippedResult = new ActionResult(ResultStatus::SKIPPED, $actionConfig, stic_AWFUtils::engineMsg('CONDITION_NOT_MET_INSTANCE', implode(':', $descriptor)));
                         $this->context->addActionResult($skippedResult);
                         $lastResult = $skippedResult;
                         continue;
@@ -132,7 +132,7 @@ class ServerActionFlowExecutor {
                     } catch (UnactivatedOptionalBlockException $e) {
                         // Skip the action if a required parameter references an unactivated optional DataBlock
                         $GLOBALS['log']->info("Line " . __LINE__ . ": " . __METHOD__ . ": Action '{$actionConfig->name}' skipped: " . $e->getMessage());
-                        $skippedResult = new ActionResult(ResultStatus::SKIPPED, $actionConfig, "Action skipped because required parameter '{$e->parameterName}' references unactivated optional DataBlock '{$e->blockName}'.");
+                        $skippedResult = new ActionResult(ResultStatus::SKIPPED, $actionConfig, stic_AWFUtils::engineMsg('OPTIONAL_BLOCK_NOT_ACTIVATED', $e->parameterName, $e->blockName));
                         $this->context->addActionResult($skippedResult);
                         continue;
                     }
@@ -149,7 +149,7 @@ class ServerActionFlowExecutor {
                         // If the action is marked to continue on error, log the error and continue with the next instance.
                         if ($actionConfig->continue_on_error) {
                             $lastResult->status = ResultStatus::SKIPPED;
-                            $lastResult->message = "Ignored Error: " . $lastResult->message;
+                            $lastResult->message = stic_AWFUtils::engineMsg('IGNORED_ERROR', $lastResult->message);
                             $GLOBALS['log']->warn('Line '.__LINE__.': '.__METHOD__.': '. "Advanced Web Forms: Action '{$actionConfig->name}' failed but is marked to continue. Error: " . $lastResult->message);
                             continue;
                         }
@@ -442,7 +442,7 @@ class ServerActionFlowExecutor {
                         $actionConfig->setResolvedParameters($resolvedParameters);
                     } catch (UnactivatedOptionalBlockException $e) {
                         $GLOBALS['log']->info("Line " . __LINE__ . ": " . __METHOD__ . ": Action '{$actionConfig->name}' skipped: " . $e->getMessage());
-                        $skippedResult = new ActionResult(ResultStatus::SKIPPED, $actionConfig, "Action skipped because required parameter '{$e->parameterName}' references unactivated optional DataBlock '{$e->blockName}'.");
+                        $skippedResult = new ActionResult(ResultStatus::SKIPPED, $actionConfig, stic_AWFUtils::engineMsg('OPTIONAL_BLOCK_NOT_ACTIVATED', $e->parameterName, $e->blockName));
                         $this->context->addActionResult($skippedResult);
                         continue;
                     }

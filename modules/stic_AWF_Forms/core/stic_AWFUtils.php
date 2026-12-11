@@ -763,12 +763,25 @@ class stic_AWFUtils {
     }
 
     /**
+     * Translates an engine-level runtime message (no concrete action involved) into the
+     * current session language and applies the passed values as sprintf placeholders
+     * (Issue #1296). Labels use the LBL_ENGINE_MSG_<key> prefix of the stic_AWF_Forms module.
+     * @param string $key The message subkey (e.g. CONDITION_NOT_MET)
+     * @param mixed ...$args Optional sprintf values
+     * @return string The translated and formatted message
+     */
+    public static function engineMsg(string $key, mixed ...$args): string {
+        $message = translate('LBL_ENGINE_MSG_' . $key, 'stic_AWF_Forms');
+        return $args === [] ? $message : vsprintf($message, $args);
+    }
+
+    /**
      * Render a basic HTML page using the form styles
      * @param ?FormConfig $config The form configuration to extract styles from (can be null for defaults)
      * @param string $title The title of the page (also used in the <title> tag)
      * @param string $titleHtml The HTML content for the title (can include styling, different from the plain text $title)
      * @param string $messageHtml The HTML content for the message/body of the page
-     * 
+     *
      */
     public static function renderGenericResponseHtml(?FormConfig $config, string $title, string $titleHtml, string $messageHtml): void
     {
@@ -1856,7 +1869,7 @@ class stic_AWFUtils {
                 $executor->executeTerminalActionOnly($flow);
             }
 
-            return new ActionResult(ResultStatus::OK, null, "Already processed");
+            return new ActionResult(ResultStatus::OK, null, self::engineMsg('ALREADY_PROCESSED'));
         }
 
         // Valid case: no sub-flow actions configured on this branch -> finalize ticket & sync response

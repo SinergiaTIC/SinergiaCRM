@@ -73,6 +73,20 @@ abstract class ActionDefinition {
     }
 
     /**
+     * Translates a runtime message of the action into the current session language and
+     * applies the passed values as sprintf placeholders
+     * The full label is: <baseLabel>_MSG_<key> (e.g. LBL_SAVE_RECORD_ACTION_MSG_RECORD_CREATED),
+     * defined next to the action's other labels in the stic_AWF_Forms language files.
+     * @param string $key The message subkey (e.g. RECORD_CREATED)
+     * @param mixed ...$args Optional sprintf values
+     * @return string The translated and formatted message
+     */
+    protected function translateMsg(string $key, mixed ...$args): string {
+        $message = translate($this->baseLabel . '_MSG_' . $key, 'stic_AWF_Forms');
+        return $args === [] ? $message : vsprintf($message, $args);
+    }
+
+    /**
      * Returns the name of the action (it is the action file name without extension)
      * @return string The name of the action file
      */

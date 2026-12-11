@@ -454,16 +454,37 @@ $mod_strings = array (
   // -- SUBPANELS --
   'LBL_STIC_AWF_FORMS_STIC_AWF_RESPONSES_FROM_STIC_AWF_RESPONSES_TITLE' => 'Form responses',
   
+  // -- ACTION FLOW ENGINE --
+  'LBL_ENGINE_MSG_FORM_TYPE_NOT_SUPPORTED' => "Form type '%s' is not supported.",
+  'LBL_ENGINE_MSG_REPEATABLE_NO_INSTANCES' => "Repeatable group '%s' has no instances in the current scope.",
+  'LBL_ENGINE_MSG_CONDITION_NOT_MET' => 'Condition not met.',
+  'LBL_ENGINE_MSG_CONDITION_NOT_MET_INSTANCE' => 'Condition not met for instance %s.',
+  'LBL_ENGINE_MSG_REQUISITE_ACTION_FAILED' => 'Requisite action failed.',
+  'LBL_ENGINE_MSG_OPTIONAL_BLOCK_NOT_ACTIVATED' => "Action skipped because required parameter '%s' references unactivated optional DataBlock '%s'.",
+  'LBL_ENGINE_MSG_IGNORED_ERROR' => 'Ignored Error: %s',
+  'LBL_ENGINE_MSG_ALREADY_PROCESSED' => 'Already processed',
+  'LBL_ENGINE_MSG_HANDLER_CLASS_NOT_FOUND' => "Handler class '%s' not found for webhook processing.",
+
   // -- HOOK ACTIONS --
   // Generic 
   'LBL_CUSTOM_ACTION_DATABLOCK_PARAM_TEXT' => 'Data block',
   'LBL_CUSTOM_ACTION_DATABLOCK_PARAM_DESC' => 'Select the data block to be used as a parameter in the action.',
+  // Base classes: data block / bean runtime messages
+  'LBL_SERVER_DATABLOCK_ACTION_MSG_CANNOT_RESOLVE_PARAMETER' => "Can not resolve DataBlock parameter '%s'.",
+  'LBL_SERVER_DATABLOCK_ACTION_MSG_DATABLOCK_NOT_ACTIVATED' => "DataBlock '%s' was skipped because it is optional and was not activated.",
+  'LBL_SERVER_BEAN_ACTION_MSG_DATABLOCK_NOT_CREATED' => "DataBlock '%s' is optional and was not created.",
+  'LBL_SERVER_BEAN_ACTION_MSG_NO_SAVED_BEAN' => 'There is no saved Bean for DataBlock %s.',
+  'LBL_SERVER_BEAN_ACTION_MSG_BEAN_NOT_LOADED' => 'Can not load Bean with ID %s from module %s.',
+
 
   // SaveRecordAction
   'LBL_SAVE_RECORD_ACTION_TITLE' => 'Save record',
   'LBL_SAVE_RECORD_ACTION_DESC' => 'Saves or updates a record from form data',
   'LBL_SAVE_RECORD_ACTION_DUPLICATE_RULE_MATCHED_TEXT' => 'Field matching',
   'LBL_SAVE_RECORD_ACTION_RELATION_CONFIGS_TEXT' => 'Relationship fields',
+  'LBL_SAVE_RECORD_ACTION_MSG_MODULE_NOT_AVAILABLE' => "The configured module '%s' is not available on the system.",
+  'LBL_SAVE_RECORD_ACTION_MSG_CREATE_FAILED' => "Failed to create a new instance of the module '%s'.",
+  'LBL_SAVE_RECORD_ACTION_MSG_DUPLICATE_FOUND' => 'Duplicate record found for module %s.',
 
   // RelateRecordsAction
   'LBL_RELATE_RECORDS_ACTION_TITLE' => 'Create relationship',
@@ -476,11 +497,29 @@ $mod_strings = array (
   'LBL_RELATE_RECORDS_ACTION_RELATIONSHIP_TEXT' => 'Relationship to update',
   'LBL_RELATE_RECORDS_ACTION_RELATIONSHIP_DESC' => 'The internal name of the relationship linking to the destination data block.',
   'LBL_RELATE_RECORDS_ACTION_RELATION_ID_NAME_TEXT' => 'Related field',
+  'LBL_RELATE_RECORDS_ACTION_MSG_INVALID_TARGET_TYPE' => 'Invalid target_object parameter type.',
+  'LBL_RELATE_RECORDS_ACTION_MSG_RELATIONSHIP_MISSING' => 'Relationship name is not specified.',
+  'LBL_RELATE_RECORDS_ACTION_MSG_INVALID_TARGET_DATABLOCK' => 'Invalid value in target_object parameter as datablock: is not a valid DataBlockResolved.',
+  'LBL_RELATE_RECORDS_ACTION_MSG_TARGET_NOT_CREATED' => "Destination DataBlock '%s' is optional and was not created.",
+  'LBL_RELATE_RECORDS_ACTION_MSG_TARGET_NO_ID' => "Destination data block '%s' has no ID. Check Action Order.",
+  'LBL_RELATE_RECORDS_ACTION_MSG_INVALID_TARGET_VALUE' => 'Invalid value in target_object parameter as value: must be a non-empty string.',
+  'LBL_RELATE_RECORDS_ACTION_MSG_INVALID_OPTION' => 'Invalid option selected in target_object parameter.',
+  'LBL_RELATE_RECORDS_ACTION_MSG_NO_TARGET_ID' => "Relationship '%s' failed: No target ID found.",
+  'LBL_RELATE_RECORDS_ACTION_MSG_LINKED_FK' => "Linked via FK '%s' to ID %s",
+  'LBL_RELATE_RECORDS_ACTION_MSG_RELATIONSHIP_NOT_LOADED' => "Could not load relationship '%s' in module '%s'. Check vardefs link name.",
+  'LBL_RELATE_RECORDS_ACTION_MSG_NOT_A_RELATIONSHIP_LINK' => "Error: '%s' acts as a '%s', not a Relationship Link. Please check if you are using the Field Name instead of the Link Name in the configuration.",
+  'LBL_RELATE_RECORDS_ACTION_MSG_LINK_ERROR' => 'Error linking records: %s',
+  'LBL_RELATE_RECORDS_ACTION_MSG_LINKED' => "Linked via '%s' to ID %s",
 
   // SaveDocumentBlockAction
   'LBL_SAVE_DOCUMENT_BLOCK_ACTION_TITLE' => 'Save document',
   'LBL_SAVE_DOCUMENT_BLOCK_ACTION_DESC' => 'Create a document record from a document block and link it to the response.',
   'LBL_SAVE_DOCUMENT_BLOCK_ACTION_FILENAME_TEXT' => 'Filename',
+  'LBL_SAVE_DOCUMENT_BLOCK_ACTION_MSG_NOT_DOCUMENT_BLOCK' => 'Not a document block.',
+  'LBL_SAVE_DOCUMENT_BLOCK_ACTION_MSG_NO_FILE_FIELD' => 'Document block has no file field.',
+  'LBL_SAVE_DOCUMENT_BLOCK_ACTION_MSG_FILE_NOT_UPLOADED' => 'Required file not uploaded.',
+  'LBL_SAVE_DOCUMENT_BLOCK_ACTION_MSG_STORE_FAILED' => 'Failed storing uploaded document.',
+  'LBL_SAVE_DOCUMENT_BLOCK_ACTION_MSG_DOCUMENT_CREATED' => "Document '%s' created.",
 
   // AddToTargetListAction
   'LBL_ADD_TO_TARGET_LIST_ACTION_TITLE' => 'Add to Target List',
@@ -488,6 +527,9 @@ $mod_strings = array (
   'LBL_ADD_TO_TARGET_LIST_ACTION_CONTACT_TO_ADD_TEXT' => 'Recipient',
   'LBL_ADD_TO_TARGET_LIST_ACTION_CONTACT_TO_ADD_DESC' => 'Indicates the data block containing the recipient to be added to the Target List.',
   'LBL_ADD_TO_TARGET_LIST_ACTION_TARGET_LIST_RECORD_TEXT' => 'Target List',
+  'LBL_ADD_TO_TARGET_LIST_ACTION_MSG_RELATION_NOT_FOUND' => "Module '%s' doesn't have a relation '%s' or can't be loaded.",
+  'LBL_ADD_TO_TARGET_LIST_ACTION_MSG_ADD_ERROR' => 'Error adding to ProspectList: %s',
+  'LBL_ADD_TO_TARGET_LIST_ACTION_MSG_ADDED' => 'Added to ProspectList: %s',
   
   // SendEmailToDataBlockAction
   'LBL_SEND_EMAIL_TO_DATABLOCK_ACTION_TITLE' => 'Send email to form sender',
@@ -495,12 +537,20 @@ $mod_strings = array (
   'LBL_SEND_EMAIL_TO_DATABLOCK_ACTION_RECIPIENT_BLOCK_TEXT' => 'Recipient',
   'LBL_SEND_EMAIL_TO_DATABLOCK_ACTION_RECIPIENT_BLOCK_DESC' => 'Indicates the data block containing the email recipient.',
   'LBL_SEND_EMAIL_TO_DATABLOCK_ACTION_TEMPLATE_TEXT' => 'Email template',
+  'LBL_SEND_EMAIL_TO_DATABLOCK_ACTION_MSG_TEMPLATE_MISSING' => 'Email template parameter is missing.',
+  'LBL_SEND_EMAIL_TO_DATABLOCK_ACTION_MSG_BLOCK_NO_EMAIL' => "DataBlock '%s' does not have a valid 'email1' field ('%s').",
+  'LBL_SEND_EMAIL_TO_DATABLOCK_ACTION_MSG_SEND_ERROR' => 'Error sending email: %s',
+  'LBL_SEND_EMAIL_TO_DATABLOCK_ACTION_MSG_SENT' => 'Email sent to: %s',
 
   // SendEmailToAddressAction
   'LBL_SEND_EMAIL_TO_ADDRESS_ACTION_TITLE' => 'Send email to an address',
   'LBL_SEND_EMAIL_TO_ADDRESS_ACTION_DESC' => 'Sends an email to a specific email address.',
   'LBL_SEND_EMAIL_TO_ADDRESS_ACTION_EMAIL_TEXT' => 'Email',
   'LBL_SEND_EMAIL_TO_ADDRESS_ACTION_TEMPLATE_TEXT' => 'Email template',
+  'LBL_SEND_EMAIL_TO_ADDRESS_ACTION_MSG_INVALID_EMAIL' => "Email parameter is not valid or missing ('%s').",
+  'LBL_SEND_EMAIL_TO_ADDRESS_ACTION_MSG_TEMPLATE_MISSING' => 'Email template parameter is missing.',
+  'LBL_SEND_EMAIL_TO_ADDRESS_ACTION_MSG_SEND_ERROR' => 'Error sending email: %s',
+  'LBL_SEND_EMAIL_TO_ADDRESS_ACTION_MSG_SENT' => 'Email sent to: %s',
     
   // SendEmailToAssignedAction
   'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_TITLE' => 'Send email to assigned user',
@@ -513,6 +563,11 @@ $mod_strings = array (
   'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_OPT_RECORD_TEXT' => 'Fixed record',
   'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_OPT_RELATE_TEXT' => 'Related field',
   'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_TEMPLATE_TEXT' => 'Email template',
+  'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_MSG_TEMPLATE_MISSING' => 'Email template parameter is missing.',
+  'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_MSG_CANNOT_DETERMINE_ASSIGNED' => 'Can not determine assigned user or source record.',
+  'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_MSG_ASSIGNED_NOT_FOUND' => 'Assigned user not found (ID: %s).',
+  'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_MSG_ASSIGNED_NO_EMAIL' => "Assigned user '%s' does not have a valid 'email1' field.",
+  'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_MSG_SENT' => 'Email sent to: %s (%s)',
   
   // RedirectAction
   'LBL_REDIRECT_ACTION_TITLE' => 'Go to a web page',
@@ -527,6 +582,7 @@ $mod_strings = array (
   'LBL_REDIRECT_ACTION_FIELDS_DESC' => 'Indicates the fields to send to the redirect URL. Leave blank if there is no data to send.',
   'LBL_REDIRECT_ACTION_REDIRECTING' => 'Redirecting...',
   'LBL_REDIRECT_ACTION_SUBMIT_BUTTON' => 'Click here to continue',
+  'LBL_REDIRECT_ACTION_MSG_REDIRECTING' => 'Redirecting to %s',
 
   // RedirectToRecordAction
   'LBL_REDIRECT_TO_RECORD_ACTION_TITLE' => 'Go to a record',
@@ -536,12 +592,15 @@ $mod_strings = array (
   'LBL_REDIRECT_TO_RECORD_ACTION_CRM_VIEW_TEXT' => 'CRM view',
   'LBL_REDIRECT_TO_RECORD_ACTION_CRM_VIEW_DETAILVIEW_TEXT' => 'Detail view',
   'LBL_REDIRECT_TO_RECORD_ACTION_CRM_VIEW_EDITVIEW_TEXT' => 'Edit view',
+  'LBL_REDIRECT_TO_RECORD_ACTION_MSG_NO_RECORD_ID' => 'The selected Data Block has no saved record ID.',
+  'LBL_REDIRECT_TO_RECORD_ACTION_MSG_REDIRECTING' => 'Redirecting to CRM record: %s',
 
   // RedirectSummaryPageAction
   'LBL_REDIRECT_SUMMARY_PAGE_ACTION_TITLE' => 'Show data summary',
   'LBL_REDIRECT_SUMMARY_PAGE_ACTION_DESC' => "Redirects the end user's browser to a page where provided data is shown.",
   'LBL_REDIRECT_SUMMARY_PAGE_ACTION_TITLE_TEXT' => 'Page title',
   'LBL_REDIRECT_SUMMARY_PAGE_ACTION_TITLE_DEFAULT' => 'Summary of provided data',
+  'LBL_REDIRECT_SUMMARY_PAGE_ACTION_MSG_REDIRECTING' => 'Redirecting to Summary Page',
 
   // CheckSessionAction
   'LBL_CHECK_SESSION_ACTION_TITLE' => 'Verify active session and permissions',
@@ -551,6 +610,10 @@ $mod_strings = array (
   'LBL_CHECK_SESSION_ACTION_CHECKING' => 'Verifying access and permissions...',
   'LBL_CHECK_SESSION_ACTION_DENIED_TITLE' => '🚫 Access denied',
   'LBL_CHECK_SESSION_ACTION_ACTIVE_SESSION' => 'Active session',
+  'LBL_CHECK_SESSION_ACTION_MSG_FORM_NOT_FOUND' => 'Form not found',
+  'LBL_CHECK_SESSION_ACTION_MSG_NO_SESSION' => 'No user session found',
+  'LBL_CHECK_SESSION_ACTION_MSG_USER_NOT_FOUND' => 'Authenticated user not found',
+  'LBL_CHECK_SESSION_ACTION_MSG_USER_VALIDATED' => 'User validated: %s',
 
   // -- DEFERRED ACTIONS --
   'LBL_PARAM_EXPIRATION_DAYS' => 'Expiration days',
@@ -577,6 +640,13 @@ $mod_strings = array (
   'LBL_EMAIL_CONFIRMATION_ACTION_RECIPIENT_BLOCK_DESC' => 'Specifies the data block containing the email to be verified and to which the confirmation link will be sent.',
   'LBL_EMAIL_CONFIRMATION_ACTION_TEMPLATE_TEXT' => 'Email template',
   'LBL_EMAIL_CONFIRMATION_ACTION_TEMPLATE_DESC' => 'The email template must contain the variable {::confirmation_url::} in the message body to generate the confirmation link.',
+  'LBL_EMAIL_CONFIRMATION_ACTION_MSG_TEMPLATE_MISSING' => 'Email template parameter is missing.',
+  'LBL_EMAIL_CONFIRMATION_ACTION_MSG_BLOCK_NO_EMAIL' => "DataBlock '%s' does not have a valid 'email1' field ('%s').",
+  'LBL_EMAIL_CONFIRMATION_ACTION_MSG_CONFIRMATION_SENT' => 'Confirmation email sent to %s. Awaiting confirmation.',
+  'LBL_EMAIL_CONFIRMATION_ACTION_MSG_NO_VALID_EMAIL' => 'No valid email address found in the context data.',
+  'LBL_EMAIL_CONFIRMATION_ACTION_MSG_CONFIRM_ERROR' => 'Error confirming email: %s',
+  'LBL_EMAIL_CONFIRMATION_ACTION_MSG_CONFIRMED' => 'Email confirmed: %s',
+  'LBL_EMAIL_CONFIRMATION_ACTION_MSG_INVALID_TOKEN' => 'Invalid or unknown email confirmation token.',
 
   // AbstractSignatureAction
   'LBL_SIGNATURE_ACTION_FLOW_SUCCESS' => 'Document signed',
@@ -585,14 +655,33 @@ $mod_strings = array (
   'LBL_SIGNATURE_ACTION_RECIPIENT_BLOCK_DESC' => 'Data block of the form that will be used as the source record. The signature process selector is pre-filtered by this block module. The action automatically detects the right block if this one does not match.',
   'LBL_SIGNATURE_ACTION_SIGNATURE_PROCESS_TEXT' => 'Signature process',
   'LBL_SIGNATURE_ACTION_SIGNATURE_PROCESS_DESC' => 'Select the signature process to which the user will be added as a signer.',
+  'LBL_SIGNATURE_ACTION_MSG_INVALID_TOKEN' => 'Invalid or unknown signature callback token.',
+  'LBL_SIGNATURE_ACTION_MSG_PROCESS_MISSING' => 'Signature process parameter is missing.',
+  'LBL_SIGNATURE_ACTION_MSG_PROCESS_NOT_FOUND' => 'Signature process not found (ID: %s).',
+  'LBL_SIGNATURE_ACTION_MSG_NOT_OPEN' => "Signature process '%s' is not open (status: %s).",
+  'LBL_SIGNATURE_ACTION_MSG_EXPIRED' => "Signature process '%s' has expired.",
+  'LBL_SIGNATURE_ACTION_MSG_NOT_ACTIVE' => "Signature process '%s' is not yet activated.",
+  'LBL_SIGNATURE_ACTION_MSG_NO_BLOCK_FOR_MODULE' => "The selected signature process is for module '%s'. No active data block of that module was found in the current scope.",
+  'LBL_SIGNATURE_ACTION_MSG_NO_SIGNER_PATH' => "The signature process '%s' has no Signer Path configured. Edit the signature process and specify how to obtain the signer from the record (e.g. a Contact linked to the payment).",
+  'LBL_SIGNATURE_ACTION_MSG_NO_SIGNER_EMAIL' => "Bean '%s' does not have a valid signer email address.",
+  'LBL_SIGNATURE_ACTION_MSG_ADD_SIGNER_FAILED' => 'Failed to add signer: %s',
+  'LBL_SIGNATURE_ACTION_MSG_DEFERRED_CONTEXT_NOT_FOUND' => 'Deferred context not found for signature resolution.',
+  'LBL_SIGNATURE_ACTION_MSG_PROCESS_GONE' => 'Signature process no longer exists (ID: %s).',
+  'LBL_SIGNATURE_ACTION_MSG_NO_ACTIVE_SIGNERS' => "No active signers found for signature '%s'.",
+  'LBL_SIGNATURE_ACTION_MSG_DOCUMENT_SIGNED' => "Document signed for '%s'.",
+  'LBL_SIGNATURE_ACTION_MSG_CLOSED_OR_CANCELLED' => "Signature process '%s' is closed or cancelled (status: %s).",
+  'LBL_SIGNATURE_ACTION_MSG_REQUIREMENTS_NOT_MET' => "No pending signers remain and signature requirements were not met for '%s'.",
+  'LBL_SIGNATURE_ACTION_MSG_STILL_PENDING' => 'Signature is still pending.',
 
   // SignatureEmailAction
   'LBL_SIGNATURE_EMAIL_ACTION_TITLE' => 'Sign document by email',
   'LBL_SIGNATURE_EMAIL_ACTION_DESC' => 'Adds the user as a signer to a signature process and sends an email with a link to sign it in the signature portal.',
+  'LBL_SIGNATURE_EMAIL_ACTION_MSG_PREPARED_NO_EMAIL' => "Signature prepared for '%s', but no signing email could be sent (%s errors).",
 
   // SignaturePortalAction
   'LBL_SIGNATURE_PORTAL_ACTION_TITLE' => 'Sign document on signature portal',
   'LBL_SIGNATURE_PORTAL_ACTION_DESC' => 'Adds the user as a signer to a signature process and redirects to the signature portal.',
+  'LBL_SIGNATURE_PORTAL_ACTION_MSG_REDIRECTING' => "Redirecting to signature portal for '%s' (%s).",
 
   // PaymentRouterAction
   'LBL_PAYMENT_ROUTER_ACTION_TITLE' => 'Make payment',
@@ -601,6 +690,14 @@ $mod_strings = array (
   'LBL_PAYMENT_ROUTER_ACTION_FLOW_ERROR' => 'Error',
   'LBL_PAYMENT_ROUTER_ACTION_PAYMENT_COMMITMENT_TEXT' => 'Payment Commitment',
   'LBL_PAYMENT_ROUTER_ACTION_PAYMENT_COMMITMENT_DESC' => 'Selects the data block that contains the payment commitment for which payment must be made on an external platform.',
+  'LBL_PAYMENT_ROUTER_ACTION_MSG_INVALID_AMOUNT' => 'Invalid amount in Payment Commitment (ID: %s). Amount: %s',
+  'LBL_PAYMENT_ROUTER_ACTION_MSG_EMPTY_METHOD' => 'Payment method is empty in Payment Commitment (ID: %s)',
+  'LBL_PAYMENT_ROUTER_ACTION_MSG_INACTIVE_COMMITMENT' => 'Inactive Payment Commitment (ID: %s)',
+  'LBL_PAYMENT_ROUTER_ACTION_MSG_STRATEGY_ERROR' => 'Error getting Payment Strategy for Payment Commitment (ID: %s): %s',
+  'LBL_PAYMENT_ROUTER_ACTION_MSG_GET_PAYMENTS_ERROR' => 'Error getting Payments from Payment Commitment (ID: %s)',
+  'LBL_PAYMENT_ROUTER_ACTION_MSG_WEBHOOK_ERROR' => 'Error processing webhook response: %s',
+  'LBL_PAYMENT_ROUTER_ACTION_MSG_UNKNOWN_STRATEGY' => "Unknown strategy source identifier '%s'",
+  'LBL_PAYMENT_ROUTER_ACTION_MSG_ORPHAN_EXECUTION_FAILED' => 'PaymentRouter orphan execution failed: %s',
 
   // -- VALIDATOR ACTIONS --
   // RegexValidatorAction

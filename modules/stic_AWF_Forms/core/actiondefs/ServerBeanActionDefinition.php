@@ -35,6 +35,10 @@ if (!defined('sugarEntry') || !sugarEntry) {
  */
 abstract class ServerBeanActionDefinition extends ServerDataBlockActionDefinition {
 
+    // Default base label for the runtime messages of the bean action base.
+    // Concrete actions override it with their own baseLabel.
+    protected string $baseLabel = 'LBL_SERVER_BEAN_ACTION';
+
     final public function executeWithBlock(ExecutionContext $context, FormAction $actionConfig, DataBlockResolved $block): ActionResult
     {
         // Get the Bean reference saved for the resolved instance
@@ -43,16 +47,16 @@ abstract class ServerBeanActionDefinition extends ServerDataBlockActionDefinitio
             // If the data block itself is optional, skip the action gracefully
             if ($block->dataBlock->isOptional() || (isset($block->dataBlock->min_instances) && (int)$block->dataBlock->min_instances === 0)) {
                 $GLOBALS['log']->info("ServerBeanAction: Skipped action '{$actionConfig->name}' because optional DataBlock '{$block->dataBlock->name}' was not created.");
-                return new ActionResult(ResultStatus::SKIPPED, $actionConfig, "DataBlock '{$block->dataBlock->name}' is optional and was not created.");
+                return new ActionResult(ResultStatus::SKIPPED, $actionConfig, $this->translateMsg('DATABLOCK_NOT_CREATED', $block->dataBlock->name));
             }
 
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "There is no saved Bean for DataBlock {$block->dataBlock->name}.");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('NO_SAVED_BEAN', $block->dataBlock->name));
         }
         
         // Load the Bean
         $bean = BeanFactory::getBean($beanRef->moduleName, $beanRef->beanId);
         if ($bean === null) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Can not load Bean with ID {$beanRef->beanId} from module {$beanRef->moduleName}.");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('BEAN_NOT_LOADED', $beanRef->beanId, $beanRef->moduleName));
         }
 
         // Execute the action with the Bean and the Data Block

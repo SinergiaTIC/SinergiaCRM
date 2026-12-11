@@ -92,15 +92,15 @@ class PaymentRouterAction extends DeferredBeanActionDefinition implements ITermi
         // Basic validations
         // Amount 
         if (!is_numeric($paymentCommitmentBean->amount) || $paymentCommitmentBean->amount <= 0) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Invalid amount in Payment Commitment (ID: {$paymentCommitmentBean->id}). Amount: {$paymentCommitmentBean->amount}");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('INVALID_AMOUNT', $paymentCommitmentBean->id, $paymentCommitmentBean->amount));
         }
         // Payment method
         if (empty($paymentCommitmentBean->payment_method)) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Payment method is empty in Payment Commitment (ID: {$paymentCommitmentBean->id})");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('EMPTY_METHOD', $paymentCommitmentBean->id));
         }
         // Active
         if (!$paymentCommitmentBean->active) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Inactive Payment Commitment (ID: {$paymentCommitmentBean->id})");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('INACTIVE_COMMITMENT', $paymentCommitmentBean->id));
         }
 
         // Get Payment Strategy
@@ -108,7 +108,7 @@ class PaymentRouterAction extends DeferredBeanActionDefinition implements ITermi
             /** @var stic_AWF_PaymentStrategy $strategy */
             $strategy = stic_AWF_PaymentStrategyFactory::createFromMethodValue($paymentCommitmentBean->payment_method);
         } catch (Exception $e) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Error getting Payment Strategy for Payment Commitment (ID: {$paymentCommitmentBean->id}): " . $e->getMessage());
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('STRATEGY_ERROR', $paymentCommitmentBean->id, $e->getMessage()));
         }
 
         // Get the first Payment from PaymentCommitment
@@ -122,7 +122,7 @@ class PaymentRouterAction extends DeferredBeanActionDefinition implements ITermi
 
         if (empty($payments) || count($payments) < 1) {
             $GLOBALS['log']->error('Line ' . __LINE__ . ': ' . __METHOD__ . ": An error occurred while trying to get payments from Payment Commitment (ID: {$paymentCommitmentBean->id})");
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Error getting Payments from Payment Commitment (ID: {$paymentCommitmentBean->id})");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('GET_PAYMENTS_ERROR', $paymentCommitmentBean->id));
         } 
 
         $paymentBean = null;
@@ -270,7 +270,7 @@ class PaymentRouterAction extends DeferredBeanActionDefinition implements ITermi
 
             return $resolveResult;
         } catch (Exception $e) {
-            return new ActionResult(ResultStatus::ERROR, null, "Error processing webhook response: " . $e->getMessage());
+            return new ActionResult(ResultStatus::ERROR, null, $this->translateMsg('WEBHOOK_ERROR', $e->getMessage()));
         }
     }
 
@@ -283,13 +283,13 @@ class PaymentRouterAction extends DeferredBeanActionDefinition implements ITermi
             // Retrieve the corresponding payment strategy from the webhook source
             $strategy = stic_AWF_PaymentStrategyFactory::createFromSource($source);
             if ($strategy === null) {
-                return new ActionResult(ResultStatus::ERROR, null, "Unknown strategy source identifier '{$source}'");
+                return new ActionResult(ResultStatus::ERROR, null, $this->translateMsg('UNKNOWN_STRATEGY', $source));
             }
             
             // Launch the polymorphic emergency resolution of the financial strategy
             return $strategy->processNotification($context, new ActionResult(ResultStatus::WAIT, null, ''));
         } catch (\Exception $e) {
-            return new ActionResult(ResultStatus::ERROR, null, "PaymentRouter orfan execution failed: " . $e->getMessage());
+            return new ActionResult(ResultStatus::ERROR, null, $this->translateMsg('ORPHAN_EXECUTION_FAILED', $e->getMessage()));
         }
     }
 
