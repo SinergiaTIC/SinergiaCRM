@@ -119,6 +119,8 @@ $mod_strings['LBL_STIC_SINERGIADA_SEED_STRING_LABEL'] = 'Cadea de Encriptación'
 $mod_strings['LBL_STIC_SINERGIADA_SEED_STRING_HELP'] = 'Cadea aleatoria usada por SinergiaDA para encriptar valores na base de datos e segurizar a chamada de sincronización.';
 $mod_strings['LBL_STIC_SINERGIADA_PUBLISH_AS_TABLE_LABEL'] = 'Publicar datos como táboas';
 $mod_strings['LBL_STIC_SINERGIADA_PUBLISH_AS_TABLE_HELP'] = 'Selecciona os módulos que se publicarán como táboas en SinergiaDA. Os módulos non seleccionados publicaranse como vistas de MySQL.';
+$mod_strings['LBL_STIC_SINERGIADA_INCREMENTAL_LABEL'] = 'Actualización incremental de tablas';
+$mod_strings['LBL_STIC_SINERGIADA_INCREMENTAL_HELP'] = 'Cuando está activado, los módulos publicados como tablas no se reconstruyen por completo en cada ejecución: solo se actualizan los registros modificados desde la última reconstrucción. La primera ejecución y cualquier cambio estructural forzarán una reconstrucción completa.';
 $mod_strings['LBL_STIC_SINERGIADA_MAX_USERS_LABEL'] = 'Límite de usuarios non administradores';
 $mod_strings['LBL_STIC_SINERGIADA_MAX_USERS_HELP'] = 'Número máximo de usuarios non administradores a procesar. Baleiro ou 0 = sen límite.';
 $mod_strings['LBL_STIC_SINERGIADA_GROUP_PERMISSIONS_LABEL'] = 'Permisos por grupo';

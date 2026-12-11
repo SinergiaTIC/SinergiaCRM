@@ -200,20 +200,15 @@ class ExternalReporting
             }
         }
 
-        // Before create any view, delete previous old views
-        $this->deleteOldViews();
-        $this->logStep('deleteOldViews', __LINE__, __METHOD__);
-
-        
-        // Reset general metadata tables
-        $this->resetMetadataTables();
-        $this->logStep('resetMetadataTables', __LINE__, __METHOD__);
-
-        // Reset user metadata views
-        $this->resetMetadataViews();
-        $this->logStep('resetMetadataViews', __LINE__, __METHOD__);
-
-        $this->info .= "<h2>Creating MySQL/MariaDB views & tables</h2>";
+        // Initialize the publisher of the modules configured in publish_as_table.
+        // It must be created BEFORE resetMetadataTables() clears the sda_def_config
+        // table, because it loads the incremental state from there.
+        require_once 'SticInclude/SinergiaDATables.php';
+        $sdaTables = new SinergiaDATables();
+        $sdaTables->setRunTimestamp(gmdate('Y-m-d H:i:s'));
+        $sdaTables->setIncrementalEnabled(!empty($sugar_config['stic_sinergiada']['incremental_update']));
+        $sdaTables->setDebugOnlyRun(isset($_REQUEST['only']));
+        $sdaTables->loadState();
 
         // For test & debug mode
         $onlyIncludeModule = isset($_REQUEST['only']) ? $_REQUEST['only'] : '';
@@ -221,7 +216,9 @@ class ExternalReporting
         // Get module list in current lang
         $langAppListStrings = return_app_list_strings_language($this->langCode);
 
-        // Filter only allowed modules in CRM
+        // Filter only allowed modules in CRM.
+        // Computed BEFORE deleteOldViews() so the list of published tables preserved
+        // below matches exactly the modules that will be rebuilt afterwards.
         include_once 'modules/MySettings/TabController.php';
         $controller = new TabController();
         $visibleModules = $controller->get_system_tabs();
@@ -262,6 +259,36 @@ class ExternalReporting
 
 
         natsort($modulesList);
+
+        // Compute the list of published objects (tables) that must survive between
+        // rebuilds: they are refreshed with shadow tables + atomic rename (full mode)
+        // or incrementally (opt-in mode), so they must not be dropped here. Objects of
+        // modules no longer rebuilt (hidden or excluded) keep being dropped, so no
+        // stale published table is left behind.
+        $preserveTables = ['sda_def_config'];
+        foreach ($modulesList as $preserveModuleName) {
+            if (in_array($preserveModuleName, $this->sdaSettings['publishAsTable'])) {
+                $preserveTables = array_merge(
+                    $preserveTables,
+                    SinergiaDATables::publishedObjects($preserveModuleName, $this->sdaTableName($preserveModuleName), $this->evenExcludedAutoRelationships)
+                );
+            }
+        }
+
+        // Before create any view, delete previous old views
+        $this->deleteOldViews($preserveTables);
+        $this->logStep('deleteOldViews', __LINE__, __METHOD__);
+
+        
+        // Reset general metadata tables
+        $this->resetMetadataTables();
+        $this->logStep('resetMetadataTables', __LINE__, __METHOD__);
+
+        // Reset user metadata views
+        $this->resetMetadataViews();
+        $this->logStep('resetMetadataViews', __LINE__, __METHOD__);
+
+        $this->info .= "<h2>Creating MySQL/MariaDB views & tables</h2>";
 
         $this->info .= '<div class="sda-modules">';
 
@@ -309,18 +336,7 @@ class ExternalReporting
             $listNames = array();
 
             // Fix when table name & module name are not equal.
-            switch ($moduleName) {
-                case 'CampaignLog':
-                    $tableName = 'campaign_log';
-                    break;
-                case 'ProjectTask':
-                    $tableName = 'project_task';
-                    break;
-
-                default:
-                    $tableName = strtolower($moduleName);
-                    break;
-            }
+            $tableName = $this->sdaTableName($moduleName);
 
             if (!$this->checkSdaTables($tableName)) {
                 continue;
@@ -1022,10 +1038,12 @@ class ExternalReporting
                 }
             }
 
-            // Sql Header. Depending on the module setting we create MySQL tables or views
+            // Sql Header. Depending on the module setting we create MySQL tables or views.
+            // Table-mode modules are published by SinergiaDATables (shadow tables +
+            // atomic swap, or incremental refresh), so no CREATE header is needed here.
             if (in_array($moduleName, $this->sdaSettings['publishAsTable'])) {
                 $tableMode = 'table';
-                $createViewQueryHeader = " CREATE OR REPLACE TABLE {$viewName} ENGINE=MYISAM AS SELECT ";
+                $tableObjects = [];
             } else {
                 $tableMode = 'view';
                 $createViewQueryHeader = " CREATE OR REPLACE VIEW {$viewName} AS SELECT ";
@@ -1143,65 +1161,70 @@ class ExternalReporting
             // Create Group By
             $createViewQueryGroupBy = " GROUP BY m.id ";
 
-            // Create the SQL instruction with the pieces created above for main module view
-            $createViewQuery[] = "{$createViewQueryHeader}  {$createViewQueryFields} {$createViewQueryFrom} {$createViewQueryLeftJoins} {$createViewQueryWhere} {$createViewQueryGroupBy}";
+            // Create the SQL statement with the pieces built above for the main module.
+            // View modules: full CREATE statement. Table modules: plain SELECT handed
+            // over to SinergiaDATables (full shadow rebuild or incremental refresh).
+            if ($tableMode == 'table') {
+                $tableObjects[] = [
+                    'objectName' => $viewName,
+                    'select' => "SELECT  {$createViewQueryFields} {$createViewQueryFrom} {$createViewQueryLeftJoins} {$createViewQueryWhere} {$createViewQueryGroupBy}",
+                    'indexes' => $this->buildIndexSpecs($viewName, $indexesToCreate ?? []),
+                ];
+            } else {
+                $createViewQuery[] = "{$createViewQueryHeader}  {$createViewQueryFields} {$createViewQueryFrom} {$createViewQueryLeftJoins} {$createViewQueryWhere} {$createViewQueryGroupBy}";
+            }
 
             // Process autorelationships
             if (!empty($autoRelationships)) {
                 foreach ($autoRelationships as $key => $value) {
-                    // Set mode for autorelationships (table or view) according to the module settings
-                    if (in_array($moduleName, $this->sdaSettings['publishAsTable'])) {
-                        $mode = 'TABLE';
-                    } else {
-                        $mode = 'VIEW';
-                    }
                     $objectName = $this->truncateStringMiddle($viewName . '_' . $key, 64);
-                    // Create the SQL instruction with some modifications for each autorelationship view
-                    $createViewQuery[] = "CREATE OR REPLACE {$mode} {$objectName} AS
-                    SELECT   {$createViewQueryFields} {$value['parentIdfieldSrc']}
-                    {$createViewQueryFrom}
-                    {$createViewQueryLeftJoins} {$value['innerJoin']}
-                    {$createViewQueryWhere}";
-
+                    if ($tableMode == 'table') {
+                        // Autorelationship tables are published by SinergiaDATables as well
+                        $autoRelIndexes = ['id'];
+                        if (!empty($value['parentIdfieldSrc'])) {
+                            $autoRelIndexes[] = 'parent_id';
+                        }
+                        $tableObjects[] = [
+                            'objectName' => $objectName,
+                            'select' => "SELECT   {$createViewQueryFields} " . ($value['parentIdfieldSrc'] ?? '') . "
+                            {$createViewQueryFrom}
+                            {$createViewQueryLeftJoins} {$value['innerJoin']}
+                            {$createViewQueryWhere}",
+                            'indexes' => $this->buildIndexSpecs($objectName, $autoRelIndexes, false),
+                        ];
+                    } else {
+                        // Create the SQL instruction with some modifications for each autorelationship view
+                        $createViewQuery[] = "CREATE OR REPLACE VIEW {$objectName} AS
+                        SELECT   {$createViewQueryFields} {$value['parentIdfieldSrc']}
+                        {$createViewQueryFrom}
+                        {$createViewQueryLeftJoins} {$value['innerJoin']}
+                        {$createViewQueryWhere}";
+                    }
                 }
 
                 // Add sda_def_columns metadata record for auto relationships
                 $this->cloneColumnRecordsForAutorelationships($autoRelationships);
             }
 
-            foreach ($createViewQuery as $query) {
-                // Execute the query
-                if (!$db->query($query)) {
-                    $lastSQLError = array_pop(explode(':', $db->last_error));
-
-                    $GLOBALS['log']->error('Line ' . __LINE__ . ': ' . __METHOD__ . ': ' . "Error has occurred: [{$lastSQLError}] running Query: [{$query}]");
-
-                    $this->info .= '<div class="sda-error">Query failed:</div><div class="sda-query error">' . $query . '</div><div>(' . $lastSQLError . ')</div>';
-                    $this->info .= '<span class="sda-fatal">[FATAL: Unable to create view ' . $viewName . ']</span>';
-
-                } else {
-                    $this->info .= '<div class="sda-ok">View created successfully</div><div class="sda-query ok">' . $query . '</div>';
-                    $this->info .= '<div class="sda-detail"><b>Lists created:</b> ' . join(' | ', array_unique($listNames)) . '</div>';
-                };
-            }
-
-            // Create indexes only if it is a table
             if ($tableMode == 'table') {
-                foreach ($indexesToCreate as $indexColumn) {
-                    $indexName = $this->truncateStringMiddle($this->sanitizeText("idx_{$viewName}_{$indexColumn}"), 64);
-                    if ($indexColumn == 'id') {
-                        $indexSql = "ALTER TABLE {$viewName} ADD UNIQUE {$indexName}  ({$indexColumn}) USING BTREE";
-                    } else {
-                        $indexSql = "ALTER TABLE {$viewName} ADD INDEX  {$indexName} ({$indexColumn}) USING BTREE";
-                    }
-
-                    if (!$db->query($indexSql)) {
+                // Publish the table-mode objects: SinergiaDATables decides between a
+                // full shadow rebuild and an incremental refresh, and creates all the
+                // indexes in a single ALTER TABLE before swapping the tables.
+                $this->info .= $sdaTables->publishModule($moduleName, $tableName, $tableObjects);
+            } else {
+                foreach ($createViewQuery as $query) {
+                    // Execute the query
+                    if (!$db->query($query)) {
                         $lastSQLError = array_pop(explode(':', $db->last_error));
-                        $GLOBALS['log']->error('Line ' . __LINE__ . ': ' . __METHOD__ . ': ' . "Error has occurred: [{$lastSQLError}] running Query: [{$indexSql}]");
-                        $this->info .= '<div class="sda-error">Index query failed:</div><div class="sda-query error">' . $indexSql . '</div><div>(' . $lastSQLError . ')</div>';
-                        $this->info .= '<span class="sda-fatal">[FATAL: Unable to create index ' . $indexName . ' on view ' . $viewName . ']</span>';
+
+                        $GLOBALS['log']->error('Line ' . __LINE__ . ': ' . __METHOD__ . ': ' . "Error has occurred: [{$lastSQLError}] running Query: [{$query}]");
+
+                        $this->info .= '<div class="sda-error">Query failed:</div><div class="sda-query error">' . $query . '</div><div>(' . $lastSQLError . ')</div>';
+                        $this->info .= '<span class="sda-fatal">[FATAL: Unable to create view ' . $viewName . ']</span>';
+
                     } else {
-                        $this->info .= '<div class="sda-ok">Index created successfully</div><div class="sda-query ok">' . $indexSql . '</div>';
+                        $this->info .= '<div class="sda-ok">View created successfully</div><div class="sda-query ok">' . $query . '</div>';
+                        $this->info .= '<div class="sda-detail"><b>Lists created:</b> ' . join(' | ', array_unique($listNames)) . '</div>';
                     };
                 }
             }
@@ -1261,6 +1284,10 @@ class ExternalReporting
 
         // Add other config values that do not depend on the variables of this function
         $this->addConfigValues();
+
+        // Persist the state of the published tables (per-object model signatures and
+        // the incremental reference timestamp) in sda_def_config for the next run.
+        $this->info .= $sdaTables->runComplete($rebuildFilter);
 
         $this->info .= '</div>';
 
@@ -1341,6 +1368,60 @@ class ExternalReporting
     {
         $text = trim((string) $text, ' _:');
         return $text;
+    }
+
+    /**
+     * Returns the source table name of a module, fixing the cases where the
+     * table name and the module name are not equal.
+     *
+     * @param string $moduleName
+     * @return string
+     */
+    private function sdaTableName($moduleName)
+    {
+        switch ($moduleName) {
+            case 'CampaignLog':
+                return 'campaign_log';
+            case 'ProjectTask':
+                return 'project_task';
+            default:
+                return strtolower($moduleName);
+        }
+    }
+
+    /**
+     * Builds the index definitions handed over to SinergiaDATables for one
+     * published object. Index names follow the same convention previously used
+     * by the per-index ALTER TABLE statements: idx_<object>_<column>, truncated
+     * to 64 characters. The primary 'id' column is indexed as UNIQUE in main
+     * module tables (one row per record); in autorelationship tables it uses a
+     * plain index, since they can hold several rows per record id.
+     *
+     * @param string $objectName Published object name (e.g. 'sda_contacts')
+     * @param array $indexColumns Column names to index
+     * @param bool $uniqueIds True to index 'id' as UNIQUE
+     * @return array List of ['name' => string, 'column' => string, 'unique' => bool]
+     */
+    private function buildIndexSpecs($objectName, array $indexColumns, $uniqueIds = true)
+    {
+        $specs = [];
+        $seen = [];
+        foreach (array_unique($indexColumns) as $indexColumn) {
+            if (empty($indexColumn)) {
+                continue;
+            }
+            $indexName = $this->truncateStringMiddle($this->sanitizeText("idx_{$objectName}_{$indexColumn}"), 64);
+            if (isset($seen[$indexName])) {
+                continue;
+            }
+            $seen[$indexName] = true;
+            $specs[] = [
+                'name' => $indexName,
+                'column' => $indexColumn,
+                'unique' => $indexColumn == 'id' && $uniqueIds,
+            ];
+        }
+        return $specs;
     }
 
     /**
@@ -1795,6 +1876,11 @@ class ExternalReporting
                             `value` VARCHAR(64) NOT NULL
                         ) ENGINE = InnoDB;';
 
+        // The config table is preserved between rebuilds (it stores the incremental
+        // state loaded by SinergiaDATables at the beginning of the run), so it is
+        // emptied here and repopulated at the end of the run.
+        $sqlMetadata[] = 'DELETE FROM `sda_def_config`;';
+
         foreach ($sqlMetadata as $key => $value) {
             if (!$db->query($value)) {
                 die("<div style=color:red;>Error running  {$sqlMetadata} <br>" . $db->last_error . "</div>");
@@ -1917,9 +2003,16 @@ class ExternalReporting
 
     /**
      * Function to delete old views from the database
+     *
+     * Objects listed in $preserveTables (published tables of the modules
+     * configured in publish_as_table, and the sda_def_config table) are kept
+     * alive between rebuilds: they are replaced atomically or refreshed
+     * incrementally by SinergiaDATables instead of being dropped.
+     *
+     * @param array $preserveTables Object names that must not be dropped
      * @return void
      */
-    public function deleteOldViews()
+    public function deleteOldViews($preserveTables = [])
     {
         global $sugar_config;
         // List of prefixes to be deleted
@@ -1929,6 +2022,7 @@ class ExternalReporting
         $db = DBManagerFactory::getInstance();
         $counterView = 0;
         $counterTable = 0;
+        $counterPreserved = 0;
 
         // Loop through the prefixes
         foreach ($prefixesToDelete as $prefix) {
@@ -1947,6 +2041,11 @@ class ExternalReporting
             $res = $db->query("select table_name, table_type from information_schema.tables where table_name like '{$prefix}%'");
             // Loop through the views
             while ($view = $db->fetchByAssoc($res, false)) {
+                // Published tables are preserved between rebuilds
+                if (in_array($view['table_name'], $preserveTables)) {
+                    $counterPreserved++;
+                    continue;
+                }
                 if ($view['table_type'] == 'VIEW') {
                     // Delete the view
                     if ($db->query("DROP VIEW IF EXISTS {$view['table_name']}")) {
@@ -1962,7 +2061,7 @@ class ExternalReporting
             }
 
         }
-        $this->info .= '<div class="sda-deleted">Deleted ' . $counterView . ' obsolete views and ' . $counterTable . ' obsolete tables</div>';
+        $this->info .= '<div class="sda-deleted">Deleted ' . $counterView . ' obsolete views and ' . $counterTable . ' obsolete tables (' . $counterPreserved . ' published tables preserved)</div>';
     }
 
     /**
@@ -2483,6 +2582,15 @@ class ExternalReporting
         // to allow to access to related modules data via SinergiaDA relationships
 
         if (in_array('Campaigns', $modulesList)) {
+            // The custom campaign_log view below only applies to view-mode
+            // publishing. When CampaignLog is published as a table (SinergiaDATables)
+            // the object is already rebuilt by the publisher, so replacing it with
+            // this view would fail with a "table already exists" error.
+            if (in_array('CampaignLog', $this->sdaSettings['publishAsTable'] ?? [])) {
+                $this->info .= '<div class="sda-detail">CampaignLog is published as a table: the custom sda_campaign_log view is not rebuilt.</div>';
+                $GLOBALS['log']->info('Line ' . __LINE__ . ': ' . __METHOD__ . ': CampaignLog is published as a table: skipping custom campaign_log view rebuild.');
+                return;
+            }
             $this->info .= '<h2>Rebuilding SinergiaDA campaign_log view and relationships</h2>';
 
             // CRM link columns (HTML) for the campaign_log view

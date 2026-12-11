@@ -130,6 +130,16 @@
 			</select>
 		</td>
 	</tr>
+	<tr>
+		<td width="25%" scope="row" valign="middle">
+			{$MOD.LBL_STIC_SINERGIADA_INCREMENTAL_LABEL}
+			<i class="inline-help glyphicon glyphicon-info-sign"></i>
+			<div class="inline-help-content">{$MOD.LBL_STIC_SINERGIADA_INCREMENTAL_HELP}</div>
+		</td>
+		<td width="75%" colspan="3" valign="middle">
+			<input type="hidden" name="incremental_update" value="0"><input type="checkbox" name="incremental_update" value="1" {if $SDA_CONFIG.incremental_update|default:false}checked{/if}>
+		</td>
+	</tr>
 
 	<tr>
 		<th colspan="4" scope="row"><h4>{$MOD.LBL_STIC_SINERGIADA_CONFIG_CACHE}</h4></th>

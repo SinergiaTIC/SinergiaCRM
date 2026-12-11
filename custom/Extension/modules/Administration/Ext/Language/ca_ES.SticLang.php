@@ -119,6 +119,8 @@ $mod_strings['LBL_STIC_SINERGIADA_SEED_STRING_LABEL'] = "Cadena d'encriptació";
 $mod_strings['LBL_STIC_SINERGIADA_SEED_STRING_HELP'] = 'Cadena aleatòria emprada per SinergiaDA per encriptar valors a la base de dades i assegurar la crida de sincronització.';
 $mod_strings['LBL_STIC_SINERGIADA_PUBLISH_AS_TABLE_LABEL'] = 'Publica les dades com a taules';
 $mod_strings['LBL_STIC_SINERGIADA_PUBLISH_AS_TABLE_HELP'] = 'Seleccioneu els mòduls que es publicaran com a taules a SinergiaDA. Els mòduls no seleccionats es publicaran com a vistes de MySQL.';
+$mod_strings['LBL_STIC_SINERGIADA_INCREMENTAL_LABEL'] = 'Actualització incremental de taules';
+$mod_strings['LBL_STIC_SINERGIADA_INCREMENTAL_HELP'] = 'Quan està activat, els mòduls publicats com a taules no es reconstrueixen completament en cada execució: només s\'actualitzen els registres modificats des de l\'última reconstrucció. La primera execució i qualsevol canvi estructural forçaran una reconstrucció completa.';
 $mod_strings['LBL_STIC_SINERGIADA_MAX_USERS_LABEL'] = "Límit d'usuaris no administradors";
 $mod_strings['LBL_STIC_SINERGIADA_MAX_USERS_HELP'] = "Nombre màxim d'usuaris no administradors a processar. Buit o 0 = sense límit.";
 $mod_strings['LBL_STIC_SINERGIADA_GROUP_PERMISSIONS_LABEL'] = 'Permisos per grup';

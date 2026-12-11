@@ -176,6 +176,7 @@ class CustomAdministrationController extends AdministrationController
         $configurator->config['stic_sinergiada']['enabled'] = !empty($_POST['enabled']);
         $configurator->config['stic_sinergiada']['group_permissions_enabled'] = !empty($_POST['group_permissions_enabled']);
         $configurator->config['stic_sinergiada']['auto_rebuild_on_studio_events'] = !empty($_POST['auto_rebuild_on_studio_events']);
+        $configurator->config['stic_sinergiada']['incremental_update'] = !empty($_POST['incremental_update']);
         $configurator->config['stic_sinergiada']['max_users_processed'] = ($_POST['max_users_processed'] ?? '') !== '' ? (int) $_POST['max_users_processed'] : '';
 
         // publish_as_table: handle modules selected via multi-select.
