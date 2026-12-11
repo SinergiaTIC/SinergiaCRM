@@ -191,5 +191,5 @@ $mod_strings['LBL_STIC_PA_ENABLE_HELP'] = 'Para que la organización pueda acced
 $mod_strings['LBL_STIC_PA_PASSWORD_HELP'] = 'Para editar la contraseña es necesario que el campo "Activar área privada" esté marcado.';
 
 // Cadenas Entorno Organizacional
-$mod_strings['LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_1_FROM_STIC_ORGANIZATIONAL_ENVIRONMENT_TITLE'] = 'Organización base de entorno organizacional';
-$mod_strings['LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_FROM_STIC_ORGANIZATIONAL_ENVIRONMENT_TITLE'] = 'Organización del entorno organizacional';
+$mod_strings['LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_1_FROM_STIC_ORGANIZATIONAL_ENVIRONMENT_TITLE'] = 'Vínculos con otras organizaciones en las que aparece como organización base';
+$mod_strings['LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_FROM_STIC_ORGANIZATIONAL_ENVIRONMENT_TITLE'] = 'Vínculos con otras organizaciones en las que aparece como organización del entorno';
