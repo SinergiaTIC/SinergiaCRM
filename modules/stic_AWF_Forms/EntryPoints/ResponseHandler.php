@@ -746,6 +746,10 @@ class ResponseHandler
             $value = $formField->type_field === DataBlockFieldType::UNLINKED
                 ? $resolvedBlock->getDetachedFieldValue($formField->name)?->value
                 : $resolvedBlock->getFieldValue($formField->name)?->value;
+            // Decode multienum values for validation
+            if ($formField->type === 'multienum') {
+                $value = unencodeMultienum($value);
+            }
             $label = rtrim($formField->label, ":");
 
             if ($this->isEmptySubmissionValue($value)) {
@@ -769,8 +773,8 @@ class ResponseHandler
                     }
                     if (!in_array($subVal, $validValues)) {
                         $errors['errorDescriptions'][$inputKeyInForm] = translate('LBL_FIELD', 'stic_AWF_Responses') ." '{$label}': ".
-                                                                        translate('LBL_ERROR_VALUE_FIELD', 'stic_AWF_Responses') . ' ({$subVal})';
-                        $errors['errors'][$inputKeyInForm] = translate('LBL_ERROR_VALUE_FIELD', 'stic_AWF_Responses') . ' ({$subVal})';
+                                                                        translate('LBL_ERROR_VALUE_FIELD', 'stic_AWF_Responses') . " ({$subVal})";
+                        $errors['errors'][$inputKeyInForm] = translate('LBL_ERROR_VALUE_FIELD', 'stic_AWF_Responses') . " ({$subVal})";
                         break;
                     }
                 }
