@@ -138,6 +138,9 @@ class SinergiaDATables
     /** @var array Publish result per module name: true (success) / false (failure) */
     private $results = [];
 
+    /** @var array Per-module publish statistics (rows published/added/updated/removed) used by the run summary */
+    private $runStats = [];
+
     /** @var array Original session buffer values captured before overriding them */
     private $originalBuffers = [];
 
@@ -329,11 +332,11 @@ class SinergiaDATables
 
         $this->setSessionBuffers();
 
-        $success = false;
+        $stats = false;
         $mode = 'full rebuild';
         if ($this->canIncremental($moduleName, $tableName, $objects)) {
-            $success = $this->refreshIncremental($moduleName, $tableName, $objects);
-            if ($success) {
+            $stats = $this->refreshIncremental($moduleName, $tableName, $objects);
+            if ($stats !== false) {
                 $mode = 'incremental refresh';
                 $this->collectSignatures($objects);
             } else {
@@ -342,14 +345,18 @@ class SinergiaDATables
             }
         }
 
-        if (!$success) {
-            $success = $this->rebuildFull($objects);
-            if ($success) {
+        if ($stats === false) {
+            $stats = $this->rebuildFull($objects);
+            if ($stats !== false) {
                 $this->collectSignatures($objects);
             }
         }
 
+        $success = $stats !== false;
         $this->results[$moduleName] = $success;
+        if ($success) {
+            $this->runStats[$moduleName] = $stats;
+        }
         $this->restoreSessionBuffers();
 
         $moduleTotalTime = round(microtime(true) - $moduleStart, 2);
@@ -375,6 +382,55 @@ class SinergiaDATables
     public function runComplete($rebuildFilter = 'all')
     {
         $this->info = '';
+
+        // Global summary of the modules published as tables during this run:
+        // rows published (full rebuild) and rows added/updated/removed
+        // (incremental refresh).
+        if (!empty($this->runStats)) {
+            $cellStyle = 'style="padding:2px 12px;text-align:right;border-bottom:1px solid #ddd;"';
+            $headStyle = 'style="padding:4px 12px;text-align:right;border-bottom:2px solid #999;"';
+            $leftCellStyle = 'style="padding:2px 12px;text-align:left;border-bottom:1px solid #ddd;"';
+            $leftHeadStyle = 'style="padding:4px 12px;text-align:left;border-bottom:2px solid #999;"';
+
+            $totals = ['published' => 0, 'added' => 0, 'updated' => 0, 'removed' => 0];
+            $this->info .= '<h2>Published tables summary</h2>';
+            $this->info .= '<table class="sda-summary">';
+            $this->info .= '<tr>'
+                . '<th ' . $leftHeadStyle . '>Module</th>'
+                . '<th ' . $leftHeadStyle . '>Mode</th>'
+                . '<th ' . $headStyle . '>Rows published</th>'
+                . '<th ' . $headStyle . '>Rows added</th>'
+                . '<th ' . $headStyle . '>Rows updated</th>'
+                . '<th ' . $headStyle . '>Rows removed</th>'
+                . '</tr>';
+            foreach ($this->runStats as $moduleName => $stats) {
+                $modeLabel = $stats['mode'] === 'full' ? 'Full rebuild' : 'Incremental refresh';
+                $this->info .= '<tr>'
+                    . '<td ' . $leftCellStyle . '>' . $moduleName . '</td>'
+                    . '<td ' . $leftCellStyle . '>' . $modeLabel . '</td>'
+                    . '<td ' . $cellStyle . '>' . ($stats['mode'] === 'full' ? $this->formatCount($stats['published']) : '-') . '</td>'
+                    . '<td ' . $cellStyle . '>' . ($stats['mode'] !== 'full' ? $this->formatCount($stats['added']) : '-') . '</td>'
+                    . '<td ' . $cellStyle . '>' . ($stats['mode'] !== 'full' ? $this->formatCount($stats['updated']) : '-') . '</td>'
+                    . '<td ' . $cellStyle . '>' . ($stats['mode'] !== 'full' ? $this->formatCount($stats['removed']) : '-') . '</td>'
+                    . '</tr>';
+                if ($stats['mode'] === 'full') {
+                    $totals['published'] += (int) $stats['published'];
+                } else {
+                    $totals['added'] += (int) $stats['added'];
+                    $totals['updated'] += (int) $stats['updated'];
+                    $totals['removed'] += (int) $stats['removed'];
+                }
+            }
+            $this->info .= '<tr>'
+                . '<td ' . $leftCellStyle . '><b>Total</b></td>'
+                . '<td ' . $leftCellStyle . '></td>'
+                . '<td ' . $cellStyle . '><b>' . ($totals['published'] > 0 ? $this->formatCount($totals['published']) : '-') . '</b></td>'
+                . '<td ' . $cellStyle . '><b>' . ($totals['added'] > 0 ? $this->formatCount($totals['added']) : '-') . '</b></td>'
+                . '<td ' . $cellStyle . '><b>' . ($totals['updated'] > 0 ? $this->formatCount($totals['updated']) : '-') . '</b></td>'
+                . '<td ' . $cellStyle . '><b>' . ($totals['removed'] > 0 ? $this->formatCount($totals['removed']) : '-') . '</b></td>'
+                . '</tr>';
+            $this->info .= '</table>';
+        }
 
         // Start from the previously stored state (kept for objects not touched
         // during this run) and merge this run's signatures on top of it.
@@ -545,25 +601,38 @@ class SinergiaDATables
             return false;
         }
 
+        $stats = ['mode' => 'incremental', 'objects' => [], 'added' => 0, 'updated' => 0, 'removed' => 0];
+
         if (empty($changed)) {
             $this->info .= '<div class="sda-ok">No changes since the last refresh (' . $timestamp . ')</div>';
-            return true;
+            return $stats;
         }
 
         $mainObject = $objects[0];
         $autoRelObjects = array_slice($objects, 1);
 
-        if (!$this->applyChangesToObject($mainObject, $changed, true)) {
+        $result = $this->applyChangesToObject($mainObject, $changed, true);
+        if ($result === false) {
             return false;
         }
+        $stats['objects'][$mainObject['objectName']] = $result;
+        $stats['added'] += $result['added'];
+        $stats['updated'] += $result['updated'];
+        $stats['removed'] += $result['removed'];
+
         foreach ($autoRelObjects as $object) {
-            if (!$this->applyChangesToObject($object, $changed, false)) {
+            $result = $this->applyChangesToObject($object, $changed, false);
+            if ($result === false) {
                 return false;
             }
+            $stats['objects'][$object['objectName']] = $result;
+            $stats['added'] += $result['added'];
+            $stats['updated'] += $result['updated'];
+            $stats['removed'] += $result['removed'];
         }
 
-        $this->info .= '<div class="sda-ok">Incremental refresh applied to ' . count($changed) . ' changed record(s) since ' . $timestamp . '</div>';
-        return true;
+        $this->info .= '<div class="sda-ok">Incremental refresh applied to ' . $this->formatCount(count($changed)) . ' changed record(s) since ' . $timestamp . '</div>';
+        return $stats;
     }
 
     /**
@@ -681,20 +750,23 @@ class SinergiaDATables
      *
      * Main objects are refreshed with REPLACE INTO (they have a unique index on
      * id); autorelationship objects are refreshed with DELETE + INSERT (they can
-     * hold several rows per record id).
+     * hold several rows per record id). The rows already present in the published
+     * table before the write are counted as updated, so the returned statistics
+     * distinguish added rows from updated ones.
      *
      * @param array $object
      * @param array $changed Map id => bool deleted flag
      * @param bool $isMain
-     * @return bool
+     * @return array|false ['added' => int, 'updated' => int, 'removed' => int], false on failure
      */
     private function applyChangesToObject(array $object, array $changed, $isMain)
     {
         $objectName = $object['objectName'];
         $ids = array_keys($changed);
         $total = count($ids);
+        $added = 0;
         $updated = 0;
-        $purged = 0;
+        $removed = 0;
 
         for ($offset = 0; $offset < $total; $offset += self::INCREMENTAL_BATCH_SIZE) {
             $window = array_slice($ids, $offset, self::INCREMENTAL_BATCH_SIZE);
@@ -716,10 +788,21 @@ class SinergiaDATables
                 if (!$this->queryOk($sql, "Unable to purge rows from {$objectName}")) {
                     return false;
                 }
-                $purged += count($purgeIds);
+                $removed += count($purgeIds);
             }
 
             if (!empty($alive)) {
+                // Rows that already exist in the published table are updated by
+                // REPLACE INTO; the rest are brand new rows.
+                if ($isMain) {
+                    $existing = $this->db->getOne("SELECT COUNT(*) FROM {$objectName} WHERE id IN (" . $this->idList($alive) . ')');
+                    $existing = ($existing === false || $existing === null) ? 0 : (int) $existing;
+                } else {
+                    $existing = 0;
+                }
+                $added += count($alive) - $existing;
+                $updated += $existing;
+
                 $select = $this->injectIdFilter($object['select'], $alive, $isMain);
                 if ($select === null) {
                     $this->note("Unexpected SELECT shape for {$objectName}: unable to inject the id filter.", true);
@@ -729,12 +812,11 @@ class SinergiaDATables
                 if (!$this->queryOk($sql, "Unable to refresh rows in {$objectName}")) {
                     return false;
                 }
-                $updated += count($alive);
             }
         }
 
-        $this->info .= '<div class="sda-ok">' . $objectName . ': ' . $updated . ' row(s) refreshed, ' . $purged . ' row(s) removed</div>';
-        return true;
+        $this->info .= '<div class="sda-ok">' . $objectName . ': ' . $this->formatCount($added) . ' row(s) added, ' . $this->formatCount($updated) . ' updated, ' . $this->formatCount($removed) . ' removed</div>';
+        return ['added' => $added, 'updated' => $updated, 'removed' => $removed];
     }
 
     /**
@@ -797,6 +879,7 @@ class SinergiaDATables
 
         // 2) Build every shadow table: data (CREATE ... AS SELECT) and all the
         //    indexes in a single ALTER TABLE, so data is read only once per object.
+        $objectRows = [];
         foreach ($objects as $object) {
             $buildName = $object['objectName'] . self::BUILD_SUFFIX;
 
@@ -805,6 +888,11 @@ class SinergiaDATables
                 $this->dropObject($buildName);
                 return false;
             }
+
+            // Row count of the freshly materialized data set. A failed count never
+            // aborts the rebuild: the row number is just summary information.
+            $rowCount = $this->db->getOne("SELECT COUNT(*) FROM {$buildName}");
+            $objectRows[$object['objectName']] = ($rowCount === false || $rowCount === null) ? null : (int) $rowCount;
 
             $alterParts = [];
             foreach ($object['indexes'] as $index) {
@@ -850,7 +938,23 @@ class SinergiaDATables
             $this->dropObject($object['objectName'] . self::OLD_SUFFIX);
         }
 
-        return true;
+        // 5) Report the number of rows published per object.
+        foreach ($objectRows as $objectName => $rows) {
+            $this->info .= '<div class="sda-ok">' . $objectName . ': ' . $this->formatCount($rows) . ' rows published</div>';
+        }
+
+        $published = 0;
+        foreach ($objectRows as $rows) {
+            if (is_int($rows)) {
+                $published += $rows;
+            }
+        }
+
+        return [
+            'mode' => 'full',
+            'objects' => $objectRows,
+            'published' => $published,
+        ];
     }
 
     /**
@@ -972,6 +1076,21 @@ class SinergiaDATables
         } else {
             $GLOBALS['log']->info('Line ' . __LINE__ . ': ' . __METHOD__ . ': ' . $message);
         }
+    }
+
+    /**
+     * Formats a row count for the debug output and the summary, using thousands
+     * separators. Missing counts are reported as 'n/a' instead of failing.
+     *
+     * @param int|null|false $count
+     * @return string
+     */
+    private function formatCount($count)
+    {
+        if ($count === null || $count === false) {
+            return 'n/a';
+        }
+        return number_format((int) $count, 0, ',', '.');
     }
 
     /**
