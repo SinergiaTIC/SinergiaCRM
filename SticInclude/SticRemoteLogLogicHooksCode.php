@@ -46,22 +46,18 @@ class SticRemoteLogLogicHooks
             && (!isset($_REQUEST['module']) || (isset($_REQUEST['module'])
                 && $_REQUEST['module'] != 'Alerts' && $_REQUEST['module'] != 'stic_Time_Tracker' && $_REQUEST['module'] != 'Favorites'))
         ) {
-            // Capture current working directory before shutdown (some SAPIs reset CWD to '/')
-            $cwd = getcwd();
             $httpStatusCode = http_response_code();
             $sessionId = session_id();
 
-            register_shutdown_function(function () use ($cwd, $httpStatusCode, $sessionId) {
-                if ($cwd && is_dir($cwd)) {
-                    chdir($cwd);
-                }
-
+            register_shutdown_function(function () use ($httpStatusCode, $sessionId) {
                 // Release session lock so parallel AJAX requests are not blocked
                 if (session_status() === PHP_SESSION_ACTIVE) {
                     session_write_close();
                 }
 
-                // Flush response to the browser immediately (PHP-FPM)
+                // Flush the response to the browser so the user never waits for the Loki request.
+                // Only possible on PHP-FPM; on other SAPIs the send stays in the response path,
+                // bounded by the 1s curl timeout configured below.
                 if (function_exists('fastcgi_finish_request')) {
                     fastcgi_finish_request();
                 }
@@ -115,9 +111,10 @@ class SticRemoteLogLogicHooks
         }
 
         if (!class_exists(\Itspire\MonologLoki\Handler\LokiHandler::class)) {
-            require_once 'vendor/autoload.php';
-            require_once 'SticInclude/vendor/monolog-loki/src/main/php/Handler/LokiHandler.php';
-            require_once 'SticInclude/vendor/monolog-loki/src/main/php/Formatter/LokiFormatter.php';
+            // Absolute paths: CWD may differ between SAPIs
+            require_once dirname(__DIR__) . '/vendor/autoload.php';
+            require_once __DIR__ . '/vendor/monolog-loki/src/main/php/Handler/LokiHandler.php';
+            require_once __DIR__ . '/vendor/monolog-loki/src/main/php/Formatter/LokiFormatter.php';
         }
 
         $logger = new \Monolog\Logger('loki-no-failure', [
