@@ -1196,6 +1196,22 @@ $app_list_strings['stic_personal_environment_coexistence_list']['coexistence'] =
 $app_list_strings['stic_personal_environment_coexistence_list']['no_coexistence'] = 'No convive';
 $app_list_strings['stic_personal_environment_coexistence_list']['deceased'] = 'Fallecido/a';
 
+// Entorno organizacional: Tipos de relaciones
+$app_list_strings['stic_organizational_environment_relationships_list'][''] = '';
+$app_list_strings['stic_organizational_environment_relationships_list']['accounts_belongs_to'] = 'Pertenece a';
+$app_list_strings['stic_organizational_environment_relationships_list']['accounts_related_to'] = 'Relacionado con';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_administration_manager'] = "Responsable de administración";
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_area_manager'] = 'Responsable de servicio/programa/área';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_board'] = 'Junta directiva';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_communication_manager'] = 'Responsable de comunicación';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_director'] = 'Director/a';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_general_manager'] = 'Gerente';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_president'] = 'Presidente/a';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_trustee'] = 'Patrono/a';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_volunteer_coordinator'] = 'Responsable de voluntariado';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_worker'] = 'Trabajador/a';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_generic_contact'] = 'Contacto genérico';
+
 // Seguimientos: Asistentes
 $app_list_strings['stic_followups_attendees_list'][''] = '';
 $app_list_strings['stic_followups_attendees_list']['user'] = 'Persona atendida';
@@ -4111,6 +4127,18 @@ $app_list_strings['stic_conversations_types_list'][''] = '';
 $app_list_strings['stic_conversations_types_list']['type1'] = 'Tipo 1';
 $app_list_strings['stic_conversations_types_list']['type2'] = 'Tipo 2';
 
+// Papelera: Origen de la eliminación
+$app_list_strings['stic_recycle_deletion_source_list'][''] = '';
+$app_list_strings['stic_recycle_deletion_source_list']['detail'] = 'Vista de detalle';
+$app_list_strings['stic_recycle_deletion_source_list']['mass'] = 'Acción masiva';
+$app_list_strings['stic_recycle_deletion_source_list']['merge'] = 'Combinación de registros';
+$app_list_strings['stic_recycle_deletion_source_list']['other'] = 'Acción externa';
+
+// Papelera: Motivos de no restauración de relaciones
+$app_list_strings['stic_recycle_skip_reason_list'][''] = '';
+$app_list_strings['stic_recycle_skip_reason_list']['related_deleted'] = 'Registro relacionado eliminado';
+$app_list_strings['stic_recycle_skip_reason_list']['reassigned'] = 'Registro relacionado reasignado';
+
 // Modificaciones del core de SuiteCRM
 
 // Cadenas generales (procedentes de include)
@@ -4249,34 +4277,6 @@ $app_list_strings['collection_temp_list']['Calls'] = 'Llamadas';
 $app_list_strings['collection_temp_list']['Notes'] = 'Notas';
 $app_list_strings['collection_temp_list']['Emails'] = 'Correos';
 $app_list_strings['collection_temp_list']['stic_Messages'] = 'Mensajes';
-
-// Motivos de no restauración de relaciones de la papelera
-$app_list_strings['stic_recycle_skip_reason_list'][''] = '';
-$app_list_strings['stic_recycle_skip_reason_list']['related_deleted'] = 'Registro relacionado eliminado';
-$app_list_strings['stic_recycle_skip_reason_list']['reassigned'] = 'Registro relacionado reasignado';
-
-// Procedencia de la eliminación en la papelera
-$app_list_strings['stic_recycle_deletion_source_list'][''] = '';
-$app_list_strings['stic_recycle_deletion_source_list']['detail'] = 'Vista de detalle';
-$app_list_strings['stic_recycle_deletion_source_list']['mass'] = 'Acción masiva';
-$app_list_strings['stic_recycle_deletion_source_list']['merge'] = 'Combinación de registros';
-$app_list_strings['stic_recycle_deletion_source_list']['other'] = 'Acción externa';
-
-// Lista de relaciones del entorno organizacional
-$app_list_strings['stic_organizational_environment_relationships_list'][''] = '';
-$app_list_strings['stic_organizational_environment_relationships_list']['accounts_belongs_to'] = 'Pertenece a';
-$app_list_strings['stic_organizational_environment_relationships_list']['accounts_related_to'] = 'Relacionado con';
-$app_list_strings['stic_organizational_environment_relationships_list']['contacts_administration_manager'] = "Responsable de administración";
-$app_list_strings['stic_organizational_environment_relationships_list']['contacts_area_manager'] = 'Responsable de servicio/programa/área';
-$app_list_strings['stic_organizational_environment_relationships_list']['contacts_board'] = 'Junta directiva';
-$app_list_strings['stic_organizational_environment_relationships_list']['contacts_communication_manager'] = 'Responsable de comunicación';
-$app_list_strings['stic_organizational_environment_relationships_list']['contacts_director'] = 'Director/a';
-$app_list_strings['stic_organizational_environment_relationships_list']['contacts_general_manager'] = 'Gerente';
-$app_list_strings['stic_organizational_environment_relationships_list']['contacts_president'] = 'Presidente/a';
-$app_list_strings['stic_organizational_environment_relationships_list']['contacts_trustee'] = 'Patrono/a';
-$app_list_strings['stic_organizational_environment_relationships_list']['contacts_volunteer_coordinator'] = 'Responsable de voluntariado';
-$app_list_strings['stic_organizational_environment_relationships_list']['contacts_worker'] = 'Trabajador/a';
-$app_list_strings['stic_organizational_environment_relationships_list']['contacts_generic_contact'] = 'Contacto genérico';
 
 // Lista dinámica
 include 'modules/stic_Message_Marketing/dynamicLPOs.php';
