@@ -22,6 +22,6 @@
 
 $func_strings = array(
     'NAME' => 'Entorno Organizacional - Cálculo de registro activo/inactivo', // Esta etiqueta es obligatoria. Indica el nombre de la función
-    'NO_ROWS' => 'Todos los entornos organizacionales tienen el estado activo/inactivo correcto.',
+    'NO_ROWS' => 'Todos los registros de entorno organizacional tienen el estado activo/inactivo correcto.',
     'UPDATED' => 'Se ha actualizado el campo Activo.',
 );
