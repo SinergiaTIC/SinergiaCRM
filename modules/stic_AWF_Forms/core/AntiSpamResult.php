@@ -32,4 +32,10 @@ class AntiSpamResult
 {
     public bool $isSpam = false;
     public string $userDescription = '';
+
+    /**
+     * Machine-readable cause of the spam detection. Null when the request is clean.
+     * Values: 'honeypot' | 'useragent' | 'fast' | 'expired' | 'invalid'
+     */
+    public ?string $reason = null;
 }

@@ -38,12 +38,13 @@ class AntiSpamService
      * @param array $serverData The $_SERVER data from the request
      * @return AntiSpamResult The result of the SPAM evaluation, including flags and messages
      */
-    public function checkRequest(array $postData, array $serverData): AntiSpamResult {
+    public function checkRequest(array $postData, array $serverData, ?string $formId = null): AntiSpamResult {
         $result = new AntiSpamResult();
 
         // 1. Evaluate Request Integrity (Heuristics)
         if ($this->checkRequestIntegrity($serverData)) {
             $result->isSpam = true;
+            $result->reason = 'useragent';
             $result->userDescription = translate('LBL_RESPONSE_USERAGENT_SPAM', 'stic_AWF_Responses');
             $GLOBALS['log']->warn('Line ' . __LINE__ . ': ' . __METHOD__ . ": AntiSpamService: Spam detected by Request Integrity (Headers) check");
             return $result;
@@ -52,17 +53,28 @@ class AntiSpamService
         // 2. Evaluate Honeypot (V1 & V2)
         if ($this->checkHoneypot($postData)) {
             $result->isSpam = true;
+            $result->reason = 'honeypot';
             $result->userDescription = translate('LBL_RESPONSE_HONEYPOT_SPAM', 'stic_AWF_Responses');
             $GLOBALS['log']->warn('Line ' . __LINE__ . ': ' . __METHOD__ . ": AntiSpamService: Spam detected by Honeypot protection");
             return $result;
         }
 
         // 3. Evaluate TimeTrap (V1 & V2) with microtime
-        $timeTrapResult = $this->checkTimeTrap($postData);
+        $timeTrapResult = $this->checkTimeTrap($postData, $formId);
         if ($timeTrapResult['isSpam']) {
             $result->isSpam = true;
-            $result->userDescription = translate('LBL_RESPONSE_TIMETRAP_SPAM', 'stic_AWF_Responses') . " ({$timeTrapResult['duration']}s)";
-            $GLOBALS['log']->warn('Line ' . __LINE__ . ': ' . __METHOD__ . ": AntiSpamService: Spam detected by TimeTrap protection. Duration: {$timeTrapResult['duration']}s");
+            $result->reason = $timeTrapResult['reason'];
+            // Distinct message per cause: too fast, expired security context or invalid signature
+            if ($timeTrapResult['reason'] === 'expired') {
+                $result->userDescription = translate('LBL_RESPONSE_TIMETRAP_EXPIRED', 'stic_AWF_Responses') . " ({$timeTrapResult['duration']}s)";
+                $GLOBALS['log']->warn('Line ' . __LINE__ . ': ' . __METHOD__ . ": AntiSpamService: Spam detected by TimeTrap protection (expired security context). Duration: {$timeTrapResult['duration']}s");
+            } elseif ($timeTrapResult['reason'] === 'invalid') {
+                $result->userDescription = translate('LBL_RESPONSE_TOKEN_INVALID', 'stic_AWF_Responses');
+                $GLOBALS['log']->warn('Line ' . __LINE__ . ': ' . __METHOD__ . ": AntiSpamService: Spam detected by TimeTrap protection (invalid security token)");
+            } else {
+                $result->userDescription = translate('LBL_RESPONSE_TIMETRAP_SPAM', 'stic_AWF_Responses') . " ({$timeTrapResult['duration']}s)";
+                $GLOBALS['log']->warn('Line ' . __LINE__ . ': ' . __METHOD__ . ": AntiSpamService: Spam detected by TimeTrap protection (too fast). Duration: {$timeTrapResult['duration']}s");
+            }
             return $result;
         }
 
@@ -105,9 +117,10 @@ class AntiSpamService
      * Checks the TimeTrap fields to determine if the submission was too fast (indicative of bots) or too old (possible replay attack).
      * Supports both V1 (legacy timestamp) and V2 (HMAC-secured timestamp) implementations, using microtime for better precision.
      * @param array $postData The $_POST data from the form submission
-     * @return array An associative array with 'isSpam' (bool) and 'duration' (float) indicating the result of the TimeTrap check and the duration in seconds
+     * @param ?string $formId The id of the form the submission belongs to (used to verify form-bound security tokens)
+     * @return array An associative array with 'isSpam' (bool), 'duration' (float) and 'reason' (string) indicating the result of the TimeTrap check, the duration in seconds and the cause ('fast' | 'expired' | 'invalid')
      */
-    private function checkTimeTrap(array $postData): array {
+    private function checkTimeTrap(array $postData, ?string $formId = null): array {
         // We capture as string to prevent float precision drift during HMAC hashing
         $submissionTsStr = isset($postData['awf_submission_ts']) ? (string)$postData['awf_submission_ts'] : '0';
         $submissionToken = isset($postData['awf_submission_token']) ? $postData['awf_submission_token'] : null;
@@ -116,13 +129,14 @@ class AntiSpamService
         $currentTs = microtime(true);
         $duration = round($currentTs - $submissionFloat, 2);
 
-        $result = ['isSpam' => false, 'duration' => $duration];
+        $result = ['isSpam' => false, 'duration' => $duration, 'reason' => ''];
 
         // Ensure fallback for $duration if submission is literally 0
         if ($submissionFloat === 0.0) {
             $GLOBALS['log']->warn('Line ' . __LINE__ . ': ' . __METHOD__ . ": AntiSpamService: Submission timestamp is zero, treating as potential manipulation.");
 
             $result['isSpam'] = true;
+            $result['reason'] = 'invalid';
             return $result;
         }
 
@@ -133,43 +147,120 @@ class AntiSpamService
             // Allow negative duration (unsynced client clocks) but catch 0 to 1.99s
             if ($duration >= 0.0 && $duration < 2.0) {
                 $result['isSpam'] = true;
+                $result['reason'] = 'fast';
                 return $result;
             }
 
             return $result;
         }
 
-        // V2: Secure Mode with HMAC
-        global $sugar_config;
-        $secretKey = $sugar_config['unique_key'] ?? 'default_fallback_key';
-        
-        // Re-calculate the expected signature using the exact string provided
-        $expectedToken = hash_hmac('sha256', $submissionTsStr, $secretKey);
+        // V2/V3: Secure Mode with HMAC. Verify the token against the submitted form id.
+        $tokenFormat = self::verifyTimeTrapContext((string)$formId, $submissionTsStr, (string)$submissionToken);
 
-        // Use hash_equals to prevent timing attacks
-        if (!hash_equals($expectedToken, $submissionToken)) {
+        // Manipulated or non-matching signature
+        if ($tokenFormat === false) {
             $GLOBALS['log']->warn('Line ' . __LINE__ . ': ' . __METHOD__ . ": AntiSpamService: HMAC token manipulation detected.");
             $result['isSpam'] = true;
+            $result['reason'] = 'invalid';
             return $result;
         }
 
-        $GLOBALS['log']->info('Line ' . __LINE__ . ': ' . __METHOD__ . ": AntiSpamService: Secure TimeTrap check. Duration: {$duration}s");
+        $GLOBALS['log']->info('Line ' . __LINE__ . ': ' . __METHOD__ . ": AntiSpamService: Secure TimeTrap check ({$tokenFormat} token). Duration: {$duration}s");
 
         // Block if faster than 2 seconds or older than 48 hours (172800s TTL)
-        // Do not apply the upper bound to downloaded forms which carry a FROZEN render timestamp
-        global $sugar_config;
-        $siteHost = parse_url($sugar_config['site_url'] ?? '', PHP_URL_HOST);
-        $formUrl = (string)($postData['awf_form_url'] ?? '');
-        $formHost = $formUrl !== '' ? parse_url($formUrl, PHP_URL_HOST) : null;
-        $hostedInCrm = !empty($siteHost) && !empty($formHost) && strcasecmp($siteHost, $formHost) === 0;
-
-        if ($duration < 2.0 || ($hostedInCrm && $duration > 172800.0)) {
-            $GLOBALS['log']->warn('Line ' . __LINE__ . ': ' . __METHOD__ . ": AntiSpamService: TimeTrap violation detected. Duration: {$duration}s (hostedInCrm=" . ($hostedInCrm ? '1' : '0') . ")");
+        if ($duration < self::TIMETRAP_MIN_SECONDS) {
             $result['isSpam'] = true;
+            $result['reason'] = 'fast';
             return $result;
+        }
+
+        if ($duration > self::TIMETRAP_MAX_SECONDS) {
+            if ($tokenFormat === 'v3') {
+                // Form-bound context: the snippet refreshes it via the checkStatus entry point on every
+                // page load, so the age of the timestamp is absolute. No client-side decision is involved.
+                $result['isSpam'] = true;
+                $result['reason'] = 'expired';
+                return $result;
+            }
+
+            // Legacy ts-only tokens (snippets copied before the form-bound format) carry a FROZEN render
+            // timestamp: they cannot be refreshed, so the TTL only applies to forms hosted in the CRM.
+            // Transitional behavior kept from the #1365 mitigation; awf_form_url is client-controlled.
+            global $sugar_config;
+            $siteHost = parse_url($sugar_config['site_url'] ?? '', PHP_URL_HOST);
+            $formUrl = (string)($postData['awf_form_url'] ?? '');
+            $formHost = $formUrl !== '' ? parse_url($formUrl, PHP_URL_HOST) : null;
+            $hostedInCrm = !empty($siteHost) && !empty($formHost) && strcasecmp($siteHost, $formHost) === 0;
+
+            if ($hostedInCrm) {
+                $result['isSpam'] = true;
+                $result['reason'] = 'expired';
+                return $result;
+            }
+
+            $GLOBALS['log']->warn('Line ' . __LINE__ . ': ' . __METHOD__ . ": AntiSpamService: Legacy (ts-only) TimeTrap token accepted without TTL for an external origin. Transitional behavior: ask the site owner to re-copy the form HTML snippet to upgrade its security context.");
         }
 
         return $result;
+    }
+
+    /**
+     * Minimum elapsed seconds for a submission to be considered human (TimeTrap lower bound).
+     */
+    public const TIMETRAP_MIN_SECONDS = 2.0;
+
+    /**
+     * Maximum age in seconds of a signed TimeTrap context (48 hours). Contexts older than this are expired.
+     */
+    public const TIMETRAP_MAX_SECONDS = 172800.0;
+
+    /**
+     * Prefix that namespaces and version-stamps the form-bound TimeTrap HMAC message.
+     */
+    private const TIMETRAP_HMAC_PREFIX = 'awf-timetrap|';
+
+    /**
+     * Mints a fresh, signed TimeTrap context bound to the given form.
+     * Single source of truth for the token format (also used by the HTML generator and the checkStatus entry point).
+     * @param string $formId The id of the form the context belongs to
+     * @return array{ts: string, token: string} The server timestamp (as string, full microtime precision) and its HMAC signature
+     */
+    public static function mintTimeTrapContext(string $formId): array {
+        // Convert to string to ensure the full precision of microtime is preserved for the HMAC signature
+        $ts = (string)microtime(true);
+        return ['ts' => $ts, 'token' => self::timeTrapHmac(self::TIMETRAP_HMAC_PREFIX . $formId . '|' . $ts)];
+    }
+
+    /**
+     * Verifies a submitted TimeTrap context against the submitted form id.
+     * @param string $formId The id of the form the submission belongs to (fail-closed: an unknown id never validates a form-bound token)
+     * @param string $ts The submitted timestamp, exactly as received (string to avoid float precision drift)
+     * @param string $token The submitted HMAC token
+     * @return string|false 'v3' for the current form-bound format, 'legacy' for the old ts-only format (transitional), or false when the signature is invalid
+     */
+    public static function verifyTimeTrapContext(string $formId, string $ts, string $token): string|false {
+        // Current format: the signature covers the context prefix, the form id and the timestamp
+        if (hash_equals(self::timeTrapHmac(self::TIMETRAP_HMAC_PREFIX . $formId . '|' . $ts), $token)) {
+            return 'v3';
+        }
+
+        // Transitional format (ts-only, used until the form-bound tokens roll out)
+        if (hash_equals(self::timeTrapHmac($ts), $token)) {
+            return 'legacy';
+        }
+
+        return false;
+    }
+
+    /**
+     * Computes the TimeTrap HMAC signature for a given message with the instance secret key.
+     * @param string $message The exact string being signed
+     * @return string The HMAC-SHA256 signature
+     */
+    private static function timeTrapHmac(string $message): string {
+        global $sugar_config;
+        $secretKey = $sugar_config['unique_key'] ?? 'default_fallback_key';
+        return hash_hmac('sha256', $message, $secretKey);
     }
 
     /**
