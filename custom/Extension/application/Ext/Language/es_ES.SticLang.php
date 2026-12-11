@@ -1221,6 +1221,22 @@ $app_list_strings['stic_personal_environment_coexistence_list']['coexistence'] =
 $app_list_strings['stic_personal_environment_coexistence_list']['no_coexistence'] = 'No convive';
 $app_list_strings['stic_personal_environment_coexistence_list']['deceased'] = 'Fallecido/a';
 
+// Entorno organizacional: Tipos de relaciones
+$app_list_strings['stic_organizational_environment_relationships_list'][''] = '';
+$app_list_strings['stic_organizational_environment_relationships_list']['accounts_belongs_to'] = 'Pertenece a';
+$app_list_strings['stic_organizational_environment_relationships_list']['accounts_related_to'] = 'Relacionado con';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_administration_manager'] = "Responsable de administración";
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_area_manager'] = 'Responsable de servicio/programa/área';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_board'] = 'Junta directiva';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_communication_manager'] = 'Responsable de comunicación';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_director'] = 'Director/a';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_general_manager'] = 'Gerente';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_president'] = 'Presidente/a';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_trustee'] = 'Patrono/a';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_volunteer_coordinator'] = 'Responsable de voluntariado';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_worker'] = 'Trabajador/a';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_generic_contact'] = 'Contacto genérico';
+
 // Seguimientos: Asistentes
 $app_list_strings['stic_followups_attendees_list'][''] = '';
 $app_list_strings['stic_followups_attendees_list']['user'] = 'Persona atendida';
@@ -4177,6 +4193,18 @@ $app_list_strings['stic_portal_failure_reason_list']['invalid_credentials'] = 'C
 $app_list_strings['stic_portal_failure_reason_list']['locked_account'] = 'Cuenta bloqueada';
 $app_list_strings['stic_portal_failure_reason_list']['locked_ip'] = 'IP bloqueada';
 $app_list_strings['stic_portal_failure_reason_list']['email_failed'] = 'Error al enviar correo';
+
+// Papelera: Origen de la eliminación
+$app_list_strings['stic_recycle_deletion_source_list'][''] = '';
+$app_list_strings['stic_recycle_deletion_source_list']['detail'] = 'Vista de detalle';
+$app_list_strings['stic_recycle_deletion_source_list']['mass'] = 'Acción masiva';
+$app_list_strings['stic_recycle_deletion_source_list']['merge'] = 'Combinación de registros';
+$app_list_strings['stic_recycle_deletion_source_list']['other'] = 'Acción externa';
+
+// Papelera: Motivos de no restauración de relaciones
+$app_list_strings['stic_recycle_skip_reason_list'][''] = '';
+$app_list_strings['stic_recycle_skip_reason_list']['related_deleted'] = 'Registro relacionado eliminado';
+$app_list_strings['stic_recycle_skip_reason_list']['reassigned'] = 'Registro relacionado reasignado';
 
 // Modificaciones del core de SuiteCRM
 
