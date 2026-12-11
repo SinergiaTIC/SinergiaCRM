@@ -93,18 +93,18 @@ class AddToTargetListAction extends HookBeanActionDefinition {
         // We load the Bean's TargerLists Relationship (Contact, Entity, etc.)
         $linkName = 'prospect_lists';
         if (!$bean->load_relationship($linkName)) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Module '{$bean->module_name}' doesn't have a relation '{$linkName}' or can't be loaded.");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('RELATION_NOT_FOUND', $bean->module_name, $linkName));
         }
 
         // We add the contact to the TargetList (add checks if it already exists or not)
         try {
             $bean->$linkName->add($lpoRef->beanId);
         } catch (\Exception $e) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Error adding to ProspectList: " . $e->getMessage());
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('ADD_ERROR', $e->getMessage()));
         }
 
         // Notification of the result
-        $actionResult = new ActionResult(ResultStatus::OK, $actionConfig, "Added to ProspectList: {$lpoRef->beanId}");
+        $actionResult = new ActionResult(ResultStatus::OK, $actionConfig, $this->translateMsg('ADDED', $lpoRef->beanId));
         $dataToLog = [
             ['key' => 'target_list_record', 'label' => $this->translate('TARGET_LIST_RECORD_TEXT'), 'value' => $lpoRef->beanId],
         ];

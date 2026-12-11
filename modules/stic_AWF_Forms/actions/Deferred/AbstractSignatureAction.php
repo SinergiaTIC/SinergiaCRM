@@ -35,6 +35,10 @@ require_once 'modules/stic_Signatures/SignatureSignersManager.php';
  */
 abstract class AbstractSignatureAction extends DeferredBeanActionDefinition implements IWebhookDecodable
 {
+    // Base label for the runtime messages shared by the signature actions (Issue #1296).
+    // Concrete actions override it with their own baseLabel.
+    protected string $baseLabel = 'LBL_SIGNATURE_ACTION';
+
     public function __construct() {
         $this->isActive = true;
         $this->isUserSelectable = true;
@@ -95,7 +99,7 @@ abstract class AbstractSignatureAction extends DeferredBeanActionDefinition impl
      */
     public function processOrphanWebhook(ExecutionContext $context, string $source, array $rawData): ActionResult {
         $GLOBALS['log']->warn('Line ' . __LINE__ . ': ' . __METHOD__ . ": Orphan signature callback received.");
-        return new ActionResult(ResultStatus::ERROR, null, "Invalid or unknown signature callback token.");
+        return new ActionResult(ResultStatus::ERROR, null, $this->translateMsg('INVALID_TOKEN'));
     }
 
     /**
@@ -158,23 +162,23 @@ abstract class AbstractSignatureAction extends DeferredBeanActionDefinition impl
         /** @var ?BeanReference $signatureRef */
         $signatureRef = $actionConfig->getResolvedParameter('signature_process');
         if (empty($signatureRef) || empty($signatureRef->beanId)) {
-            return ['error' => new ActionResult(ResultStatus::ERROR, $actionConfig, "Signature process parameter is missing.")];
+            return ['error' => new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('PROCESS_MISSING'))];
         }
 
         $signatureBean = BeanFactory::getBean('stic_Signatures', $signatureRef->beanId);
         if (!$signatureBean || empty($signatureBean->id)) {
-            return ['error' => new ActionResult(ResultStatus::ERROR, $actionConfig, "Signature process not found (ID: {$signatureRef->beanId}).")];
+            return ['error' => new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('PROCESS_NOT_FOUND', $signatureRef->beanId))];
         }
 
         require_once 'modules/stic_Signers/Utils.php';
         if (!in_array($signatureBean->status ?? '', ['open', 'permanent'], true)) {
-            return ['error' => new ActionResult(ResultStatus::ERROR, $actionConfig, "Signature process '{$signatureBean->name}' is not open (status: {$signatureBean->status}).")];
+            return ['error' => new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('NOT_OPEN', $signatureBean->name, $signatureBean->status))];
         }
         if (stic_SignersUtils::checkExpiredStatus($signatureBean)) {
-            return ['error' => new ActionResult(ResultStatus::ERROR, $actionConfig, "Signature process '{$signatureBean->name}' has expired.")];
+            return ['error' => new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('EXPIRED', $signatureBean->name))];
         }
         if (!stic_SignersUtils::checkActivatedStatus($signatureBean)) {
-            return ['error' => new ActionResult(ResultStatus::ERROR, $actionConfig, "Signature process '{$signatureBean->name}' is not yet activated.")];
+            return ['error' => new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('NOT_ACTIVE', $signatureBean->name))];
         }
 
 
@@ -198,7 +202,7 @@ abstract class AbstractSignatureAction extends DeferredBeanActionDefinition impl
             }
 
             if ($signatureBean->main_module !== $bean->module_name) {
-                return ['error' => new ActionResult(ResultStatus::ERROR, $actionConfig, "The selected signature process is for module '{$signatureBean->main_module}'. No active data block of that module was found in the current scope.")];
+                return ['error' => new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('NO_BLOCK_FOR_MODULE', $signatureBean->main_module))];
             }
         }
 
@@ -206,7 +210,7 @@ abstract class AbstractSignatureAction extends DeferredBeanActionDefinition impl
         // return a clear error instead of a cryptic one.
         $signerPathFull = trim((string)($signatureBean->signer_path ?? ''));
         if ($signerPathFull === '') {
-            return ['error' => new ActionResult(ResultStatus::ERROR, $actionConfig, "El proceso de firma '{$signatureBean->name}' no tiene configurada la Ruta del firmante. Edite el proceso de firma e indique cómo obtener el firmante a partir del registro (p. ej., Persona vinculada al pago).")];
+            return ['error' => new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('NO_SIGNER_PATH', $signatureBean->name))];
         }
 
         // Derive the signer path from the signature: "SignerModule:field_name" or just "Module"
@@ -271,7 +275,7 @@ abstract class AbstractSignatureAction extends DeferredBeanActionDefinition impl
             }
         }
         if (empty($emailAddress)) {
-            return ['error' => new ActionResult(ResultStatus::ERROR, $actionConfig, "Bean '{$bean->name}' does not have a valid signer email address.")];
+            return ['error' => new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('NO_SIGNER_EMAIL', $bean->name))];
         }
 
         // Attach signer(s) to the signature process
@@ -302,7 +306,7 @@ abstract class AbstractSignatureAction extends DeferredBeanActionDefinition impl
         if ((empty($signerResult['ok']) && !$alreadyAttached) || (($signerResult['ok'] ?? 0) === 0 && !$alreadyAttached)) {
             $errorMsg = !empty($signerResult['errors']) ? implode(', ', $signerResult['errors']) : 'No signer could be added (check that the record has a linked signer and the signature process is configured correctly).';
             $GLOBALS['log']->error('Line ' . __LINE__ . ': ' . __METHOD__ . ": Failed to add signer to signature {$signatureRef->beanId}: {$errorMsg}");
-            return ['error' => new ActionResult(ResultStatus::ERROR, $actionConfig, "Failed to add signer: {$errorMsg}")];
+            return ['error' => new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('ADD_SIGNER_FAILED', $errorMsg))];
         }
 
         $signerIds = !empty($signerResult['created_signer_ids']) ? $signerResult['created_signer_ids'] : $existingSignerIds;
@@ -340,7 +344,7 @@ abstract class AbstractSignatureAction extends DeferredBeanActionDefinition impl
 
         $deferredCtx = $context->deferredContext;
         if ($deferredCtx === null) {
-            return new ActionResult(ResultStatus::ERROR, null, "Deferred context not found for signature resolution.");
+            return new ActionResult(ResultStatus::ERROR, null, $this->translateMsg('DEFERRED_CONTEXT_NOT_FOUND'));
         }
 
         $signatureId = (string)$deferredCtx->getCustom('signature_id', '');
@@ -349,7 +353,7 @@ abstract class AbstractSignatureAction extends DeferredBeanActionDefinition impl
 
         $signatureBean = $signatureId !== '' ? BeanFactory::getBean('stic_Signatures', $signatureId) : null;
         if (!$signatureBean || empty($signatureBean->id) || !empty($signatureBean->deleted)) {
-            return new ActionResult(ResultStatus::ERROR, null, "Signature process no longer exists (ID: {$signatureId}).");
+            return new ActionResult(ResultStatus::ERROR, null, $this->translateMsg('PROCESS_GONE', $signatureId));
         }
 
         $db = DBManagerFactory::getInstance();
@@ -380,7 +384,7 @@ abstract class AbstractSignatureAction extends DeferredBeanActionDefinition impl
         }
 
         if ($total === 0) {
-            return new ActionResult(ResultStatus::ERROR, null, "No active signers found for signature '{$signatureBean->name}'.");
+            return new ActionResult(ResultStatus::ERROR, null, $this->translateMsg('NO_ACTIVE_SIGNERS', $signatureBean->name));
         }
 
         // on_behalf_of == '1': only one authorized representative needs to sign (others become 'unnecessary')
@@ -388,26 +392,26 @@ abstract class AbstractSignatureAction extends DeferredBeanActionDefinition impl
         $isComplete = $singleRepresentativeMode ? ($signedCount >= 1) : ($signedCount === $total);
 
         if ($isComplete) {
-            return new ActionResult(ResultStatus::OK, null, "Document signed for '{$signatureBean->name}'.");
+            return new ActionResult(ResultStatus::OK, null, $this->translateMsg('DOCUMENT_SIGNED', $signatureBean->name));
         }
 
         // Not complete yet: check if the signature process itself was cancelled, closed, or expired
         if (!in_array($signatureBean->status ?? '', ['open', 'permanent'], true)) {
-            return new ActionResult(ResultStatus::ERROR, null, "Signature process '{$signatureBean->name}' is closed or cancelled (status: {$signatureBean->status}).");
+            return new ActionResult(ResultStatus::ERROR, null, $this->translateMsg('CLOSED_OR_CANCELLED', $signatureBean->name, $signatureBean->status));
         }
 
         if (stic_SignersUtils::checkExpiredStatus($signatureBean)) {
-            return new ActionResult(ResultStatus::ERROR, null, "Signature process '{$signatureBean->name}' has expired.");
+            return new ActionResult(ResultStatus::ERROR, null, $this->translateMsg('EXPIRED', $signatureBean->name));
         }
         if (!stic_SignersUtils::checkActivatedStatus($signatureBean)) {
-            return new ActionResult(ResultStatus::ERROR, null, "Signature process '{$signatureBean->name}' is not yet activated.");
+            return new ActionResult(ResultStatus::ERROR, null, $this->translateMsg('NOT_ACTIVE', $signatureBean->name));
         }
 
 
         if ($pendingCount === 0) {
-            return new ActionResult(ResultStatus::ERROR, null, "No pending signers remain and signature requirements were not met for '{$signatureBean->name}'.");
+            return new ActionResult(ResultStatus::ERROR, null, $this->translateMsg('REQUIREMENTS_NOT_MET', $signatureBean->name));
         }
 
-        return new ActionResult(ResultStatus::WAIT, null, "Signature is still pending.");
+        return new ActionResult(ResultStatus::WAIT, null, $this->translateMsg('STILL_PENDING'));
     }
 }

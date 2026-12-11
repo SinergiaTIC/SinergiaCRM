@@ -90,25 +90,25 @@ class SendEmailToDataBlockAction extends HookBeanActionDefinition {
         /** @var ?BeanReference $templateRef */
         $templateRef = $actionConfig->getResolvedParameter('email_template');
         if (!$templateRef) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Email template parameter is missing.");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('TEMPLATE_MISSING'));
         }
 
         // Get email from Bean. We assume the standard field 'email1'
         $emailAddress = $bean->email1 ?? null;
         // Validate that the email is correct
         if (empty($emailAddress) || !filter_var($emailAddress, FILTER_VALIDATE_EMAIL)) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "DataBlock '{$block->dataBlock->name}' does not have a valid 'email1' field ('{$emailAddress}').");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('BLOCK_NO_EMAIL', $block->dataBlock->name, $emailAddress));
         }
 
         // Send the email
         try {
             stic_AWFUtils::sendTemplateEmail($emailAddress, $templateRef->beanId, $context, $bean);
         } catch (\Exception $e) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Error sending email: " . $e->getMessage());
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('SEND_ERROR', $e->getMessage()));
         }
 
         // Result notification
-        $actionResult = new ActionResult(ResultStatus::OK, $actionConfig, "Email sent to: {$emailAddress}");
+        $actionResult = new ActionResult(ResultStatus::OK, $actionConfig, $this->translateMsg('SENT', $emailAddress));
         $dataToLog = [
             ['key' => 'email_address', 'label' => $this->translate('RECIPIENT_BLOCK_TEXT'), 'value' => $emailAddress],
             ['key' => 'email_template', 'label' => $this->translate('TEMPLATE_TEXT'), 'value' => $templateRef->beanId],
