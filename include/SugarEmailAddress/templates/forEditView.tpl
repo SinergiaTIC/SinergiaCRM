@@ -143,5 +143,25 @@ if(prefillEmailAddress == 'true') {ldelim}
 if('{$module}_email_widget_id') {ldelim}
    document.getElementById('{$module}_email_widget_id').value = eaw.count;
 {rdelim}
+
+{* STIC-Custom 20261213 - Tooltip with batch validation info on the invalid flag checkbox *}
+if (prefillEmailAddress == 'true' && typeof prefillData !== 'undefined') {ldelim}
+	try {ldelim}
+		// Rows may be relocated by the widget JS, so search the whole document
+		var rows = document.querySelectorAll('.email-address-line-container:not(.template):not(.hidden)');
+		for (var i = 0; i < prefillData.length && i < rows.length; i++) {ldelim}
+			var item = prefillData[i];
+			if (item && item.validation_source === 'batch_validator') {ldelim}
+				var checkbox = rows[i].querySelector('.email-address-invalid-flag');
+				if (checkbox) {ldelim}
+					checkbox.title = (item.validation_log || '') + ' [' + (item.last_validated_date || '') + ']';
+				{rdelim}
+			{rdelim}
+		{rdelim}
+	{rdelim} catch (e) {ldelim}
+		// Tooltip decoration is not critical: ignore any error
+	{rdelim}
+{rdelim}
+{* END STIC-Custom *}
 SUGAR_callsInProgress--;
 </script>

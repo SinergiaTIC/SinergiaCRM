@@ -720,7 +720,11 @@ class SugarEmailAddress extends SugarBean
                         $address['invalid_email'],
                         $address['opt_out'],
                         $emailId,
-                        !is_null($optIn) ? $address['confirm_opt_in_flag'] : null
+                        !is_null($optIn) ? $address['confirm_opt_in_flag'] : null,
+                        // STIC-Custom 20261213 - A user action is saving this address, so mark the
+                        // validation state as manual (the batch validator must never override it)
+                        true
+                        // END STIC-Custom
                     );// this will save the email address if not found
 
                     //verify linkage and flags.
@@ -1199,6 +1203,10 @@ class SugarEmailAddress extends SugarBean
                             "UPDATE email_addresses SET 
                               invalid_email = {$addressMetaInvalidEmailInt}, 
                               opt_out = {$addressMetaOptOutInt}, 
+                              // STIC-Custom 20261213 - Flag changes through this method are user-driven
+                              validation_source = 'manual',
+                              validation_log = 'Marked manually by user',
+                              // END STIC-Custom
                               date_modified = '{$now}' 
                             WHERE id = '{$id}'";
 
@@ -1279,9 +1287,11 @@ class SugarEmailAddress extends SugarBean
      *        in case a "email has changed" WorkFlow has triggered - hack to allow workflow-induced changes
      *        to propagate to the new SugarEmailAddress - see bug 39188
      * @param int|null $optInFlag
+     * @param bool $manualUpdate True when the change is triggered by a user action from the UI,
+     *        in which case validation_source is set to 'manual' (STIC-Custom 20261213)
      * @return string GUID of Email Address or '' if cleaned address was empty.
      */
-    public function AddUpdateEmailAddress($addr, $invalid = 0, $opt_out = 0, $id = null, $optInFlag = null)
+    public function AddUpdateEmailAddress($addr, $invalid = 0, $opt_out = 0, $id = null, $optInFlag = null, $manualUpdate = false)
     {
         // sanity checks to avoid SQL injection.
         $invalid = (int)$invalid;
@@ -1373,6 +1383,12 @@ class SugarEmailAddress extends SugarBean
                     'invalid_email=' . $new_invalid . ', ' .
                     'opt_out=' . $new_opt_out . ', ' .
                     (!is_null($optInFlag) ? ('confirm_opt_in=\'' . $this->db->quote($new_confirmed_opt_in) . '\', ') : '') .
+                    // STIC-Custom 20261213 - Mark the validation state as manual when a user saves the address.
+                    // This also protects the decision: when a user unmarks an address invalidated by the
+                    // batch validator, validation_source becomes 'manual' and the batch will not re-invalidate it.
+                    ($manualUpdate ? ("validation_source='manual', " .
+                        'validation_log=\'' . $this->db->quote('Marked manually by user') . '\', ') : '') .
+                    // END STIC-Custom
                     'date_modified=' . $this->db->now() . ' ' .
                     'WHERE id=\'' . $this->db->quote($duplicate_email['id']) . '\'';
                 // set for audit table detection
@@ -1519,6 +1535,12 @@ class SugarEmailAddress extends SugarBean
                     ea.confirm_opt_in,
                     ea.date_created,
                     ea.date_modified,
+                    -- STIC-Custom 20261213 - Expose validation fields to the widget templates
+                    ea.validation_status,
+                    ea.last_validated_date,
+                    ea.validation_source,
+                    ea.validation_log,
+                    -- END STIC-Custom
                     ear.id,
                     ear.email_address_id,
                     ear.bean_id,
@@ -1739,6 +1761,23 @@ class SugarEmailAddress extends SugarBean
                 'key' => $key,
                 'address' => $current_user->getEmailLink2($addressItem['email_address'], $focus)
             );
+
+            // STIC-Custom 20261213 - Pass validation data to the template for the badge/tooltip
+            $emailAddress['validation_status'] = $addressItem['validation_status'] ?? '';
+            $emailAddress['validation_source'] = $addressItem['validation_source'] ?? '';
+            $emailAddress['validation_log'] = $addressItem['validation_log'] ?? '';
+            $emailAddress['invalid_email'] = $addressItem['invalid_email'] ?? 0;
+            if (!empty($addressItem['last_validated_date'])) {
+                $emailAddress['last_validated_date'] = TimeDate::getInstance()->to_display_date_time(
+                    (string) $addressItem['last_validated_date'],
+                    true,
+                    true,
+                    $current_user
+                );
+            } else {
+                $emailAddress['last_validated_date'] = '';
+            }
+            // END STIC-Custom
 
             if (empty($emailAddress['address'])) {
                 // Email Link is missing, lets just print the email address in plain text instead.
