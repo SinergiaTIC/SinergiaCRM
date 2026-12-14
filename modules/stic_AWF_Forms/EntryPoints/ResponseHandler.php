@@ -729,34 +729,33 @@ class ResponseHandler
         $instanceIndexes = $resolvedBlock->getLoopIndexes();
 
         foreach ($block->fields as $formField) {
-            $inputKeyInForm = $instanceIndexes !== [] ? $formField->getKeyForIdForIndexes($instanceIndexes) : $formField->getKeyForId($instanceIndex);
-            $inputKey = $instanceIndexes !== [] ? $formField->getPhpKeyForIndexes($instanceIndexes) : ($instanceIndex !== null ? $formField->getPhpKeyForInstance($instanceIndex) : $formField->getPhpKey());
-            $value = $formField->type_field === DataBlockFieldType::UNLINKED
-                ? $resolvedBlock->getDetachedFieldValue($formField->name)?->value
-                : $resolvedBlock->getFieldValue($formField->name)?->value;
-            $label = rtrim($formField->label, ":");
-
-            if ($formField->type == 'relate') {
-                continue; // Skip relate fields
+            // Skip server fields. Only fields submitted through the form are validated.
+            if ($formField->type_field === DataBlockFieldType::FIXED) {
+                continue;
             }
-
+            // Skip relate fields
+            if ($formField->type == 'relate') {
+                continue; 
+            }
             // Skip file upload fields — validated separately via $_FILES in SaveDocumentBlockAction
             if ($formField->type_in_form === 'file') {
                 continue;
             }
 
-            // Validation of required field (Required) (in Form)
-            if ($formField->required_in_form) {
-                if ($this->isEmptySubmissionValue($value)) {
+            $inputKeyInForm = $instanceIndexes !== [] ? $formField->getKeyForIdForIndexes($instanceIndexes) : $formField->getKeyForId($instanceIndex);
+            $value = $formField->type_field === DataBlockFieldType::UNLINKED
+                ? $resolvedBlock->getDetachedFieldValue($formField->name)?->value
+                : $resolvedBlock->getFieldValue($formField->name)?->value;
+            $label = rtrim($formField->label, ":");
+
+            if ($this->isEmptySubmissionValue($value)) {
+                // If is empty and required: Add error
+                if ($formField->required_in_form) {
                     $errors['errorDescriptions'][$inputKeyInForm] = translate('LBL_FIELD', 'stic_AWF_Responses') ." '{$label}': ".
                                                                     translate('LBL_ERROR_REQUIRED_FIELD', 'stic_AWF_Responses');
                     $errors['errors'][$inputKeyInForm] = translate('LBL_ERROR_REQUIRED_FIELD', 'stic_AWF_Responses');
-                    continue;
                 }
-            }
-
-            // If is empty and not required: Do not validate type
-            if ($value === null || $value === '' || (is_array($value) && empty($value))) {
+                // If is empty and not required: Skip
                 continue;
             }
 
@@ -765,7 +764,7 @@ class ResponseHandler
                 $validValues = array_map(fn($opt) => $opt->value, $formField->value_options);
                 $submittedValues = is_array($value) ? $value : [$value];
                 foreach ($submittedValues as $subVal) {
-                    if ($subVal === '' || $subVal === null) {
+                    if ($this->isEmptySubmissionValue($value)) {
                         continue;
                     }
                     if (!in_array($subVal, $validValues)) {
