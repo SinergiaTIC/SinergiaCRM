@@ -110,8 +110,6 @@ $subpanel_layout = array(
             'width' => '4%',
             'default' => true,
         ),
-        // STIC-Custom 20240214 JBL - QuickEdit view
-        // https://github.com/SinergiaTIC/SinergiaCRM/pull/93
         'quickedit_button' => array(
             'vname' => 'LBL_QUICKEDIT_BUTTON',
             'widget_class' => 'SubPanelQuickEditButton',
@@ -119,7 +117,6 @@ $subpanel_layout = array(
             'width' => '4%',
             'default' => true,
         ),
-        // END STIC-Custom
         'remove_button' => array(
             'vname' => 'LBL_REMOVE',
             'widget_class' => 'SubPanelRemoveButton',
