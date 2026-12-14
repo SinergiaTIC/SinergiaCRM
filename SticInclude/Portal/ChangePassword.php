@@ -62,9 +62,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             SticPortalAuthUtils::destroyPortalSession();
             if ($pending && !empty($pending['client_id']) && !empty($pending['redirect_uri'])) {
                 $client = BeanFactory::getBean('OAuth2Clients', $pending['client_id']);
-                if ($client && $client->id && $client->deleted != 1
+                $pendingValid = $client && $client->id && $client->deleted != 1
                     && $client->allowed_grant_type === 'portal_authorization_code'
-                    && $client->redirect_url === $pending['redirect_uri']) {
+                    && $client->redirect_url === $pending['redirect_uri'];
+                // Same PKCE policy as the login page: a public client must have
+                // authorized with an S256 challenge, so the stored pending
+                // context must carry it through to the code emission.
+                if ($pendingValid && empty($client->secret) && empty($pending['code_challenge'])) {
+                    $pendingValid = false;
+                }
+                if ($pendingValid) {
                     SticPortalAuthCodeGenerator::generateAndRedirect($bean->id, $type, $pending['client_id'], $pending['redirect_uri'], $pending['state'] ?? '', $pending['code_challenge'] ?? '', $pending['code_challenge_method'] ?? 'S256');
                 }
             }

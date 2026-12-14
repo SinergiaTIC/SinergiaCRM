@@ -66,7 +66,10 @@ class SticPortalPopupUtils
         $templates = array();
         if (ACLController::checkAccess('EmailTemplates', 'list', true)) {
             $seed = BeanFactory::newBean('EmailTemplates');
-            $list = $seed->get_list('name', "email_templates.type = 'email'");
+            // Explicit limit: without it get_list() applies
+            // list_max_entries_per_page (20) and large instances would lose
+            // selectable templates.
+            $list = $seed->get_list('name', "email_templates.type = 'email'", 0, 9999);
             foreach ($list['list'] as $tmpl) {
                 $templates[] = array('id' => $tmpl->id, 'name' => $tmpl->name);
             }

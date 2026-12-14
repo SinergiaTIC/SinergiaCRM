@@ -191,7 +191,9 @@ class SticPortalAuthUtils
         // Atomic server-side increment: concurrent failed logins must never
         // lose attempts by racing over a stale bean value.
         $table = ($bean->module_name === 'Accounts') ? 'accounts' : 'contacts';
-        $db->query("UPDATE $table SET stic_portal_failed_attempts = stic_portal_failed_attempts + 1 WHERE id = " . $db->quoted($bean->id));
+        // COALESCE: legacy rows created the column as NULL (int DEFAULT NULL)
+        // and NULL + 1 stays NULL in MariaDB, leaving the lockout inoperative.
+        $db->query("UPDATE $table SET stic_portal_failed_attempts = COALESCE(stic_portal_failed_attempts, 0) + 1 WHERE id = " . $db->quoted($bean->id));
         $newCount = (int)$db->getOne("SELECT stic_portal_failed_attempts FROM $table WHERE id = " . $db->quoted($bean->id));
         $bean->stic_portal_failed_attempts = $newCount;
 
@@ -201,9 +203,13 @@ class SticPortalAuthUtils
         $lockedNow = false;
         if ($newCount >= $maxAttempts) {
             $until = self::futureDb($lockMins * 60);
+            // The condition matches a free OR expired lock: the lock must
+            // re-arm after the previous window expires (and notify again),
+            // while an active lock deduplicates the notification. UTC because
+            // futureDb() writes UTC datetimes.
             $res = $db->query("UPDATE $table SET stic_portal_locked_until = " . $db->quoted($until)
                 . " WHERE id = " . $db->quoted($bean->id)
-                . " AND (stic_portal_locked_until IS NULL OR stic_portal_locked_until = '')");
+                . " AND (stic_portal_locked_until IS NULL OR stic_portal_locked_until = '' OR stic_portal_locked_until < UTC_TIMESTAMP())");
             $bean->stic_portal_locked_until = $until;
             if ($db->getAffectedRowCount($res) === 1) {
                 self::sendSecurityNotification($bean, 'account_locked');

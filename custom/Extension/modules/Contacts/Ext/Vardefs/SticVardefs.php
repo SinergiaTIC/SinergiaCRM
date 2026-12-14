@@ -2931,6 +2931,7 @@ $dictionary['Contact']['fields']['stic_portal_failed_attempts'] = array(
     'popupHelp' => 'LBL_STIC_PORTAL_FAILED_ATTEMPTS_HELP',
     'vname' => 'LBL_STIC_PORTAL_FAILED_ATTEMPTS',
     'type' => 'int',
+    'default' => 0,
     'len' => 11,
     'required' => false,
     'audited' => false,

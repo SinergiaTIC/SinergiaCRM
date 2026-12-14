@@ -337,7 +337,6 @@ class SticPortalConfigUtils
             do {
                 $res = $db->query("UPDATE $table SET stic_portal_failed_attempts = 0, stic_portal_locked_until = NULL WHERE deleted = 0 AND (stic_portal_failed_attempts IS NOT NULL AND stic_portal_failed_attempts <> 0 OR stic_portal_locked_until IS NOT NULL) LIMIT 5000");
             } while ($db->getAffectedRowCount($res) > 0);
-            $db->query("UPDATE $table SET stic_portal_failed_attempts = 0, stic_portal_locked_until = NULL WHERE deleted = 0");
         }
         do {
             $res = $db->query("DELETE FROM stic_portal_login_attempts LIMIT 5000");
@@ -402,7 +401,7 @@ class SticPortalConfigUtils
     }
 
     /**
- * Purge old portal login audit records based on the configured retention period.
+    * Purge old portal login audit records based on the configured retention period.
      * Deletes records from stic_portal_login_audit older than the configured number of days.
      * Throttled to at most one run per hour (it is called from the login path
      * and the audit list view — it must never become a per-request cost) and
@@ -413,25 +412,44 @@ class SticPortalConfigUtils
      */
     public static function purgeOldAudit()
     {
-        // Throttle: at most one purge per hour, stamped in the config table
+        // Throttle: at most one purge per hour. The completion stamp is only
+        // written AFTER a successful run, so a failed purge retries on the
+        // next request instead of waiting out the window.
         $last = (int)(string) self::get('PORTAL_PURGE_LAST_RUN', '0');
         $now = time();
         if ($last > $now - 3600) return 0;
-        self::set('PORTAL_PURGE_LAST_RUN', (string) $now);
 
         global $db;
+        // Drain budget: batches per invocation. With 5000-row batches this
+        // clears up to 100k rows per run, so a large backlog drains in hours
+        // instead of the 5k/hour of a single batch.
+        $maxBatches = 20;
         $days = (int) self::get('PORTAL_AUDIT_RETENTION_DAYS', 365);
         // MySQL/MariaDB DELETE only accepts the single-argument LIMIT n form.
         if ($days > 0) {
-            $db->query("DELETE FROM stic_portal_login_audit WHERE date_entered < DATE_SUB(NOW(), INTERVAL $days DAY) LIMIT 5000");
+            for ($i = 0; $i < $maxBatches; $i++) {
+                $res = $db->query("DELETE FROM stic_portal_login_audit WHERE date_entered < DATE_SUB(NOW(), INTERVAL $days DAY) LIMIT 5000");
+                if ($db->getAffectedRowCount($res) < 5000) break;
+            }
         }
         // Short-lived infra tables: drop anything older than a day so they
-        // cannot grow without bound. Batched like the audit purge.
-        $db->query("DELETE FROM stic_portal_login_attempts WHERE last_attempt < DATE_SUB(NOW(), INTERVAL 1 DAY) OR last_attempt IS NULL LIMIT 5000");
-        $db->query("DELETE FROM stic_portal_magic_rate_limit WHERE window_start < DATE_SUB(NOW(), INTERVAL 1 DAY) LIMIT 5000");
-        // OAuth portal tokens: expired or revoked rows are dead weight; keep
-        // them for a grace period (forensics/revocation checks) and then drop.
-        $db->query("DELETE FROM oauth2tokens WHERE (token_is_revoked = 1 OR (access_token_expires IS NOT NULL AND access_token_expires < NOW())) AND date_entered < DATE_SUB(NOW(), INTERVAL 90 DAY) LIMIT 5000");
-        $GLOBALS['log']->info(__METHOD__ . " - Purged portal audit/track tables (throttled, batched)");
+        // cannot grow without bound. Drained like the audit purge.
+        for ($i = 0; $i < $maxBatches; $i++) {
+            $res = $db->query("DELETE FROM stic_portal_login_attempts WHERE last_attempt < DATE_SUB(NOW(), INTERVAL 1 DAY) OR last_attempt IS NULL LIMIT 5000");
+            if ($db->getAffectedRowCount($res) < 5000) break;
+        }
+        for ($i = 0; $i < $maxBatches; $i++) {
+            $res = $db->query("DELETE FROM stic_portal_magic_rate_limit WHERE window_start < DATE_SUB(NOW(), INTERVAL 1 DAY) LIMIT 5000");
+            if ($db->getAffectedRowCount($res) < 5000) break;
+        }
+        // Portal OAuth tokens ONLY (description 'Contact|id' / 'Account|id'):
+        // expired or revoked rows are dead weight; other CRM clients are out
+        // of this feature's scope. 90-day grace for forensics/revocation checks.
+        for ($i = 0; $i < $maxBatches; $i++) {
+            $res = $db->query("DELETE FROM oauth2tokens WHERE (description LIKE 'Contact|%' OR description LIKE 'Account|%') AND (token_is_revoked = 1 OR (access_token_expires IS NOT NULL AND access_token_expires < NOW())) AND date_entered < DATE_SUB(NOW(), INTERVAL 90 DAY) LIMIT 5000");
+            if ($db->getAffectedRowCount($res) < 5000) break;
+        }
+        self::set('PORTAL_PURGE_LAST_RUN', (string) $now);
+        $GLOBALS['log']->info(__METHOD__ . " - Purged portal audit/track tables (throttled, drained up to $maxBatches batches)");
     }
 }
