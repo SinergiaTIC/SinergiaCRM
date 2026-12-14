@@ -4293,11 +4293,12 @@ $app_list_strings['stic_portal_failure_reason_list'] = array(
     'no_email_address' => 'Sin dirección de correo',
     'email_failed' => 'Error al enviar correo',
 );
+
 $app_list_strings['stic_portal_auth_method_list'] = array(
     '' => '',
     'password' => 'Contraseña',
     'invitation' => 'Invitación',
-    'admin_reset' => 'Reset por el administrador',
+    'admin_reset' => 'Restablecimiento por el administrador',
     'magic_link' => 'Enlace mágico',
     'remember' => 'Recordarme',
     'reset_request' => 'Solicitud de restablecimiento (portal)',
@@ -4305,7 +4306,6 @@ $app_list_strings['stic_portal_auth_method_list'] = array(
     'magic_link_request' => 'Solicitud de enlace mágico',
     'password_change' => 'Cambio de contraseña',
 );
-
 
 // Portal Actions popup labels (application level: shared by Contacts, Accounts
 // and the AOW Portal Actions workflow)
