@@ -60,18 +60,15 @@ addToValidateCallback(
     hasEnvironmentRelate(environmentFields.environmentContact),
 );
 
-// Only one environment record allowed at a time
+// Only one environment record allowed at a time: filling one relate no longer clears the other,
+// so having both filled is only possible by hand and is reported when saving.
 addToValidateCallback(
   getFormName(),
   "stic_organizational_environment_accounts_name",
   "related",
   false,
   SUGAR.language.get(module, "LBL_ONLY_ONE_ENVIRONMENT_RECORD"),
-  () =>
-    !(
-      hasRelateValue(environmentFields.environmentAccount) &&
-      hasRelateValue(environmentFields.environmentContact)
-    ),
+  () => !hasBothEnvironmentRelates(),
 );
 
 // Only one environment record allowed at a time
@@ -81,11 +78,7 @@ addToValidateCallback(
   "related",
   false,
   SUGAR.language.get(module, "LBL_ONLY_ONE_ENVIRONMENT_RECORD"),
-  () =>
-    !(
-      hasRelateValue(environmentFields.environmentAccount) &&
-      hasRelateValue(environmentFields.environmentContact)
-    ),
+  () => !hasBothEnvironmentRelates(),
 );
 
 // Validate selected relationship type valid
@@ -103,7 +96,14 @@ addToValidateCallback(
       return true;
     }
     const key = getFieldValue("relationship_type");
-    return !key || key.startsWith(`${getActiveEnvironmentType()}_`);
+    if (!key) return true;
+
+    // With both relates filled there is no single environment to match a prefix against:
+    // the only-one error already reports the real problem.
+    return (
+      hasBothEnvironmentRelates() ||
+      key.startsWith(`${getActiveEnvironmentType()}_`)
+    );
   },
 );
 
@@ -153,26 +153,23 @@ const hasEnvironmentRelate = ({ id, name }) => {
   return Boolean(getFieldValue(id));
 };
 
-// Identify which relationship-type prefix belongs to the selected relate.
+// True while both relates are filled, which the only-one rule rejects at save time.
+const hasBothEnvironmentRelates = () =>
+  hasRelateValue(environmentFields.environmentAccount) &&
+  hasRelateValue(environmentFields.environmentContact);
+
+// Identify which relationship-type prefix belongs to the selected relate. With none or both relates
+// filled there is no single environment, so no prefix applies and every option stays visible.
 const getActiveEnvironmentType = () => {
-  for (const field of [
+  const selected = [
     environmentFields.environmentAccount,
     environmentFields.environmentContact,
-  ]) {
-    if (hasRelateValue(field)) return field.type;
-  }
-  return "";
+  ].filter(hasRelateValue);
+
+  return selected.length === 1 ? selected[0].type : "";
 };
 
-// Clear both the visible name and hidden foreign key for a relate field.
-const clearRelateField = ({ id, name }) => {
-  for (const fieldId of [id, name]) {
-    const element = getFieldElement(fieldId);
-    if (element) element.value = "";
-  }
-};
-
-// Show options for the active relate; with no relate selected, show every option.
+// Show options for the active relate; with no single relate selected, show every option.
 const filterRelationshipTypeOptions = (type, clearSelection = false) => {
   const select = getFieldElement("relationship_type");
   if (!select) return;
@@ -192,19 +189,10 @@ const filterRelationshipTypeOptions = (type, clearSelection = false) => {
   select.value = selected;
 };
 
-// Prefer the relate that triggered this sync; infer from values during initialization.
-const syncEnvironmentRelates = (changedField, clearSelection = false) => {
-  const type =
-    changedField && hasRelateValue(changedField)
-      ? (changedField.type ?? "")
-      : getActiveEnvironmentType();
-
-  if (type === "accounts")
-    clearRelateField(environmentFields.environmentContact);
-  else if (type === "contacts")
-    clearRelateField(environmentFields.environmentAccount);
-
-  filterRelationshipTypeOptions(type, clearSelection);
+// Refresh the relationship-type options. The opposite relate is left untouched: exclusivity is
+// reported by the only-one validation at save time instead of clearing what the user just filled.
+const syncEnvironmentRelates = (clearSelection = false) => {
+  filterRelationshipTypeOptions(getActiveEnvironmentType(), clearSelection);
 };
 
 // Handle changes from either relate input, including manual deletion of its name.
@@ -216,8 +204,8 @@ const onEnvironmentRelateChange = (field, isNameInput = false) => {
     if (idInput) idInput.value = "";
   }
 
-  // Sync the environment relates to ensure the correct relationship type options are displayed.
-  syncEnvironmentRelates(field, true);
+  // Keep the relationship type options in sync; the opposite relate stays as it is.
+  syncEnvironmentRelates(true);
 };
 
 // Register change handlers on each visible relate name and hidden foreign key.
