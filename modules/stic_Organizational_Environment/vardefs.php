@@ -172,6 +172,8 @@ $dictionary["stic_Organizational_Environment"]["fields"]["stic_organizational_en
   'table' => 'accounts',
   'module' => 'Accounts',
   'rname' => 'name',
+  'required' => 1,
+  'importable' => 'required',
 );
 $dictionary["stic_Organizational_Environment"]["fields"]["stic_organizational_environment_accounts_1accounts_ida"] = array (
   'name' => 'stic_organizational_environment_accounts_1accounts_ida',
