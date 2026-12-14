@@ -97,6 +97,9 @@ class AdministrationViewSticportalconfig extends SugarView
         foreach ($bean->field_defs as $name => $def) {
             if (!in_array($def['type'] ?? '', array('varchar', 'text'), true)) continue;
             if (strpos($name, 'stic_portal_') === 0) continue;
+            // Sensitive and write-only fields must never become the portal
+            // username source (e.g. legacy plaintext passwords).
+            if (!empty($def['sensitive']) || !empty($def['write_only'])) continue;
             if (isset($def['source']) && $def['source'] === 'non-db') continue;
             if (in_array($name, array('id', 'deleted', 'created_by', 'modified_user_id', 'assigned_user_id'), true)) continue;
             if (isset($def['dbType']) && in_array($def['dbType'], array('id'), true)) continue;

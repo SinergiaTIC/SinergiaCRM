@@ -329,9 +329,19 @@ class SticPortalConfigUtils
         global $db;
         // Portal fields live in the CORE tables (contacts/accounts), so no
         // _cstm alias is needed (the old cc./ac. references broke the query).
-        $db->query("UPDATE contacts SET stic_portal_failed_attempts = 0, stic_portal_locked_until = NULL WHERE deleted = 0");
-        $db->query("UPDATE accounts SET stic_portal_failed_attempts = 0, stic_portal_locked_until = NULL WHERE deleted = 0");
-        $db->query("DELETE FROM stic_portal_login_attempts WHERE 1=1");
+        // Batched: full-table writes are split so big instances do not hold
+        // long write locks on a single statement.
+        foreach (array('contacts', 'accounts') as $table) {
+            // MySQL/MariaDB DELETE/UPDATE only accept the single-argument
+            // LIMIT n form, so the batches are built with it directly.
+            do {
+                $res = $db->query("UPDATE $table SET stic_portal_failed_attempts = 0, stic_portal_locked_until = NULL WHERE deleted = 0 AND (stic_portal_failed_attempts IS NOT NULL AND stic_portal_failed_attempts <> 0 OR stic_portal_locked_until IS NOT NULL) LIMIT 5000");
+            } while ($db->getAffectedRowCount($res) > 0);
+            $db->query("UPDATE $table SET stic_portal_failed_attempts = 0, stic_portal_locked_until = NULL WHERE deleted = 0");
+        }
+        do {
+            $res = $db->query("DELETE FROM stic_portal_login_attempts LIMIT 5000");
+        } while ($db->getAffectedRowCount($res) > 0);
         $GLOBALS['log']->info(__METHOD__ . " - All lockouts cleared");
     }
 
@@ -377,10 +387,16 @@ class SticPortalConfigUtils
     public static function clearAllSessions()
     {
         global $db;
-        // Portal fields live in the CORE tables (no _cstm aliases)
-        $db->query("UPDATE contacts SET stic_portal_session_id = NULL, stic_portal_remember_token = NULL WHERE deleted = 0");
-        $db->query("UPDATE accounts SET stic_portal_session_id = NULL, stic_portal_remember_token = NULL WHERE deleted = 0");
-        $db->query("UPDATE oauth2tokens SET token_is_revoked = 1 WHERE description LIKE 'Contact|%' OR description LIKE 'Account|%'");
+        // Portal fields live in the CORE tables (no _cstm aliases). Batched
+        // like clearAllLockouts so big instances do not hold long write locks.
+        foreach (array('contacts', 'accounts') as $table) {
+            do {
+                $res = $db->query("UPDATE $table SET stic_portal_session_id = NULL, stic_portal_remember_token = NULL WHERE deleted = 0 AND (stic_portal_session_id IS NOT NULL OR stic_portal_remember_token IS NOT NULL) LIMIT 5000");
+            } while ($db->getAffectedRowCount($res) > 0);
+        }
+        do {
+            $res = $db->query("UPDATE oauth2tokens SET token_is_revoked = 1 WHERE (description LIKE 'Contact|%' OR description LIKE 'Account|%') AND token_is_revoked = 0 LIMIT 5000");
+        } while ($db->getAffectedRowCount($res) > 0);
         self::set('PORTAL_SESSIONS_INVALIDATED_AT', (string) time());
         $GLOBALS['log']->info(__METHOD__ . " - All sessions cleared");
     }
@@ -405,13 +421,17 @@ class SticPortalConfigUtils
 
         global $db;
         $days = (int) self::get('PORTAL_AUDIT_RETENTION_DAYS', 365);
+        // MySQL/MariaDB DELETE only accepts the single-argument LIMIT n form.
         if ($days > 0) {
-            $db->limitQuery("DELETE FROM stic_portal_login_audit WHERE date_entered < DATE_SUB(NOW(), INTERVAL $days DAY)", 0, 5000);
+            $db->query("DELETE FROM stic_portal_login_audit WHERE date_entered < DATE_SUB(NOW(), INTERVAL $days DAY) LIMIT 5000");
         }
         // Short-lived infra tables: drop anything older than a day so they
         // cannot grow without bound. Batched like the audit purge.
-        $db->limitQuery("DELETE FROM stic_portal_login_attempts WHERE last_attempt < DATE_SUB(NOW(), INTERVAL 1 DAY) OR last_attempt IS NULL", 0, 5000);
-        $db->limitQuery("DELETE FROM stic_portal_magic_rate_limit WHERE window_start < DATE_SUB(NOW(), INTERVAL 1 DAY)", 0, 5000);
+        $db->query("DELETE FROM stic_portal_login_attempts WHERE last_attempt < DATE_SUB(NOW(), INTERVAL 1 DAY) OR last_attempt IS NULL LIMIT 5000");
+        $db->query("DELETE FROM stic_portal_magic_rate_limit WHERE window_start < DATE_SUB(NOW(), INTERVAL 1 DAY) LIMIT 5000");
+        // OAuth portal tokens: expired or revoked rows are dead weight; keep
+        // them for a grace period (forensics/revocation checks) and then drop.
+        $db->query("DELETE FROM oauth2tokens WHERE (token_is_revoked = 1 OR (access_token_expires IS NOT NULL AND access_token_expires < NOW())) AND date_entered < DATE_SUB(NOW(), INTERVAL 90 DAY) LIMIT 5000");
         $GLOBALS['log']->info(__METHOD__ . " - Purged portal audit/track tables (throttled, batched)");
     }
 }

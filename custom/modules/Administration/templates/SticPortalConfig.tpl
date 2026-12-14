@@ -217,7 +217,7 @@
 <script>$(this).prev("i.inline-help").removeAttr("data-hasqtip");setInlineHelpQtip();</script>
         <div class="inline-help-content">{$MOD.LBL_STIC_PORTAL_INVITATION_LIMIT_HELP}</div>
     </td>
-    <td width="25%" valign="middle"><input type="number" name="PORTAL_INVITATION_LIMIT" value="{$SETTINGS.PORTAL_INVITATION_LIMIT|default:'100'}" min="1" max="999" class="portal-input-narrow"> {$MOD.LBL_STIC_PORTAL_RECORDS}</td>
+    <td width="25%" valign="middle"><input type="number" name="PORTAL_INVITATION_LIMIT" value="{$SETTINGS.PORTAL_INVITATION_LIMIT|default:'100'}" min="1" max="100" class="portal-input-narrow"> {$MOD.LBL_STIC_PORTAL_RECORDS}</td>
     <td width="25%" scope="row" valign="middle"></td>
     <td width="25%" valign="middle"></td>
 </tr>

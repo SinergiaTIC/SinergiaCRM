@@ -184,18 +184,33 @@ class SticPortalAuthUtils
     public static function recordFailedAttempt($bean, $ipAddress = '')
     {
         $GLOBALS['log']->debug(__METHOD__ . " - Recording failed attempt for {$bean->stic_portal_username} ({$bean->id}), IP: $ipAddress");
+        global $db;
         $maxAttempts = (int)SticPortalConfigUtils::get('PORTAL_MAX_FAILED_ATTEMPTS', 5);
         $lockMins    = (int)SticPortalConfigUtils::get('PORTAL_LOCKOUT_DURATION_MINUTES', 30);
-        $newCount = (int)$bean->stic_portal_failed_attempts + 1;
+
+        // Atomic server-side increment: concurrent failed logins must never
+        // lose attempts by racing over a stale bean value.
+        $table = ($bean->module_name === 'Accounts') ? 'accounts' : 'contacts';
+        $db->query("UPDATE $table SET stic_portal_failed_attempts = stic_portal_failed_attempts + 1 WHERE id = " . $db->quoted($bean->id));
+        $newCount = (int)$db->getOne("SELECT stic_portal_failed_attempts FROM $table WHERE id = " . $db->quoted($bean->id));
         $bean->stic_portal_failed_attempts = $newCount;
+
+        // Lock (and notify) exactly when the threshold is reached: the atomic
+        // UPDATE only takes the lock once, so parallel requests cannot send
+        // duplicate notifications for the same threshold crossing.
         $lockedNow = false;
         if ($newCount >= $maxAttempts) {
-            $bean->stic_portal_locked_until = self::futureDb($lockMins * 60);
-            self::sendSecurityNotification($bean, 'account_locked');
+            $until = self::futureDb($lockMins * 60);
+            $res = $db->query("UPDATE $table SET stic_portal_locked_until = " . $db->quoted($until)
+                . " WHERE id = " . $db->quoted($bean->id)
+                . " AND (stic_portal_locked_until IS NULL OR stic_portal_locked_until = '')");
+            $bean->stic_portal_locked_until = $until;
+            if ($db->getAffectedRowCount($res) === 1) {
+                self::sendSecurityNotification($bean, 'account_locked');
+                $GLOBALS['log']->info(__METHOD__ . " - Account locked: {$bean->stic_portal_username}");
+            }
             $lockedNow = true;
-            $GLOBALS['log']->info(__METHOD__ . " - Account locked: {$bean->stic_portal_username}");
         }
-        $bean->save();
         if ($ipAddress) {
             self::recordIpFailedAttempt($ipAddress);
         }
@@ -778,8 +793,25 @@ class SticPortalAuthUtils
     public static function authenticate($username, $password, $remember = false, $ipAddress = '', $oauthClientId = '', $oauthClientName = '')
     {
         $GLOBALS['log']->debug(__METHOD__ . " - Authenticating user: $username from IP: $ipAddress");
+
+        // The IP lock is checked before any user lookup: locked sources get no
+        // per-user timing or audit differences at all, and unknown usernames
+        // from a locked IP do not reveal whether the account exists.
+        if (self::isIpLocked($ipAddress)) {
+            self::recordLoginAudit(null, null, $username, $ipAddress, $_SERVER['HTTP_USER_AGENT'] ?? '', false, 'ip_locked', 'password', $oauthClientId, $oauthClientName);
+            $GLOBALS['log']->info(__METHOD__ . " - IP locked: $ipAddress");
+            return array('success' => false, 'error_code' => 'ip_locked', 'error' => translate('LBL_PORTAL_MSG_IP_LOCKED', 'Administration'));
+        }
+
         $result = self::getPortalUserByUsername($username);
         if (!$result) {
+            // Timing equalization: burn one bcrypt verification against a
+            // constant dummy hash so an unknown username costs the same as a
+            // wrong password (no user enumeration through response times).
+            password_verify($password, '$2y$12$usesomesillystringfore7hnbRanHxScePwWCq2mB1o3pXjVTmazC');
+            // Unknown usernames still count towards the shared per-IP lockout
+            // (credential stuffing must not enjoy a free pass on fake names).
+            self::recordIpFailedAttempt($ipAddress);
             self::recordLoginAudit(null, null, $username, $ipAddress, $_SERVER['HTTP_USER_AGENT'] ?? '', false, 'not_found', 'password', $oauthClientId, $oauthClientName);
             $GLOBALS['log']->info(__METHOD__ . " - User not found: $username");
             return array('success' => false, 'error_code' => 'invalid_credentials', 'error' => translate('LBL_PORTAL_MSG_INVALID_CREDENTIALS', 'Administration'));
@@ -792,11 +824,6 @@ class SticPortalAuthUtils
             self::recordLoginAudit($bean, $type, $username, $ipAddress, $_SERVER['HTTP_USER_AGENT'] ?? '', false, 'locked_out', 'password', $oauthClientId, $oauthClientName);
             $GLOBALS['log']->info(__METHOD__ . " - Account locked: $username, remaining: {$mins}min");
             return array('success' => false, 'error_code' => 'locked', 'error' => sprintf(translate('LBL_PORTAL_MSG_ACCOUNT_LOCKED_RETRY', 'Administration'), $mins));
-        }
-        if (self::isIpLocked($ipAddress)) {
-            self::recordLoginAudit($bean, $type, $username, $ipAddress, $_SERVER['HTTP_USER_AGENT'] ?? '', false, 'ip_locked', 'password', $oauthClientId, $oauthClientName);
-            $GLOBALS['log']->info(__METHOD__ . " - IP locked: $ipAddress");
-            return array('success' => false, 'error_code' => 'ip_locked', 'error' => translate('LBL_PORTAL_MSG_IP_LOCKED', 'Administration'));
         }
         if (!self::verifyPassword($password, $bean->stic_portal_hashed)) {
             $GLOBALS['log']->error(__METHOD__ . " - Password verification FAILED for: $username, stored hash length=" . strlen($bean->stic_portal_hashed ?? ''));

@@ -4319,3 +4319,9 @@ $app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE_HELP'] = 'Por defecto se usa la pla
 $app_strings['LBL_STIC_PORTAL_POPUP_CANCEL'] = 'Cancelar';
 $app_strings['LBL_STIC_PORTAL_POPUP_EXECUTE'] = 'Enviar';
 $app_strings['LBL_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] = 'Predeterminada (de la Configuración del portal)';
+
+
+// OAuth2 grant type used by the portal authorization flow: registered in the
+// application-level dropdown so portal clients display their grant translated
+// in the detail view instead of the raw internal value.
+$app_list_strings['oauth2_grant_type_dom']['portal_authorization_code'] = 'Código de autorización de portal';

@@ -59,9 +59,17 @@ class SticPortalPopupUtils
         // action (the same one the Portal Configuration settings use). The
         // invitation default depends on the module the popup runs on.
         $templates = array();
-        $r = $db->query("SELECT id, name FROM email_templates WHERE type='email' AND deleted=0 ORDER BY name");
-        while ($row = $db->fetchByAssoc($r)) {
-            $templates[] = array('id' => $row['id'], 'name' => $row['name']);
+        // Only list templates the current user can actually access; without
+        // EmailTemplates list rights the popup simply offers the defaults.
+        // Retrieved through the bean's get_list() so the framework resolves
+        // table, deleted-filter and ordering (no hand-written SQL).
+        $templates = array();
+        if (ACLController::checkAccess('EmailTemplates', 'list', true)) {
+            $seed = BeanFactory::newBean('EmailTemplates');
+            $list = $seed->get_list('name', "email_templates.type = 'email'");
+            foreach ($list['list'] as $tmpl) {
+                $templates[] = array('id' => $tmpl->id, 'name' => $tmpl->name);
+            }
         }
         echo '<script>STIC.portalGenericLabel = ' . json_encode($app_strings['LBL_STIC_PORTAL_POPUP_APP_GENERIC'] ?? 'Generic (no specific app)', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . '</script>' . "\n";
         echo '<script>STIC.portalTemplateDefaultLabel = ' . json_encode($app_strings['LBL_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] ?? 'Default (from Portal Configuration)', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . '</script>' . "\n";

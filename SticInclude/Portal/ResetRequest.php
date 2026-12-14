@@ -43,11 +43,17 @@ if (!in_array($module, $allowedModules, true)) {
 
 // Accepts a single id (detail view) or a comma-separated list (list view bulk action)
 $idList = array_filter(array_map('trim', explode(',', $idRaw)));
-if (count($idList) > 100) {
-    $message = translate('LBL_STIC_PORTAL_ACTION_LIMIT', 'Administration');
-    SugarApplication::appendErrorMessage("<p class='msg-error'><strong>"
-        . count($idList) . ' ' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8') . '</strong></p>');
-    SugarApplication::redirect('index.php?module=' . urlencode($module) . '&action=' . urlencode($returnAction));
+// Server-side cap: the configured limit (max. 100 per request to keep the
+// synchronous SMTP loop bounded) plus duplicate-id removal from the list view
+// selection payload.
+$idList = array_values(array_unique($idList));
+$invitationLimit = min(100, max(1, (int)SticPortalConfigUtils::get('PORTAL_INVITATION_LIMIT', 100)));
+if (count($idList) > $invitationLimit) {
+    // Trim to the configured limit and warn: the synchronous SMTP loop must
+    // stay bounded and the admin must know not everything was processed.
+    $message = sprintf(translate('LBL_STIC_PORTAL_ACTION_LIMIT', 'Administration'), $invitationLimit, $invitationLimit);
+    SugarApplication::appendErrorMessage('<p class="msg-error">' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8') . '</p>');
+    $idList = array_slice($idList, 0, $invitationLimit);
 }
 
 if (empty($idList)) {

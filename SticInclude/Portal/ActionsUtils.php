@@ -151,6 +151,12 @@ class SticPortalActionsUtils
         if (!empty($templateId)) {
             $tmpl = BeanFactory::getBean('EmailTemplates', $templateId);
             if ($tmpl && $tmpl->id) {
+                // The chosen template must be accessible to the caller: a
+                // crafted request must not exfiltrate template content the
+                // user cannot normally open.
+                if (!$tmpl->ACLAccess('DetailView')) {
+                    return array('success' => false, 'error' => translate('LBL_PORTAL_ERR_TEMPLATE_NOACCESS', 'Administration'));
+                }
                 if (!empty($tmpl->subject)) $subject = html_entity_decode($tmpl->subject, ENT_QUOTES);
                 $tmplBody = SticPortalAuthUtils::getTemplateBodyHtml($tmpl);
                 if ($tmplBody !== '') $bodyHtml = $tmplBody;
@@ -259,9 +265,14 @@ class SticPortalActionsUtils
         // template selected in Portal Configuration (same as the UI popup).
         $templateId  = ($options['template_id'] ?? '') !== '' ? (string) $options['template_id'] : SticPortalConfigUtils::get('PORTAL_TMPL_RESET', '');
 
-        // Load the raw template once; record/portal variables are parsed below
+        // Load the raw template once; record/portal variables are parsed below.
+        // The chosen template must be accessible to the caller (same guard as
+        // the invitation path).
         $tmpl        = !empty($templateId) ? BeanFactory::getBean('EmailTemplates', $templateId) : null;
         $hasTemplate = ($tmpl && $tmpl->id);
+        if ($hasTemplate && !$tmpl->ACLAccess('DetailView')) {
+            return array('success' => false, 'error' => translate('LBL_PORTAL_ERR_TEMPLATE_NOACCESS', 'Administration'));
+        }
         $subject     = ($hasTemplate && !empty($tmpl->subject)) ? html_entity_decode($tmpl->subject, ENT_QUOTES) : 'Password Reset';
         $bodyHtml    = $hasTemplate ? SticPortalAuthUtils::getTemplateBodyHtml($tmpl) : '';
         if ($bodyHtml === '') {
