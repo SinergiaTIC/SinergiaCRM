@@ -26,18 +26,20 @@ if (!defined('sugarEntry') || !sugarEntry) {
 }
 
 $mod_strings['LBL_SENDMESSAGE'] = 'Send message';
-$mod_strings['LBL_PORTALACTIONS'] = 'Portal Actions';
+
+$mod_strings['LBL_PORTALACTIONS'] = 'Portal actions';
 $mod_strings['LBL_PORTAL_ACTIONS_TYPE'] = 'Action';
-$mod_strings['LBL_PORTAL_ACTIONS_TARGET_APP'] = 'Target App for Redirect';
+$mod_strings['LBL_PORTAL_ACTIONS_TARGET_APP'] = 'Target app for redirect';
 $mod_strings['LBL_PORTAL_ACTIONS_GENERIC_APP'] = 'Generic (no specific app)';
-$mod_strings['LBL_PORTAL_ACTIONS_INVITATION'] = 'Send Invitation Email';
-$mod_strings['LBL_PORTAL_ACTIONS_RESET'] = 'Send Password Reset';
+$mod_strings['LBL_PORTAL_ACTIONS_INVITATION'] = 'Send invitation';
+$mod_strings['LBL_PORTAL_ACTIONS_RESET'] = 'Send password reset';
 $mod_strings['LBL_PORTAL_ACTIONS_MODULES_HELP'] = 'This action only applies to workflows on the Contacts and Accounts modules.';
 $mod_strings['LBL_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] = 'Default (from Portal Configuration)';
-$mod_strings['LBL_PORTAL_ACTIONS_TYPE_HELP'] = '<b>Send Invitation Email</b> — creates the portal user (if needed), enables portal access and sends the credentials with a first-time password setup link (valid 24 hours).<br><b>Send Password Reset</b> — sends a one-hour link to set a new password for an existing portal user. In both cases, if the record has no portal username, it is filled from the source configured in Portal Configuration.';
-$mod_strings['LBL_PORTAL_ACTIONS_TARGET_APP_HELP'] = 'Portal app the invitation points to. It is recorded in the audit log, fills the $portal_app_name template variable and is used as the redirect after setting the password. "Generic (no specific app)" sends no app reference.';
+$mod_strings['LBL_PORTAL_ACTIONS_TYPE_HELP'] = '<b>Send invitation:</b> Sends a welcome email with the portal URL, the username and a password setup link, valid for 24 hours. The email template can be customized in <i>Administration > Portal configuration > Email templates > Portal credentials (Contacts/Accounts)</i>.<br><br><b>Send password reset:</b> Sends an email with a password setup link, valid for 1 hour. The email template can be customized in <i>Administration > Portal Configuration > Email Templates > Password reset</i>.<br><br>In both cases, the portal username is auto-set from the account\'s email if empty, and the %PORTAL_ENABLED_LABEL% field is automatically enabled.';
+$mod_strings['LBL_PORTAL_ACTIONS_TARGET_APP_HELP'] = 'After setting the password, the account is redirected to the selected external application via OAuth2 authorization code flow.<br><br>To add a new app, go to <i>Administration > OAuth2 clients > New portal client (authorization code)</i> and fill <i>Name</i> and <i>Redirect URL</i> fields. After saving, the app will appear in the dropdown.<br><br>Choose <i>Generic (no specific app)</i> to skip the redirect and show the portal login page instead.';
 $mod_strings['LBL_PORTAL_ACTIONS_INDIVIDUAL_HELP'] = 'Checked: one email per record (each recipient gets a separate message). Unchecked: a single email with all the recipient addresses in the "To" field.';
-$mod_strings['LBL_PORTAL_ACTIONS_TEMPLATE_HELP'] = 'Defaults to the template selected in Portal Configuration for the current action type; pick another one to override it for this workflow. Variables available in the template:<br><br>• Any field of the base module (Contacts / Accounts), including custom fields created in Studio, e.g. $contact_first_name, $account_name<br>• <b>$portal_app_name</b> — target app name (falls back to the portal title)<br>• <b>$portal_address</b> — portal/app URL<br>• <b>$portal_reset_link</b> — password setup link (invitation, 24 h) or reset link (password reset, 1 h)<br>• <b>$portal_title</b> — portal title';
+$mod_strings['LBL_PORTAL_ACTIONS_TEMPLATE_HELP'] = 'Defaults to the template selected in Portal Configuration for the current action type. Select another one to override it for the workflow. Variables available in the template:<ul><li>Any field of the base module (Contacts / Accounts), including custom fields created in Studio, e.g. $contact_first_name, $account_name</li><li><b>$portal_app_name</b>: target app name (falls back to the portal title)</li><li><b>$portal_address</b>: portal/app URL</li><li><b>$portal_reset_link</b>: password setup link (invitation, 24 h) or reset link (password reset, 1 h)</li><li><b>$portal_title</b>: portal title</li></ul>';
+
 $mod_strings['LBL_SENDTOSIGN'] = 'Send to sign';
 $mod_strings['LBL_SENDTOSIGN_SIGNATURE'] = 'Signature process';
 $mod_strings['LBL_SENDTOSIGN_ACTION_TYPE'] = 'Action type';
