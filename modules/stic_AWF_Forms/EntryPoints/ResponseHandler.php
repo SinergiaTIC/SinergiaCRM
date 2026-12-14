@@ -746,6 +746,7 @@ class ResponseHandler
             $value = $formField->type_field === DataBlockFieldType::UNLINKED
                 ? $resolvedBlock->getDetachedFieldValue($formField->name)?->value
                 : $resolvedBlock->getFieldValue($formField->name)?->value;
+
             // Decode multienum values for validation
             if ($formField->type === 'multienum') {
                 $value = unencodeMultienum($value);
