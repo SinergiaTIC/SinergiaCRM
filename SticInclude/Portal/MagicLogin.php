@@ -39,7 +39,8 @@ $oauthRedirectUri  = $_REQUEST['redirect_uri'] ?? '';
 $oauthState        = $_REQUEST['state'] ?? '';
 $oauthCodeChallenge = $_REQUEST['code_challenge'] ?? '';
 $oauthCodeChallengeMethod = $_REQUEST['code_challenge_method'] ?? 'S256';
-if (!in_array($oauthCodeChallengeMethod, array('S256', 'plain'), true)) $oauthCodeChallengeMethod = 'S256';
+// PKCE: only S256 honored, 'plain' rejected like in Login.php
+if ($oauthCodeChallengeMethod !== 'S256') $oauthCodeChallengeMethod = 'S256';
 if (empty($oauthCodeChallenge)) $oauthCodeChallengeMethod = '';
 $result = SticPortalAuthUtils::validateMagicLinkToken($token, $id);
 
@@ -52,7 +53,7 @@ $bean = $result['bean'];
 $type = $result['type'];
 
 // Interstitial: on GET, show a confirmation page instead of consuming the
-// token immediately (review H-11). The token is consumed only on POST.
+// token immediately. The token is consumed only on POST.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     if (empty($_SESSION['portal_csrf_token'])) $_SESSION['portal_csrf_token'] = bin2hex(random_bytes(32));
     $csrfToken = $_SESSION['portal_csrf_token'];
@@ -77,7 +78,7 @@ if (empty($_POST['csrf_token']) || empty($_SESSION['portal_csrf_token']) || !has
         header('Location: index.php?entryPoint=sticPortalLogin&error=invalid_link'); exit;
 }
 
-// Atomic consumption of the magic link token (review H-7)
+// Atomic consumption of the magic link token
 global $db;
 $tbl = ($type === 'Account') ? 'accounts' : 'contacts';
 $result = $db->query("UPDATE $tbl SET stic_portal_magic_token = '', stic_portal_magic_expires = NULL WHERE id = " . $db->quoted($bean->id) . " AND stic_portal_magic_token = " . $db->quoted(hash('sha256', $token)));
@@ -115,7 +116,7 @@ SticPortalAuthUtils::createPortalSession($bean, $type);
 
 $mustChange = ($bean->stic_portal_force_pw_change || SticPortalAuthUtils::isPasswordExpired($bean));
 if ($mustChange && $oauthClientId !== '' && $oauthRedirectUri !== '') {
-    $_SESSION['portal_pending_oauth'] = array('client_id' => $oauthClientId, 'redirect_uri' => $oauthRedirectUri, 'state' => $oauthState);
+    $_SESSION['portal_pending_oauth'] = array('client_id' => $oauthClientId, 'redirect_uri' => $oauthRedirectUri, 'state' => $oauthState, 'code_challenge' => $oauthCodeChallenge, 'code_challenge_method' => 'S256');
 }
 if ($mustChange) {
     header('Location: index.php?entryPoint=sticPortalChangePassword'); exit;
@@ -131,6 +132,11 @@ if ($oauthClientId !== '' && $oauthRedirectUri !== '') {
     $validClient = $oauthClient && $oauthClient->id && $oauthClient->deleted != 1
         && $oauthClient->allowed_grant_type === 'portal_authorization_code'
         && !empty($registeredUrl) && $oauthRedirectUri === $registeredUrl;
+    // same PKCE policy as the login page — public clients must
+    // present an S256 challenge.
+    if ($validClient && empty($oauthClient->secret) && $oauthCodeChallenge === '') {
+        $validClient = false;
+    }
     if ($validClient) {
         SticPortalAuthCodeGenerator::generateAndRedirect($bean->id, $type, $oauthClientId, $oauthRedirectUri, $oauthState, $oauthCodeChallenge, $oauthCodeChallengeMethod);
     }

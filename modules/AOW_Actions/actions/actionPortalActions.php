@@ -35,11 +35,11 @@ require_once 'SticInclude/Portal/ActionsUtils.php';
 class actionPortalActions extends actionSendEmail
 {
     /**
-     * Workflow edit view: portal action + target app, email template (defaulting
+ * Workflow edit view: portal action + target app, email template (defaulting
      * to the one selected in Portal Configuration), recipient lines, advanced
      * sender options and "send individual emails".
      *
-     * @param int $line Action line number.
+ * @param int $line Action line number.
      * @param SugarBean|null $bean Workflow module bean (Contacts/Accounts).
      * @param array $params Saved action parameters.
      * @return string HTML for the action configuration.
@@ -337,12 +337,12 @@ class actionPortalActions extends actionSendEmail
     // END STIC-Custom
 
     /**
-     * Run the configured portal action on the workflow bean through the shared
+ * Run the configured portal action on the workflow bean through the shared
      * public API (SticPortalActionsUtils::send()).
      *
-     * @param SugarBean $bean Contact or Account the workflow runs on.
+ * @param SugarBean $bean Contact or Account the workflow runs on.
      * @param array $params Saved action parameters (portal_action, portal_app,
-     *                      email_template, recipient lines, advanced options).
+     *  email_template, recipient lines, advanced options).
      * @param bool $in_save Whether the workflow runs during the bean save.
      * @return bool True on success, false otherwise.
      */
@@ -350,6 +350,11 @@ class actionPortalActions extends actionSendEmail
     {
         if (!in_array($bean->module_dir, array('Contacts', 'Accounts'), true)) {
             $GLOBALS['log']->error('Line ' . __LINE__ . ': ' . __METHOD__ . ': Portal Actions only apply to Contacts/Accounts records, got: ' . $bean->module_dir);
+            return false;
+        }
+
+        if (!$bean->ACLAccess('edit')) {
+            $GLOBALS['log']->error('Line ' . __LINE__ . ': ' . __METHOD__ . ': User lacks edit access to ' . $bean->module_dir . ':' . $bean->id . '; portal action skipped');
             return false;
         }
 

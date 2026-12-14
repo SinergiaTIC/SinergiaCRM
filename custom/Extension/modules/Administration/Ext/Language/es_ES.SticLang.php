@@ -344,3 +344,5 @@ $mod_strings['LBL_PORTAL_UI_REQ_UPPER'] = 'Debe contener una letra mayúscula.';
 $mod_strings['LBL_PORTAL_UI_REQ_LOWER'] = 'Debe contener una letra minúscula.';
 $mod_strings['LBL_PORTAL_UI_REQ_NUMBER'] = 'Debe contener un número.';
 $mod_strings['LBL_PORTAL_UI_REQ_SPECIAL'] = 'Debe contener un carácter especial.';
+$mod_strings['LBL_PORTAL_MSG_PASSWORD_REUSED'] = 'Esta contraseña se ha utilizado recientemente. Elija otra diferente.';
+$mod_strings['LBL_PORTAL_MSG_SAVE_ERROR'] = 'No se pudo guardar el cambio. Inténtelo de nuevo.';

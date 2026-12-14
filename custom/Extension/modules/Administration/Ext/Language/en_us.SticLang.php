@@ -345,3 +345,5 @@ $mod_strings['LBL_PORTAL_UI_REQ_UPPER'] = 'Must contain an uppercase letter.';
 $mod_strings['LBL_PORTAL_UI_REQ_LOWER'] = 'Must contain a lowercase letter.';
 $mod_strings['LBL_PORTAL_UI_REQ_NUMBER'] = 'Must contain a number.';
 $mod_strings['LBL_PORTAL_UI_REQ_SPECIAL'] = 'Must contain a special character.';
+$mod_strings['LBL_PORTAL_MSG_PASSWORD_REUSED'] = 'This password was used recently. Please choose a different one.';
+$mod_strings['LBL_PORTAL_MSG_SAVE_ERROR'] = 'The change could not be saved. Please try again.';

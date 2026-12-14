@@ -32,12 +32,12 @@
     <h1>{$MOD.LBL_PORTAL_UI_SIGN_IN}</h1>
     <p style="text-align:center; margin-bottom:20px;">{$MOD.LBL_PORTAL_UI_MAGIC_CONFIRM}</p>
     <form method="post">
-      <input type="hidden" name="csrf_token" value="{$CSRF_TOKEN}">
-      <input type="hidden" name="token" value="{$TOKEN}">
-      <input type="hidden" name="id" value="{$ID}">
-      {if $OAUTH_CLIENT_ID}<input type="hidden" name="client_id" value="{$OAUTH_CLIENT_ID}">{/if}
-      {if $OAUTH_REDIRECT_URI}<input type="hidden" name="redirect_uri" value="{$OAUTH_REDIRECT_URI}">{/if}
-      {if $OAUTH_STATE}<input type="hidden" name="state" value="{$OAUTH_STATE}">{/if}
+      <input type="hidden" name="csrf_token" value="{$CSRF_TOKEN|escape}">
+      <input type="hidden" name="token" value="{$TOKEN|escape}">
+      <input type="hidden" name="id" value="{$ID|escape}">
+      {if $OAUTH_CLIENT_ID}<input type="hidden" name="client_id" value="{$OAUTH_CLIENT_ID|escape}">{/if}
+      {if $OAUTH_REDIRECT_URI}<input type="hidden" name="redirect_uri" value="{$OAUTH_REDIRECT_URI|escape}">{/if}
+      {if $OAUTH_STATE}<input type="hidden" name="state" value="{$OAUTH_STATE|escape}">{/if}
       <button type="submit" class="btn stic-btn-mt">{$MOD.LBL_PORTAL_UI_SIGN_IN}</button>
     </form>
     <div class="links"><a href="index.php?entryPoint=sticPortalLogin">{$MOD.LBL_PORTAL_UI_BACK_LOGIN}</a></div>

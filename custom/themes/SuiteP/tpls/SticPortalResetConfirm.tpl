@@ -53,14 +53,14 @@
       <div class="msg msg-success" role="alert" aria-live="polite">{$MOD.LBL_PORTAL_UI_PASSWORD_SUCCESS}</div>
       {if $REDIRECT_URI}
         <p class="redirect-hint">Redirecting back to your application...</p>
-        <meta http-equiv="refresh" content="2;url={$REDIRECT_URI|escape}?reset=ok">
+        <meta http-equiv="refresh" content="2;url={$REDIRECT_URI|escape}{$RESET_OK_SUFFIX|escape}">
       {else}
         <div class="links"><a href="index.php?entryPoint=sticPortalLogin">{$MOD.LBL_PORTAL_UI_LOG_IN}</a></div>
       {/if}
     {else}
       <div class="help">{$PW_POLICY_HELP}</div>
         <form method="post">
-          <input type="hidden" name="csrf_token" value="{$CSRF_TOKEN}">
+          <input type="hidden" name="csrf_token" value="{$CSRF_TOKEN|escape}">
           <input type="text" name="reset_hp" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;">
           <label for="reset-new-password">{$MOD.LBL_PORTAL_UI_NEW_PASSWORD}</label>
           <div style="position:relative;">

@@ -262,6 +262,11 @@ $dictionary['stic_Portal_Login_Audit'] = array(
                 'type' => 'index',
                 'fields' => array('ip_address', 'date_entered'),
             ),
+            array(
+                'name' => 'idx_audit_date_entered',
+                'type' => 'index',
+                'fields' => array('date_entered'),
+            ),
     ),
     'relationships' => array(),
 );

@@ -25,12 +25,12 @@ if (!defined('sugarEntry') || !sugarEntry) die('Not A Valid Entry Point');
 class SticPortalOAuthUtils
 {
     /**
-     * Validate that a client_id exists, uses the portal authorization-code grant
+ * Validate that a client_id exists, uses the portal authorization-code grant
      * type, and (for confidential clients with a stored secret) that the supplied
      * client_secret matches. Also verifies that redirect_uri starts with the
      * client's registered redirect_url when one is configured.
      *
-     * @param string $clientId
+ * @param string $clientId
      * @param string $redirectUri
      * @param string $clientSecret Optional secret supplied by the caller.
      * @return SugarBean|null The validated client bean, or null.
@@ -56,7 +56,7 @@ class SticPortalOAuthUtils
             }
         }
         // Confidential clients (is_confidential=1) must have a stored secret
-        // and authenticate with client_secret (review H-3).
+        // and authenticate with client_secret.
         if (!empty($client->is_confidential)) {
             if (empty($client->secret)) {
                 $GLOBALS['log']->debug(__METHOD__ . " - Confidential client has no stored secret: $clientId");

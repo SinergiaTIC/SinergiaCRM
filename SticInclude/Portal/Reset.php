@@ -46,7 +46,7 @@ if ($client && $client->id && $client->deleted != 1 && $client->allowed_grant_ty
     // A redirect_uri without a valid portal client context is dropped
     $oauthRedirectUri = '';
 }
-// Map error codes to user-friendly messages (review 6111378875)
+// Map error codes to user-friendly messages
 $errorMessages = array(
     'invalid'  => $portalLang['LBL_PORTAL_MSG_RESET_INVALID'],
     'expired'  => $portalLang['LBL_PORTAL_MSG_RESET_EXPIRED'],
@@ -69,17 +69,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (SticPortalAuthUtils::isMagicLinkRateLimited($username, 'username')
             || SticPortalAuthUtils::isMagicLinkRateLimited($_SERVER['REMOTE_ADDR'] ?? '', 'ip')) {
             $message = $portalLang['LBL_PORTAL_MSG_RESET_SENT'];
-        } else
-        $result = SticPortalAuthUtils::getPortalUserByUsername($username);
-        if ($result) {
-            $bean = $result['bean'];
-            $rawToken = SticPortalAuthUtils::generateResetToken($bean);
-            SticPortalAuthUtils::sendSecurityNotification($bean, 'reset_requested');
-            // Also send the actual reset link email
-            sendResetLinkEmail($bean, $rawToken, $oauthRedirectUri);
-            // Audit: password reset requested from the portal (not from the CRM UI)
-            SticPortalAuthUtils::recordLoginAudit($bean, $result['type'], $bean->stic_portal_username,
-                $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'reset_request');
+        } else {
+            $result = SticPortalAuthUtils::getPortalUserByUsername($username);
+            if ($result) {
+                $bean = $result['bean'];
+                $rawToken = SticPortalAuthUtils::generateResetToken($bean);
+                SticPortalAuthUtils::sendSecurityNotification($bean, 'reset_requested');
+                // Also send the actual reset link email
+                sendResetLinkEmail($bean, $rawToken, $oauthRedirectUri);
+                // Audit: password reset requested from the portal (not from the CRM UI)
+                SticPortalAuthUtils::recordLoginAudit($bean, $result['type'], $bean->stic_portal_username,
+                    $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'reset_request');
+            }
         }
         $message = $portalLang['LBL_PORTAL_MSG_RESET_SENT'];
     }

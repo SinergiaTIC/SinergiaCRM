@@ -2397,3 +2397,14 @@ $dictionary['Account']['fields']['stic_portal_session_id'] = array(
     'api-visible' => false,
     'sensitive' => true,
 );
+
+$dictionary['Account']['indices'][] = array(
+    'name' => 'idx_stic_portal_username',
+    'type' => 'index',
+    'fields' => array('stic_portal_username'),
+);
+$dictionary['Account']['indices'][] = array(
+    'name' => 'idx_stic_portal_remember_token',
+    'type' => 'index',
+    'fields' => array('stic_portal_remember_token'),
+);

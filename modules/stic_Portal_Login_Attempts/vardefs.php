@@ -124,9 +124,14 @@ $dictionary['stic_Portal_Login_Attempts'] = array(
     ),
     'indices' => array(
             array(
-                'name' => 'idx_attempts_ip',
-                'type' => 'index',
+                'name' => 'idx_attempts_ip_unique',
+                'type' => 'unique',
                 'fields' => array('ip_address'),
+            ),
+            array(
+                'name' => 'idx_attempts_last_attempt',
+                'type' => 'index',
+                'fields' => array('last_attempt'),
             ),
     ),
     'relationships' => array(),

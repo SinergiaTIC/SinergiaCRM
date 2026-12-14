@@ -83,10 +83,10 @@ class SticPortalAuthUtils
     // ── User lookup ──────────────────────────────────────────────
 
     /**
-     * Look up a portal-enabled user by username.
+ * Look up a portal-enabled user by username.
      * Searches Contacts first, then Accounts.
      *
-     * @param string $username Portal username (usually the email).
+ * @param string $username Portal username (usually the email).
      * @return array|null ['bean' => SugarBean, 'type' => 'Contact'|'Account'] or null if not found.
      */
     public static function getPortalUserByUsername($username)
@@ -119,10 +119,10 @@ class SticPortalAuthUtils
     }
 
     /**
-     * Check whether a portal username is already in use by another record
+ * Check whether a portal username is already in use by another record
      * (Contacts or Accounts), excluding the given record.
      *
-     * @param string $username The username to check.
+ * @param string $username The username to check.
      * @param string $excludeModule Module of the record being saved (Contacts/Accounts).
      * @param string $excludeId ID of the record being saved.
      * @return bool True if the username is taken by another record.
@@ -155,9 +155,9 @@ class SticPortalAuthUtils
     // ── Lockout ──────────────────────────────────────────────────
 
     /**
-     * Check if the user's account is locked due to too many failed attempts.
+ * Check if the user's account is locked due to too many failed attempts.
      *
-     * @param SugarBean $bean
+ * @param SugarBean $bean
      * @return array ['locked' => bool, 'remaining_seconds' => int]
      */
     public static function checkLockout($bean)
@@ -176,9 +176,9 @@ class SticPortalAuthUtils
     }
 
     /**
-     * Record a failed login attempt. Locks the account if the threshold is reached.
+ * Record a failed login attempt. Locks the account if the threshold is reached.
      *
-     * @param SugarBean $bean
+ * @param SugarBean $bean
      * @param string $ipAddress
      */
     public static function recordFailedAttempt($bean, $ipAddress = '')
@@ -231,21 +231,38 @@ class SticPortalAuthUtils
         $max = (int)SticPortalConfigUtils::get('PORTAL_MAX_FAILED_ATTEMPTS', 5);
         $lockMins = (int)SticPortalConfigUtils::get('PORTAL_LOCKOUT_DURATION_MINUTES', 30);
         $ip = $db->quoted($ipAddress);
-        $result = $db->limitQuery("SELECT id, failed_attempts FROM stic_portal_login_attempts WHERE ip_address=$ip AND deleted=0", 0, 1);
+        $result = $db->limitQuery("SELECT id, failed_attempts, locked_until FROM stic_portal_login_attempts WHERE ip_address=$ip AND deleted=0", 0, 1);
         $existing = $db->fetchByAssoc($result);
         $now = self::nowDb();
         if ($existing) {
-            // Atomic increment (review H-8)
-            $db->query("UPDATE stic_portal_login_attempts SET failed_attempts = failed_attempts + 1, last_attempt=" . $db->quoted($now) . ", date_modified=" . $db->quoted($now) . " WHERE id=" . $db->quoted($existing['id']));
-            $newCount = (int)$existing['failed_attempts'] + 1;
+            // A stale counter must never relock the IP on its first new failure once the previous lock expired.
+            $lockExpired = !empty($existing['locked_until']) && strtotime($existing['locked_until']) < time();
+            $newCount = $lockExpired ? 1 : (int)$existing['failed_attempts'] + 1;
+            // Atomic increment
+            $db->query("UPDATE stic_portal_login_attempts SET failed_attempts=$newCount, last_attempt=" . $db->quoted($now) . ", date_modified=" . $db->quoted($now) . " WHERE id=" . $db->quoted($existing['id']));
             if ($newCount >= $max) {
                 $until = self::futureDb($lockMins * 60);
                 $db->query("UPDATE stic_portal_login_attempts SET locked_until=" . $db->quoted($until) . " WHERE id=" . $db->quoted($existing['id']));
             }
         } else {
             $id = create_guid();
-            $db->query("INSERT INTO stic_portal_login_attempts (id, ip_address, failed_attempts, date_entered, date_modified, deleted) VALUES (" . $db->quoted($id) . ", $ip, 1, " . $db->quoted($now) . ", " . $db->quoted($now) . ", 0)");
+            $db->query("INSERT INTO stic_portal_login_attempts (id, ip_address, failed_attempts, last_attempt, date_entered, date_modified, deleted) VALUES ("
+                . $db->quoted($id) . ", $ip, 1, " . $db->quoted($now) . ", " . $db->quoted($now) . ", " . $db->quoted($now) . ", 0)"
+                . " ON DUPLICATE KEY UPDATE failed_attempts = failed_attempts + 1, last_attempt = VALUES(last_attempt)");
         }
+    }
+
+    /**
+ * Clear the per-IP failure counter after a successful login so a shared
+     * NAT office is not progressively poisoned by its own past errors
+     *.
+     * @param string $ipAddress
+     */
+    public static function resetIpFailedAttempts($ipAddress)
+    {
+        if (empty($ipAddress)) return;
+        global $db;
+        $db->query("DELETE FROM stic_portal_login_attempts WHERE ip_address=" . $db->quoted($ipAddress));
     }
 
     // ── Remember me ────────────────────────────────────
@@ -263,7 +280,7 @@ class SticPortalAuthUtils
     }
 
     /**
-     * Set/clear the portal_remember cookie with consistent, secure flags.
+ * Set/clear the portal_remember cookie with consistent, secure flags.
      */
     public static function setRememberCookie($value, $expire = 0)
     {
@@ -342,9 +359,9 @@ class SticPortalAuthUtils
     // ── Password policies ──────────────────────────────
 
     /**
-     * Validate a plaintext password against configured policies.
+ * Validate a plaintext password against configured policies.
      *
-     * @param string $password Plaintext password to check.
+ * @param string $password Plaintext password to check.
      * @return string[] List of violation messages (empty if valid).
      */
     public static function validatePasswordPolicy($password)
@@ -355,7 +372,7 @@ class SticPortalAuthUtils
             $violations[] = sprintf(translate('LBL_PORTAL_MSG_POLICY_MINLEN', 'Administration'), $minLen);
         }
         // bcrypt silently truncates input at 72 bytes; reject longer passwords
-        // to avoid two different passwords mapping to the same hash (review B-2).
+        // to avoid two different passwords mapping to the same hash.
         if (strlen($password) > 72) {
             $violations[] = translate('LBL_PORTAL_MSG_POLICY_MAXLEN', 'Administration');
         }
@@ -476,18 +493,18 @@ class SticPortalAuthUtils
 
     // ── Magic link ────────────────────────────────────
     /**
-     * Query string (client_id / redirect_uri / state) to embed in a magic
+ * Query string (client_id / redirect_uri / state) to embed in a magic
      * link when the request came from an OAuth app. The pair is validated
      * exactly like the login page does: the client must be a portal client
      * and the redirect must match its registered URL; anything else returns
      * an empty string (plain magic link, no app redirect).
      *
-     * @param string $clientId OAuth2 client id.
+ * @param string $clientId OAuth2 client id.
      * @param string $redirectUri Redirect URI presented by the app.
      * @param string $state OAuth state to preserve.
      * @return string Query string ('' when the context is not valid).
      */
-    private static function validatedMagicLinkOauthQuery($clientId, $redirectUri, $state)
+    private static function validatedMagicLinkOauthQuery($clientId, $redirectUri, $state, $codeChallenge = '', $codeChallengeMethod = 'S256')
     {
         if ((string)$clientId === '' || (string)$redirectUri === '') return '';
         $client = BeanFactory::getBean('OAuth2Clients', $clientId);
@@ -501,17 +518,20 @@ class SticPortalAuthUtils
         }
         $query = 'client_id=' . urlencode($clientId) . '&redirect_uri=' . urlencode($redirectUri);
         if ((string)$state !== '') $query .= '&state=' . urlencode($state);
+        if ((string)$codeChallenge !== '' && preg_match('/^[A-Za-z0-9_-]{43,128}$/', (string)$codeChallenge)) {
+            $query .= '&code_challenge=' . urlencode($codeChallenge) . '&code_challenge_method=S256';
+        }
         return $query;
     }
 
-    public static function generateMagicLinkToken($bean, $oauthClientId = '', $oauthRedirectUri = '', $oauthState = '')
+    public static function generateMagicLinkToken($bean, $oauthClientId = '', $oauthRedirectUri = '', $oauthState = '', $oauthCodeChallenge = '')
     {
         $rawToken = bin2hex(random_bytes(32));
         $bean->stic_portal_magic_token = hash('sha256', $rawToken);
         $mins = (int)SticPortalConfigUtils::get('PORTAL_MAGIC_LINK_EXP_MIN', 15);
         $bean->stic_portal_magic_expires = self::futureDb($mins * 60);
         $bean->save();
-        self::sendMagicLinkEmail($bean, $rawToken, $oauthClientId, $oauthRedirectUri, $oauthState);
+        self::sendMagicLinkEmail($bean, $rawToken, $oauthClientId, $oauthRedirectUri, $oauthState, $oauthCodeChallenge);
         return $rawToken;
     }
 
@@ -522,7 +542,7 @@ class SticPortalAuthUtils
         $hashed = $db->quoted(hash('sha256', $token));
         $id = $db->quoted($recordId);
         // Validation is side-effect free: the token is consumed atomically
-        // by MagicLogin on the actual POST (review H-7/H-11). Consuming it
+        // by MagicLogin on the actual POST. Consuming it
         // here would break the interstitial flow — the GET renders the
         // confirmation page and the POST validates the same token again.
         $result = $db->limitQuery("SELECT c.id FROM contacts c WHERE c.id=$id AND c.deleted=0 AND c.stic_portal_magic_token=$hashed AND c.stic_portal_magic_expires > UTC_TIMESTAMP()", 0, 1);
@@ -539,13 +559,13 @@ class SticPortalAuthUtils
     }
 
     /**
-     * Return the HTML body of a configured EmailTemplate.
+ * Return the HTML body of a configured EmailTemplate.
      *
-     * Supports templates that only define the plain-text `body` (body_html empty):
+ * Supports templates that only define the plain-text `body` (body_html empty):
      * in that case the text is returned as HTML with its newlines converted to <br>.
      * Returns '' when the template has no usable body at all.
      *
-     * @param EmailTemplate $tmpl
+ * @param EmailTemplate $tmpl
      * @return string
      */
     public static function getTemplateBodyHtml($tmpl)
@@ -558,30 +578,30 @@ class SticPortalAuthUtils
     }
 
     /**
-     * Email-template variable parser for portal emails.
+ * Email-template variable parser for portal emails.
      *
-     * - Record variables ($contact_first_name, $account_name, ...) go through the
-     *   core SinergiaCRM/SuiteCRM parser (EmailTemplate::parse_email_template)
-     *   given the record and its module. This means ANY field of the record —
-     *   present now or added later — can be referenced from the email templates
-     *   with the standard SinergiaCRM template syntax ($contact_<field> /
-     *   $account_<field>, no braces).
+ * - Record variables ($contact_first_name, $account_name, ...) go through the
+     *  core SinergiaCRM/SuiteCRM parser (EmailTemplate::parse_email_template)
+     *  given the record and its module. This means ANY field of the record —
+     *  present now or added later — can be referenced from the email templates
+     *  with the standard SinergiaCRM template syntax ($contact_<field> /
+     *  $account_<field>, no braces).
      * - Portal-only variables (they do not exist in any module, so the standard
-     *   parser cannot resolve them) are replaced manually, right after the
-     *   parser runs. They must be listed in the $portalVars map passed by every
-     *   caller:
-     *     $portal_title, $portal_app_name, $portal_address, $portal_login_url,
-     *     $portal_reset_link, $portal_magic_link, $notification_time, $notification_ip,
-     *     $notification_ua, $notification_event
-     *   Record variables already include the natural name fields resolved by the
-     *   parser itself: $contact_full_name (Contacts) and $account_name (Accounts).
-     *   When a new portal variable is added: add its str_replace pair here,
-     *   document it in the module help text (custom/Extension/modules/
-     *   Administration/Ext/Language) and in the wiki.
+     *  parser cannot resolve them) are replaced manually, right after the
+     *  parser runs. They must be listed in the $portalVars map passed by every
+     *  caller:
+     *  $portal_title, $portal_app_name, $portal_address, $portal_login_url,
+     *  $portal_reset_link, $portal_magic_link, $notification_time, $notification_ip,
+     *  $notification_ua, $notification_event
+     *  Record variables already include the natural name fields resolved by the
+     *  parser itself: $contact_full_name (Contacts) and $account_name (Accounts).
+     *  When a new portal variable is added: add its str_replace pair here,
+     *  document it in the module help text (custom/Extension/modules/
+     *  Administration/Ext/Language) and in the wiki.
      *
-     * @param string     $string     Raw template (subject/body, may contain both variable groups)
-     * @param SugarBean  $bean       Record the email refers to (Contact or Account)
-     * @param array      $portalVars Internal portal replacements [$token => $value] (values may contain HTML)
+ * @param string $string     Raw template (subject/body, may contain both variable groups)
+     * @param SugarBean $bean       Record the email refers to (Contact or Account)
+     * @param array $portalVars Internal portal replacements [$token => $value] (values may contain HTML)
      * @return string Parsed string
      */
     public static function parsePortalTemplate($string, $bean, array $portalVars = array())
@@ -612,12 +632,18 @@ class SticPortalAuthUtils
         return $string;
     }
 
-    public static function sendMagicLinkEmail($bean, $rawToken, $oauthClientId = '', $oauthRedirectUri = '', $oauthState = '')
+    public static function sendMagicLinkEmail($bean, $rawToken, $oauthClientId = '', $oauthRedirectUri = '', $oauthState = '', $oauthCodeChallenge = '')
     {
         $templateId = SticPortalConfigUtils::get('PORTAL_TMPL_MAGIC', '');
-        if (empty($templateId)) return false;
+        if (empty($templateId)) {
+            $GLOBALS['log']->error(__METHOD__ . ' - PORTAL_TMPL_MAGIC is not configured; magic link email NOT sent to ' . $bean->stic_portal_username);
+            return false;
+        }
         $tpl = BeanFactory::getBean('EmailTemplates', $templateId);
-        if (!$tpl || !$tpl->id) return false;
+        if (!$tpl || !$tpl->id) {
+            $GLOBALS['log']->error(__METHOD__ . " - Magic link template [$templateId] does not exist; magic link email NOT sent to " . $bean->stic_portal_username);
+            return false;
+        }
         $to = self::getPrimaryEmail($bean);
         if (empty($to)) return false;
         $link = SticPortalConfigUtils::getPortalUrl();
@@ -626,7 +652,7 @@ class SticPortalAuthUtils
         // clicking it continues the authorization back to that app (same
         // behavior as password and remember-me logins). Only validated
         // contexts (portal client + registered redirect) are embedded.
-        $oauthQuery = self::validatedMagicLinkOauthQuery($oauthClientId, $oauthRedirectUri, $oauthState);
+        $oauthQuery = self::validatedMagicLinkOauthQuery($oauthClientId, $oauthRedirectUri, $oauthState, $oauthCodeChallenge);
         if ($oauthQuery !== '') $link .= '&' . $oauthQuery;
         // Portal variables are parsed manually; record variables go through the
         // SinergiaCRM template parser (see parsePortalTemplate()).
@@ -657,10 +683,27 @@ class SticPortalAuthUtils
     }
 
     // ── Session management ────────────────────────────
+    // The portal shares the PHP session store with the CRM (same PHPSESSID
+    // when both are used in the same browser). Portal keys are namespaced with
+    // the portal_ prefix and the session id is rotated on login/logout, but the
+    // session as a whole is never destroyed from the portal: destroying it
+    // would silently log out a CRM user.
+
+    /** Portal-prefixed session keys managed by create/destroyPortalSession(). */
+    private static function portalSessionKeys()
+    {
+        return array('portal_user_id', 'portal_user_type', 'portal_username', 'portal_last_activity',
+            'portal_login_time', 'portal_ip', 'portal_ua', 'portal_pending_oauth');
+    }
+
     public static function createPortalSession($bean, $type)
     {
-        if (session_status() === PHP_SESSION_ACTIVE) session_destroy();
-        session_start();
+        if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+        // Drop any portal state from a previous portal user (anti-fixation and
+        // user switch) without touching the CRM's session keys.
+        foreach (self::portalSessionKeys() as $k) {
+            unset($_SESSION[$k]);
+        }
         session_regenerate_id(true);
         $_SESSION['portal_user_type'] = $type;
         $_SESSION['portal_user_id'] = $bean->id;
@@ -685,8 +728,14 @@ class SticPortalAuthUtils
             $bean->save();
             self::clearRememberToken($bean);
         }
-        session_unset();
-        session_destroy();
+        // Clear only the portal keys and rotate the id: the PHP session is
+        // shared with the CRM and must survive a portal logout.
+        foreach (self::portalSessionKeys() as $k) {
+            unset($_SESSION[$k]);
+        }
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_regenerate_id(true);
+        }
     }
 
     public static function validatePortalSession()
@@ -702,7 +751,7 @@ class SticPortalAuthUtils
         $bean = BeanFactory::getBean($_SESSION['portal_user_type'] . 's', $_SESSION['portal_user_id']);
         if (!$bean || !$bean->id || !$bean->stic_portal_enabled) return null;
         // Global session invalidation (clearAllSessions) — works even with
-        // concurrent sessions enabled (review H-20).
+        // concurrent sessions enabled.
         $invalidatedAt = (int) SticPortalConfigUtils::get('PORTAL_SESSIONS_INVALIDATED_AT', '0');
         if ($invalidatedAt > 0 && isset($_SESSION['portal_login_time']) && (int)$_SESSION['portal_login_time'] < $invalidatedAt) {
             self::destroyPortalSession();
@@ -717,10 +766,10 @@ class SticPortalAuthUtils
     // ── Full authentication ───────────────────────────
 
     /**
-     * Full authentication flow: user lookup → lockout check → password verify →
+ * Full authentication flow: user lookup → lockout check → password verify →
      * session creation. Returns a result array with success/error info.
      *
-     * @param string $username Portal username.
+ * @param string $username Portal username.
      * @param string $password Plaintext password.
      * @param bool $remember Whether to generate a remember-me token.
      * @param string $ipAddress Client IP for lockout tracking.
@@ -769,6 +818,8 @@ class SticPortalAuthUtils
             $GLOBALS['log']->debug(__METHOD__ . " - Rehashed password for: $username");
         }
         self::resetFailedAttempts($bean);
+        // Successful login: also clear the shared per-IP failure counter
+        self::resetIpFailedAttempts($ipAddress);
         self::recordLoginAudit($bean, $type, $username, $ipAddress, $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'password', $oauthClientId, $oauthClientName);
         self::sendSecurityNotification($bean, 'new_login');
         $mustChange = ($bean->stic_portal_force_pw_change || self::isPasswordExpired($bean));
@@ -781,18 +832,18 @@ class SticPortalAuthUtils
     // ── Before-save logic hook ────────────────────────
 
     /**
-     * Called by the before_save logic hook. If stic_portal_hashed contains
+ * Called by the before_save logic hook. If stic_portal_hashed contains
      * a plaintext password (len &lt; 60, not bcrypt format), validates policy,
      * checks history, hashes it, and clears any active reset token.
      *
-     * If the value is already a bcrypt hash, skips re-hashing (guards against
+ * If the value is already a bcrypt hash, skips re-hashing (guards against
      * double-hash when processBeforeSave fires multiple times).
      *
-     * On every real password change, ends the user's open sessions and
+ * On every real password change, ends the user's open sessions and
      * remember-me token (invalidatePortalSessions) so they must log in again
      * with the new password.
      *
-     * @param SugarBean $bean
+ * @param SugarBean $bean
      * @throws RuntimeException If policy or history validation fails.
      */
     public static function processBeforeSave($bean)
@@ -800,7 +851,7 @@ class SticPortalAuthUtils
         $logPrefix = __METHOD__ . "({$bean->module_dir}:{$bean->id}): ";
         $GLOBALS['log']->debug($logPrefix . 'entered, hash present=' . (!empty($bean->stic_portal_hashed) ? 'yes(' . strlen($bean->stic_portal_hashed) . ')' : 'no'));
 
-        // Uniqueness check for portal username (review H-18)
+        // Uniqueness check for portal username
         if (!empty($bean->stic_portal_username) && isset($bean->fetched_row['stic_portal_username']) && $bean->stic_portal_username !== $bean->fetched_row['stic_portal_username']) {
             if (self::isPortalUsernameTaken($bean->stic_portal_username, $bean->module_name, $bean->id)) {
                 throw new RuntimeException('Portal username already in use by another record.');
@@ -848,14 +899,14 @@ class SticPortalAuthUtils
     }
 
     /**
-     * Force re-authentication of a portal user: clears the stored portal
+ * Force re-authentication of a portal user: clears the stored portal
      * session id (single-session enforcement rejects every active session on
      * its next request) and the remember-me token (cached credentials stop
      * working), so the user has to log in again. Called on every real
      * password change (processBeforeSave) — the fields are persisted by the
      * save that triggered the change, so no save is done here.
      *
-     * @param SugarBean|null $bean Contact or Account whose sessions to end.
+ * @param SugarBean|null $bean Contact or Account whose sessions to end.
      * @return void
      */
     public static function invalidatePortalSessions($bean = null)
@@ -867,16 +918,24 @@ class SticPortalAuthUtils
         if (!headers_sent()) {
             self::setRememberCookie('', time() - 3600);
         }
+        // Also revoke this user's OAuth access/refresh tokens, otherwise
+        // an attacker with an already-issued Bearer keeps API access for up to
+        // 30 days after the victim resets the password.
+        global $db;
+        $portalType = ($bean->module_name === 'Accounts') ? 'Account' : 'Contact';
+        $desc = $db->quoted($portalType . '|' . $bean->id);
+        $rev = $db->query("UPDATE oauth2tokens SET token_is_revoked = 1 WHERE description = $desc AND token_is_revoked = 0");
+        $GLOBALS['log']->info(__METHOD__ . ' - OAuth tokens revoked: ' . $db->getAffectedRowCount($rev));
     }
 
     /**
-     * Whether a submitted (already hashed) password differs from the hash
+ * Whether a submitted (already hashed) password differs from the hash
      * currently persisted in the DB. fetched_row is not refreshed by save(),
      * so follow-up saves of the same bean in one request (remember-me token,
      * portal session id) resubmit the just-persisted hash: comparing against
      * the stored value distinguishes a real change from those re-saves.
      *
-     * @param SugarBean $bean Contact or Account.
+ * @param SugarBean $bean Contact or Account.
      * @param string $submittedHash Submitted bcrypt hash.
      * @return bool True when the submitted hash is a new one.
      */
@@ -888,11 +947,11 @@ class SticPortalAuthUtils
     }
 
     /**
-     * Human-readable summary of the active password policy, localized with
+ * Human-readable summary of the active password policy, localized with
      * the given Administration language strings (used by the reset-confirm and
      * change-password pages so both always show the same text).
      *
-     * @param array $modStrings Administration module language strings.
+ * @param array $modStrings Administration module language strings.
      * @return string
      */
     public static function getPasswordPolicyHelpText($modStrings)
@@ -1001,11 +1060,11 @@ class SticPortalAuthUtils
     // ── Helpers ─────────────────────────────────────
 
     /**
-     * Load all fields from the given _cstm table onto the bean.
+ * Load all fields from the given _cstm table onto the bean.
      * Also syncs them into $bean->fetched_row so processBeforeSave
      * sees consistent values (avoids false "password changed" detection).
      *
-     * @param SugarBean $bean
+ * @param SugarBean $bean
      * @param string $cstmTable e.g. 'contacts_cstm'
      */
     public static function loadCustomFields($bean, $cstmTable)
@@ -1069,15 +1128,35 @@ class SticPortalAuthUtils
     }
 
     // ── Password change ──────────────────────────────
-    public static function changePassword($bean, $currentPassword, $newPassword, $confirmPassword)
+    public static function changePassword($bean, $currentPassword, $newPassword, $confirmPassword, $ipAddress = '')
     {
         if ($newPassword !== $confirmPassword) return array('success' => false, 'error' => translate('LBL_PORTAL_MSG_PASSWORDS_MISMATCH', 'Administration'));
-        if (!self::verifyPassword($currentPassword, $bean->stic_portal_hashed)) return array('success' => false, 'error' => translate('LBL_PORTAL_MSG_CURRENT_PASSWORD_WRONG', 'Administration'));
+        // Lockout applies here too: guessing the current password must not be
+        // an unlimited offline-style oracle.
+        $lockout = self::checkLockout($bean);
+        if ($lockout['locked']) {
+            $mins = max(1, ceil($lockout['remaining_seconds'] / 60));
+            return array('success' => false, 'error' => sprintf(translate('LBL_PORTAL_MSG_ACCOUNT_LOCKED_RETRY', 'Administration'), $mins));
+        }
+        if (!self::verifyPassword($currentPassword, $bean->stic_portal_hashed)) {
+            $lockedNow = self::recordFailedAttempt($bean, $ipAddress);
+            $key = $lockedNow ? 'LBL_PORTAL_MSG_ACCOUNT_LOCKED_RETRY' : 'LBL_PORTAL_MSG_CURRENT_PASSWORD_WRONG';
+            if ($lockedNow) {
+                $mins = max(1, ceil((int)SticPortalConfigUtils::get('PORTAL_LOCKOUT_DURATION_MINUTES', 30)));
+                return array('success' => false, 'error' => sprintf(translate($key, 'Administration'), $mins));
+            }
+            return array('success' => false, 'error' => translate($key, 'Administration'));
+        }
         $GLOBALS['log']->debug(__METHOD__ . " - current password verified for {$bean->id}, setting hashed_c with plaintext");
         // Set hashed_c directly with plaintext — processBeforeSave validates policy, checks history, and hashes
         $bean->stic_portal_hashed = $newPassword;
         $bean->stic_portal_force_pw_change = 0;
-        $bean->save();
+        try {
+            $bean->save();
+        } catch (RuntimeException $e) {
+            $GLOBALS['log']->error(__METHOD__ . ' - save rejected: ' . $e->getMessage());
+            return array('success' => false, 'error' => translate('LBL_PORTAL_MSG_SAVE_ERROR', 'Administration'));
+        }
         $GLOBALS['log']->debug(__METHOD__ . " - save done for {$bean->id}");
         self::sendSecurityNotification($bean, 'password_changed');
         return array('success' => true);

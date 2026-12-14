@@ -35,13 +35,13 @@ require_once 'include/OutboundEmail/OutboundEmail.php';
  * PUBLIC API FOR CUSTOM CODE — call it from anywhere (logic hooks, entry
  * points, custom modules, schedulers...):
  *
- *   SticPortalActionsUtils::send('invitation', $bean);
- *   SticPortalActionsUtils::send('pwreset', $bean, $oauthClientId);
+ * SticPortalActionsUtils::send('invitation', $bean);
+ *  SticPortalActionsUtils::send('pwreset', $bean, $oauthClientId);
  *
  * or the granular methods:
  *
- *   SticPortalActionsUtils::sendInvitation($bean, $redirectUri);
- *   SticPortalActionsUtils::sendPasswordReset($bean, $redirectUri);
+ * SticPortalActionsUtils::sendInvitation($bean, $redirectUri);
+ *  SticPortalActionsUtils::sendPasswordReset($bean, $redirectUri);
  *
  * Both the Portal Actions entry points (SticInclude/Portal/Invitation.php and
  * ResetRequest.php, used by the CRM UI popup) and the workflow action
@@ -52,13 +52,13 @@ require_once 'include/OutboundEmail/OutboundEmail.php';
 class SticPortalActionsUtils
 {
     /**
-     * Resolve the default portal username for a Contact/Account following the
+ * Resolve the default portal username for a Contact/Account following the
      * admin configuration (Portal Configuration > General). The special value
      * 'email' (default) uses the record's primary email; any other value is the
      * name of a varchar/text field of the record. Falls back to the primary
      * email when the configured field is empty or does not exist.
      *
-     * @param SugarBean $bean Contact or Account.
+ * @param SugarBean $bean Contact or Account.
      * @return string Default username ('' when no source value is available).
      */
     public static function resolveDefaultUsername($bean)
@@ -75,10 +75,10 @@ class SticPortalActionsUtils
     }
 
     /**
-     * Ensure the record has a portal username, filling it from the configured
+ * Ensure the record has a portal username, filling it from the configured
      * default source when empty.
      *
-     * @param SugarBean $bean Contact or Account.
+ * @param SugarBean $bean Contact or Account.
      * @return string The portal username ('' when no source value is available).
      */
     public static function ensurePortalUsername($bean)
@@ -93,20 +93,20 @@ class SticPortalActionsUtils
     }
 
     /**
-     * Send the portal invitation email (welcome message + password setup link).
+ * Send the portal invitation email (welcome message + password setup link).
      * Auto-enables the portal access and fills the portal username from the
      * configured default source when empty.
      *
-     * @param SugarBean $bean Contact or Account.
+ * @param SugarBean $bean Contact or Account.
      * @param string $redirectUri Optional external app URL registered on the OAuth2 client.
      * @param string $oauthClientId Optional OAuth2 client id, recorded in the login audit.
      * @param string $oauthClientName Optional OAuth2 client name, recorded in the login audit.
      * @param array $options Optional overrides, as sent by the workflow action:
-     *                         'template_id'  => string, '' (default) uses the Portal Configuration template,
-     *                         'to'/'cc'/'bcc'=> array of recipient addresses ('' uses the record's primary email),
-     *                         'individual'  => bool, send one email per recipient,
-     *                         'output_smtp'  => string, outbound account name ('' = system),
-     *                         'from_email'/'from_name'/'reply_to'/'reply_to_name' => sender overrides.
+     *  'template_id'  => string, '' (default) uses the Portal Configuration template,
+     *  'to'/'cc'/'bcc'=> array of recipient addresses ('' uses the record's primary email),
+     *  'individual'  => bool, send one email per recipient,
+     *  'output_smtp'  => string, outbound account name ('' = system),
+     *  'from_email'/'from_name'/'reply_to'/'reply_to_name' => sender overrides.
      * @return array array('success' => bool, 'error' => string)
      */
     public static function sendInvitation($bean, $redirectUri = '', $oauthClientId = '', $oauthClientName = '', array $options = array())
@@ -159,21 +159,21 @@ class SticPortalActionsUtils
 
         // ── Email template variable parsing ─────────────
         // TWO variable groups:
-        //  1) Record variables ($contact_xxx / $account_xxx) go through the core
-        //     SinergiaCRM/SuiteCRM template parser — EmailTemplate::parse_email_template()
-        //     called with the record and its module (see
-        //     SticPortalAuthUtils::parsePortalTemplate()). Because the parser walks the
-        //     record's field definitions, ANY field of this Contact/Account — present now
-        //     or added in the future — can be referenced from the email templates with the
-        //     standard SinergiaCRM template syntax ($contact_first_name,
-        //     $account_stic_identification_number_c, ...), with no portal-specific code
-        //     changes needed.
-        //  2) Portal variables (no record behind them — they do not belong to any module)
-        //     must be parsed manually and documented:
-        //       $portal_title, $portal_address, $portal_login_url, $portal_reset_link
-        //     (see SticPortalAuthUtils::parsePortalTemplate for the full manual list used
-        //     by every portal email; the record name fields are native parser variables:
-        //     $contact_full_name / $account_name).
+        // 1) Record variables ($contact_xxx / $account_xxx) go through the core
+        // SinergiaCRM/SuiteCRM template parser — EmailTemplate::parse_email_template()
+        // called with the record and its module (see
+        // SticPortalAuthUtils::parsePortalTemplate()). Because the parser walks the
+        // record's field definitions, ANY field of this Contact/Account — present now
+        // or added in the future — can be referenced from the email templates with the
+        // standard SinergiaCRM template syntax ($contact_first_name,
+        // $account_stic_identification_number_c, ...), with no portal-specific code
+        // changes needed.
+        // 2) Portal variables (no record behind them — they do not belong to any module)
+        // must be parsed manually and documented:
+        // $portal_title, $portal_address, $portal_login_url, $portal_reset_link
+        // (see SticPortalAuthUtils::parsePortalTemplate for the full manual list used
+        // by every portal email; the record name fields are native parser variables:
+        // $contact_full_name / $account_name).
         // $portal_app_name: the OAuth2 app the invitation points to; falls back
         // to the portal title when no app is selected (generic invitation).
         $portalVars = array(
@@ -212,7 +212,13 @@ class SticPortalActionsUtils
         $bean->stic_portal_enabled = 1; // Auto-enable portal when invitation is sent
         $bean->new_with_id = false;
         $bean->process_save_dates = false;
-        $bean->save();
+        try {
+            $bean->save();
+        } catch (RuntimeException $e) {
+            // A duplicated portal username must surface as a per-record error, never as a fatal that aborts the whole batch.
+            $GLOBALS['log']->error(__METHOD__ . ' - save rejected for ' . $bean->module_dir . ':' . $bean->id . ': ' . $e->getMessage());
+            return array('success' => false, 'error' => $e->getMessage());
+        }
 
         // Archive the sent email so it appears in the record's History subpanel
         self::archiveSentEmail($bean, $subject, $bodyHtml, $toList, $ccList, $bccList, $options);
@@ -223,15 +229,15 @@ class SticPortalActionsUtils
     }
 
     /**
-     * Send the portal password reset email. Auto-enables the portal access and
+ * Send the portal password reset email. Auto-enables the portal access and
      * fills the portal username from the configured default source when empty.
      *
-     * @param SugarBean $bean Contact or Account.
+ * @param SugarBean $bean Contact or Account.
      * @param string $redirectUri Optional external app URL registered on the OAuth2 client.
      * @param string $oauthClientId Optional OAuth2 client id, recorded in the login audit.
      * @param string $oauthClientName Optional OAuth2 client name, recorded in the login audit.
      * @param array $options Optional overrides, as sent by the workflow action —
-     *                       see sendInvitation() for the supported keys.
+     *  see sendInvitation() for the supported keys.
      * @return array array('success' => bool, 'error' => string)
      */
     public static function sendPasswordReset($bean, $redirectUri = '', $oauthClientId = '', $oauthClientName = '', array $options = array())
@@ -298,7 +304,12 @@ class SticPortalActionsUtils
         $bean->stic_portal_reset_expires = SticPortalAuthUtils::futureDb(3600); // UTC, consistent with validateResetToken() UTC_TIMESTAMP() comparison
         $bean->new_with_id = false;
         $bean->process_save_dates = false;
-        $bean->save();
+        try {
+            $bean->save();
+        } catch (RuntimeException $e) {
+            $GLOBALS['log']->error(__METHOD__ . ' - save rejected for ' . $bean->module_dir . ':' . $bean->id . ': ' . $e->getMessage());
+            return array('success' => false, 'error' => $e->getMessage());
+        }
 
         // Archive the sent email so it appears in the record's History subpanel
         self::archiveSentEmail($bean, $subjectParsed, $bodyHtmlParsed, $toList, $ccList, $bccList, $options);
@@ -310,27 +321,27 @@ class SticPortalActionsUtils
     }
 
     /**
-     * Public convenience entry point: run a portal action on a Contact/Account.
+ * Public convenience entry point: run a portal action on a Contact/Account.
      *
-     * Intended for custom code (logic hooks, entry points, schedulers...) that
+ * Intended for custom code (logic hooks, entry points, schedulers...) that
      * wants to trigger a portal invitation or password reset with one call:
      *
-     *   SticPortalActionsUtils::send('invitation', $bean);
-     *   SticPortalActionsUtils::send('pwreset', $bean, $oauthClientId);
+ *  SticPortalActionsUtils::send('invitation', $bean);
+     *  SticPortalActionsUtils::send('pwreset', $bean, $oauthClientId);
      *
-     * @param string $action 'invitation' (welcome + password setup) or 'pwreset'.
+ * @param string $action 'invitation' (welcome + password setup) or 'pwreset'.
      * @param SugarBean $bean Contact or Account the action applies to.
      * @param string $appId Optional portal OAuth2 client id; its registered
-     *                      redirect_url is embedded in the password-setup link
-     *                      so the user lands on that app after setting the password.
+     *  redirect_url is embedded in the password-setup link
+     *  so the user lands on that app after setting the password.
      * @return array array('success' => bool, 'error' => string)
      */
     /**
-     * Validate a redirect_uri presented by an external caller against the set
+ * Validate a redirect_uri presented by an external caller against the set
      * of registered portal OAuth2 clients. Unmatched URIs are dropped: only
      * registered callbacks may appear in links built by the portal emails.
      *
-     * @return string The validated URI, or '' when it is not registered.
+ * @return string The validated URI, or '' when it is not registered.
      */
     public static function validateRedirectUri($redirectUri)
     {
@@ -372,11 +383,11 @@ class SticPortalActionsUtils
     }
 
     /**
-     * Resolve the outbound account and the sender identity for a portal email.
+ * Resolve the outbound account and the sender identity for a portal email.
      * Shared by sendMail() and archiveSentEmail() so the archived Emails record
      * shows the same From as the message that was actually sent.
      *
-     * @param array $options Optional overrides: 'output_smtp', 'from_email', 'from_name'.
+ * @param array $options Optional overrides: 'output_smtp', 'from_email', 'from_name'.
      * @return array array(OutboundEmail, fromEmail, fromName)
      */
     private static function resolveOutboundAndSender(array $options = array())
@@ -402,11 +413,11 @@ class SticPortalActionsUtils
     }
 
     /**
-     * Archive the sent email as an Emails record related to the Contact/Account,
+ * Archive the sent email as an Emails record related to the Contact/Account,
      * so it appears in the record's History subpanel (the same place where
      * emails archived from the CRM show up).
      *
-     * @param SugarBean $bean Contact or Account the email was sent to.
+ * @param SugarBean $bean Contact or Account the email was sent to.
      * @param string $subject Parsed email subject.
      * @param string $bodyHtml Parsed HTML body.
      * @param array $toList Recipient addresses.
@@ -426,7 +437,7 @@ class SticPortalActionsUtils
             $bodyText = strip_tags(str_replace(array('<br>', '</p>'), array("\n", "\n\n"), $bodyHtml));
 
             // Redact any reset/magic link token from the archived body so the
-            // History subpanel never exposes a live credential (review C-2).
+            // History subpanel never exposes a live credential.
             $redactedHtml = preg_replace('/([?&]token=)[^&"\'\s<]+/i', '$1[redacted]', $bodyHtml);
             $redactedText = strip_tags(str_replace(array('<br>', '</p>'), array("\n", "\n\n"), $redactedHtml));
 
@@ -470,21 +481,21 @@ class SticPortalActionsUtils
     }
 
     /**
-     * Send an HTML email through the configured outbound account.
+ * Send an HTML email through the configured outbound account.
      *
-     * The sender identity defaults to the system SMTP account (avoids
+ * The sender identity defaults to the system SMTP account (avoids
      * SendAsDenied when the CRM notification address differs from the
      * authenticated outbound mailbox). The workflow action can override the
      * outbound account and sender identity through $options (same parameters as
      * the Send Email workflow action).
      *
-     * @param string $subject Parsed email subject.
+ * @param string $subject Parsed email subject.
      * @param string $bodyHtml Parsed HTML body.
      * @param array $toList Recipient addresses.
      * @param array $ccList CC addresses.
      * @param array $bccList BCC addresses.
      * @param array $options Optional mailer overrides: 'output_smtp',
-     *                      'from_email', 'from_name', 'reply_to', 'reply_to_name'.
+     *  'from_email', 'from_name', 'reply_to', 'reply_to_name'.
      * @return bool True when the email was accepted by the mailer.
      */
     public static function sendMail($subject, $bodyHtml, $toList, $ccList = array(), $bccList = array(), array $options = array())
@@ -555,7 +566,7 @@ class SticPortalActionsUtils
             // callback — dump it on failure to see the raw server response to
             // the DATA phase ("SMTP Error: data not accepted").
             $smtpLog = (string) ($mailer->fullSmtpLog ?? '');
-            // Redact any reset/magic token from the SMTP log (review M-5)
+            // Redact any reset/magic token from the SMTP log
             $smtpLog = preg_replace('/(token=)[^&\s<]+/i', '$1[redacted]', $smtpLog);
             $GLOBALS['log']->fatal($log . ' - Send FAILED: ' . $mailer->ErrorInfo);
             if ($smtpLog !== '') {
@@ -566,10 +577,10 @@ class SticPortalActionsUtils
     }
 
     /**
-     * "Send Individual Emails": one separate email per recipient, as in the
+ * "Send Individual Emails": one separate email per recipient, as in the
      * Send Email workflow action (each recipient only sees their own address).
      *
-     * @return bool True when every email was accepted by the mailer.
+ * @return bool True when every email was accepted by the mailer.
      */
     private static function sendMailEach($subject, $bodyHtml, $toList, $ccList = array(), $bccList = array(), array $options = array())
     {

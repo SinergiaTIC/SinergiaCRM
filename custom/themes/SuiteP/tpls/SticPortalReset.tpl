@@ -41,7 +41,7 @@
   <div class="msg msg-success" role="alert" aria-live="polite">{$MESSAGE|escape}</div>
 {/if}
     <form method="post">
-      <input type="hidden" name="csrf_token" value="{$CSRF_TOKEN}">
+      <input type="hidden" name="csrf_token" value="{$CSRF_TOKEN|escape}">
       <input type="text" name="reset_hp" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;">
       <label for="reset-username">{$MOD.LBL_PORTAL_UI_USERNAME}</label>
       <input type="text" id="reset-username" name="username" autocomplete="username" required>

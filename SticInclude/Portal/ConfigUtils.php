@@ -42,7 +42,7 @@ class SticPortalConfigUtils
     const CATEGORY = 'portal';
 
     /**
-     * System defaults for the settings that must resolve to a non-empty value.
+ * System defaults for the settings that must resolve to a non-empty value.
      * Used when the key has no row in the `config` table.
      * The template UUIDs are the ones created by the shipped language scripts
      * (SticUpdates/Languages/<lang>/..._EmailTemplates.sql) and are stable across
@@ -87,7 +87,7 @@ class SticPortalConfigUtils
     );
 
     /**
-     * Get the Administration bean with settings loaded for the portal category.
+ * Get the Administration bean with settings loaded for the portal category.
      * @return Administration The bean with portal settings cached in memory.
      */
     private static function getAdmin()
@@ -101,7 +101,7 @@ class SticPortalConfigUtils
     }
 
     /**
-     * Clear the cached Administration bean so the next call reloads from DB.
+ * Clear the cached Administration bean so the next call reloads from DB.
      */
     private static function clearAdminCache()
     {
@@ -109,10 +109,10 @@ class SticPortalConfigUtils
     }
 
     /**
-     * Get a single portal configuration value.
+ * Get a single portal configuration value.
      * Resolution order: stored `config` row → system default (DEFAULTS) → $default.
-     * @param string $name    The setting key (e.g., 'PORTAL_TITLE').
-     * @param mixed  $default Value to return if the key is neither stored nor has a system default.
+     * @param string $name The setting key (e.g., 'PORTAL_TITLE').
+     * @param mixed $default Value to return if the key is neither stored nor has a system default.
      * @return mixed The stored value, the system default, or the given default.
      */
     public static function get($name, $default = null)
@@ -126,10 +126,10 @@ class SticPortalConfigUtils
     }
 
     /**
-     * Set a single portal configuration value.
+ * Set a single portal configuration value.
      * Uses the core Administration::saveSetting() which writes to the `config` table.
-     * @param string $name  The setting key (e.g., 'PORTAL_TITLE').
-     * @param mixed  $value The value to store. Will be cast to string.
+     * @param string $name The setting key (e.g., 'PORTAL_TITLE').
+     * @param mixed $value The value to store. Will be cast to string.
      */
     public static function set($name, $value)
     {
@@ -141,7 +141,7 @@ class SticPortalConfigUtils
 
 
     /**
-     * Get all portal configuration settings as an associative array.
+ * Get all portal configuration settings as an associative array.
      * Settings with no stored row are included with their system default, so the
      * admin page renders exactly what the code would use.
      * @return array Associative array of name => value for all portal settings.
@@ -166,13 +166,13 @@ class SticPortalConfigUtils
     }
 
     /**
-     * Base URL for every portal link and redirect (login, magic link, reset...).
+ * Base URL for every portal link and redirect (login, magic link, reset...).
      * Always the instance site_url: the former PORTAL_HOME_URL setting was
      * removed from Portal Configuration (the portal home IS the site URL).
      * @return string site_url without a trailing slash.
      */
     /**
-     * HTML lang code for the standalone portal pages (e.g. 'es-ES', 'en-US').
+ * HTML lang code for the standalone portal pages (e.g. 'es-ES', 'en-US').
      * Generic derivation from the SuiteCRM language code ('es_ES' → 'es-ES'):
      * valid BCP 47 without maintaining a per-language map. Falls back to
      * 'en' (same default as the CRM's get_language_header()).
@@ -188,7 +188,7 @@ class SticPortalConfigUtils
     }
 
     /**
-     * URL of the shared portal stylesheet (themes/SuiteP/css/Stic/SticPortal.css)
+ * URL of the shared portal stylesheet (themes/SuiteP/css/Stic/SticPortal.css)
      * with the canonical CRM cache-busting version (getVersionedPath hashes
      * js_custom_version, the same pattern as the custom JS files).
      * @return string
@@ -204,11 +204,11 @@ class SticPortalConfigUtils
     }
 
     /**
-     * Save portal configuration settings from a POST array.
+ * Save portal configuration settings from a POST array.
      * Only keys starting with 'PORTAL_' will be saved. Uses the core
      * Administration bean's saveSetting() to persist each key.
      *
-     * @param array $post The $_POST array from a form submission.
+ * @param array $post The $_POST array from a form submission.
      * @return array The list of keys that were saved.
      */
     public static function saveFromPost($post)
@@ -248,7 +248,7 @@ class SticPortalConfigUtils
     }
 
     /**
-     * Get the URL of the portal logo image.
+ * Get the URL of the portal logo image.
      * If a custom logo is set in the PORTAL_LOGO setting, return its URL;
      * otherwise return the default company logo URL.
      * @return string The URL of the logo image.
@@ -266,11 +266,11 @@ class SticPortalConfigUtils
     }
 
     /**
-     * Handle a logo file upload from a form submission.
+ * Handle a logo file upload from a form submission.
      * Validates the file type (PNG, JPG) and moves it to the
      * custom/themes/default/images directory. Updates the PORTAL_LOGO setting.
      *
-     * @param array $fileField The $_FILES array for the uploaded file.
+ * @param array $fileField The $_FILES array for the uploaded file.
      * @return string|false The new filename if successful, or false on failure.
      */
     public static function handleLogoUpload($fileField)
@@ -293,7 +293,7 @@ class SticPortalConfigUtils
             $GLOBALS['log']->error(__METHOD__ . " - Unsupported file type: $finfo");
             return false;
         }
-        // Size and dimension limits (review M-8)
+        // Size and dimension limits
         if ($fileField['size'] > 2 * 1024 * 1024) {
             $GLOBALS['log']->error(__METHOD__ . " - File too large: " . $fileField['size'] . " bytes");
             return false;
@@ -319,7 +319,7 @@ class SticPortalConfigUtils
     }
 
     /**
-     * Clear all portal lockouts and failed login attempts for contacts and accounts.
+ * Clear all portal lockouts and failed login attempts for contacts and accounts.
      * Resets stic_portal_failed_attempts and stic_portal_locked_until fields,
      * and deletes all records from stic_portal_login_attempts.
      * Uses SQL directly for performance — may affect many records.
@@ -336,9 +336,9 @@ class SticPortalConfigUtils
     }
 
     /**
-     * Clear the lockout for a single IP address.
+ * Clear the lockout for a single IP address.
      *
-     * @param string $ip The IP address to unlock.
+ * @param string $ip The IP address to unlock.
      * @return bool True on success.
      */
     public static function clearIpLockout($ip)
@@ -354,9 +354,9 @@ class SticPortalConfigUtils
     }
 
     /**
-     * Get the list of currently locked IP addresses.
+ * Get the list of currently locked IP addresses.
      *
-     * @return array Array of assoc arrays: ip_address, failed_attempts, locked_until, last_attempt.
+ * @return array Array of assoc arrays: ip_address, failed_attempts, locked_until, last_attempt.
      */
     public static function getLockedIps()
     {
@@ -370,7 +370,7 @@ class SticPortalConfigUtils
     }
 
     /**
-     * Clear all portal sessions for contacts and accounts.
+ * Clear all portal sessions for contacts and accounts.
      * Resets stic_portal_session_id to NULL for all records.
      * Uses SQL directly for performance — may affect many records.
      */
@@ -386,21 +386,32 @@ class SticPortalConfigUtils
     }
 
     /**
-     * Purge old portal login audit records based on the configured retention period.
+ * Purge old portal login audit records based on the configured retention period.
      * Deletes records from stic_portal_login_audit older than the configured number of days.
+     * Throttled to at most one run per hour (it is called from the login path
+     * and the audit list view — it must never become a per-request cost) and
+     * batched with LIMIT so a huge backlog degrades gracefully instead of
+     * holding write locks on a full-table delete. The date
+     * columns are covered by standalone indexes (see the module vardefs).
      * @return int The number of records deleted.
      */
     public static function purgeOldAudit()
     {
+        // Throttle: at most one purge per hour, stamped in the config table
+        $last = (int)(string) self::get('PORTAL_PURGE_LAST_RUN', '0');
+        $now = time();
+        if ($last > $now - 3600) return 0;
+        self::set('PORTAL_PURGE_LAST_RUN', (string) $now);
+
         global $db;
         $days = (int) self::get('PORTAL_AUDIT_RETENTION_DAYS', 365);
-        if ($days <= 0) return 0;
-        $db->query("DELETE FROM stic_portal_login_audit WHERE date_entered < DATE_SUB(NOW(), INTERVAL $days DAY)");
+        if ($days > 0) {
+            $db->limitQuery("DELETE FROM stic_portal_login_audit WHERE date_entered < DATE_SUB(NOW(), INTERVAL $days DAY)", 0, 5000);
+        }
         // Short-lived infra tables: drop anything older than a day so they
-        // cannot grow without bound. Triggered when the portal audit list is
-        // opened and after each successful portal login (see Login.php).
-        $db->query("DELETE FROM stic_portal_login_attempts WHERE last_attempt < DATE_SUB(NOW(), INTERVAL 1 DAY)");
-        $db->query("DELETE FROM stic_portal_magic_rate_limit WHERE window_start < DATE_SUB(NOW(), INTERVAL 1 DAY)");
-        $GLOBALS['log']->info(__METHOD__ . " - Purged portal audit/track tables");
+        // cannot grow without bound. Batched like the audit purge.
+        $db->limitQuery("DELETE FROM stic_portal_login_attempts WHERE last_attempt < DATE_SUB(NOW(), INTERVAL 1 DAY) OR last_attempt IS NULL", 0, 5000);
+        $db->limitQuery("DELETE FROM stic_portal_magic_rate_limit WHERE window_start < DATE_SUB(NOW(), INTERVAL 1 DAY)", 0, 5000);
+        $GLOBALS['log']->info(__METHOD__ . " - Purged portal audit/track tables (throttled, batched)");
     }
 }

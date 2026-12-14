@@ -36,13 +36,13 @@ class SticPortalAuthCodeGenerator
         $token = BeanFactory::newBean('OAuth2Tokens');
         $token->id = create_guid();
         $token->new_with_id = true;
-        $token->access_token = hash('sha256', $code); // stored hashed (review H-6)
+        $token->access_token = hash('sha256', $code); // stored hashed
         $token->access_token_expires = $expires;
         $token->token_type = 'auth_code';
         $token->token_is_revoked = 0;
         $token->description = $portalType . '|' . $portalId;
         $token->client = $clientId;
-        // PKCE: store challenge in refresh_token field (review H-3)
+        // PKCE: store challenge in refresh_token field
         if (!empty($codeChallenge) && in_array($codeChallengeMethod, array('S256', 'plain'), true)) {
             $token->refresh_token = $codeChallenge . ':' . $codeChallengeMethod;
         }

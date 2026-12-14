@@ -36,7 +36,7 @@ function portalActionTargetIds() {
         return [STIC.record.id];
     }
     var ids = [];
-    // Multi-page selection (review M-13): SuiteCRM stores all selected IDs
+    // Multi-page selection: SuiteCRM stores all selected IDs
     // in MassUpdate.uid when navigating across pages.
     if (typeof document.MassUpdate !== 'undefined' && document.MassUpdate.uid && document.MassUpdate.uid.value) {
         var uidVal = document.MassUpdate.uid.value;
@@ -92,7 +92,7 @@ function openPortalActionsPopup() {
     sel.selectedIndex = 0;
     portalActionSyncTemplateSelect();
     document.getElementById("portalActionsPopup").style.display = "flex";
-    // Focus management (review M-15): move focus to the first focusable element
+    // Focus management: move focus to the first focusable element
     var firstFocusable = document.getElementById("portalActionType");
     if (firstFocusable) firstFocusable.focus();
 }
@@ -133,7 +133,7 @@ function closePortalActionsPopup() {
     window.portalActionInFlight = false;
     var btn = document.querySelector('.pap-btn-execute');
     if (btn) btn.disabled = false;
-    // Return focus to the trigger button (review M-15)
+    // Return focus to the trigger button
     var trigger = document.querySelector('.portal-actions-btn, #portalActionsBtn');
     if (trigger) trigger.focus();
 }

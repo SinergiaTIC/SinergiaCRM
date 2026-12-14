@@ -103,6 +103,11 @@ $dictionary['stic_Portal_Magic_Rate_Limit'] = array(
                 'type' => 'index',
                 'fields' => array('identifier', 'identifier_type', 'window_start'),
             ),
+            array(
+                'name' => 'idx_magic_window_start',
+                'type' => 'index',
+                'fields' => array('window_start'),
+            ),
     ),
     'relationships' => array(),
 );

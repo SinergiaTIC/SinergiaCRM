@@ -27,6 +27,7 @@ $portalLang = return_module_language($GLOBALS['current_language'], 'Administrati
 
 require_once 'SticInclude/Portal/AuthUtils.php';
 require_once 'SticInclude/Portal/ConfigUtils.php';
+require_once 'SticInclude/Portal/OAuthRepository.php';
 
 session_start();
 $bean = SticPortalAuthUtils::validatePortalSession();
@@ -46,15 +47,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $current = $_POST['current_password'] ?? '';
         $new     = $_POST['new_password'] ?? '';
         $confirm = $_POST['confirm_password'] ?? '';
-        $changeResult = SticPortalAuthUtils::changePassword($bean, $current, $new, $confirm);
+        $changeResult = SticPortalAuthUtils::changePassword($bean, $current, $new, $confirm, $_SERVER['REMOTE_ADDR'] ?? '');
         if ($changeResult['success']) {
             // Audit: password changed by the user after login (force change / expired)
             SticPortalAuthUtils::recordLoginAudit($bean, $bean->module_name, $bean->stic_portal_username,
                 $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'password_change');
             // The change ended every session of this user (processBeforeSave):
-            // close the current one too and send the user to the login to use
-            // the new password.
+            // close the current one too. If the login started as an OAuth
+            // authorization, continue it now so the app finally receives its
+            // code (portal_pending_oauth was previously written but never
+            // consumed
+            $type = ($bean->module_name === 'Accounts') ? 'Account' : 'Contact';
+            $pending = $_SESSION['portal_pending_oauth'] ?? null;
             SticPortalAuthUtils::destroyPortalSession();
+            if ($pending && !empty($pending['client_id']) && !empty($pending['redirect_uri'])) {
+                $client = BeanFactory::getBean('OAuth2Clients', $pending['client_id']);
+                if ($client && $client->id && $client->deleted != 1
+                    && $client->allowed_grant_type === 'portal_authorization_code'
+                    && $client->redirect_url === $pending['redirect_uri']) {
+                    SticPortalAuthCodeGenerator::generateAndRedirect($bean->id, $type, $pending['client_id'], $pending['redirect_uri'], $pending['state'] ?? '', $pending['code_challenge'] ?? '', $pending['code_challenge_method'] ?? 'S256');
+                }
+            }
             if (session_status() === PHP_SESSION_NONE) {
                 session_start();
             }

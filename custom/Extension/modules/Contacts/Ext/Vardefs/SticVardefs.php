@@ -2789,6 +2789,17 @@ $dictionary['Contact']['fields']['sync_contact']['massupdate'] = 0;
 $dictionary['Contact']['fields']['title']['massupdate'] = 0;
 $dictionary['Contact']['fields']['user_sync']['massupdate'] = 0;
 
+$dictionary['Contact']['indices'][] = array(
+    'name' => 'idx_stic_portal_username',
+    'type' => 'index',
+    'fields' => array('stic_portal_username'),
+);
+$dictionary['Contact']['indices'][] = array(
+    'name' => 'idx_stic_portal_remember_token',
+    'type' => 'index',
+    'fields' => array('stic_portal_remember_token'),
+);
+
 // Add custom index for duplicates detection in import process
 $dictionary['Contact']['indices'][] = array(
     'name' => 'SticIdentificationNumberIndex',

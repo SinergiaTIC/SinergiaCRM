@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     if (!empty($t->access_token_expires) && strtotime($t->access_token_expires) < time()) {
         http_response_code(401); echo json_encode(['error' => 'token_expired']); exit;
     }
-    // Introspection must report on tokens belonging to the requesting client (H-5)
+    // Introspection must report on tokens belonging to the requesting client
     if ($t->client !== $clientId) { http_response_code(401); echo json_encode(['error' => 'invalid_token']); exit; }
     // User must still be active
     $descParts = explode('|', $t->description ?? '');
@@ -78,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     exit;
 }
 
-// Introspection via POST (review H-5): preferred method, authenticates
+// Introspection via POST: preferred method, authenticates
 // confidential clients with client_secret.
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['grant_type'] ?? '') === 'introspect') {
     $clientId = $_POST['client_id'] ?? '';
@@ -130,7 +130,7 @@ if ($grantType === 'authorization_code') {
         http_response_code(400); echo json_encode(['error' => 'invalid_grant']); exit;
     }
 
-    // PKCE validation (review H-3): if a challenge was stored, verify the verifier
+    // PKCE validation: if a challenge was stored, verify the verifier
     $storedChallenge = $authCode->refresh_token ?? ''; // challenge stored here
     if (!empty($storedChallenge) && strpos($storedChallenge, ':') !== false) {
         list($challenge, $method) = explode(':', $storedChallenge, 2);
@@ -144,7 +144,7 @@ if ($grantType === 'authorization_code') {
         }
     }
 
-    // Atomic consumption (review H-7): only revoke if not already revoked
+    // Atomic consumption: only revoke if not already revoked
     global $db;
     $revResult = $db->query("UPDATE oauth2tokens SET token_is_revoked = 1 WHERE id = " . $db->quoted($authCode->id) . " AND token_is_revoked = 0");
     if ($db->getAffectedRowCount($revResult) !== 1) {
@@ -221,14 +221,14 @@ if ($grantType === 'refresh_token') {
     if (!$old->id || $old->client !== $clientId) {
         http_response_code(400); echo json_encode(['error' => 'invalid_grant']); exit;
     }
-    // Validate refresh token expiry (review H-1)
+    // Validate refresh token expiry
     if (!empty($old->refresh_token_expires) && strtotime($old->refresh_token_expires) < time()) {
         http_response_code(400); echo json_encode(['error' => 'invalid_grant']); exit;
     }
     if ($old->token_is_revoked == '1') {
         http_response_code(400); echo json_encode(['error' => 'invalid_grant']); exit;
     }
-    // Validate the portal user is still active (review H-1)
+    // Validate the portal user is still active
     $descParts = explode('|', $old->description ?? '');
     $portalType = $descParts[0] ?? '';
     $portalId = $descParts[1] ?? '';
@@ -239,7 +239,7 @@ if ($grantType === 'refresh_token') {
             http_response_code(400); echo json_encode(['error' => 'invalid_grant']); exit;
         }
     }
-    // Atomic consumption (review H-7)
+    // Atomic consumption
     global $db;
     $revResult = $db->query("UPDATE oauth2tokens SET token_is_revoked = 1 WHERE id = " . $db->quoted($old->id) . " AND token_is_revoked = 0");
     if ($db->getAffectedRowCount($revResult) !== 1) {

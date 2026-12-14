@@ -27,8 +27,6 @@ $portalLang = return_module_language($GLOBALS['current_language'], 'Administrati
 
 require_once 'SticInclude/Portal/AuthUtils.php';
 require_once 'SticInclude/Portal/ActionsUtils.php';
-error_reporting(E_ALL);
-ini_set('display_errors', '1');
 
 
 // Start session if not already started in case this is called directly (e.g., from a reset link email) rather than via Reset.php
@@ -40,7 +38,7 @@ $redirectUri = SticPortalActionsUtils::validateRedirectUri($_REQUEST['redirect_u
 $result      = SticPortalAuthUtils::validateResetToken($token, $id);
 
 if (!$result) {
-    // Distinguish why the token is invalid (review 6111378875)
+    // Distinguish why the token is invalid
     global $db;
     $errorType = 'invalid';
     $idQ = $db->quoted($id);
@@ -83,8 +81,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $violations = SticPortalAuthUtils::validatePasswordPolicy($newPassword);
             if (!empty($violations)) {
                 $error = implode('; ', $violations);
+            } elseif (SticPortalAuthUtils::isPasswordInHistory($bean, $newPassword)) {
+                // validate BEFORE consuming the token, otherwise
+                // a rejected password burns the link without changing anything.
+                $error = $portalLang['LBL_PORTAL_MSG_PASSWORD_REUSED'];
             } else {
-                // Atomic single-use consumption of the reset token (review H-7):
+                // Atomic single-use consumption of the reset token:
                 // consume it only now, when a validated POST is about to change
                 // the password. Displaying the form (GET) or a failed validation
                 // (mismatch/policy) must NOT burn the link, or the subsequent
@@ -104,13 +106,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $bean->stic_portal_failed_attempts = 0;
                 $bean->stic_portal_locked_until = '';
                 $GLOBALS['log']->debug("ResetConfirm: about to save (single), new password length=" . strlen($newPassword));
-                $bean->save();
+                try {
+                    $bean->save();
+                } catch (RuntimeException $e) {
+                    // a before_save rejection must surface as a
+                    // readable error, never as a fatal in a public entry point.
+                    $GLOBALS['log']->error('ResetConfirm: save rejected: ' . $e->getMessage());
+                    $error = $portalLang['LBL_PORTAL_MSG_SAVE_ERROR'];
+                    $success = false;
+                }
+                if (empty($error)) {
                 $GLOBALS['log']->info('ResetConfirm: save done, stored hash length=' . strlen($bean->stic_portal_hashed ?? ''));
                 SticPortalAuthUtils::sendSecurityNotification($bean, 'password_changed');
                 // Audit: password changed through the portal reset link
                 SticPortalAuthUtils::recordLoginAudit($bean, $bean->module_name, $bean->stic_portal_username,
                     $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'reset');
                 $success = true;
+                }
             }
         }
     }
@@ -124,6 +136,8 @@ $ss->assign('ERROR', $error);
 $ss->assign('SUCCESS', $success);
 $ss->assign('MOD', $portalLang); // STIC-Custom 20261209 AAM - portal UI labels from language files
 $ss->assign('REDIRECT_URI', $redirectUri);
+// Append reset=ok without breaking a redirect_uri that already has a query
+$ss->assign('RESET_OK_SUFFIX', (strpos((string)$redirectUri, '?') === false) ? '?reset=ok' : '&reset=ok');
 $ss->assign('CSRF_TOKEN', $csrfToken);
 $ss->assign('PW_POLICY_HELP', SticPortalAuthUtils::getPasswordPolicyHelpText($portalLang));
 $ss->assign('PW_REQUIRE_UPPER', SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_UPPER', '0'));

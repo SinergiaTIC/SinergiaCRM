@@ -55,7 +55,7 @@
     {else}
       <div class="help">{$PW_POLICY_HELP}</div>
         <form method="post">
-          <input type="hidden" name="csrf_token" value="{$CSRF_TOKEN}">
+          <input type="hidden" name="csrf_token" value="{$CSRF_TOKEN|escape}">
           <label for="pw-current">{$MOD.LBL_PORTAL_UI_CURRENT_PASSWORD}</label>
           <div style="position:relative;">
             <input type="password" id="pw-current" class="pw-input" name="current_password" required autocomplete="current-password" style="padding-right:40px;">
