@@ -56,6 +56,7 @@ $type = $result['type'];
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     if (empty($_SESSION['portal_csrf_token'])) $_SESSION['portal_csrf_token'] = bin2hex(random_bytes(32));
     $csrfToken = $_SESSION['portal_csrf_token'];
+
     $ss = new Sugar_Smarty();
     $ss->assign('TITLE', SticPortalConfigUtils::get('PORTAL_TITLE', 'SinergiaCRM Portal'));
     $ss->assign('TOKEN', $token);
@@ -65,6 +66,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     $ss->assign('OAUTH_STATE', $oauthState);
     $ss->assign('CSRF_TOKEN', $csrfToken);
     $ss->assign('MOD', $portalLang); // STIC-Custom 20261209 AAM - portal UI labels from language files
+    $ss->assign('LANG', SticPortalConfigUtils::getHtmlLang()); 
+    $ss->assign('CSS_LINK', SticPortalConfigUtils::getPortalCssLink());
     $ss->display('custom/themes/SuiteP/tpls/SticPortalMagicConfirm.tpl');
     exit;
 }
@@ -134,15 +137,9 @@ if ($oauthClientId !== '' && $oauthRedirectUri !== '') {
 }
 
 // The portal home is always the instance site_url (no PORTAL_HOME_URL setting)
-$home = SticPortalConfigUtils::getPortalUrl() . '/index.php';
 if ($bean->stic_portal_force_pw_change || SticPortalAuthUtils::isPasswordExpired($bean)) {
     header('Location: index.php?entryPoint=sticPortalChangePassword');
     exit;
 }
-if (!empty($home)) {
-    header('Location: ' . $home);
-    exit;
-}
-header('Content-Type: text/html');
-echo '<h1>Welcome!</h1><p>You are logged in as ' . htmlspecialchars($bean->name ?? $bean->stic_portal_username) . '.</p><p><a href="index.php?entryPoint=sticPortalLogout">Logout</a></p>';
+header('Location: ' . SticPortalConfigUtils::getPortalUrl() . '/index.php');
 exit;

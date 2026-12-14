@@ -171,6 +171,33 @@ class SticPortalConfigUtils
      * removed from Portal Configuration (the portal home IS the site URL).
      * @return string site_url without a trailing slash.
      */
+    /**
+     * HTML lang code for the standalone portal pages (e.g. 'es-ES', 'en-US').
+     * Generic derivation from the SuiteCRM language code ('es_ES' → 'es-ES'):
+     * valid BCP 47 without maintaining a per-language map. Falls back to
+     * 'en' (same default as the CRM's get_language_header()).
+     * @return string
+     */
+    public static function getHtmlLang()
+    {
+        $lang = (string)($GLOBALS['current_language'] ?? 'en');
+        if ($lang === '') {
+            $lang = 'en';
+        }
+        return str_replace('_', '-', $lang);
+    }
+
+    /**
+     * URL of the shared portal stylesheet (themes/SuiteP/css/Stic/SticPortal.css)
+     * with the canonical CRM cache-busting version (getVersionedPath hashes
+     * js_custom_version, the same pattern as the custom JS files).
+     * @return string
+     */
+    public static function getPortalCssLink()
+    {
+        return getVersionedPath('themes/SuiteP/css/Stic/SticPortal.css');
+    }
+
     public static function getPortalUrl()
     {
         return rtrim((string)($GLOBALS['sugar_config']['site_url'] ?? ''), '/');

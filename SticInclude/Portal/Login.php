@@ -170,4 +170,6 @@ $ss->assign('OAUTH_CLIENT_ID', $oauthClientId); $ss->assign('OAUTH_REDIRECT_URI'
 $ss->assign('OAUTH_CLIENT_NAME', $oauthClientName);
 $ss->assign('OAUTH_STATE', $oauthState); $ss->assign('IS_OAUTH', $isOAuth);
 $ss->assign('LOGGED_IN', $loggedIn);
+$ss->assign('LANG', SticPortalConfigUtils::getHtmlLang()); 
+$ss->assign('CSS_LINK', SticPortalConfigUtils::getPortalCssLink());
 $ss->display('custom/themes/SuiteP/tpls/SticPortalLogin.tpl');

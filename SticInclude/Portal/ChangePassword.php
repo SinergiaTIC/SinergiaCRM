@@ -74,14 +74,11 @@ $ss->assign('ERROR', $error);
 $ss->assign('SUCCESS', $success);
 $ss->assign('MOD', $portalLang); // STIC-Custom 20261209 AAM - portal UI labels from language files
 $ss->assign('CSRF_TOKEN', $csrfToken);
-$pwHelp = sprintf($portalLang['LBL_PORTAL_UI_HELP_MIN'], SticPortalConfigUtils::get('PORTAL_PASSWORD_MIN_LENGTH', '8'));
-if (SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_UPPER', '0') === '1') $pwHelp .= ' ' . $portalLang['LBL_PORTAL_UI_REQ_UPPER'];
-if (SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_LOWER', '0') === '1') $pwHelp .= ' ' . $portalLang['LBL_PORTAL_UI_REQ_LOWER'];
-if (SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_NUMBER', '0') === '1') $pwHelp .= ' ' . $portalLang['LBL_PORTAL_UI_REQ_NUMBER'];
-if (SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_SPECIAL', '0') === '1') $pwHelp .= ' ' . $portalLang['LBL_PORTAL_UI_REQ_SPECIAL'];
-$ss->assign('PW_POLICY_HELP', $pwHelp);
+$ss->assign('PW_POLICY_HELP', SticPortalAuthUtils::getPasswordPolicyHelpText($portalLang));
 $ss->assign('PW_REQUIRE_UPPER', SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_UPPER', '0'));
 $ss->assign('PW_REQUIRE_LOWER', SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_LOWER', '0'));
 $ss->assign('PW_REQUIRE_NUMBER', SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_NUMBER', '0'));
 $ss->assign('PW_REQUIRE_SPECIAL', SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_SPECIAL', '0'));
+$ss->assign('LANG', SticPortalConfigUtils::getHtmlLang()); // Accessibility: correct lang for screen readers
+$ss->assign('CSS_LINK', SticPortalConfigUtils::getPortalCssLink());
 $ss->display('custom/themes/SuiteP/tpls/SticPortalChangePassword.tpl');

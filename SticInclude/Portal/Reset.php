@@ -38,17 +38,11 @@ $error   = $_GET["error"] ?? '';
 $oauthRedirectUri = SticPortalActionsUtils::validateRedirectUri($_REQUEST['redirect_uri'] ?? '');
 $oauthClientId    = '';
 $oauthClientName  = '';
-if ($oauthRedirectUri !== '' && !empty($_REQUEST['client_id'])) {
-    global $db;
-    $cid = $db->quoted($_REQUEST['client_id']);
-    $row = $db->fetchByAssoc($db->query("SELECT id, name FROM oauth2clients WHERE id=$cid AND allowed_grant_type='portal_authorization_code' AND deleted=0"));
-    if ($row) {
-        $oauthClientId = (string) $row['id'];
-        $oauthClientName = (string) $row['name'];
-    } else {
-        $oauthRedirectUri = '';
-    }
-} elseif ($oauthRedirectUri !== '') {
+$client = !empty($_REQUEST['client_id']) ? BeanFactory::getBean('OAuth2Clients', $_REQUEST['client_id']) : null;
+if ($client && $client->id && $client->deleted != 1 && $client->allowed_grant_type === 'portal_authorization_code') {
+    $oauthClientId = (string) $client->id;
+    $oauthClientName = (string) $client->name;
+} else {
     // A redirect_uri without a valid portal client context is dropped
     $oauthRedirectUri = '';
 }
@@ -95,12 +89,14 @@ if (empty($_SESSION['portal_csrf_token'])) $_SESSION['portal_csrf_token'] = bin2
 $csrfToken = $_SESSION['portal_csrf_token'];
 
 $ss = new Sugar_Smarty();
-$ss->assign('TITLE', $portalLang['LBL_PORTAL_UI_RESET_PASSWORD']); // STIC-Custom 20261209 AAM - portal UI labels from language files
+$ss->assign('TITLE', $portalLang['LBL_PORTAL_UI_RESET_PASSWORD']);
 $ss->assign('ERROR', $error);
 $ss->assign('MESSAGE', $message);
 $ss->assign('MOD', $portalLang);
 $ss->assign('CSRF_TOKEN', $csrfToken);
 $ss->assign('OAUTH_REDIRECT_URI', $oauthRedirectUri);
+$ss->assign('LANG', SticPortalConfigUtils::getHtmlLang()); 
+$ss->assign('CSS_LINK', SticPortalConfigUtils::getPortalCssLink());
 $ss->display('custom/themes/SuiteP/tpls/SticPortalReset.tpl');
 
 function sendResetLinkEmail($bean, $rawToken, $redirectUri = '') {
@@ -129,19 +125,13 @@ function sendResetLinkEmail($bean, $rawToken, $redirectUri = '') {
     ];
     $subject  = SticPortalAuthUtils::parsePortalTemplate($subject, $bean, $portalVars);
     $bodyHtml = SticPortalAuthUtils::parsePortalTemplate($bodyHtml, $bean, $portalVars);
-    $bodyText = strip_tags(str_replace(['<br>', '</p>'], ["\n", "\n\n"], $bodyHtml));
 
-    require_once 'include/SugarPHPMailer.php';
-    $mailer = new SugarPHPMailer();
-    $mailer->setMailerForSystem();
-    $mailer->From     = $GLOBALS['sugar_config']['notify_fromaddress'] ?? 'no-reply@crm.local';
-    $mailer->FromName = SticPortalConfigUtils::get('PORTAL_TITLE', 'SinergiaCRM Portal');
-    $mailer->Subject  = $subject;
-    $mailer->Body     = $bodyHtml;
-    $mailer->AltBody  = $bodyText;
-    $mailer->isHTML(true);
-    $mailer->addAddress($to);
-    $sent = $mailer->Send();
+    // Canonical portal sender: outbound account resolution, SMTP diagnostics
+    // and token-redacted failure log, all in one place (ActionsUtils::sendMail).
+    $sent = SticPortalActionsUtils::sendMail(
+        $subject, $bodyHtml, array($to), array(), array(),
+        array('from_name' => SticPortalConfigUtils::get('PORTAL_TITLE', 'SinergiaCRM Portal'))
+    );
     if ($sent) {
         // Archive in the record's History so every portal email is related
         // to its Contact/Account (tokens are redacted by the archiver).

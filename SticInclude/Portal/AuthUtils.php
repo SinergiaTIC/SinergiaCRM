@@ -618,7 +618,6 @@ class SticPortalAuthUtils
         if (empty($templateId)) return false;
         $tpl = BeanFactory::getBean('EmailTemplates', $templateId);
         if (!$tpl || !$tpl->id) return false;
-        require_once 'include/SugarPHPMailer.php';
         $to = self::getPrimaryEmail($bean);
         if (empty($to)) return false;
         $link = SticPortalConfigUtils::getPortalUrl();
@@ -641,25 +640,18 @@ class SticPortalAuthUtils
         $tpl->subject    = self::parsePortalTemplate($tpl->subject, $bean, $portalVars);
         $tpl->body       = self::parsePortalTemplate($tpl->body, $bean, $portalVars);
         $tpl->body_html  = self::parsePortalTemplate($tpl->body_html, $bean, $portalVars);
-        $mail = new SugarPHPMailer();
-        $mail->setMailerForSystem();
-        $emailObj = new Email();
-        $sender = $emailObj->getSystemDefaultEmail();
-        $mail->From = !empty($sender['email']) ? $sender['email'] : 'noreply@sinergiacrm.org';
-        $mail->FromName = !empty($sender['name']) ? $sender['name'] : SticPortalConfigUtils::get('PORTAL_TITLE', 'SinergiaCRM Portal');
-        $mail->addAddress($to, self::getRecipientName($bean));
-        $mail->Subject = $tpl->subject;
-        $mail->Body = !empty($tpl->body_html) ? $tpl->body_html : $tpl->body;
-        if (!empty($tpl->body_html)) {
-            $mail->AltBody = $tpl->body;
-            $mail->isHTML(true);
-        }
-        $sent = $mail->Send();
+        // Canonical portal sender (ActionsUtils::sendMail): outbound account
+        // resolution, SMTP diagnostics and token-redacted failure log.
+        require_once 'SticInclude/Portal/ActionsUtils.php';
+        $bodyHtml = !empty($tpl->body_html) ? $tpl->body_html : $tpl->body;
+        $sent = SticPortalActionsUtils::sendMail(
+            $tpl->subject, $bodyHtml, array($to), array(), array(),
+            array('to_name' => self::getRecipientName($bean), 'from_name' => SticPortalConfigUtils::get('PORTAL_TITLE', 'SinergiaCRM Portal'))
+        );
         if ($sent) {
             // Archive in the record's History so every portal email is related
             // to its Contact/Account (tokens are redacted by the archiver).
-            require_once 'SticInclude/Portal/ActionsUtils.php';
-            SticPortalActionsUtils::archiveSentEmail($bean, $tpl->subject, !empty($tpl->body_html) ? $tpl->body_html : $tpl->body, array($to));
+            SticPortalActionsUtils::archiveSentEmail($bean, $tpl->subject, $bodyHtml, array($to));
         }
         return $sent;
     }
@@ -895,6 +887,24 @@ class SticPortalAuthUtils
         return $stored !== $submittedHash;
     }
 
+    /**
+     * Human-readable summary of the active password policy, localized with
+     * the given Administration language strings (used by the reset-confirm and
+     * change-password pages so both always show the same text).
+     *
+     * @param array $modStrings Administration module language strings.
+     * @return string
+     */
+    public static function getPasswordPolicyHelpText($modStrings)
+    {
+        $help = sprintf($modStrings['LBL_PORTAL_UI_HELP_MIN'] ?? 'Minimum %s characters.', SticPortalConfigUtils::get('PORTAL_PASSWORD_MIN_LENGTH', '8'));
+        if (SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_UPPER', '0') === '1') $help .= ' ' . ($modStrings['LBL_PORTAL_UI_REQ_UPPER'] ?? 'Must contain an uppercase letter.');
+        if (SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_LOWER', '0') === '1') $help .= ' ' . ($modStrings['LBL_PORTAL_UI_REQ_LOWER'] ?? 'Must contain a lowercase letter.');
+        if (SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_NUMBER', '0') === '1') $help .= ' ' . ($modStrings['LBL_PORTAL_UI_REQ_NUMBER'] ?? 'Must contain a number.');
+        if (SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_SPECIAL', '0') === '1') $help .= ' ' . ($modStrings['LBL_PORTAL_UI_REQ_SPECIAL'] ?? 'Must contain a special character.');
+        return $help;
+    }
+
     // ── Security notifications ───────────────────────
     public static function sendSecurityNotification($bean, $eventType)
     {
@@ -902,7 +912,6 @@ class SticPortalAuthUtils
         $templateMap = array('password_changed' => 'PORTAL_TMPL_NOTIFY_PWCHG', 'new_login' => 'PORTAL_TMPL_NOTIFY_LOGIN', 'account_locked' => 'PORTAL_TMPL_NOTIFY_LOCK', 'reset_requested' => 'PORTAL_TMPL_NOTIFY_RESET');
         $labelKeyMap = array('password_changed' => 'LBL_STIC_PORTAL_NOTIFY_PWCHG', 'new_login' => 'LBL_STIC_PORTAL_NOTIFY_LOGIN', 'account_locked' => 'LBL_STIC_PORTAL_NOTIFY_LOCK', 'reset_requested' => 'LBL_STIC_PORTAL_NOTIFY_RESET');
         if (!isset($settingMap[$eventType]) || SticPortalConfigUtils::get($settingMap[$eventType], '0') !== '1') return false;
-        require_once 'include/SugarPHPMailer.php';
         $to = self::getPrimaryEmail($bean);
         if (empty($to)) return false;
         $title = SticPortalConfigUtils::get('PORTAL_TITLE', 'SinergiaCRM Portal');
@@ -940,22 +949,16 @@ class SticPortalAuthUtils
         $bodyHtml = self::parsePortalTemplate($bodyHtml, $bean, $portalVars);
         $bodyText = strip_tags(str_replace(array('<br>', '</p>'), array("\n", "\n\n"), $bodyHtml));
 
-        $mail = new SugarPHPMailer();
-        $mail->setMailerForSystem();
-        $emailObj = new Email();
-        $sender = $emailObj->getSystemDefaultEmail();
-        $mail->From = !empty($sender['email']) ? $sender['email'] : 'noreply@sinergiacrm.org';
-        $mail->FromName = !empty($sender['name']) ? $sender['name'] : $title;
-        $mail->addAddress($to, self::getRecipientName($bean));
-        $mail->Subject  = $subject;
-        $mail->Body     = $bodyHtml;
-        $mail->AltBody  = $bodyText;
-        $mail->isHTML(true);
-        $sent = $mail->Send();
+        // Canonical portal sender (ActionsUtils::sendMail): outbound account
+        // resolution, SMTP diagnostics and token-redacted failure log.
+        require_once 'SticInclude/Portal/ActionsUtils.php';
+        $sent = SticPortalActionsUtils::sendMail(
+            $subject, $bodyHtml, array($to), array(), array(),
+            array('to_name' => self::getRecipientName($bean), 'from_name' => $title)
+        );
         if ($sent) {
             // Archive in the record's History so every portal email is related
             // to its Contact/Account (tokens are redacted by the archiver).
-            require_once 'SticInclude/Portal/ActionsUtils.php';
             SticPortalActionsUtils::archiveSentEmail($bean, $subject, $bodyHtml, array($to));
         }
         return $sent;

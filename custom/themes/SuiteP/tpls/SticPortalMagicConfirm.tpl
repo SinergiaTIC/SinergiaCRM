@@ -20,21 +20,12 @@
  * You can contact SinergiaTIC Association at email address info@sinergiacrm.org.
  *}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{$LANG}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{$MOD.LBL_PORTAL_UI_SIGN_IN}</title>
-  <style>{literal}
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: "Lato", Lato, Arial, sans-serif; background: #f5f5f5; color: #333; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
-    .card { background: #fff; max-width: 400px; width: 100%; margin: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.1); padding: 30px; }
-    h1 { text-align: center; font-size: 18px; margin-bottom: 20px; color: #333; }
-    .btn { width: 100%; padding: 10px; background: #b5bc31; color: #fff; border: none; border-radius: 4px; font-size: 14px; cursor: pointer; margin-top: 10px; }
-    .btn:hover { background: #8a8f27; }
-    .links { text-align: center; margin-top: 15px; }
-    .links a { color: #b5bc31; text-decoration: none; }
-  </style>{/literal}
+  <link rel="stylesheet" href="{$CSS_LINK}">
 </head>
 <body>
   <div class="card">
@@ -47,7 +38,7 @@
       {if $OAUTH_CLIENT_ID}<input type="hidden" name="client_id" value="{$OAUTH_CLIENT_ID}">{/if}
       {if $OAUTH_REDIRECT_URI}<input type="hidden" name="redirect_uri" value="{$OAUTH_REDIRECT_URI}">{/if}
       {if $OAUTH_STATE}<input type="hidden" name="state" value="{$OAUTH_STATE}">{/if}
-      <button type="submit" class="btn">{$MOD.LBL_PORTAL_UI_SIGN_IN}</button>
+      <button type="submit" class="btn stic-btn-mt">{$MOD.LBL_PORTAL_UI_SIGN_IN}</button>
     </form>
     <div class="links"><a href="index.php?entryPoint=sticPortalLogin">{$MOD.LBL_PORTAL_UI_BACK_LOGIN}</a></div>
   </div>

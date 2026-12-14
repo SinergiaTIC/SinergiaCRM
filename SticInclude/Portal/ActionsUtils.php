@@ -487,7 +487,7 @@ class SticPortalActionsUtils
      *                      'from_email', 'from_name', 'reply_to', 'reply_to_name'.
      * @return bool True when the email was accepted by the mailer.
      */
-    private static function sendMail($subject, $bodyHtml, $toList, $ccList = array(), $bccList = array(), array $options = array())
+    public static function sendMail($subject, $bodyHtml, $toList, $ccList = array(), $bccList = array(), array $options = array())
     {
         $toList = array_values(array_filter(array_map('trim', (array) $toList)));
         if (empty($toList)) return false;
@@ -533,8 +533,9 @@ class SticPortalActionsUtils
         $GLOBALS['log']->debug($log . ' - mailer debug: recipient_count=' . count($toList) . ' cc_count=' . count($ccList) . ' bcc_count=' . count($bccList) . ' subject_len=' . strlen($subject));
         $GLOBALS['log']->debug($log . ' - bodyLen=' . strlen($bodyHtml) . ' altLen=' . strlen($bodyText) . ' mailerClass=' . get_class($mailer));
 
+        $toName = (string) ($options['to_name'] ?? '');
         foreach ($toList as $to) {
-            $mailer->addAddress($to);
+            $mailer->addAddress($to, $toName);
         }
         foreach ($ccList as $cc) {
             $mailer->addCC($cc);
