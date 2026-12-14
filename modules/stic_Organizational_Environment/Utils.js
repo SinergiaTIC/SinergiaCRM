@@ -30,6 +30,8 @@ loadScript("include/javascript/moment.min.js");
 var validationDependencies = {
   start_date: "end_date",
   end_date: "start_date",
+  stic_organizational_environment_accounts_name: "stic_organizational_environment_contacts_name",
+  stic_organizational_environment_contacts_name: "stic_organizational_environment_accounts_name",
 };
 
 /* VALIDATION CALLBACKS */
@@ -42,8 +44,8 @@ addToValidateCallback(
   false,
   SUGAR.language.get(module, "LBL_MUST_RELATE_TO_AN_ACCOUNT_OR_A_CONTACT"),
   () =>
-    Boolean(getFieldValue(environmentFields.environmentAccount.name)) ||
-    Boolean(getFieldValue(environmentFields.environmentContact.name)),
+    hasEnvironmentRelate(environmentFields.environmentAccount) ||
+    hasEnvironmentRelate(environmentFields.environmentContact),
 );
 
 // Must relate to either an account or a contact - Contacts
@@ -54,8 +56,8 @@ addToValidateCallback(
   false,
   SUGAR.language.get(module, "LBL_MUST_RELATE_TO_AN_ACCOUNT_OR_A_CONTACT"),
   () =>
-    Boolean(getFieldValue(environmentFields.environmentAccount.name)) ||
-    Boolean(getFieldValue(environmentFields.environmentContact.name)),
+    hasEnvironmentRelate(environmentFields.environmentAccount) ||
+    hasEnvironmentRelate(environmentFields.environmentContact),
 );
 
 // Only one environment record allowed at a time
@@ -139,6 +141,17 @@ const getFieldElement = (fieldId) =>
 // A relate is selected when either its hidden ID or visible name has a value.
 const hasRelateValue = ({ id, name }) =>
   Boolean(getFieldValue(id) || getFieldValue(name));
+
+// Validation reads a relate by its hidden ID: that is the value the server saves, and it proves
+// a record was really selected, while the name input accepts free text.
+// During inline edit (detail|list) the hidden ID is not rendered, so there we read the name instead.
+const hasEnvironmentRelate = ({ id, name }) => {
+  const isInlineEdit = ["detail", "list"].includes(viewType());
+  if (isInlineEdit) {
+    return Boolean(getFieldValue(name));
+  }
+  return Boolean(getFieldValue(id));
+};
 
 // Identify which relationship-type prefix belongs to the selected relate.
 const getActiveEnvironmentType = () => {
