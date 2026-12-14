@@ -49,7 +49,7 @@ if (!defined('sugarEntry') || !sugarEntry) {
  *      ExternalReporting::deleteOldViews() receives the list returned by
  *      publishedObjects() and skips those objects when cleaning up.
  *
- * 2) Incremental refresh (opt-in setting `stic_sinergiada.incremental_update`)
+ * 2) Incremental refresh (setting `stic_sinergiada.incremental_update`, enabled by default)
  *    - Only records with `date_modified` greater than `last_rebuild_utc`
  *      (stored in `sda_def_config`) are refreshed:
  *        * modified records are re-materialized from the same SELECT used by
@@ -120,7 +120,7 @@ class SinergiaDATables
     /** @var string UTC timestamp captured at the beginning of the rebuild run */
     private $runTimestampUtc = '';
 
-    /** @var bool Whether incremental refresh is enabled (opt-in setting) */
+    /** @var bool Whether incremental refresh is enabled (setting, enabled by default) */
     private $incrementalEnabled = false;
 
     /** @var bool True when the run processes a single module ($_REQUEST['only']) */
@@ -179,7 +179,7 @@ class SinergiaDATables
     }
 
     /**
-     * Enables/disables the incremental refresh mode (opt-in setting).
+     * Enables/disables the incremental refresh mode (setting, enabled by default).
      *
      * @param bool $enabled
      * @return void

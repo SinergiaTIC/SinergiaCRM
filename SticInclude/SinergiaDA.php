@@ -206,7 +206,13 @@ class ExternalReporting
         require_once 'SticInclude/SinergiaDATables.php';
         $sdaTables = new SinergiaDATables();
         $sdaTables->setRunTimestamp(gmdate('Y-m-d H:i:s'));
-        $sdaTables->setIncrementalEnabled(!empty($sugar_config['stic_sinergiada']['incremental_update']));
+        // Incremental refresh is enabled by default. Only instances that have saved
+        // the administration form with the checkbox unchecked explicitly disable it
+        // (the form always stores an explicit true/false for this setting).
+        $sdaConfig = $sugar_config['stic_sinergiada'] ?? [];
+        $sdaTables->setIncrementalEnabled(
+            array_key_exists('incremental_update', $sdaConfig) ? !empty($sdaConfig['incremental_update']) : true
+        );
         $sdaTables->setDebugOnlyRun(isset($_REQUEST['only']));
         $sdaTables->loadState();
 
