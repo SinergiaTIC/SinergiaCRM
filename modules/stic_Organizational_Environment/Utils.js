@@ -34,19 +34,6 @@ var validationDependencies = {
 
 /* VALIDATION CALLBACKS */
 
-// Required base organization field
-addToValidateCallback(
-  getFormName(),
-  "stic_organizational_environment_accounts_1_name",
-  "related",
-  false,
-  SUGAR.language.get(module, "LBL_BASE_ACCOUNT_REQUIRED"),
-  () =>
-    Boolean(
-      getFieldValue("stic_organizational_environment_accounts_1accounts_ida"),
-    ),
-);
-
 // Must relate to either an account or a contact - Accounts
 addToValidateCallback(
   getFormName(),
@@ -285,7 +272,6 @@ switch (viewType()) {
   case "quickcreate":
   case "popup":
     setAutofill(["name"]);
-    addRequiredMark("stic_organizational_environment_accounts_1_name");
     initOEEditView();
     break;
   case "detail":
