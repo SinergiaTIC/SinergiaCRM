@@ -142,5 +142,5 @@ $mod_strings['ERR_USER_IS_LOCKED_OUT_DETAILVIEW'] = "⛔ Usuari bloquejat per ha
 $mod_strings['ERR_INVALID_PASSWORD_OR_USER_LOCKED_OUT'] = "Heu d'indicar un usuari i una contrasenya vàlids. Si heu assolit el nombre màxim d'intents fallits, el vostre compte pot estar bloquejat.";
 $mod_strings['LBL_USER_LOCKED_OUT'] = 'Bloquejat';
 $mod_strings['LBL_UNLOCK_USERS_BUTTON'] = 'Desbloqueja els usuaris';
-$mod_strings['LBL_UNLOCK_USERS_CONFIRM'] = '¿Voleu desbloquear els usuaris seleccionats?';
+$mod_strings['LBL_UNLOCK_USERS_CONFIRM'] = 'Voleu desbloquejar els usuaris seleccionats?';
 $mod_strings['LBL_USERS_UNLOCKED_MSG'] = '✅ Usuaris desbloquejats';
