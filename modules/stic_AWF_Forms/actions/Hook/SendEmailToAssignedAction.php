@@ -113,7 +113,7 @@ class SendEmailToAssignedAction extends HookActionDefinition {
         /** @var ?BeanReference $templateRef */
         $templateRef = $actionConfig->getResolvedParameter('email_template');
         if (!$templateRef) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Email template parameter is missing.");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('TEMPLATE_MISSING'));
         }
 
         // User assigned to notify
@@ -157,17 +157,17 @@ class SendEmailToAssignedAction extends HookActionDefinition {
         }
 
         if (empty($assignedUserId) || !$sourceBean) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Can not determine assigned user or source record.");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('CANNOT_DETERMINE_ASSIGNED'));
         }
 
         // Get the assigned user email
         $user = BeanFactory::getBean('Users', $assignedUserId);
         if (!$user) {
-             return new ActionResult(ResultStatus::ERROR, $actionConfig, "Assigned user not found (ID: {$assignedUserId}).");
+             return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('ASSIGNED_NOT_FOUND', $assignedUserId));
         }
         $emailAddress = $user->email1; 
         if (empty($emailAddress)) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Assigned user '{$user->user_name}' does not have a valid 'email1' field.");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('ASSIGNED_NO_EMAIL', $user->user_name));
         }
 
         // Send the email using the template and the source bean as context
@@ -177,6 +177,6 @@ class SendEmailToAssignedAction extends HookActionDefinition {
             return new ActionResult(ResultStatus::ERROR, $actionConfig, $e->getMessage());
         }
 
-        return new ActionResult(ResultStatus::OK, $actionConfig, "Email sent to: {$user->user_name} ({$emailAddress})");
+        return new ActionResult(ResultStatus::OK, $actionConfig, $this->translateMsg('SENT', $user->user_name, $emailAddress));
     }
 }

@@ -94,7 +94,7 @@ class RedirectAction extends HookActionDefinition implements ITerminalAction
         $method = $actionConfig->getResolvedParameter('method'); 
         $fields_to_send = $actionConfig->getResolvedParameter('fields_to_send') ?? [];
 
-        $result = new ActionResult(ResultStatus::OK, $actionConfig, "Redirecting to {$url}");
+        $result = new ActionResult(ResultStatus::OK, $actionConfig, $this->translateMsg('REDIRECTING', $url));
         $result->setData(array (
             'url' => $url,
             'method' => $method,

@@ -73,24 +73,24 @@ class SendEmailToAddressAction extends HookActionDefinition {
         $emailAddress = $actionConfig->getResolvedParameter('email');
         // Validate that the email is correct
         if (empty($emailAddress) || !filter_var($emailAddress, FILTER_VALIDATE_EMAIL)) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Email parameter is not valid or missing ('{$emailAddress}').");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('INVALID_EMAIL', $emailAddress));
         }
         
         /** @var ?BeanReference $templateRef */
         $templateRef = $actionConfig->getResolvedParameter('email_template');
         if (!$templateRef) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Email template parameter is missing.");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('TEMPLATE_MISSING'));
         }
 
         // Send the email
         try {
             stic_AWFUtils::sendTemplateEmail($emailAddress, $templateRef->beanId, $context);
         } catch (\Exception $e) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Error sending email: " . $e->getMessage());
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('SEND_ERROR', $e->getMessage()));
         }
 
         // Result notification
-        $actionResult = new ActionResult(ResultStatus::OK, $actionConfig, "Email sent to: {$emailAddress}");
+        $actionResult = new ActionResult(ResultStatus::OK, $actionConfig, $this->translateMsg('SENT', $emailAddress));
         
         return $actionResult;
     }

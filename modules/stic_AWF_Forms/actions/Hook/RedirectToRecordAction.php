@@ -89,7 +89,7 @@ class RedirectToRecordAction extends HookDataBlockActionDefinition implements IT
         // $block is already checked and guaranteed not to be null by parent class
         $beanRef = $block->getInstanceBeanReference();
         if ($beanRef === null || empty($beanRef->beanId)) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "The selected Data Block has no saved record ID.");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('NO_RECORD_ID'));
         }
 
         // Build the internal SuiteCRM URL
@@ -99,7 +99,7 @@ class RedirectToRecordAction extends HookDataBlockActionDefinition implements IT
                       "&action=" . urlencode($view) . 
                       "&record=" . urlencode($beanRef->beanId);
 
-        $result = new ActionResult(ResultStatus::OK, $actionConfig, "Redirecting to CRM record: {$redirectTo}");
+        $result = new ActionResult(ResultStatus::OK, $actionConfig, $this->translateMsg('REDIRECTING', $redirectTo));
         $result->setData(['redirect_url' => $redirectTo]);
 
         return $result;

@@ -222,7 +222,7 @@ class WebhookHandler
         $actionClass = $context->deferredContext->actionClass;
         if (empty($actionClass) || !class_exists($actionClass)) {
             $GLOBALS['log']->fatal('Line ' . __LINE__ . ': ' . __METHOD__ . ": AWF WebhookHandler: Handler class {$actionClass} not found for webhook processing.");
-            $res = new ActionResult(ResultStatus::ERROR, $originActionConfig, "Handler class '{$actionClass}' not found for webhook processing.");
+            $res = new ActionResult(ResultStatus::ERROR, $originActionConfig, stic_AWFUtils::engineMsg('HANDLER_CLASS_NOT_FOUND', $actionClass));
         } else {
             $actionDefinition = new $actionClass();
             $res = $actionDefinition->processWebhook($context, $rawData);

@@ -454,16 +454,37 @@ $mod_strings = array (
   // -- SUBPANELS --
   'LBL_STIC_AWF_FORMS_STIC_AWF_RESPONSES_FROM_STIC_AWF_RESPONSES_TITLE' => 'Respuestas a formularios',
 
+  // -- ACTION FLOW ENGINE --
+  'LBL_ENGINE_MSG_FORM_TYPE_NOT_SUPPORTED' => "El tipo de formulario '%s' no está soportado.",
+  'LBL_ENGINE_MSG_REPEATABLE_NO_INSTANCES' => "El grupo repetible '%s' no tiene instancias en el ámbito actual.",
+  'LBL_ENGINE_MSG_CONDITION_NOT_MET' => 'No se cumple la condición.',
+  'LBL_ENGINE_MSG_CONDITION_NOT_MET_INSTANCE' => 'No se cumple la condición para la instancia %s.',
+  'LBL_ENGINE_MSG_REQUISITE_ACTION_FAILED' => 'Ha fallado la acción prerequisito.',
+  'LBL_ENGINE_MSG_OPTIONAL_BLOCK_NOT_ACTIVATED' => "Acción omitida porque el parámetro requerido '%s' hace referencia a un bloque de datos opcional no activado '%s'.",
+  'LBL_ENGINE_MSG_IGNORED_ERROR' => 'Error ignorado: %s',
+  'LBL_ENGINE_MSG_ALREADY_PROCESSED' => 'Ya procesado',
+  'LBL_ENGINE_MSG_HANDLER_CLASS_NOT_FOUND' => "Clase manejadora '%s' no encontrada para procesar el webhook.",
+
   // -- HOOK ACTIONS --
   // Generic 
   'LBL_CUSTOM_ACTION_DATABLOCK_PARAM_TEXT' => 'Bloque de datos',
   'LBL_CUSTOM_ACTION_DATABLOCK_PARAM_DESC' => 'Seleccione el bloque de datos que será utilizado como parámetro en la acción.',
+  // Base classes: data block / bean runtime messages
+  'LBL_SERVER_DATABLOCK_ACTION_MSG_CANNOT_RESOLVE_PARAMETER' => "No se puede resolver el parámetro de bloque de datos '%s'.",
+  'LBL_SERVER_DATABLOCK_ACTION_MSG_DATABLOCK_NOT_ACTIVATED' => "El bloque de datos '%s' se ha omitido porque es opcional y no fue activado.",
+  'LBL_SERVER_BEAN_ACTION_MSG_DATABLOCK_NOT_CREATED' => "El bloque de datos '%s' es opcional y no fue creado.",
+  'LBL_SERVER_BEAN_ACTION_MSG_NO_SAVED_BEAN' => 'No hay un registro guardado para el bloque de datos %s.',
+  'LBL_SERVER_BEAN_ACTION_MSG_BEAN_NOT_LOADED' => 'No se puede cargar el registro con ID %s del módulo %s.',
+
 
   // SaveRecordAction
   'LBL_SAVE_RECORD_ACTION_TITLE' => 'Guardar registro',
   'LBL_SAVE_RECORD_ACTION_DESC' => 'Guarda o actualiza un registro a partir de los datos del formulario.',
   'LBL_SAVE_RECORD_ACTION_DUPLICATE_RULE_MATCHED_TEXT' => 'Coincidencia por campos',
   'LBL_SAVE_RECORD_ACTION_RELATION_CONFIGS_TEXT' => 'Campos de relación',
+  'LBL_SAVE_RECORD_ACTION_MSG_MODULE_NOT_AVAILABLE' => "El módulo configurado '%s' no está disponible en el sistema.",
+  'LBL_SAVE_RECORD_ACTION_MSG_CREATE_FAILED' => "No se pudo crear una nueva instancia del módulo '%s'.",
+  'LBL_SAVE_RECORD_ACTION_MSG_DUPLICATE_FOUND' => 'Registro duplicado encontrado para el módulo %s.',
 
   // RelateRecordsAction
   'LBL_RELATE_RECORDS_ACTION_TITLE' => 'Crear relación',
@@ -476,11 +497,29 @@ $mod_strings = array (
   'LBL_RELATE_RECORDS_ACTION_RELATIONSHIP_TEXT' => 'Relación a actualizar',
   'LBL_RELATE_RECORDS_ACTION_RELATIONSHIP_DESC' => 'El nombre interno de la relación que enlaza con el bloque de datos destino.',
   'LBL_RELATE_RECORDS_ACTION_RELATION_ID_NAME_TEXT' => 'Campo relacionado',
+  'LBL_RELATE_RECORDS_ACTION_MSG_INVALID_TARGET_TYPE' => 'Tipo de parámetro target_object no válido.',
+  'LBL_RELATE_RECORDS_ACTION_MSG_RELATIONSHIP_MISSING' => 'No se ha especificado el nombre de la relación.',
+  'LBL_RELATE_RECORDS_ACTION_MSG_INVALID_TARGET_DATABLOCK' => 'Valor no válido en el parámetro target_object como bloque de datos: no es un DataBlockResolved válido.',
+  'LBL_RELATE_RECORDS_ACTION_MSG_TARGET_NOT_CREATED' => "El bloque de datos de destino '%s' es opcional y no fue creado.",
+  'LBL_RELATE_RECORDS_ACTION_MSG_TARGET_NO_ID' => "El bloque de datos de destino '%s' no tiene ID. Compruebe el orden de acciones.",
+  'LBL_RELATE_RECORDS_ACTION_MSG_INVALID_TARGET_VALUE' => 'Valor no válido en el parámetro target_object como valor: debe ser una cadena no vacía.',
+  'LBL_RELATE_RECORDS_ACTION_MSG_INVALID_OPTION' => 'Opción no válida seleccionada en el parámetro target_object.',
+  'LBL_RELATE_RECORDS_ACTION_MSG_NO_TARGET_ID' => "La relación '%s' ha fallado: no se encontró el ID de destino.",
+  'LBL_RELATE_RECORDS_ACTION_MSG_LINKED_FK' => "Vinculado mediante FK '%s' al ID %s",
+  'LBL_RELATE_RECORDS_ACTION_MSG_RELATIONSHIP_NOT_LOADED' => "No se pudo cargar la relación '%s' en el módulo '%s'. Compruebe el nombre del link en los vardefs.",
+  'LBL_RELATE_RECORDS_ACTION_MSG_NOT_A_RELATIONSHIP_LINK' => "Error: '%s' actúa como '%s', no como un Link de relación. Compruebe si está usando el nombre de campo en lugar del nombre de link en la configuración.",
+  'LBL_RELATE_RECORDS_ACTION_MSG_LINK_ERROR' => 'Error al vincular registros: %s',
+  'LBL_RELATE_RECORDS_ACTION_MSG_LINKED' => "Vinculado mediante '%s' al ID %s",
 
   // SaveDocumentBlockAction
   'LBL_SAVE_DOCUMENT_BLOCK_ACTION_TITLE' => 'Guardar documento',
   'LBL_SAVE_DOCUMENT_BLOCK_ACTION_DESC' => 'Crear un registro de documento a partir de un bloque de datos de documento y vincularlo a la respuesta.',
   'LBL_SAVE_DOCUMENT_BLOCK_ACTION_FILENAME_TEXT' => 'Nombre del fichero',
+  'LBL_SAVE_DOCUMENT_BLOCK_ACTION_MSG_NOT_DOCUMENT_BLOCK' => 'No es un bloque de documentos.',
+  'LBL_SAVE_DOCUMENT_BLOCK_ACTION_MSG_NO_FILE_FIELD' => 'El bloque de documentos no tiene un campo de fichero.',
+  'LBL_SAVE_DOCUMENT_BLOCK_ACTION_MSG_FILE_NOT_UPLOADED' => 'No se ha subido el fichero requerido.',
+  'LBL_SAVE_DOCUMENT_BLOCK_ACTION_MSG_STORE_FAILED' => 'Error al almacenar el documento subido.',
+  'LBL_SAVE_DOCUMENT_BLOCK_ACTION_MSG_DOCUMENT_CREATED' => "Documento '%s' creado.",
   
   // AddToTargetListAction
   'LBL_ADD_TO_TARGET_LIST_ACTION_TITLE' => 'Añadir a Lista de Público Objetivo',
@@ -488,6 +527,9 @@ $mod_strings = array (
   'LBL_ADD_TO_TARGET_LIST_ACTION_CONTACT_TO_ADD_TEXT' => 'Destinatario',
   'LBL_ADD_TO_TARGET_LIST_ACTION_CONTACT_TO_ADD_DESC' => 'Indica el bloque de datos que contiene el destinatario que se va a añadir a la Lista de Público Objetivo.',
   'LBL_ADD_TO_TARGET_LIST_ACTION_TARGET_LIST_RECORD_TEXT' => 'Lista de Público Objetivo (LPO)',
+  'LBL_ADD_TO_TARGET_LIST_ACTION_MSG_RELATION_NOT_FOUND' => "El módulo '%s' no tiene la relación '%s' o no se puede cargar.",
+  'LBL_ADD_TO_TARGET_LIST_ACTION_MSG_ADD_ERROR' => 'Error al añadir a la lista de objetivos: %s',
+  'LBL_ADD_TO_TARGET_LIST_ACTION_MSG_ADDED' => 'Añadido a la lista de objetivos: %s',
   
   // SendEmailToDataBlockAction
   'LBL_SEND_EMAIL_TO_DATABLOCK_ACTION_TITLE' => 'Enviar correo al remitente del formulario',
@@ -495,12 +537,20 @@ $mod_strings = array (
   'LBL_SEND_EMAIL_TO_DATABLOCK_ACTION_RECIPIENT_BLOCK_TEXT' => 'Destinatario',
   'LBL_SEND_EMAIL_TO_DATABLOCK_ACTION_RECIPIENT_BLOCK_DESC' => 'Indica el bloque de datos que contiene el destinatario del correo electrónico.',
   'LBL_SEND_EMAIL_TO_DATABLOCK_ACTION_TEMPLATE_TEXT' => 'Plantilla de correo electrónico',
+  'LBL_SEND_EMAIL_TO_DATABLOCK_ACTION_MSG_TEMPLATE_MISSING' => 'Falta el parámetro de plantilla de correo.',
+  'LBL_SEND_EMAIL_TO_DATABLOCK_ACTION_MSG_BLOCK_NO_EMAIL' => "El bloque de datos '%s' no tiene un campo 'email1' válido ('%s').",
+  'LBL_SEND_EMAIL_TO_DATABLOCK_ACTION_MSG_SEND_ERROR' => 'Error al enviar el correo: %s',
+  'LBL_SEND_EMAIL_TO_DATABLOCK_ACTION_MSG_SENT' => 'Correo enviado a: %s',
 
   // SendEmailToAddressAction
   'LBL_SEND_EMAIL_TO_ADDRESS_ACTION_TITLE' => 'Enviar correo a una dirección',
   'LBL_SEND_EMAIL_TO_ADDRESS_ACTION_DESC' => 'Envía un correo electrónico a una dirección de correo electrónico concreta.',
   'LBL_SEND_EMAIL_TO_ADDRESS_ACTION_EMAIL_TEXT' => 'Correo electrónico',
   'LBL_SEND_EMAIL_TO_ADDRESS_ACTION_TEMPLATE_TEXT' => 'Plantilla de correo electrónico',
+  'LBL_SEND_EMAIL_TO_ADDRESS_ACTION_MSG_INVALID_EMAIL' => "El parámetro email no es válido o falta ('%s').",
+  'LBL_SEND_EMAIL_TO_ADDRESS_ACTION_MSG_TEMPLATE_MISSING' => 'Falta el parámetro de plantilla de correo.',
+  'LBL_SEND_EMAIL_TO_ADDRESS_ACTION_MSG_SEND_ERROR' => 'Error al enviar el correo: %s',
+  'LBL_SEND_EMAIL_TO_ADDRESS_ACTION_MSG_SENT' => 'Correo enviado a: %s',
     
   // SendEmailToAssignedAction
   'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_TITLE' => 'Enviar correo a un usuario asignado',
@@ -513,6 +563,11 @@ $mod_strings = array (
   'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_OPT_RECORD_TEXT' => 'Registro fijo',
   'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_OPT_RELATE_TEXT' => 'Campo relacionado',
   'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_TEMPLATE_TEXT' => 'Plantilla de correo electrónico',
+  'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_MSG_TEMPLATE_MISSING' => 'Falta el parámetro de plantilla de correo.',
+  'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_MSG_CANNOT_DETERMINE_ASSIGNED' => 'No se puede determinar el usuario asignado o el registro origen.',
+  'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_MSG_ASSIGNED_NOT_FOUND' => 'No se ha encontrado el usuario asignado (ID: %s).',
+  'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_MSG_ASSIGNED_NO_EMAIL' => "El usuario asignado '%s' no tiene un campo 'email1' válido.",
+  'LBL_SEND_EMAIL_TO_ASSIGNED_ACTION_MSG_SENT' => 'Correo enviado a: %s (%s)',
   
   // RedirectAction
   'LBL_REDIRECT_ACTION_TITLE' => 'Ir a una página web',
@@ -527,6 +582,7 @@ $mod_strings = array (
   'LBL_REDIRECT_ACTION_FIELDS_DESC' => 'Indica los campos a enviar a la URL de redirección. En caso de no necesitar enviar datos debe dejarse en blanco.',
   'LBL_REDIRECT_ACTION_REDIRECTING' => 'Redireccionando...',
   'LBL_REDIRECT_ACTION_SUBMIT_BUTTON' => 'Pulse aquí para continuar',
+  'LBL_REDIRECT_ACTION_MSG_REDIRECTING' => 'Redirigiendo a %s',
 
   // RedirectToRecordAction
   'LBL_REDIRECT_TO_RECORD_ACTION_TITLE' => 'Ir a un registro',
@@ -536,12 +592,15 @@ $mod_strings = array (
   'LBL_REDIRECT_TO_RECORD_ACTION_CRM_VIEW_TEXT' => 'Vista del CRM',
   'LBL_REDIRECT_TO_RECORD_ACTION_CRM_VIEW_DETAILVIEW_TEXT' => 'Vista de detalle',
   'LBL_REDIRECT_TO_RECORD_ACTION_CRM_VIEW_EDITVIEW_TEXT' => 'Vista de edición',
+  'LBL_REDIRECT_TO_RECORD_ACTION_MSG_NO_RECORD_ID' => 'El bloque de datos seleccionado no tiene ID de registro guardado.',
+  'LBL_REDIRECT_TO_RECORD_ACTION_MSG_REDIRECTING' => 'Redirigiendo al registro del CRM: %s',
 
   // RedirectSummaryPageAction
   'LBL_REDIRECT_SUMMARY_PAGE_ACTION_TITLE' => 'Mostrar resumen de datos',
   'LBL_REDIRECT_SUMMARY_PAGE_ACTION_DESC' => 'Redirecciona el navegador del usuario final a una página en la que se muestran los datos facilitados.',
   'LBL_REDIRECT_SUMMARY_PAGE_ACTION_TITLE_TEXT' => 'Título de la página',
   'LBL_REDIRECT_SUMMARY_PAGE_ACTION_TITLE_DEFAULT' => 'Resumen de los datos facilitados',
+  'LBL_REDIRECT_SUMMARY_PAGE_ACTION_MSG_REDIRECTING' => 'Redirigiendo a la página de resumen',
 
   // CheckSessionAction
   'LBL_CHECK_SESSION_ACTION_TITLE' => 'Verificar sesión activa y permisos',
@@ -551,6 +610,10 @@ $mod_strings = array (
   'LBL_CHECK_SESSION_ACTION_CHECKING' => 'Verificando acceso y permisos...',
   'LBL_CHECK_SESSION_ACTION_DENIED_TITLE' => '🚫 Acceso denegado',
   'LBL_CHECK_SESSION_ACTION_ACTIVE_SESSION' => 'Sesión activa',
+  'LBL_CHECK_SESSION_ACTION_MSG_FORM_NOT_FOUND' => 'Formulario no encontrado',
+  'LBL_CHECK_SESSION_ACTION_MSG_NO_SESSION' => 'No se ha encontrado sesión de usuario',
+  'LBL_CHECK_SESSION_ACTION_MSG_USER_NOT_FOUND' => 'No se ha encontrado el usuario autenticado',
+  'LBL_CHECK_SESSION_ACTION_MSG_USER_VALIDATED' => 'Usuario validado: %s',
 
   // -- DEFERRED ACTIONS --
   'LBL_PARAM_EXPIRATION_DAYS' => 'Días para caducidad',
@@ -577,6 +640,13 @@ $mod_strings = array (
   'LBL_EMAIL_CONFIRMATION_ACTION_RECIPIENT_BLOCK_DESC' => 'Indica el bloque de datos que contiene el correo electrónico a verificar y al que se enviará el enlace de confirmación.',
   'LBL_EMAIL_CONFIRMATION_ACTION_TEMPLATE_TEXT' => 'Plantilla de correo electrónico',
   'LBL_EMAIL_CONFIRMATION_ACTION_TEMPLATE_DESC' => 'La plantilla de correo electrónico deberá tener la variable {::confirmation_url::} en el cuerpo del mensaje para que se genere el enlace de confirmación.',
+  'LBL_EMAIL_CONFIRMATION_ACTION_MSG_TEMPLATE_MISSING' => 'Falta el parámetro de plantilla de correo.',
+  'LBL_EMAIL_CONFIRMATION_ACTION_MSG_BLOCK_NO_EMAIL' => "El bloque de datos '%s' no tiene un campo 'email1' válido ('%s').",
+  'LBL_EMAIL_CONFIRMATION_ACTION_MSG_CONFIRMATION_SENT' => 'Correo de confirmación enviado a %s. Pendiente de confirmación.',
+  'LBL_EMAIL_CONFIRMATION_ACTION_MSG_NO_VALID_EMAIL' => 'No se ha encontrado una dirección de correo válida en los datos del contexto.',
+  'LBL_EMAIL_CONFIRMATION_ACTION_MSG_CONFIRM_ERROR' => 'Error al confirmar el correo: %s',
+  'LBL_EMAIL_CONFIRMATION_ACTION_MSG_CONFIRMED' => 'Correo confirmado: %s',
+  'LBL_EMAIL_CONFIRMATION_ACTION_MSG_INVALID_TOKEN' => 'Token de confirmación de correo no válido o desconocido.',
 
   // AbstractSignatureAction
   'LBL_SIGNATURE_ACTION_FLOW_SUCCESS' => 'Documento firmado',
@@ -585,14 +655,33 @@ $mod_strings = array (
   'LBL_SIGNATURE_ACTION_RECIPIENT_BLOCK_DESC' => 'Bloque de datos del formulario que se usará como registro de origen. El selector de proceso de firma se pre-filtra según el módulo de este bloque. La acción detecta automáticamente el bloque adecuado si este no coincide.',
   'LBL_SIGNATURE_ACTION_SIGNATURE_PROCESS_TEXT' => 'Proceso de firma',
   'LBL_SIGNATURE_ACTION_SIGNATURE_PROCESS_DESC' => 'Seleccione el proceso de firma al que se añadirá el usuario como firmante.',
+  'LBL_SIGNATURE_ACTION_MSG_INVALID_TOKEN' => 'Token de retorno de firma no válido o desconocido.',
+  'LBL_SIGNATURE_ACTION_MSG_PROCESS_MISSING' => 'Falta el parámetro del proceso de firma.',
+  'LBL_SIGNATURE_ACTION_MSG_PROCESS_NOT_FOUND' => 'No se ha encontrado el proceso de firma (ID: %s).',
+  'LBL_SIGNATURE_ACTION_MSG_NOT_OPEN' => "El proceso de firma '%s' no está abierto (estado: %s).",
+  'LBL_SIGNATURE_ACTION_MSG_EXPIRED' => "El proceso de firma '%s' ha expirado.",
+  'LBL_SIGNATURE_ACTION_MSG_NOT_ACTIVE' => "El proceso de firma '%s' todavía no está activado.",
+  'LBL_SIGNATURE_ACTION_MSG_NO_BLOCK_FOR_MODULE' => "El proceso de firma seleccionado es del módulo '%s'. No se ha encontrado ningún bloque de datos activo de ese módulo en el ámbito actual.",
+  'LBL_SIGNATURE_ACTION_MSG_NO_SIGNER_PATH' => "El proceso de firma '%s' no tiene configurada la Ruta del firmante. Edite el proceso de firma e indique cómo obtener el firmante a partir del registro (p. ej., una Persona vinculada al pago).",
+  'LBL_SIGNATURE_ACTION_MSG_NO_SIGNER_EMAIL' => "El registro '%s' no tiene una dirección de correo de firmante válida.",
+  'LBL_SIGNATURE_ACTION_MSG_ADD_SIGNER_FAILED' => 'Error al añadir el firmante: %s',
+  'LBL_SIGNATURE_ACTION_MSG_DEFERRED_CONTEXT_NOT_FOUND' => 'No se ha encontrado el contexto diferido para resolver la firma.',
+  'LBL_SIGNATURE_ACTION_MSG_PROCESS_GONE' => 'El proceso de firma ya no existe (ID: %s).',
+  'LBL_SIGNATURE_ACTION_MSG_NO_ACTIVE_SIGNERS' => "No se han encontrado firmantes activos para la firma '%s'.",
+  'LBL_SIGNATURE_ACTION_MSG_DOCUMENT_SIGNED' => "Documento firmado para '%s'.",
+  'LBL_SIGNATURE_ACTION_MSG_CLOSED_OR_CANCELLED' => "El proceso de firma '%s' está cerrado o cancelado (estado: %s).",
+  'LBL_SIGNATURE_ACTION_MSG_REQUIREMENTS_NOT_MET' => "No quedan firmantes pendientes y no se han cumplido los requisitos de firma para '%s'.",
+  'LBL_SIGNATURE_ACTION_MSG_STILL_PENDING' => 'La firma todavía está pendiente.',
 
   // SignatureEmailAction
   'LBL_SIGNATURE_EMAIL_ACTION_TITLE' => 'Firmar documento por correo electrónico',
   'LBL_SIGNATURE_EMAIL_ACTION_DESC' => 'Añade al usuario como firmante a un proceso de firma y le envía un correo electrónico con el enlace para firmarlo en el portal de firma.',
+  'LBL_SIGNATURE_EMAIL_ACTION_MSG_PREPARED_NO_EMAIL' => "Firma preparada para '%s', pero no se pudo enviar el correo de firma (%s errores).",
 
   // SignaturePortalAction
   'LBL_SIGNATURE_PORTAL_ACTION_TITLE' => 'Firmar documento en el portal de firma',
   'LBL_SIGNATURE_PORTAL_ACTION_DESC' => 'Añade al usuario como firmante a un proceso de firma y redirige al portal de firma.',
+  'LBL_SIGNATURE_PORTAL_ACTION_MSG_REDIRECTING' => "Redirigiendo al portal de firmas para '%s' (%s).",
 
   // PaymentRouterAction
   'LBL_PAYMENT_ROUTER_ACTION_TITLE' => 'Realizar pago',
@@ -601,6 +690,14 @@ $mod_strings = array (
   'LBL_PAYMENT_ROUTER_ACTION_FLOW_ERROR' => 'Error',
   'LBL_PAYMENT_ROUTER_ACTION_PAYMENT_COMMITMENT_TEXT' => 'Compromiso de pago',
   'LBL_PAYMENT_ROUTER_ACTION_PAYMENT_COMMITMENT_DESC' => 'Selecciona el bloque de datos que contiene el compromiso de pago del que debe realizarse el pago en una plataforma externa.',
+  'LBL_PAYMENT_ROUTER_ACTION_MSG_INVALID_AMOUNT' => 'Importe no válido en el compromiso de pago (ID: %s). Importe: %s',
+  'LBL_PAYMENT_ROUTER_ACTION_MSG_EMPTY_METHOD' => 'El método de pago está vacío en el compromiso de pago (ID: %s)',
+  'LBL_PAYMENT_ROUTER_ACTION_MSG_INACTIVE_COMMITMENT' => 'Compromiso de pago inactivo (ID: %s)',
+  'LBL_PAYMENT_ROUTER_ACTION_MSG_STRATEGY_ERROR' => 'Error al obtener la estrategia de pago para el compromiso de pago (ID: %s): %s',
+  'LBL_PAYMENT_ROUTER_ACTION_MSG_GET_PAYMENTS_ERROR' => 'Error al obtener los pagos del compromiso de pago (ID: %s)',
+  'LBL_PAYMENT_ROUTER_ACTION_MSG_WEBHOOK_ERROR' => 'Error al procesar la respuesta del webhook: %s',
+  'LBL_PAYMENT_ROUTER_ACTION_MSG_UNKNOWN_STRATEGY' => "Identificador de estrategia origen desconocido '%s'",
+  'LBL_PAYMENT_ROUTER_ACTION_MSG_ORPHAN_EXECUTION_FAILED' => 'Error en la ejecución huérfana de PaymentRouter: %s',
 
   // -- VALIDATOR ACTIONS --
   // RegexValidatorAction

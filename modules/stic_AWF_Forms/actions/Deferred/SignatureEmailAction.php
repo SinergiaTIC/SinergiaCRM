@@ -81,7 +81,7 @@ class SignatureEmailAction extends AbstractSignatureAction
         }
 
         if ($sentCount === 0) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Signature prepared for '{$signatureBean->name}', but no signing email could be sent ({$failCount} errors).");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('PREPARED_NO_EMAIL', $signatureBean->name, $failCount));
         }
 
         // Persist ticket only after at least one signing email was successfully dispatched

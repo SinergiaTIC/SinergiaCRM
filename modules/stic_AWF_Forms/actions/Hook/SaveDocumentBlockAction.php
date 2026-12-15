@@ -47,12 +47,12 @@ class SaveDocumentBlockAction extends HookDataBlockActionDefinition {
     public function executeWithBlock(ExecutionContext $context, FormAction $actionConfig, DataBlockResolved $block): ActionResult
     {
         if (!$block->dataBlock->is_document_block) {
-            return new ActionResult(ResultStatus::SKIPPED, $actionConfig, "Not a document block.");
+            return new ActionResult(ResultStatus::SKIPPED, $actionConfig, $this->translateMsg('NOT_DOCUMENT_BLOCK'));
         }
 
         $fileField = $block->dataBlock->fields['file'] ?? null;
         if (!$fileField) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Document block has no file field.");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('NO_FILE_FIELD'));
         }
 
         // The file key: the flat per-instance key or the plain PHP key for scalar blocks 
@@ -63,7 +63,7 @@ class SaveDocumentBlockAction extends HookDataBlockActionDefinition {
         // The file field is always required for Document blocks: without a file
         // no DocumentRevision can be created, so a missing file is always an error.
         if (!$fileInfo || $fileInfo['error'] !== UPLOAD_ERR_OK) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Required file not uploaded.");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('FILE_NOT_UPLOADED'));
         }
 
         // BACKEND validation of the file field's validators.
@@ -133,11 +133,11 @@ class SaveDocumentBlockAction extends HookDataBlockActionDefinition {
         } catch (\Throwable $e) {
             $this->compensateDocument($document, $revision, $finalPath, $context->responseBean);
             $GLOBALS['log']->error('Line ' . __LINE__ . ': ' . __METHOD__ . ": Advanced Web Forms: document save failed and was compensated: " . $e->getMessage());
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Failed storing uploaded document.");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('STORE_FAILED'));
         }
 
         // Register modifications and revision metadata in ActionResult
-        $result = new ActionResult(ResultStatus::OK, $actionConfig, "Document '{$document->document_name}' created.");
+        $result = new ActionResult(ResultStatus::OK, $actionConfig, $this->translateMsg('DOCUMENT_CREATED', $document->document_name));
         $result->registerBeanModificationFromBlock($document, $block, BeanModificationType::CREATED, $modifications);
         $result->registerActionMetadata($document, [
             ['key' => 'revision_filename', 'label' => $this->translate('FILENAME_TEXT'), 'value' => $revision->filename],
