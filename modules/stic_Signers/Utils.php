@@ -416,7 +416,7 @@ class stic_SignersUtils
                     stic_signers.record_id,
                     CONCAT_WS(' ', c1.first_name, c1.last_name) as on_behalf_of_id
                 FROM stic_signers
-                LEFT JOIN contacts c1 ON c1.id = stic_signers.contact_id_c -- to get on_behalf_of_id
+                LEFT JOIN contacts c1 ON c1.id = stic_signers.contact_id_c /* to get on_behalf_of_id */
                 WHERE parent_type = 'Contacts'
                     AND (stic_signers.parent_id = '{$quotedContactId}' OR stic_signers.contact_id_c = '{$quotedContactId}')
                     AND stic_signers.status in ('pending','signed')
