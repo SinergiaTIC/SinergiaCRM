@@ -625,6 +625,25 @@ class SticPortalAuthUtils
      * @param array $portalVars Internal portal replacements [$token => $value] (values may contain HTML)
      * @return string Parsed string
      */
+    /**
+     * The standard $portal_* variables every portal email template may use.
+     * Centralized so no sender forgets one (the reset email shipped without
+     * $portal_app_name and users received the raw placeholder).
+     *
+     * @param SugarBean $bean    Contact/Account the email is about.
+     * @param string    $appName Target app name (defaults to the portal title).
+     * @return array '$portal_x' => value
+     */
+    public static function getStandardPortalVars($bean, $appName = '')
+    {
+        $title = SticPortalConfigUtils::get('PORTAL_TITLE', 'SinergiaCRM Portal');
+        return array(
+            '$portal_address'  => SticPortalConfigUtils::getPortalUrl(),
+            '$portal_title'    => $title,
+            '$portal_app_name' => ($appName !== '') ? $appName : $title,
+        );
+    }
+
     public static function parsePortalTemplate($string, $bean, array $portalVars = array())
     {
         $string = (string)$string;
@@ -649,6 +668,11 @@ class SticPortalAuthUtils
         // Restore portal variable values
         foreach ($portalVars as $k => $v) {
             $string = str_replace($placeholders[$k], $v, $string);
+        }
+        // Safety net: report unresolved portal variables (a sender forgot one)
+        // without hiding them from the tests, which assert the actual emails.
+        if (preg_match_all('/\$portal_[a-z_]+/', $string, $m)) {
+            $GLOBALS['log']->error(__METHOD__ . ' - Unresolved portal variables in email: ' . implode(', ', array_unique($m[0])));
         }
         return $string;
     }
@@ -677,9 +701,8 @@ class SticPortalAuthUtils
         if ($oauthQuery !== '') $link .= '&' . $oauthQuery;
         // Portal variables are parsed manually; record variables go through the
         // SinergiaCRM template parser (see parsePortalTemplate()).
-        $portalVars = array(
+        $portalVars = self::getStandardPortalVars($bean) + array(
             '$portal_magic_link' => $link,
-            '$portal_title'      => SticPortalConfigUtils::get('PORTAL_TITLE', 'SinergiaCRM Portal'),
         );
         $tpl->subject    = html_entity_decode($tpl->subject, ENT_QUOTES);
         $tpl->body       = html_entity_decode($tpl->body, ENT_QUOTES);
@@ -1030,12 +1053,11 @@ class SticPortalAuthUtils
 
         // Portal variables are parsed manually; record variables go through the
         // SinergiaCRM template parser (see parsePortalTemplate()).
-        $portalVars = array(
+        $portalVars = self::getStandardPortalVars($bean) + array(
             '$notification_time'   => $now,
             '$notification_ip'     => $ip,
             '$notification_ua'     => $ua,
             '$notification_event'  => $eventType,
-            '$portal_title'        => $title,
         );
         $subject  = self::parsePortalTemplate($subject, $bean, $portalVars);
         $bodyHtml = self::parsePortalTemplate($bodyHtml, $bean, $portalVars);

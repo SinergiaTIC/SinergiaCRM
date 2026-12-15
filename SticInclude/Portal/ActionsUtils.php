@@ -286,11 +286,8 @@ class SticPortalActionsUtils
 
         // Portal variables are parsed manually; record variables go through the
         // SinergiaCRM template parser (see SticPortalAuthUtils::parsePortalTemplate()).
-        $portalVars = array(
+        $portalVars = SticPortalAuthUtils::getStandardPortalVars($bean, $oauthClientName) + array(
             '$portal_reset_link' => $link,
-            '$portal_address'    => $portalUrl,
-            '$portal_title'      => $portalTitle,
-            '$portal_app_name'   => ($oauthClientName !== '') ? $oauthClientName : $portalTitle,
         );
         $subjectParsed  = SticPortalAuthUtils::parsePortalTemplate($subject, $bean, $portalVars);
         $bodyHtmlParsed = SticPortalAuthUtils::parsePortalTemplate($bodyHtml, $bean, $portalVars);

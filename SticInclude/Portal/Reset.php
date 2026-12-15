@@ -119,10 +119,8 @@ function sendResetLinkEmail($bean, $rawToken, $redirectUri = '') {
 
     // Portal variables are parsed manually; record variables go through the
     // SinergiaCRM template parser (see SticPortalAuthUtils::parsePortalTemplate()).
-    $portalVars = [
+    $portalVars = SticPortalAuthUtils::getStandardPortalVars($bean, $oauthClientName) + [
         '$portal_reset_link' => $link,
-        '$portal_address'    => $portalUrl,
-        '$portal_title'      => SticPortalConfigUtils::get('PORTAL_TITLE', 'SinergiaCRM Portal'),
     ];
     $subject  = SticPortalAuthUtils::parsePortalTemplate($subject, $bean, $portalVars);
     $bodyHtml = SticPortalAuthUtils::parsePortalTemplate($bodyHtml, $bean, $portalVars);

@@ -54,8 +54,6 @@
       {if $REDIRECT_URI}
         <p class="redirect-hint">Redirecting back to your application...</p>
         <meta http-equiv="refresh" content="2;url={$REDIRECT_URI|escape}{$RESET_OK_SUFFIX|escape}">
-      {else}
-        <div class="links"><a href="index.php?entryPoint=sticPortalLogin">{$MOD.LBL_PORTAL_UI_LOG_IN}</a></div>
       {/if}
     {else}
       <div class="help">{$PW_POLICY_HELP}</div>
