@@ -127,6 +127,18 @@ $app_strings['LBL_SECURITYGROUPS_NAME'] = 'Security Group';
 $app_strings['LBL_STIC_SDA_LINK_DETAIL'] = 'Detail view link';
 $app_strings['LBL_STIC_SDA_LINK_EDIT'] = 'Edit view link';
 
+// Portal Actions popup labels (application level: shared by Contacts, Accounts and AOW_Actions)
+$app_strings['LBL_STIC_PORTAL_POPUP_ACTION'] = 'Action';
+$app_strings['LBL_STIC_PORTAL_POPUP_INVITATION'] = 'Send Invitation Email';
+$app_strings['LBL_STIC_PORTAL_POPUP_RESET'] = 'Send Password Reset';
+$app_strings['LBL_STIC_PORTAL_POPUP_TARGET_APP'] = 'Target App for Redirect';
+$app_strings['LBL_STIC_PORTAL_POPUP_APP_GENERIC'] = 'Generic (no specific app)';
+$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE'] = 'Email Template';
+$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE_HELP'] = 'Defaults to the template selected in Portal Configuration (per action type). Choose another template to override it for this send.';
+$app_strings['LBL_STIC_PORTAL_POPUP_CANCEL'] = 'Cancel';
+$app_strings['LBL_STIC_PORTAL_POPUP_EXECUTE'] = 'Send';
+$app_strings['LBL_STIC_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] = 'Default (from Portal Configuration)';
+
 // SinergiaCRM own modules and SuiteCRM renamed modules
 $app_list_strings['moduleList']['Accounts'] = 'Accounts';
 $app_list_strings['moduleList']['Contacts'] = 'Contacts';
@@ -4132,6 +4144,29 @@ $app_list_strings['stic_recycle_deletion_source_list']['mass'] = 'Mass action';
 $app_list_strings['stic_recycle_deletion_source_list']['merge'] = 'Record merge';
 $app_list_strings['stic_recycle_deletion_source_list']['other'] = 'External action';
 
+// Options for the portal login audit parent_type filter
+$app_list_strings['stic_portal_audit_parent_types']['Contacts'] = 'Contacts';
+$app_list_strings['stic_portal_audit_parent_types']['Accounts'] = 'Accounts';
+
+$app_list_strings['stic_portal_failure_reason_list'][''] = '';
+$app_list_strings['stic_portal_failure_reason_list']['not_found'] = 'User not found';
+$app_list_strings['stic_portal_failure_reason_list']['invalid_credentials'] = 'Invalid credentials';
+$app_list_strings['stic_portal_failure_reason_list']['locked_out'] = 'Account locked';
+$app_list_strings['stic_portal_failure_reason_list']['ip_locked'] = 'IP locked';
+$app_list_strings['stic_portal_failure_reason_list']['no_portal_username'] = 'No portal username';
+$app_list_strings['stic_portal_failure_reason_list']['no_email_address'] = 'No email address';
+$app_list_strings['stic_portal_failure_reason_list']['email_failed'] = 'Email failed';
+$app_list_strings['stic_portal_auth_method_list'][''] = '';
+$app_list_strings['stic_portal_auth_method_list']['password'] = 'Password';
+$app_list_strings['stic_portal_auth_method_list']['invitation'] = 'Invitation';
+$app_list_strings['stic_portal_auth_method_list']['admin_reset'] = 'Admin password reset';
+$app_list_strings['stic_portal_auth_method_list']['magic_link'] = 'Magic link';
+$app_list_strings['stic_portal_auth_method_list']['remember'] = 'Remember me';
+$app_list_strings['stic_portal_auth_method_list']['reset_request'] = 'Reset requested (portal)';
+$app_list_strings['stic_portal_auth_method_list']['reset'] = 'Password reset (portal)';
+$app_list_strings['stic_portal_auth_method_list']['magic_link_request'] = 'Magic link requested';
+$app_list_strings['stic_portal_auth_method_list']['password_change'] = 'Password changed';
+
 // SuiteCRM Core modifications
 
 // Opportunities: Roles of the contacts in the opportunity context
@@ -4256,54 +4291,9 @@ $app_list_strings['collection_temp_list']['Notes'] = 'Notes';
 $app_list_strings['collection_temp_list']['Emails'] = 'Emails';
 $app_list_strings['collection_temp_list']['stic_Messages'] = 'Messages';
 
+// OAuth2 grant type of the portal clients
+$app_list_strings['oauth2_grant_type_dom']['portal_authorization_code'] = 'Portal authorization code';
+
 // Dynamic list
 include 'modules/stic_Message_Marketing/dynamicLPOs.php';
 
-// Options for the portal login audit parent_type filter
-$app_list_strings['stic_portal_audit_parent_types'] = array(
-    'Contacts' => 'Contacts',
-    'Accounts' => 'Accounts',
-);
-
-$app_list_strings['stic_portal_failure_reason_list'] = array(
-    '' => '',
-    'not_found' => 'User not found',
-    'invalid_credentials' => 'Invalid credentials',
-    'locked_out' => 'Account locked',
-    'ip_locked' => 'IP locked',
-    'no_portal_username' => 'No portal username',
-    'no_email_address' => 'No email address',
-    'email_failed' => 'Email failed',
-);
-$app_list_strings['stic_portal_auth_method_list'] = array(
-    '' => '',
-    'password' => 'Password',
-    'invitation' => 'Invitation',
-    'admin_reset' => 'Admin password reset',
-    'magic_link' => 'Magic link',
-    'remember' => 'Remember me',
-    'reset_request' => 'Reset requested (portal)',
-    'reset' => 'Password reset (portal)',
-    'magic_link_request' => 'Magic link requested',
-    'password_change' => 'Password changed',
-);
-
-
-// Portal Actions popup labels (application level: shared by Contacts, Accounts
-// and the AOW Portal Actions workflow)
-$app_strings['LBL_STIC_PORTAL_POPUP_ACTION'] = 'Action';
-$app_strings['LBL_STIC_PORTAL_POPUP_INVITATION'] = 'Send Invitation Email';
-$app_strings['LBL_STIC_PORTAL_POPUP_RESET'] = 'Send Password Reset';
-$app_strings['LBL_STIC_PORTAL_POPUP_TARGET_APP'] = 'Target App for Redirect';
-$app_strings['LBL_STIC_PORTAL_POPUP_APP_GENERIC'] = 'Generic (no specific app)';
-$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE'] = 'Email Template';
-$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE_HELP'] = 'Defaults to the template selected in Portal Configuration (per action type). Choose another template to override it for this send.';
-$app_strings['LBL_STIC_PORTAL_POPUP_CANCEL'] = 'Cancel';
-$app_strings['LBL_STIC_PORTAL_POPUP_EXECUTE'] = 'Send';
-$app_strings['LBL_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] = 'Default (from Portal Configuration)';
-
-
-// OAuth2 grant type used by the portal authorization flow: registered in the
-// application-level dropdown so portal clients display their grant translated
-// in the detail view instead of the raw internal value.
-$app_list_strings['oauth2_grant_type_dom']['portal_authorization_code'] = 'Portal authorization code';

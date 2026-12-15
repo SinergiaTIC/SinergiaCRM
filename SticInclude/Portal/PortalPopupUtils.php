@@ -75,7 +75,7 @@ class SticPortalPopupUtils
             }
         }
         echo '<script>STIC.portalGenericLabel = ' . json_encode($app_strings['LBL_STIC_PORTAL_POPUP_APP_GENERIC'] ?? 'Generic (no specific app)', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . '</script>' . "\n";
-        echo '<script>STIC.portalTemplateDefaultLabel = ' . json_encode($app_strings['LBL_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] ?? 'Default (from Portal Configuration)', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . '</script>' . "\n";
+        echo '<script>STIC.portalTemplateDefaultLabel = ' . json_encode($app_strings['LBL_STIC_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] ?? 'Default (from Portal Configuration)', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . '</script>' . "\n";
         echo '<script>STIC.portalTemplates = ' . json_encode($templates, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . "</script>\n";
         $templateDefaults = array(
             'invitation' => SticPortalConfigUtils::get(($module === 'Accounts') ? 'PORTAL_TMPL_CRED_ACCOUNTS' : 'PORTAL_TMPL_CRED_CONTACTS', ''),

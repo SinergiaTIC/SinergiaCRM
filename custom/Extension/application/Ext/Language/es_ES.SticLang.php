@@ -130,6 +130,18 @@ $app_strings['LBL_SECURITYGROUPS_NAME'] = 'Grupo de seguridad';
 $app_strings['LBL_STIC_SDA_LINK_DETAIL'] = 'Enlace a la vista de detalle';
 $app_strings['LBL_STIC_SDA_LINK_EDIT'] = 'Enlace a la vista de edición';
 
+// Portal Actions popup labels (application level: shared by Contacts, Accounts and AOW_Actions)
+$app_strings['LBL_STIC_PORTAL_POPUP_ACTION'] = 'Acción';
+$app_strings['LBL_STIC_PORTAL_POPUP_INVITATION'] = 'Enviar correo de invitación';
+$app_strings['LBL_STIC_PORTAL_POPUP_RESET'] = 'Enviar restablecimiento de contraseña';
+$app_strings['LBL_STIC_PORTAL_POPUP_TARGET_APP'] = 'Aplicación de destino para la redirección';
+$app_strings['LBL_STIC_PORTAL_POPUP_APP_GENERIC'] = 'Genérica (sin aplicación específica)';
+$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE'] = 'Plantilla de correo';
+$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE_HELP'] = 'Por defecto se usa la plantilla seleccionada en Configuración del portal (según el tipo de acción). Elija otra plantilla para sobrescribirla en este envío.';
+$app_strings['LBL_STIC_PORTAL_POPUP_CANCEL'] = 'Cancelar';
+$app_strings['LBL_STIC_PORTAL_POPUP_EXECUTE'] = 'Enviar';
+$app_strings['LBL_STIC_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] = 'Predeterminada (de la Configuración del portal)';
+
 // Módulos propios de SinergiaCRM y módulos de SuiteCRM renombrados
 $app_list_strings['moduleList']['Accounts'] = 'Organizaciones';
 $app_list_strings['moduleList']['Contacts'] = 'Personas';
@@ -4135,6 +4147,30 @@ $app_list_strings['stic_recycle_deletion_source_list']['mass'] = 'Acción masiva
 $app_list_strings['stic_recycle_deletion_source_list']['merge'] = 'Combinación de registros';
 $app_list_strings['stic_recycle_deletion_source_list']['other'] = 'Acción externa';
 
+// Options for the portal login audit parent_type filter
+$app_list_strings['stic_portal_audit_parent_types']['Contacts'] = 'Personas (Contacts)';
+$app_list_strings['stic_portal_audit_parent_types']['Accounts'] = 'Organizaciones (Accounts)';
+
+$app_list_strings['stic_portal_failure_reason_list'][''] = '';
+$app_list_strings['stic_portal_failure_reason_list']['not_found'] = 'Usuario no encontrado';
+$app_list_strings['stic_portal_failure_reason_list']['invalid_credentials'] = 'Credenciales incorrectas';
+$app_list_strings['stic_portal_failure_reason_list']['locked_out'] = 'Cuenta bloqueada';
+$app_list_strings['stic_portal_failure_reason_list']['ip_locked'] = 'IP bloqueada';
+$app_list_strings['stic_portal_failure_reason_list']['no_portal_username'] = 'Sin usuario del portal';
+$app_list_strings['stic_portal_failure_reason_list']['no_email_address'] = 'Sin dirección de correo';
+$app_list_strings['stic_portal_failure_reason_list']['email_failed'] = 'Error al enviar correo';
+
+$app_list_strings['stic_portal_auth_method_list'][''] = '';
+$app_list_strings['stic_portal_auth_method_list']['password'] = 'Contraseña';
+$app_list_strings['stic_portal_auth_method_list']['invitation'] = 'Invitación';
+$app_list_strings['stic_portal_auth_method_list']['admin_reset'] = 'Restablecimiento por el administrador';
+$app_list_strings['stic_portal_auth_method_list']['magic_link'] = 'Enlace mágico';
+$app_list_strings['stic_portal_auth_method_list']['remember'] = 'Recordarme';
+$app_list_strings['stic_portal_auth_method_list']['reset_request'] = 'Solicitud de restablecimiento (portal)';
+$app_list_strings['stic_portal_auth_method_list']['reset'] = 'Restablecimiento de contraseña';
+$app_list_strings['stic_portal_auth_method_list']['magic_link_request'] = 'Solicitud de enlace mágico';
+$app_list_strings['stic_portal_auth_method_list']['password_change'] = 'Cambio de contraseña';
+
 // Modificaciones del core de SuiteCRM
 
 // Cadenas generales (procedentes de include)
@@ -4274,54 +4310,9 @@ $app_list_strings['collection_temp_list']['Notes'] = 'Notas';
 $app_list_strings['collection_temp_list']['Emails'] = 'Correos';
 $app_list_strings['collection_temp_list']['stic_Messages'] = 'Mensajes';
 
+// OAuth2 grant type of the portal clients
+$app_list_strings['oauth2_grant_type_dom']['portal_authorization_code'] = 'Código de autorización de portal';
+
 // Lista dinámica
 include 'modules/stic_Message_Marketing/dynamicLPOs.php';
 
-// Options for the portal login audit parent_type filter
-$app_list_strings['stic_portal_audit_parent_types'] = array(
-    'Contacts' => 'Personas (Contacts)',
-    'Accounts' => 'Organizaciones (Accounts)',
-);
-
-$app_list_strings['stic_portal_failure_reason_list'] = array(
-    '' => '',
-    'not_found' => 'Usuario no encontrado',
-    'invalid_credentials' => 'Credenciales incorrectas',
-    'locked_out' => 'Cuenta bloqueada',
-    'ip_locked' => 'IP bloqueada',
-    'no_portal_username' => 'Sin usuario del portal',
-    'no_email_address' => 'Sin dirección de correo',
-    'email_failed' => 'Error al enviar correo',
-);
-
-$app_list_strings['stic_portal_auth_method_list'] = array(
-    '' => '',
-    'password' => 'Contraseña',
-    'invitation' => 'Invitación',
-    'admin_reset' => 'Restablecimiento por el administrador',
-    'magic_link' => 'Enlace mágico',
-    'remember' => 'Recordarme',
-    'reset_request' => 'Solicitud de restablecimiento (portal)',
-    'reset' => 'Restablecimiento de contraseña',
-    'magic_link_request' => 'Solicitud de enlace mágico',
-    'password_change' => 'Cambio de contraseña',
-);
-
-// Portal Actions popup labels (application level: shared by Contacts, Accounts
-// and the AOW Portal Actions workflow)
-$app_strings['LBL_STIC_PORTAL_POPUP_ACTION'] = 'Acción';
-$app_strings['LBL_STIC_PORTAL_POPUP_INVITATION'] = 'Enviar correo de invitación';
-$app_strings['LBL_STIC_PORTAL_POPUP_RESET'] = 'Enviar restablecimiento de contraseña';
-$app_strings['LBL_STIC_PORTAL_POPUP_TARGET_APP'] = 'Aplicación de destino para la redirección';
-$app_strings['LBL_STIC_PORTAL_POPUP_APP_GENERIC'] = 'Genérica (sin aplicación específica)';
-$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE'] = 'Plantilla de correo';
-$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE_HELP'] = 'Por defecto se usa la plantilla seleccionada en Configuración del portal (según el tipo de acción). Elija otra plantilla para sobrescribirla en este envío.';
-$app_strings['LBL_STIC_PORTAL_POPUP_CANCEL'] = 'Cancelar';
-$app_strings['LBL_STIC_PORTAL_POPUP_EXECUTE'] = 'Enviar';
-$app_strings['LBL_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] = 'Predeterminada (de la Configuración del portal)';
-
-
-// OAuth2 grant type used by the portal authorization flow: registered in the
-// application-level dropdown so portal clients display their grant translated
-// in the detail view instead of the raw internal value.
-$app_list_strings['oauth2_grant_type_dom']['portal_authorization_code'] = 'Código de autorización de portal';

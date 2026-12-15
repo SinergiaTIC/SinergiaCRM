@@ -32,7 +32,7 @@ if (!defined('sugarEntry') || !sugarEntry) die('Not A Valid Entry Point');
 require_once 'modules/AOW_Actions/actions/actionSendEmail.php';
 require_once 'SticInclude/Portal/ActionsUtils.php';
 
-class actionPortalActions extends actionSendEmail
+class actionSticPortalActions extends actionSendEmail
 {
     /**
  * Workflow edit view: portal action + target app, email template (defaulting
@@ -52,8 +52,8 @@ class actionPortalActions extends actionSendEmail
         $appId = $params['portal_app'] ?? '';
 
         $actionOptions = array(
-            'invitation' => translate('LBL_PORTAL_ACTIONS_INVITATION', 'AOW_Actions'),
-            'pwreset' => translate('LBL_PORTAL_ACTIONS_RESET', 'AOW_Actions'),
+            'invitation' => translate('LBL_STIC_PORTAL_ACTIONS_INVITATION', 'AOW_Actions'),
+            'pwreset' => translate('LBL_STIC_PORTAL_ACTIONS_RESET', 'AOW_Actions'),
         );
 
         // Target app: the portal OAuth2 clients (alphabetical, as the popup
@@ -64,7 +64,7 @@ class actionPortalActions extends actionSendEmail
         foreach ((array) $clientBean as $client) {
             $appOptions[$client->id] = $client->name;
         }
-        $appOptions[''] = translate('LBL_PORTAL_ACTIONS_GENERIC_APP', 'AOW_Actions');
+        $appOptions[''] = translate('LBL_STIC_PORTAL_ACTIONS_GENERIC_APP', 'AOW_Actions');
         // Default selection: the first app (alphabetical, Generic stays last),
         // matching the Portal Actions popup. A saved action keeps its own
         // selection; Generic is only preselected when no apps exist.
@@ -86,7 +86,7 @@ class actionPortalActions extends actionSendEmail
             ? (string) $params['email_template']
             : (string) $defaultTemplates[$actionType];
         $emailTemplatesArr = get_bean_select_array(true, 'EmailTemplate', 'name', '', 'name');
-        $templateOptions = array('' => translate('LBL_PORTAL_ACTIONS_TEMPLATE_DEFAULT', 'AOW_Actions')) + $emailTemplatesArr;
+        $templateOptions = array('' => translate('LBL_STIC_PORTAL_ACTIONS_TEMPLATE_DEFAULT', 'AOW_Actions')) + $emailTemplatesArr;
 
         // Recipient target lists (same source lists as the Send Email action)
         if ($bean && !in_array($bean->module_dir, getEmailableModules())) {
@@ -107,10 +107,10 @@ class actionPortalActions extends actionSendEmail
 
         // Row 1: Action + Target App (selects fill their cells)
         $html .= '<tr>';
-        $html .= '<td id="portal_action_label' . $line . '" scope="row" valign="top" style="width:15%"><label>' . translate('LBL_PORTAL_ACTIONS_TYPE', 'AOW_Actions') . ':<i class="inline-help glyphicon glyphicon-info-sign"></i><div class="inline-help-content" style="display:none;">' . translate('LBL_PORTAL_ACTIONS_TYPE_HELP', 'AOW_Actions') . '</div></label></td>';
+        $html .= '<td id="portal_action_label' . $line . '" scope="row" valign="top" style="width:15%"><label>' . translate('LBL_STIC_PORTAL_ACTIONS_TYPE', 'AOW_Actions') . ':<i class="inline-help glyphicon glyphicon-info-sign"></i><div class="inline-help-content" style="display:none;">' . translate('LBL_STIC_PORTAL_ACTIONS_TYPE_HELP', 'AOW_Actions') . '</div></label></td>';
         $html .= '<td valign="top" style="width:35%"><select style="width:100%" name="aow_actions_param[' . $line . '][portal_action]" id="aow_actions_param_portal_action' . $line . '" onchange="portalActionsSyncTemplate(' . $line . ');">'
             . get_select_options_with_id($actionOptions, $actionType) . '</select></td>';
-        $html .= '<td id="portal_app_label' . $line . '" scope="row" valign="top" style="width:15%"><label>' . translate('LBL_PORTAL_ACTIONS_TARGET_APP', 'AOW_Actions') . ':<i class="inline-help glyphicon glyphicon-info-sign"></i><div class="inline-help-content" style="display:none;">' . translate('LBL_PORTAL_ACTIONS_TARGET_APP_HELP', 'AOW_Actions') . '</div></label></td>';
+        $html .= '<td id="portal_app_label' . $line . '" scope="row" valign="top" style="width:15%"><label>' . translate('LBL_STIC_PORTAL_ACTIONS_TARGET_APP', 'AOW_Actions') . ':<i class="inline-help glyphicon glyphicon-info-sign"></i><div class="inline-help-content" style="display:none;">' . translate('LBL_STIC_PORTAL_ACTIONS_TARGET_APP_HELP', 'AOW_Actions') . '</div></label></td>';
         $html .= '<td valign="top" style="width:35%"><select style="width:100%" name="aow_actions_param[' . $line . '][portal_app]" id="aow_actions_param_portal_app' . $line . '">'
             . get_select_options_with_id($appOptions, $appId) . '</select></td>';
         $html .= '</tr>';
@@ -121,7 +121,7 @@ class actionPortalActions extends actionSendEmail
             $checked = 'CHECKED';
         }
         $html .= '<tr>';
-        $html .= '<td id="relate_label' . $line . '" scope="row" valign="top" style="width:15%"><label>' . translate('LBL_INDIVIDUAL_EMAILS', 'AOW_Actions') . ':<i class="inline-help glyphicon glyphicon-info-sign"></i><div class="inline-help-content" style="display:none;">' . translate('LBL_PORTAL_ACTIONS_INDIVIDUAL_HELP', 'AOW_Actions') . '</div></label></td>';
+        $html .= '<td id="relate_label' . $line . '" scope="row" valign="top" style="width:15%"><label>' . translate('LBL_INDIVIDUAL_EMAILS', 'AOW_Actions') . ':<i class="inline-help glyphicon glyphicon-info-sign"></i><div class="inline-help-content" style="display:none;">' . translate('LBL_STIC_PORTAL_ACTIONS_INDIVIDUAL_HELP', 'AOW_Actions') . '</div></label></td>';
         $html .= '<td valign="top" style="width:35%">';
         $html .= "<input type='hidden' name='aow_actions_param[" . $line . "][individual_email]' value='0' >";
         $html .= "<input type='checkbox' id='aow_actions_param[" . $line . "][individual_email]' name='aow_actions_param[" . $line . "][individual_email]' value='1' $checked></td>";
@@ -130,7 +130,7 @@ class actionPortalActions extends actionSendEmail
         if ($selectedTemplate != '') {
             $hidden = "";
         }
-        $html .= '<td id="name_label' . $line . '" scope="row" valign="top" style="width:15%"><label>' . translate('LBL_EMAIL_TEMPLATE', 'AOW_Actions') . ':<i class="inline-help glyphicon glyphicon-info-sign"></i><div class="inline-help-content" style="display:none;">' . translate('LBL_PORTAL_ACTIONS_TEMPLATE_HELP', 'AOW_Actions') . '</div></label></td>';
+        $html .= '<td id="name_label' . $line . '" scope="row" valign="top" style="width:15%"><label>' . translate('LBL_EMAIL_TEMPLATE', 'AOW_Actions') . ':<i class="inline-help glyphicon glyphicon-info-sign"></i><div class="inline-help-content" style="display:none;">' . translate('LBL_STIC_PORTAL_ACTIONS_TEMPLATE_HELP', 'AOW_Actions') . '</div></label></td>';
         $html .= '<td valign="top" style="width:35%">';
         $html .= "<select style='width:100%' name='aow_actions_param[" . $line . "][email_template]' id='aow_actions_param_email_template" . $line . "' onchange='show_edit_template_link(this," . $line . ");'"
             . " data-default-invitation='" . htmlspecialchars((string) $defaultTemplates['invitation'], ENT_QUOTES) . "'"
@@ -225,7 +225,7 @@ class actionPortalActions extends actionSendEmail
         $html .= '</tr>';
 
         if ($bean && !in_array($bean->module_dir, array('Contacts', 'Accounts'), true)) {
-            $html .= '<tr><td colspan="4" style="color:#c62828">' . translate('LBL_PORTAL_ACTIONS_MODULES_HELP', 'AOW_Actions') . '</td></tr>';
+            $html .= '<tr><td colspan="4" style="color:#c62828">' . translate('LBL_STIC_PORTAL_ACTIONS_MODULES_HELP', 'AOW_Actions') . '</td></tr>';
         }
 
         $html .= '</table>';

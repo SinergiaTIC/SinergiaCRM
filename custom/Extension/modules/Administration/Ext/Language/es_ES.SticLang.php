@@ -154,6 +154,7 @@ $mod_strings['LBL_OAUTH_AUTH_ENABLE'] = 'Activar autenticación OAuth';
 $mod_strings['LBL_OAUTH_AUTH_ENABLE_HELP'] = 'Al activar esta opción los usuarios podrán autenticarse mediante OAuth 2.0, además de hacerlo con usuario y contraseña. Después de activarla se deberá configurar por lo menos uno de los proveedores externos. Para más información, consulte la <a href="https://wiki.sinergiatic.org/index.php?title=Usuarios,_Roles,_Grupos_de_seguridad_y_Registro_de_cambios#Autenticaci%C3%B3n_OAuth" target="_blank">documentación</a>.';
 
 // Authentication Portal
+$mod_strings['LBL_STIC_PORTAL_ACTIONS'] = 'Acciones del portal';
 $mod_strings['LBL_STIC_PORTAL_INVITATION_SENT_ONE'] = 'invitación de portal enviada correctamente';
 $mod_strings['LBL_STIC_PORTAL_INVITATION_SENT_MANY'] = 'invitaciones de portal enviadas correctamente';
 $mod_strings['LBL_STIC_PORTAL_RESET_SENT_ONE'] = 'correo de restablecimiento de contraseña enviado correctamente';
@@ -174,7 +175,7 @@ $mod_strings['LBL_STIC_PORTAL_TITLE'] = 'Título del portal';
 $mod_strings['LBL_STIC_PORTAL_LOGO'] = 'Logotipo del portal';
 $mod_strings['LBL_STIC_PORTAL_LOCKED_IPS'] = 'IP bloqueadas';
 $mod_strings['LBL_STIC_PORTAL_NO_LOCKED_IPS'] = 'Actualmente no hay IP bloqueadas.';
-$mod_strings['LBL_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] = 'Predeterminado (desde Configuracion del portal)';
+$mod_strings['LBL_STIC_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] = 'Predeterminado (desde Configuracion del portal)';
 $mod_strings['LBL_STIC_PORTAL_CURRENT_LOGO'] = 'Logotipo actual';
 $mod_strings['LBL_STIC_PORTAL_CURRENT_LOGO_HELP'] = 'El logotipo que se muestra actualmente en la página de login del portal.';
 $mod_strings['LBL_STIC_PORTAL_NO_LOGO'] = 'Sin logotipo personalizado (se usa el predeterminado).';

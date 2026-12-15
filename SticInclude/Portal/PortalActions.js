@@ -109,7 +109,7 @@ function portalActionSyncTemplateSelect() {
     tplSel.innerHTML = "";
     var defOpt = document.createElement("option");
     defOpt.value = "";
-    var _tplDef = SUGAR.language.get("Administration", "LBL_PORTAL_ACTIONS_TEMPLATE_DEFAULT");
+    var _tplDef = SUGAR.language.get("Administration", "LBL_STIC_PORTAL_ACTIONS_TEMPLATE_DEFAULT");
     defOpt.textContent = (_tplDef && _tplDef !== "undefined") ? _tplDef : (STIC.portalTemplateDefaultLabel || "Default (Portal Configuration)");
     tplSel.appendChild(defOpt);
     (STIC.portalTemplates || []).forEach(function(t) {
