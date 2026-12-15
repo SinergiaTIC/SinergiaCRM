@@ -50,6 +50,10 @@ $searchFields['Users'] =
         'is_admin'=> array('query_type'=>'default', 'operator'=>'=', 'input_type' => 'checkbox'),
         'is_group'=> array('query_type'=>'default', 'operator'=>'=', 'input_type' => 'checkbox'),
         'status'=> array('query_type'=>'default', 'options' => 'user_status_dom', 'template_var' => 'STATUS_OPTIONS', 'options_add_blank' => true),
+        // STIC-Custom 20261215 ART - User Lockout
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/1242
+        'user_locked_out_c'=> array('query_type'=>'default'),
+        // END STIC-Custom
         'email'=> array(
             'query_type' => 'default',
             'operator' => 'subquery',
