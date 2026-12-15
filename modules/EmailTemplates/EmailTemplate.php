@@ -437,9 +437,12 @@ class EmailTemplate extends SugarBean
                             $matches[0][$i][2] = substr($matches[0][$i][0], $pattern_prefix_length, strlen($matches[0][$i][0]) - $pattern_prefix_length);
 
                             //store the localized strings if the field is of type enum..
-                            if (isset($focus->field_defs[$matches[0][$i][2]]) && $focus->field_defs[$matches[0][$i][2]]['type'] == 'enum' && isset($focus->field_defs[$matches[0][$i][2]]['options'])) {
+                            // STIC Custom 20261215 PCS - Translate dynamicenum fields in email templates (#334)
+                            // if (isset($focus->field_defs[$matches[0][$i][2]]) && $focus->field_defs[$matches[0][$i][2]]['type'] == 'enum' && isset($focus->field_defs[$matches[0][$i][2]]['options'])) {
+                            if (isset($focus->field_defs[$matches[0][$i][2]]) && in_array($focus->field_defs[$matches[0][$i][2]]['type'], ['enum', 'dynamicenum']) && isset($focus->field_defs[$matches[0][$i][2]]['options'])) {
                                 $matches[0][$i][3] = $focus->field_defs[$matches[0][$i][2]]['options'];
                             }
+                            // End STIC Custom
                         }
                     }
                 }
