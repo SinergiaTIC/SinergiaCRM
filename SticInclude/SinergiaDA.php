@@ -1277,7 +1277,7 @@ class ExternalReporting
             $this->logStep('updateModelCall', __LINE__, __METHOD__);
         }
 
-        $this->info .= '<script src="SticInclude/SinergiaDA.js"></script>';
+        $this->info .= '<script src="SticInclude/SinergiaDA.js?v=' . filemtime(__DIR__ . '/SinergiaDA.js') . '"></script>';
 
         $endTime = microtime(true);
         $totalTime = round($endTime - $startTime, 2);
@@ -2021,8 +2021,6 @@ class ExternalReporting
     public function deleteOldViews($preserveTables = [])
     {
         global $sugar_config;
-        // List of prefixes to be deleted
-        $prefixesToDelete = ['sda_'];
 
         // Get instance of DBManagerFactory
         $db = DBManagerFactory::getInstance();
@@ -2030,44 +2028,45 @@ class ExternalReporting
         $counterTable = 0;
         $counterPreserved = 0;
 
-        // Loop through the prefixes
-        foreach ($prefixesToDelete as $prefix) {
+        // Single pass over the objects of the CURRENT database only. The
+        // table_schema filter is essential: without it, information_schema
+        // returns the objects of every database present on the server
+        // (other SinergiaCRM instances sharing the same MariaDB), inflating
+        // the counters, and the unqualified DROP statements would not even
+        // touch those other databases. The escaped underscore also makes
+        // 'sda_' a literal prefix instead of the 'sda' + any-char pattern.
+        $res = $db->query("SELECT table_name, table_type FROM information_schema.tables WHERE table_schema = '{$sugar_config['dbconfig']['db_name']}' AND table_name LIKE 'sda\\_%'");
+        while ($view = $db->fetchByAssoc($res, false)) {
+            $objectName = $view['table_name'];
 
-            // Get all the views with matching prefixes for the current database
-            $res = $db->query("SELECT table_name FROM information_schema.views WHERE table_name LIKE '{$prefix}%' AND table_schema='{$sugar_config['dbconfig']['db_name']}'");
-            // Loop through the views
-            while ($view = $db->fetchByAssoc($res, false)) {
-                // Delete the view
-                if ($db->query("DROP view {$view['table_name']}")) {
+            // Published tables are preserved between rebuilds. The preserved
+            // metadata table sda_def_config is not counted as a published
+            // table (and is not mentioned in the summary legend).
+            if ($view['table_type'] == 'BASE TABLE' && in_array($objectName, $preserveTables, true)) {
+                if ($objectName !== 'sda_def_config') {
+                    $counterPreserved++;
+                }
+                continue;
+            }
+
+            // Each object is counted exactly once, under its real type:
+            // views are views, base tables are tables.
+            if ($view['table_type'] == 'VIEW') {
+                if ($db->query("DROP VIEW IF EXISTS {$objectName}")) {
                     $counterView++;
                 }
-            }
-
-            // Get all the tables & views with matching prefixes
-            $res = $db->query("select table_name, table_type from information_schema.tables where table_name like '{$prefix}%'");
-            // Loop through the views
-            while ($view = $db->fetchByAssoc($res, false)) {
-                // Published tables are preserved between rebuilds
-                if (in_array($view['table_name'], $preserveTables)) {
-                    $counterPreserved++;
-                    continue;
+            } elseif ($view['table_type'] == 'BASE TABLE') {
+                if ($db->query("DROP TABLE IF EXISTS {$objectName}")) {
+                    $counterTable++;
                 }
-                if ($view['table_type'] == 'VIEW') {
-                    // Delete the view
-                    if ($db->query("DROP VIEW IF EXISTS {$view['table_name']}")) {
-                        $counterTable++;
-                    }
-                } elseif ($view['table_type'] == 'BASE TABLE') {
-                    // Delete the table
-                    if ($db->query("DROP TABLE IF EXISTS {$view['table_name']}")) {
-                        $counterTable++;
-                    }
-                }
-
             }
-
         }
-        $this->info .= '<div class="sda-deleted">Deleted ' . $counterView . ' obsolete views and ' . $counterTable . ' obsolete tables (' . $counterPreserved . ' published tables preserved)</div>';
+
+        // Most removed objects are not obsolete: all views (and the metadata
+        // tables) are recreated on every rebuild. Truly obsolete objects
+        // (from modules no longer rebuilt) are included in these counts, but
+        // they are not distinguished from the routinely recreated ones.
+        $this->info .= '<div class="sda-deleted">Deleted ' . $counterView . ' views and ' . $counterTable . ' tables from the previous rebuild (' . $counterPreserved . ' published tables preserved)</div>';
     }
 
     /**

@@ -50,13 +50,22 @@ if (!defined('sugarEntry') || !sugarEntry) {
  *      publishedObjects() and skips those objects when cleaning up.
  *
  * 2) Incremental refresh (setting `stic_sinergiada.incremental_update`, enabled by default)
- *    - Only records with `date_modified` greater than `last_rebuild_utc`
- *      (stored in `sda_def_config`) are refreshed:
+ *    - Only records with `date_modified` greater than or equal to
+ *      `last_rebuild_utc` (stored in `sda_def_config`) are refreshed. The
+ *      comparison is deliberately inclusive (>=) because `date_modified` has
+ *      one-second resolution: with a strict comparison, a record modified
+ *      exactly at the reference timestamp would never be detected. The
+ *      boundary record is reprocessed once, which is harmless (REPLACE INTO
+ *      is idempotent):
  *        * modified records are re-materialized from the same SELECT used by
  *          the full rebuild and written with `REPLACE INTO` (batched),
  *        * soft-deleted records are removed from the published table,
  *        * changes in relationship join tables refresh the FK columns of the
- *          module table and the autorelationship tables.
+ *          module table and the autorelationship tables,
+ *        * changes in related modules (relate display columns) and in the
+ *          e-mail address tables refresh the owning records whose published
+ *          columns are denormalized through LEFT JOINs, even when the owning
+ *          record itself has not changed.
  *    - Any precondition failure (first run, model or structure change detected
  *      through a per-object signature stored in `sda_def_config`, missing
  *      `date_modified` column, published table built with a different storage
@@ -64,9 +73,10 @@ if (!defined('sugarEntry') || !sugarEntry) {
  *      tables never end up stale.
  *
  * Known limitations of the incremental mode:
- *    - Columns sourced from LEFT JOINs to other modules (e.g. related record
- *      names, primary e-mail) are not refreshed when the OTHER module's record
- *      changes; they are refreshed when the owning record changes or on the
+ *    - Columns built with custom SQL expressions or joins that are not relate
+ *      fields, link fields or the primary e-mail (e.g. the custom
+ *      campaign_log view columns) are not refreshed when the joined records
+ *      change; they are refreshed when the owning record changes or on the
  *      next full rebuild.
  *    - Records hard-deleted directly in the database (outside the CRM) are not
  *      detected by `date_modified`. When such a record is incidentally found
@@ -134,6 +144,9 @@ class SinergiaDATables
 
     /** @var array Per-object signature cache for the current publish call */
     private $signatureCache = [];
+
+    /** @var array Cache of column existence checks: "table.column" => bool */
+    private $columnCache = [];
 
     /** @var array Publish result per module name: true (success) / false (failure) */
     private $results = [];
@@ -637,7 +650,11 @@ class SinergiaDATables
 
     /**
      * Collects the ids of the records that changed since the reference timestamp,
-     * including records affected by changes in relationship join tables.
+     * including records affected by changes in relationship join tables, in
+     * related modules (relate display columns) and in the e-mail address tables.
+     * All comparisons are inclusive (>=): `date_modified` has one-second
+     * resolution, so a record modified exactly at the timestamp must still be
+     * detected; the boundary record is reprocessed once, which is harmless.
      *
      * @param string $moduleName
      * @param string $tableName
@@ -650,7 +667,11 @@ class SinergiaDATables
         $changed = [];
 
         // 1) Records of the module itself (modifications, soft-deletes, restores...)
-        $res = $this->db->query("SELECT m.id, m.deleted FROM {$tableName} m WHERE m.date_modified > '" . $this->db->quote($timestamp) . "'");
+        //    Inclusive comparison (>=): date_modified has one-second resolution,
+        //    so a strict > would permanently miss records modified exactly at
+        //    the reference timestamp. Boundary records are simply reprocessed
+        //    once on the next run.
+        $res = $this->db->query("SELECT m.id, m.deleted FROM {$tableName} m WHERE m.date_modified >= '" . $this->db->quote($timestamp) . "'");
         if (!$res) {
             $this->note("Unable to detect changed records in {$tableName}.", true);
             return null;
@@ -669,7 +690,7 @@ class SinergiaDATables
         $joinTables = $this->moduleJoinTables($moduleName);
         foreach ($joinTables as $joinTable => $keys) {
             foreach (array_unique($keys) as $key) {
-                $res = $this->db->query("SELECT {$key} AS id FROM {$joinTable} WHERE date_modified > '" . $this->db->quote($timestamp) . "' AND {$key} <> ''");
+                $res = $this->db->query("SELECT {$key} AS id FROM {$joinTable} WHERE date_modified >= '" . $this->db->quote($timestamp) . "' AND {$key} <> ''");
                 if (!$res) {
                     $this->note("Unable to detect changed records in join table {$joinTable}.", true);
                     return null;
@@ -688,9 +709,25 @@ class SinergiaDATables
             }
         }
 
-        // 3) Resolve the unknown deleted flags (records only detected through
-        //    join tables). Records vanished from the source table are treated
-        //    as deleted so their published rows are purged.
+        // 3) Owning records affected by changes in related modules (relate
+        //    display columns) and in the e-mail address tables (primary
+        //    e-mail column). Those published columns are denormalized through
+        //    LEFT JOINs, so they can become stale without the owning record
+        //    being touched (e.g. an account rename, a user rename or a change
+        //    of the primary e-mail address done outside the owning record).
+        $relatedIds = $this->collectRelatedChangedIds($moduleName, $tableName, $timestamp);
+        if ($relatedIds === null) {
+            return null;
+        }
+        foreach ($relatedIds as $relatedId) {
+            if (!$this->registerChanged($changed, $relatedId, null)) {
+                return null;
+            }
+        }
+
+        // 4) Resolve the unknown deleted flags (records only detected through
+        //    join tables or related modules). Records vanished from the source
+        //    table are treated as deleted so their published rows are purged.
         $unknown = [];
         foreach ($changed as $id => $deleted) {
             if ($deleted === null) {
@@ -714,6 +751,232 @@ class SinergiaDATables
         }
 
         return $changed;
+    }
+
+    /**
+     * Collects ids of records of $moduleName whose published columns depend on
+     * OTHER records through LEFT JOINs in the generated SELECT:
+     *  - relate fields: the related record name is denormalized via LEFT JOIN
+     *    on the FK column. When the related record changes (rename,
+     *    soft-delete...), every owner pointing to it must be refreshed, even
+     *    though the owner itself did not change.
+     *  - primary e-mail: the column comes from email_addr_bean_rel joined to
+     *    email_addresses. Changes in either table (new address, new primary
+     *    address, address edit/delete) must refresh the owning record.
+     *
+     * Returns null (full rebuild fallback) when a related source cannot be
+     * checked reliably (query error, related table without date_modified, or
+     * the change set grows beyond MAX_INCREMENTAL_CHANGES).
+     *
+     * @param string $moduleName
+     * @param string $tableName Source (owner) table of the module
+     * @param string $timestamp
+     * @return array|null Unique owner record ids, or null on fallback conditions
+     */
+    private function collectRelatedChangedIds($moduleName, $tableName, $timestamp)
+    {
+        $ownerIds = [];
+
+        $bean = BeanFactory::getBean($moduleName);
+        if (empty($bean)) {
+            return $ownerIds;
+        }
+        $fieldDefs = $bean->getFieldDefinitions();
+        if (!is_array($fieldDefs)) {
+            return $ownerIds;
+        }
+
+        // 1) Primary e-mail: only for modules whose SELECT includes the
+        //    email_addr_bean_rel LEFT JOIN (they have an email1 field).
+        if (isset($fieldDefs['email1'])) {
+            $moduleQuoted = $this->db->quote($moduleName);
+            $timestampQuoted = $this->db->quote($timestamp);
+            $emailQueries = [
+                "SELECT bean_id AS id FROM email_addr_bean_rel WHERE date_modified >= '{$timestampQuoted}' AND bean_module = '{$moduleQuoted}' AND bean_id <> ''",
+                "SELECT eabr.bean_id AS id FROM email_addr_bean_rel eabr JOIN email_addresses ea ON ea.id = eabr.email_address_id WHERE ea.date_modified >= '{$timestampQuoted}' AND eabr.bean_module = '{$moduleQuoted}' AND eabr.bean_id <> ''",
+            ];
+            foreach ($emailQueries as $sql) {
+                $res = $this->db->query($sql);
+                if (!$res) {
+                    $this->note('Unable to detect changed e-mail addresses for module ' . $moduleName . '.', true);
+                    return null;
+                }
+                while ($row = $this->db->fetchByAssoc($res, false)) {
+                    if (!empty($row['id'])) {
+                        $ownerIds[$row['id']] = true;
+                    }
+                }
+                $this->freeResult($res);
+            }
+        }
+
+        // 2) Relate fields: changed related records -> owners pointing to them.
+        $targets = $this->relatedModuleTargets($moduleName, $tableName, $fieldDefs);
+        if ($targets === null) {
+            return null;
+        }
+        foreach ($targets as $target) {
+            $res = $this->db->query("SELECT id FROM {$target['table']} WHERE date_modified >= '" . $this->db->quote($timestamp) . "'");
+            if (!$res) {
+                $this->note("Unable to detect changed records in related table {$target['table']}.", true);
+                return null;
+            }
+            $targetIds = [];
+            while ($row = $this->db->fetchByAssoc($res, false)) {
+                if (count($targetIds) >= self::MAX_INCREMENTAL_CHANGES) {
+                    $this->note('Too many changed records (' . self::MAX_INCREMENTAL_CHANGES . '+): full rebuild is more efficient.');
+                    $this->freeResult($res);
+                    return null;
+                }
+                if (!empty($row['id'])) {
+                    $targetIds[$row['id']] = true;
+                }
+            }
+            $this->freeResult($res);
+
+            if (empty($targetIds)) {
+                continue;
+            }
+
+            foreach (array_chunk(array_keys($targetIds), self::INCREMENTAL_LOOKUP_CHUNK) as $chunk) {
+                $sql = "SELECT {$target['idColumn']} AS id FROM {$target['ownerTable']} WHERE {$target['fkColumn']} IN (" . $this->idList($chunk) . ')';
+                $res = $this->db->query($sql);
+                if (!$res) {
+                    $this->note("Unable to detect owner records related to changed records in {$target['table']}.", true);
+                    return null;
+                }
+                while ($row = $this->db->fetchByAssoc($res, false)) {
+                    if (count($ownerIds) >= self::MAX_INCREMENTAL_CHANGES) {
+                        $this->note('Too many changed records (' . self::MAX_INCREMENTAL_CHANGES . '+): full rebuild is more efficient.');
+                        $this->freeResult($res);
+                        return null;
+                    }
+                    if (!empty($row['id'])) {
+                        $ownerIds[$row['id']] = true;
+                    }
+                }
+                $this->freeResult($res);
+            }
+        }
+
+        return array_keys($ownerIds);
+    }
+
+    /**
+     * Derives the relate targets whose changes can stale the published columns
+     * of a module: one entry per distinct (owner table, FK column, target
+     * module) triple. Mirrors the relate handling of ExternalReporting
+     * (display-only fields sharing their id_name with an FK sibling are
+     * skipped, Users fields may carry no module).
+     *
+     * @param string $moduleName
+     * @param string $tableName Source (owner) table of the module
+     * @param array $fieldDefs
+     * @return array|null List of targets, or null when a target table cannot
+     *                    be checked (no date_modified column -> full rebuild)
+     */
+    private function relatedModuleTargets($moduleName, $tableName, array $fieldDefs)
+    {
+        $targets = [];
+        $seen = [];
+
+        foreach ($fieldDefs as $field) {
+            if (($field['type'] ?? null) !== 'relate') {
+                continue;
+            }
+            $fkColumn = $field['id_name'] ?? '';
+            if (empty($fkColumn)) {
+                continue;
+            }
+
+            $targetModule = $field['module'] ?? '';
+            if (empty($targetModule)) {
+                if (($field['table'] ?? null) === 'users') {
+                    $targetModule = 'Users';
+                } else {
+                    continue;
+                }
+            }
+
+            // Display-only relate sharing its id_name with an FK sibling relate:
+            // the FK field already covers the same target.
+            if (($field['rname'] ?? null) !== 'id') {
+                $hasFkSibling = false;
+                foreach ($fieldDefs as $siblingField) {
+                    if (($siblingField['type'] ?? null) === 'relate'
+                        && ($siblingField['id_name'] ?? null) === $fkColumn
+                        && ($siblingField['rname'] ?? null) === 'id') {
+                        $hasFkSibling = true;
+                        break;
+                    }
+                }
+                if ($hasFkSibling) {
+                    continue;
+                }
+            }
+
+            // The FK column may live in the base table or in the _cstm table.
+            if ($this->columnExists($tableName, $fkColumn)) {
+                $ownerTable = $tableName;
+                $idColumn = 'id';
+            } elseif ($this->columnExists($tableName . '_cstm', $fkColumn)) {
+                $ownerTable = $tableName . '_cstm';
+                $idColumn = 'id_c';
+            } else {
+                continue;
+            }
+
+            $targetKey = $ownerTable . '|' . $fkColumn . '|' . $targetModule;
+            if (isset($seen[$targetKey])) {
+                continue;
+            }
+            $seen[$targetKey] = true;
+
+            $targetBean = BeanFactory::getBean($targetModule);
+            $targetTable = $targetBean->table_name ?? '';
+            if (empty($targetTable)) {
+                $targetTable = strtolower($targetModule);
+            }
+
+            if (!$this->columnExists($targetTable, 'date_modified')) {
+                $this->note("Related table {$targetTable} (module {$targetModule}) has no date_modified column: full rebuild required.", true);
+                return null;
+            }
+
+            $targets[] = [
+                'table' => $targetTable,
+                'ownerTable' => $ownerTable,
+                'idColumn' => $idColumn,
+                'fkColumn' => $fkColumn,
+            ];
+        }
+
+        return $targets;
+    }
+
+    /**
+     * Registers a record id in the changed set, respecting the incremental
+     * limit. A known deleted flag is never overwritten by an unknown one.
+     *
+     * @param array $changed Map id => bool|null deleted flag (by reference)
+     * @param string $id
+     * @param bool|null $deletedFlag
+     * @return bool False when the change set exceeds MAX_INCREMENTAL_CHANGES
+     */
+    private function registerChanged(array &$changed, $id, $deletedFlag)
+    {
+        if (isset($changed[$id])) {
+            if ($changed[$id] === null && $deletedFlag !== null) {
+                $changed[$id] = $deletedFlag;
+            }
+            return true;
+        }
+        if (count($changed) >= self::MAX_INCREMENTAL_CHANGES) {
+            $this->note('Too many changed records (' . self::MAX_INCREMENTAL_CHANGES . '+): full rebuild is more efficient.');
+            return false;
+        }
+        $changed[$id] = $deletedFlag;
+        return true;
     }
 
     /**
@@ -965,8 +1228,25 @@ class SinergiaDATables
      */
     private function sourceTableHasDateModified($tableName)
     {
-        $count = $this->db->getOne("SELECT count(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = '" . $this->db->quote($tableName) . "' AND column_name = 'date_modified'");
-        return !empty($count) && (int) $count > 0;
+        return $this->columnExists($tableName, 'date_modified');
+    }
+
+    /**
+     * Checks whether a table has a given column (cached for the whole run:
+     * the schema does not change during a rebuild).
+     *
+     * @param string $tableName
+     * @param string $columnName
+     * @return bool
+     */
+    private function columnExists($tableName, $columnName)
+    {
+        $cacheKey = $tableName . '.' . $columnName;
+        if (!array_key_exists($cacheKey, $this->columnCache)) {
+            $count = $this->db->getOne("SELECT count(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = '" . $this->db->quote($tableName) . "' AND column_name = '" . $this->db->quote($columnName) . "'");
+            $this->columnCache[$cacheKey] = !empty($count) && (int) $count > 0;
+        }
+        return $this->columnCache[$cacheKey];
     }
 
     /**
