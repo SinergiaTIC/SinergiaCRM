@@ -102,7 +102,47 @@ class stic_AWF_Links extends Basic
             $this->submitted_data = $submittedDataBackup;
         }
     }
-	
+    
+    public function save($check_notify = false)
+    {
+        // Persist the submitted data JSON bit-for-bit.
+        // The generic write applies from_html() (via DBManager::quote()) to every field:
+        // entity-like sequences inside JSON values (e.g. "&quot;" typed by a user, which
+        // strip_tags sanitization does not remove) decode into raw quotes and corrupt the
+        // stored JSON, exactly like the old configuration corruption in stic_AWF_Forms.
+        // Entity-like sequences inside JSON values are normalized first (same helper as
+        // stic_AWF_Forms) and the pristine bytes are restored with a targeted UPDATE
+        // after the standard write (raw MySQL escaping, since DBManager::quote()
+        // decodes entities).
+
+        $submittedDataPristine = is_string($this->submitted_data ?? null) ? $this->submitted_data : null;
+        // New records (the automated save flow) have no fetched value: any set data counts as new.
+        $submittedDataModified = $submittedDataPristine !== null &&
+                                 $submittedDataPristine !== ($this->fetched_row['submitted_data'] ?? null);
+
+        if ($submittedDataModified) {
+            require_once "modules/stic_AWF_Forms/Utils.php";
+            $submittedDataPristine = stic_AWF_FormsUtils::normalizeConfigurationJson($submittedDataPristine);
+            $this->submitted_data = $submittedDataPristine;
+        }
+
+        $saveResult = parent::save($check_notify);
+
+        // Restore pristine JSON bytes only when the data was explicitly set on the bean.
+        if ($submittedDataModified) {
+            global $db;
+            $mysqli = $db->getDatabase();
+            $escape = function_exists("mysqli_real_escape_string") && $mysqli !== null
+                ? fn (string $v): string => mysqli_real_escape_string($mysqli, $v)
+                : fn (string $v): string => addslashes($v);
+            $safeId = $escape($this->id);
+            $safeSubmittedData = $escape($submittedDataPristine);
+            $db->query("UPDATE stic_awf_links SET submitted_data = '$safeSubmittedData' WHERE id = '$safeId' AND deleted = 0");
+        }
+
+        return $saveResult;
+    }
+
     /**
      * Enable "edit" only in automated saving.
      * @param string $view

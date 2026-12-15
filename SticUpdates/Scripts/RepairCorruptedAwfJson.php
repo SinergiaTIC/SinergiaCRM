@@ -14,6 +14,11 @@
  *   - Backs up modified rows to `zz_backup_awf_json_repair_<table>_<timestamp>` first.
  *   - Updates via raw SQL escaping without altering `date_modified`.
  *   - Safe to execute multiple times (already-repaired rows are skipped).
+ *
+ * Observability:
+ *   - With remote monitoring enabled (`stic_remote_monitor_*` config), pushes a
+ *     single structured entry with the summary to Loki (Grafana), so results
+ *     across deployed instances can be analyzed centrally.
  */
 
 if (!defined('sugarEntry') || !sugarEntry) {
@@ -105,6 +110,121 @@ function awfJsonRepairStore(string $table, string $column, string $id, string $d
     $db->query("UPDATE {$table} SET {$column} = '{$safeDoc}' WHERE id = '{$safeId}' AND deleted = 0");
 }
 
+/**
+ * Pushes the repair summary to Loki (Grafana) as a single structured entry, so the
+ * results of deployments across all instances can be analyzed centrally with LogQL
+ * (filter by host_name / crm_entrypoint) instead of reading one suitecrm.log per
+ * instance. Mirrors the transport of SticInclude/SticRemoteLogLogicHooksCode.php:
+ * WhatFailure wrapper and short curl timeouts, and everything is guarded so any
+ * Loki problem (monitoring disabled, missing vendor files, unreachable server)
+ * is silently ignored and can never affect the update flow.
+ *
+ * Loki labels (indexed): app, app_version, environment, host_name, detected_level,
+ * http_method, crm_module ('SticUpdate'), crm_action ('SticUpdateScript'),
+ * crm_entrypoint ('RepairCorruptedAwfJson') and channel. Line context (ctxt_*
+ * prefixed by the formatter): per-table repaired/manual counts, capped manual row
+ * lists, backup tables and the update versions involved.
+ */
+function awfJsonRepairReportToLoki(array $repairedCount, array $manualRows, array $backupTables): void
+{
+    global $sugar_config;
+
+    if (empty($sugar_config['stic_remote_monitor_enabled']) || empty($sugar_config['stic_remote_monitor_url'])) {
+        return; // Remote monitoring not enabled in this instance.
+    }
+
+    try {
+        // Monolog ships with the CRM; the Loki handler lives in SticInclude/vendor.
+        if (!class_exists('\Monolog\Logger')) {
+            require_once dirname(__DIR__, 2) . '/vendor/autoload.php';
+        }
+        if (!class_exists('\Itspire\MonologLoki\Handler\LokiHandler')) {
+            require_once dirname(__DIR__, 2) . '/SticInclude/vendor/monolog-loki/src/main/php/Handler/LokiHandler.php';
+            require_once dirname(__DIR__, 2) . '/SticInclude/vendor/monolog-loki/src/main/php/Formatter/LokiFormatter.php';
+        }
+
+        $manualTotal = 0;
+        foreach ($manualRows as $rows) {
+            $manualTotal += count($rows);
+        }
+        // Pending manual rows require human intervention, so surface them loudly.
+        $level = $manualTotal > 0 ? 'warning' : 'info';
+
+        // Keep the Loki line small: list at most N manual rows per table, flag truncation.
+        $maxRowsInContext = 100;
+        $manualContext = [];
+        $manualTruncated = false;
+        foreach ($manualRows as $table => $rows) {
+            $manualContext[$table] = array_slice($rows, 0, $maxRowsInContext);
+            if (count($rows) > $maxRowsInContext) {
+                $manualTruncated = true;
+            }
+        }
+
+        $repairedText = '';
+        foreach ($repairedCount as $table => $count) {
+            $repairedText .= ($repairedText === '' ? '' : ', ') . $table . '=' . $count;
+        }
+        $message = 'RepairCorruptedAwfJson executed'
+            . ' - rows repaired: ' . $repairedText
+            . ' - rows pending manual repair: ' . $manualTotal . '.';
+
+        $logger = new \Monolog\Logger('stic-awf-json-repair', [
+            new \Monolog\Handler\WhatFailureGroupHandler([
+                new \Itspire\MonologLoki\Handler\LokiHandler([
+                    'entrypoint' => $sugar_config['stic_remote_monitor_url'],
+                    'context' => [],
+                    'labels' => [
+                        'app' => 'SinergiaCRM',
+                        'app_version' => (string) ($sugar_config['sinergiacrm_version'] ?? 'unknown'),
+                        'environment' => (string) ($sugar_config['stic_environment'] ?? 'production'),
+                        'host_name' => (string) ($sugar_config['host_name'] ?? 'unknown'),
+                        'detected_level' => $level,
+
+                        'http_method' => (string) ($_SERVER['REQUEST_METHOD'] ?? 'CLI'),
+
+                        'crm_module' => 'SticUpdate',
+                        'crm_action' => 'SticUpdateScript',
+                        'crm_entrypoint' => 'RepairCorruptedAwfJson',
+                    ],
+                    'curl_options' => [
+                        CURLOPT_CONNECTTIMEOUT_MS => $sugar_config['stic_remote_monitor_curlopt_connecttimeout'] ?? 500,
+                        CURLOPT_TIMEOUT_MS => $sugar_config['stic_remote_monitor_curlopt_timeout'] ?? 1000,
+                    ],
+                ]),
+            ]),
+        ]);
+
+        // Per-table scalar counters (easy LogQL: | json | forms_repaired > 0) plus the
+        // row lists as JSON strings (the Loki formatter encodes non-scalars).
+        $context = [
+            'script' => 'RepairCorruptedAwfJson.php',
+            'scripts_version' => (string) ($_REQUEST['scripts_version'] ?? ''),
+            'target_version' => (string) ($_REQUEST['sinergiacrm_version'] ?? ''),
+            'request_uri' => (string) ($_SERVER['REQUEST_URI'] ?? ''),
+            'php_pid' => (string) getmypid(),
+
+            'manual_total' => (string) $manualTotal,
+            'manual_truncated' => $manualTruncated ? 'true' : 'false',
+            'rows_manual' => $manualContext,
+            'backup_tables' => $backupTables,
+        ];
+        foreach ($repairedCount as $table => $count) {
+            $context['repaired_' . $table] = (string) $count;
+        }
+        foreach ($manualRows as $table => $rows) {
+            $context['manual_' . $table] = (string) count($rows);
+        }
+
+        $logger->{$level}($message, $context);
+    } catch (\Throwable $e) {
+        // Reporting must never break the update: note it in the local log and move on.
+        $GLOBALS['log']->warn(
+            'Line ' . __LINE__ . ': ' . __METHOD__ . ': Loki report skipped: ' . $e->getMessage()
+        );
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Main flow
 // ---------------------------------------------------------------------------
@@ -133,12 +253,13 @@ foreach ($tables as $table => $def) {
     $manualRows[$table] = [];
 
     // Cheap pre-filter: only rows whose raw JSON fails, or that contain
-    // entity-like sequences, need the (slower) PHP evaluation.
+    // entity-like sequences, need the (slower) PHP evaluation. The hex part
+    // accepts both cases (PHP decodes &#X22; like &#x22; into a raw quote).
     $result = $db->query(
         "SELECT id, name, {$column} AS doc FROM {$table}
          WHERE deleted = 0
            AND (JSON_VALID({$column}) = 0
-                OR {$column} REGEXP '&(quot|amp|lt|gt|#0?39|#x27|#0?34|#x22);')"
+                OR {$column} REGEXP '&(quot|amp|lt|gt|#0?39|#0?34|#[xX][0-9a-fA-F]{1,6});')"
     );
 
     $pending = [];
@@ -236,6 +357,9 @@ if (isset($infos) && is_array($infos)) {
         }
     }
 }
+// ---------------------------------------------------------------------------
+// Remote reporting
+// ---------------------------------------------------------------------------
 foreach ($tables as $table => $def) {
     if (!empty($manualRows[$table])) {
         $GLOBALS['log']->warn(
@@ -244,3 +368,9 @@ foreach ($tables as $table => $def) {
         );
     }
 }
+
+// With remote monitoring enabled, push one structured entry to Loki (Grafana)
+// summarizing this run (counts, pending manual rows, backup tables), so the
+// deployment results across instances can be checked centrally without
+// reading the suitecrm.log of each instance.
+awfJsonRepairReportToLoki($repairedCount, $manualRows, $backupTables);

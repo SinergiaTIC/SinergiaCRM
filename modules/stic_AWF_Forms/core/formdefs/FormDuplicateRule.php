@@ -51,7 +51,7 @@ class FormDuplicateRule {
 
 
         // Defensive parsing of duplicate rule fields: The configuration JSON may be corrupted by external factors -> don't crash
-        $dto->fields = $data['fields'] ?? [];
+        $dto->fields = is_array($data['fields'] ?? null) ? $data['fields'] : [];
         $dupData = $data['on_duplicate'] ?? '';
         try {
             $dto->on_duplicate = OnDuplicateAction::from($dupData);
