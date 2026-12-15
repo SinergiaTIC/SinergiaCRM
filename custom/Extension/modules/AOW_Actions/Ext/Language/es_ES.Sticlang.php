@@ -27,7 +27,7 @@ if (!defined('sugarEntry') || !sugarEntry) {
 
 $mod_strings['LBL_SENDMESSAGE'] = 'Enviar mensaje';
 
-$mod_strings['LBL_STIC_PORTAL_ACTIONS'] = 'Acciones del portal';
+$mod_strings['LBL_PORTALACTIONS'] = 'Acciones del portal';
 $mod_strings['LBL_STIC_PORTAL_ACTIONS_TYPE'] = 'Acción';
 $mod_strings['LBL_STIC_PORTAL_ACTIONS_TARGET_APP'] = 'Aplicación de destino para la redirección';
 $mod_strings['LBL_STIC_PORTAL_ACTIONS_GENERIC_APP'] = 'Genérica (sin aplicación específica)';

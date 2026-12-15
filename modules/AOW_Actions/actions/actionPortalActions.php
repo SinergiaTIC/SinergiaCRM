@@ -32,7 +32,7 @@ if (!defined('sugarEntry') || !sugarEntry) die('Not A Valid Entry Point');
 require_once 'modules/AOW_Actions/actions/actionSendEmail.php';
 require_once 'SticInclude/Portal/ActionsUtils.php';
 
-class actionSticPortalActions extends actionSendEmail
+class actionPortalActions extends actionSendEmail
 {
     /**
  * Workflow edit view: portal action + target app, email template (defaulting
