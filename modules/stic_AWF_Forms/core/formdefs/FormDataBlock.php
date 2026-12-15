@@ -99,6 +99,10 @@ class FormDataBlock {
         $dto->duplicate_detections = [];
         if (isset($data['duplicate_detections']) && is_array($data['duplicate_detections'])) {
             foreach ($data['duplicate_detections'] as $dupData) {
+                if (!is_array($dupData)) {
+                    $GLOBALS['log']->warn('Line ' . __LINE__ . ': ' . __METHOD__ . ": Skipping corrupted duplicate rule (not an array).");
+                    continue;
+                }
                 $dto->duplicate_detections[] = FormDuplicateRule::fromJsonArray($dto, $dupData);
             }
         }
