@@ -27,6 +27,18 @@ if (!defined('sugarEntry') || !sugarEntry) {
 require_once "modules/stic_AWF_Forms/core/includes.php";
 require_once "modules/stic_AWF_Forms/Utils.php";
 
+// CORS support for forms embedded on external pages (static HTML publication).
+// The AJAX pre-validation request carries a custom header, which browsers answer with a
+// preflight OPTIONS request that must be answered here: the webserver cannot be relied
+// upon to add these headers (and must not duplicate them, see the wiki notes).
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
+header('Access-Control-Max-Age: 172800');
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    exit(0);
+}
+
 /**
  * EntryPoint: stic_AWF_responseHandler
  * Entry point class responsible for handling form responses submitted by users. 
@@ -100,7 +112,7 @@ class ResponseHandler
 
         // Anti-Spam Detection 
         $antiSpamService = new AntiSpamService();
-        $spamResult = $antiSpamService->checkRequest($cleanData, $_SERVER);
+        $spamResult = $antiSpamService->checkRequest($cleanData, $_SERVER, $formId);
         $isSpam = $spamResult->isSpam;
         $responseDescription = $spamResult->userDescription;
         if ($isSpam) {
@@ -309,6 +321,18 @@ class ResponseHandler
             $db = DBManagerFactory::getInstance();
             $safeId = $db->quote($formId);
             $db->query("UPDATE stic_awf_forms SET analytics_spam = analytics_spam + 1 WHERE id = '$safeId'");
+            
+            // An expired security context is not bot behavior: tell the person so they can reload the
+            // page (which fetches a fresh token) and retry, instead of showing a fake success page.
+            // The technical duration is kept for the admin in the response record, not for the visitor.
+            if ($spamResult->reason === 'expired') {
+                stic_AWFUtils::renderErrorWithBackButton(
+                    $formConfig,
+                    translate('LBL_ERROR_GENERIC_TITLE', 'stic_AWF_Responses'),
+                    [translate('LBL_RESPONSE_TIMETRAP_EXPIRED', 'stic_AWF_Responses')]
+                );
+                return;
+            }
             
             stic_AWFUtils::renderGenericSpamResponse();
             return;
