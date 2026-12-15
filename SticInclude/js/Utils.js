@@ -446,7 +446,7 @@ function viewType() {
   // also a reliable marker for list views and keeps module list actions working.
   // check popup_query_form FIRST — popups (incl. the Portal
   // Actions popup) also contain a #MassUpdate element, so checking MassUpdate
-  // first misclassifies them as "list" (review H-30).
+  // first misclassifies them as "list".
   if ($("#popup_query_form").length == 1) {
     return "popup";
   } else if ($(".listViewBody").length == 1 || $("#MassUpdate").length == 1) {
