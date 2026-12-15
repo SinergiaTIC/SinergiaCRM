@@ -640,7 +640,7 @@ class SticPortalAuthUtils
         return array(
             '$portal_address'  => SticPortalConfigUtils::getPortalUrl(),
             '$portal_title'    => $title,
-            '$portal_app_name' => ($appName !== '') ? $appName : $title,
+            '$portal_app_name' => (!empty($appName)) ? (string) $appName : $title,
         );
     }
 

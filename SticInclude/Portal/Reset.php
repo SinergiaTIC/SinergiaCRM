@@ -75,11 +75,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $bean = $result['bean'];
                 $rawToken = SticPortalAuthUtils::generateResetToken($bean);
                 SticPortalAuthUtils::sendSecurityNotification($bean, 'reset_requested');
-                // Also send the actual reset link email
-                sendResetLinkEmail($bean, $rawToken, $oauthRedirectUri);
-                // Audit: password reset requested from the portal (not from the CRM UI)
+                // Also send the actual reset link email. The app name must be
+                // passed explicitly: PHP functions do not see the outer scope.
+                sendResetLinkEmail($bean, $rawToken, $oauthRedirectUri, (string) $oauthClientName);
+                // Audit: password reset requested from the portal (not from the CRM UI),
+                // including the OAuth app the request came from (when any)
                 SticPortalAuthUtils::recordLoginAudit($bean, $result['type'], $bean->stic_portal_username,
-                    $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'reset_request');
+                    $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'reset_request',
+                    $oauthClientId, $oauthClientName);
             }
         }
         $message = $portalLang['LBL_PORTAL_MSG_RESET_SENT'];
@@ -100,7 +103,7 @@ $ss->assign('LANG', SticPortalConfigUtils::getHtmlLang());
 $ss->assign('CSS_LINK', SticPortalConfigUtils::getPortalCssLink());
 $ss->display('custom/themes/SuiteP/tpls/SticPortalReset.tpl');
 
-function sendResetLinkEmail($bean, $rawToken, $redirectUri = '') {
+function sendResetLinkEmail($bean, $rawToken, $redirectUri = '', $appName = '') {
     $portalUrl = SticPortalConfigUtils::getPortalUrl();
     $link = $portalUrl . '/index.php?entryPoint=sticPortalResetConfirm&token=' . urlencode($rawToken) . '&id=' . urlencode($bean->id);
     // Validated app callback (requested from an external app): the flow returns
@@ -119,7 +122,7 @@ function sendResetLinkEmail($bean, $rawToken, $redirectUri = '') {
 
     // Portal variables are parsed manually; record variables go through the
     // SinergiaCRM template parser (see SticPortalAuthUtils::parsePortalTemplate()).
-    $portalVars = SticPortalAuthUtils::getStandardPortalVars($bean, $oauthClientName) + [
+    $portalVars = SticPortalAuthUtils::getStandardPortalVars($bean, (string) $appName) + [
         '$portal_reset_link' => $link,
     ];
     $subject  = SticPortalAuthUtils::parsePortalTemplate($subject, $bean, $portalVars);

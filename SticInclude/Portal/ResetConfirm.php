@@ -119,8 +119,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $GLOBALS['log']->info('ResetConfirm: save done, stored hash length=' . strlen($bean->stic_portal_hashed ?? ''));
                 SticPortalAuthUtils::sendSecurityNotification($bean, 'password_changed');
                 // Audit: password changed through the portal reset link
+                // The link only carries redirect_uri: resolve the app from it
+                $auditClient = SticPortalActionsUtils::getPortalClientByRedirectUri($redirectUri);
                 SticPortalAuthUtils::recordLoginAudit($bean, $bean->module_name, $bean->stic_portal_username,
-                    $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'reset');
+                    $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'reset',
+                    $auditClient ? (string) $auditClient->id : '', $auditClient ? (string) $auditClient->name : '');
                 $success = true;
                 }
             }

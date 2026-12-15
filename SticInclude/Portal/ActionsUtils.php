@@ -351,6 +351,28 @@ class SticPortalActionsUtils
      *
  * @return string The validated URI, or '' when it is not registered.
      */
+    /**
+     * Resolve the portal OAuth2 client that registered $redirectUri.
+     * Used where only the callback is known (e.g. the reset-confirm email link)
+     * but the audit should still name the app.
+     *
+     * @param string $redirectUri
+     * @return SugarBean|null
+     */
+    public static function getPortalClientByRedirectUri($redirectUri)
+    {
+        global $db;
+        $redirectUri = trim((string) $redirectUri);
+        if ($redirectUri === '') return null;
+        $row = $db->fetchByAssoc($db->limitQuery(
+            "SELECT id FROM oauth2clients WHERE allowed_grant_type='portal_authorization_code' AND deleted=0 AND redirect_url=" . $db->quoted($redirectUri),
+            0, 1
+        ));
+        if (!$row) return null;
+        $client = BeanFactory::getBean('OAuth2Clients', $row['id']);
+        return ($client && $client->id) ? $client : null;
+    }
+
     public static function validateRedirectUri($redirectUri)
     {
         global $db;

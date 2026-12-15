@@ -110,7 +110,20 @@ if (SticPortalAuthUtils::isIpLocked($_SERVER['REMOTE_ADDR'] ?? '')) {
 
 // Success: create session
 SticPortalAuthUtils::resetFailedAttempts($bean);
-SticPortalAuthUtils::recordLoginAudit($bean, $type, $bean->stic_portal_username, $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'magic_link');
+// Audit with the OAuth app embedded in the link (only when it is a real,
+// registered portal client: the link parameters are user-controlled)
+$auditClientId = '';
+$auditClientName = '';
+if ($oauthClientId !== '') {
+    $auditClient = BeanFactory::getBean('OAuth2Clients', $oauthClientId);
+    if ($auditClient && $auditClient->id && $auditClient->deleted != 1
+        && $auditClient->allowed_grant_type === 'portal_authorization_code'
+        && !empty($auditClient->redirect_url) && $auditClient->redirect_url === $oauthRedirectUri) {
+        $auditClientId = (string) $auditClient->id;
+        $auditClientName = (string) $auditClient->name;
+    }
+}
+SticPortalAuthUtils::recordLoginAudit($bean, $type, $bean->stic_portal_username, $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'magic_link', $auditClientId, $auditClientName);
 SticPortalAuthUtils::sendSecurityNotification($bean, 'new_login');
 SticPortalAuthUtils::createPortalSession($bean, $type);
 

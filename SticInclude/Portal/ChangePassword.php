@@ -49,16 +49,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $confirm = $_POST['confirm_password'] ?? '';
         $changeResult = SticPortalAuthUtils::changePassword($bean, $current, $new, $confirm, $_SERVER['REMOTE_ADDR'] ?? '');
         if ($changeResult['success']) {
-            // Audit: password changed by the user after login (force change / expired)
-            SticPortalAuthUtils::recordLoginAudit($bean, $bean->module_name, $bean->stic_portal_username,
-                $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'password_change');
-            // The change ended every session of this user (processBeforeSave):
-            // close the current one too. If the login started as an OAuth
-            // authorization, continue it now so the app finally receives its
-            // code (portal_pending_oauth was previously written but never
-            // consumed
+            // The pending OAuth context (if the login started an authorization)
+            // is read before the session is destroyed, so the audit row can
+            // name the app and the flow can be continued below.
             $type = ($bean->module_name === 'Accounts') ? 'Account' : 'Contact';
             $pending = $_SESSION['portal_pending_oauth'] ?? null;
+            $auditClientName = '';
+            if ($pending && !empty($pending['client_id'])) {
+                $auditClient = BeanFactory::getBean('OAuth2Clients', $pending['client_id']);
+                if ($auditClient && $auditClient->id && $auditClient->deleted != 1) {
+                    $auditClientName = (string) $auditClient->name;
+                }
+            }
+            // Audit: password changed by the user after login (force change / expired)
+            SticPortalAuthUtils::recordLoginAudit($bean, $bean->module_name, $bean->stic_portal_username,
+                $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'password_change',
+                $auditClientName !== '' ? (string) $pending['client_id'] : '', $auditClientName);
             SticPortalAuthUtils::destroyPortalSession();
             if ($pending && !empty($pending['client_id']) && !empty($pending['redirect_uri'])) {
                 $client = BeanFactory::getBean('OAuth2Clients', $pending['client_id']);

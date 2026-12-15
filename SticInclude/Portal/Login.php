@@ -86,9 +86,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $result = SticPortalAuthUtils::getPortalUserByUsername($username);
                 if ($result) {
                     SticPortalAuthUtils::generateMagicLinkToken($result['bean'], $isOAuth ? $oauthClientId : '', $isOAuth ? $oauthRedirectUri : '', $isOAuth ? $oauthState : '', $isOAuth ? $oauthCodeChallenge : '');
-                    // Audit: magic link requested from the portal login form
+                    // Audit: magic link requested from the portal login form,
+                    // including the OAuth app it was requested from (if any)
                     SticPortalAuthUtils::recordLoginAudit($result['bean'], $result['type'], $result['bean']->stic_portal_username,
-                        $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'magic_link_request');
+                        $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'magic_link_request',
+                        $isOAuth ? $oauthClientId : '', $isOAuth ? $oauthClientName : '');
                 }
                 $message = $portalLang['LBL_PORTAL_MSG_MAGIC_SENT'];
             }
@@ -135,7 +137,8 @@ $loggedIn = $sessionBean !== null;
 if (!$loggedIn && $_SERVER['REQUEST_METHOD'] !== 'POST' && !empty($_COOKIE['portal_remember'])) {
     $remembered = SticPortalAuthUtils::validateRememberToken($_COOKIE['portal_remember']);
     if ($remembered) {
-        SticPortalAuthUtils::recordLoginAudit($remembered['bean'], $remembered['type'], $remembered['bean']->stic_portal_username, $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'remember');
+        SticPortalAuthUtils::recordLoginAudit($remembered['bean'], $remembered['type'], $remembered['bean']->stic_portal_username, $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'remember',
+            $isOAuth ? $oauthClientId : '', $isOAuth ? $oauthClientName : '');
         SticPortalAuthUtils::createPortalSession($remembered['bean'], $remembered['type']);
         $mustChange = ($remembered['bean']->stic_portal_force_pw_change || SticPortalAuthUtils::isPasswordExpired($remembered['bean']));
         if ($mustChange) {
