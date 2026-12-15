@@ -24,10 +24,10 @@
 if (!defined('sugarEntry') || !sugarEntry) {
     die('Not A Valid Entry Point');
 }
-
+// Las etiquetas de las acciones del flujo de trabajo deben definirse como el nombre de la clase/archivo de la acción
 $mod_strings['LBL_SENDMESSAGE'] = 'Enviar mensaje';
-
 $mod_strings['LBL_PORTALACTIONS'] = 'Acciones del portal';
+
 $mod_strings['LBL_STIC_PORTAL_ACTIONS_TYPE'] = 'Acción';
 $mod_strings['LBL_STIC_PORTAL_ACTIONS_TARGET_APP'] = 'Aplicación de destino para la redirección';
 $mod_strings['LBL_STIC_PORTAL_ACTIONS_GENERIC_APP'] = 'Genérica (sin aplicación específica)';

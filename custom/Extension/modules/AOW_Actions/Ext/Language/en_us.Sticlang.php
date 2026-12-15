@@ -25,9 +25,10 @@ if (!defined('sugarEntry') || !sugarEntry) {
     die('Not A Valid Entry Point');
 }
 
+// Workflow action strings should be defined as the action class/file name
 $mod_strings['LBL_SENDMESSAGE'] = 'Send message';
-
 $mod_strings['LBL_PORTALACTIONS'] = 'Portal actions';
+
 $mod_strings['LBL_STIC_PORTAL_ACTIONS_TYPE'] = 'Action';
 $mod_strings['LBL_STIC_PORTAL_ACTIONS_TARGET_APP'] = 'Target app for redirect';
 $mod_strings['LBL_STIC_PORTAL_ACTIONS_GENERIC_APP'] = 'Generic (no specific app)';
