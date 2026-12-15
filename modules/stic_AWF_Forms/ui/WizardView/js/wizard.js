@@ -573,6 +573,7 @@ class WizardStep2 {
             get dataBlockRelationships() { 
               return this.formConfig.getAllDataBlockRelationships(); 
             },
+            resetDataBlockRelationships() {},
             usedDatablockRelationships(datablockId) {
               if (!datablockId || !this.dataBlockRelationships[datablockId]) return [];
               return this.dataBlockRelationships[datablockId].filter(r => r.datablock_orig != '' && r.datablock_dest != '');
