@@ -140,3 +140,7 @@ $mod_strings['LBL_USER_LOCKOUT_COUNTDOWN'] = '⛔ Usuario bloqueado por haber al
 $mod_strings['LBL_USER_LOCKOUT_FINISHED_REFRESHING'] = '✅ El tiempo de bloqueo ha finalizado. Desbloqueando al usuario...';
 $mod_strings['ERR_USER_IS_LOCKED_OUT_DETAILVIEW'] = '⛔ Usuario bloqueado por haber alcanzado el número máximo de intentos fallidos de inicio de sesión. Puede desbloquearlo mediante la acción "Desbloquear usuario".';
 $mod_strings['ERR_INVALID_PASSWORD_OR_USER_LOCKED_OUT'] = 'Debe indicar un usuario y una contraseña válidos. Si ha alcanzado el número máximo de intentos fallidos, su cuenta puede estar bloqueada.';
+$mod_strings['LBL_USER_LOCKED_OUT'] = 'Bloqueado';
+$mod_strings['LBL_UNLOCK_USERS_BUTTON'] = 'Desbloquear usuarios';
+$mod_strings['LBL_UNLOCK_USERS_CONFIRM'] = '¿Desea desbloquear los usuarios seleccionados?';
+$mod_strings['LBL_USERS_UNLOCKED_MSG'] = '✅ Usuarios desbloqueados';

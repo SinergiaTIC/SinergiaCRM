@@ -59,10 +59,9 @@ class CustomUsersViewDetail extends UsersViewDetail
         // The lockout/unlock system only applies to active users and to the enabled feature
         if (is_admin($current_user) && $this->bean->status === 'Active' && !empty($sugar_config['userlockout']['enabled'])) {
             // Check if user is locked out and calculate remaining time
-            $lockoutPref = $this->bean->getPreference('user_locked_out');
-            $isLockedOut = !empty($lockoutPref) && $lockoutPref !== '0' && $lockoutPref !== 0 && $lockoutPref !== false;
+            $isLockedOut = !empty($this->bean->user_locked_out_c);
 
-            $lockoutTime = (int) $this->bean->getPreference('user_locked_out_time');
+            $lockoutTime = (int) $this->bean->user_locked_out_time_c;
             $unlockMinutes = (int) ($sugar_config['userlockout']['automaticunlocktime'] ?? 0);
             $autoUnlockEnabled = $unlockMinutes > 0;
             $timeRemaining = 0;
@@ -70,13 +69,11 @@ class CustomUsersViewDetail extends UsersViewDetail
             if ($isLockedOut && $autoUnlockEnabled && $lockoutTime > 0) {
                 $timeRemaining = (($lockoutTime + ($unlockMinutes * 60)) - time());
 
-                // Automatic unlock: once the period has expired, clear the lockout preferences
-                // They are cleared directly in the database (see SticUserLockoutUtils) because
-                // using the bean preference API for a user other than the current one would
-                // overwrite the rest of their preferences (e.g. 'ut'), making the user wizard
-                // appear again on the next login
+                // Automatic unlock: once the period has expired, clear the lockout state
+                // It is cleared directly in the database (see SticUserLockoutUtils) to avoid
+                // triggering the logic hooks and other side effects of saving the user bean
                 if ($timeRemaining <= 0) {
-                    SticUserLockoutUtils::clearLockoutPreferencesAndSession($this->bean->id, $this->bean->user_name);
+                    SticUserLockoutUtils::unlockUser($this->bean->id);
                     $isLockedOut = false;
                 }
             }

@@ -269,3 +269,77 @@ $dictionary['User']['fields']['emails_list'] = array(
 $dictionary['User']['fields']['status']['massupdate'] = 1;
 $dictionary['User']['fields']['reports_to_name']['massupdate'] = 1;
 $dictionary['User']['fields']['editor_type']['massupdate'] = 1;
+
+// User lockout
+// https://github.com/SinergiaTIC/SinergiaCRM/pull/1242
+$dictionary['User']['fields']['user_locked_out_c'] = array(
+    'id' => 'Usersuser_locked_out_c',
+    'name' => 'user_locked_out_c',
+    'vname' => 'LBL_USER_LOCKED_OUT',
+    'custom_module' => 'Users',
+    'source' => 'custom_fields',
+    'comments' => '',
+    'help' => '',
+    'type' => 'bool',
+    'required' => 0,
+    'audited' => 0,
+    'unified_search' => 0,
+    'default' => '0',
+    'no_default' => 0,
+    'inline_edit' => 0,
+    'importable' => 0,
+    'massupdate' => 0,
+    'reportable' => 1,
+    'duplicate_merge' => 'disabled',
+    'duplicate_merge_dom_value' => 0,
+    'merge_filter' => 'disabled',
+    'studio' => 'visible',
+);
+
+$dictionary['User']['fields']['user_locked_out_time_c'] = array(
+    'id' => 'Usersuser_locked_out_time_c',
+    'name' => 'user_locked_out_time_c',
+    'custom_module' => 'Users',
+    'source' => 'custom_fields',
+    'comments' => '',
+    'help' => '',
+    'type' => 'int',
+    'len' => '11',
+    'required' => 0,
+    'audited' => 0,
+    'unified_search' => 0,
+    'default' => null,
+    'no_default' => 0,
+    'inline_edit' => 0,
+    'importable' => 0,
+    'massupdate' => 0,
+    'reportable' => 1,
+    'duplicate_merge' => 'disabled',
+    'duplicate_merge_dom_value' => 0,
+    'merge_filter' => 'disabled',
+    'studio' => false,
+);
+
+$dictionary['User']['fields']['user_loginfailed_c'] = array(
+    'id' => 'Usersuser_loginfailed_c',
+    'name' => 'user_loginfailed_c',
+    'custom_module' => 'Users',
+    'source' => 'custom_fields',
+    'comments' => '',
+    'help' => '',
+    'type' => 'int',
+    'len' => '11',
+    'required' => 0,
+    'audited' => 0,
+    'unified_search' => 0,
+    'default' => '0',
+    'no_default' => 0,
+    'inline_edit' => 0,
+    'importable' => 0,
+    'massupdate' => 0,
+    'reportable' => 1,
+    'duplicate_merge' => 'disabled',
+    'duplicate_merge_dom_value' => 0,
+    'merge_filter' => 'disabled',
+    'studio' => false,
+);

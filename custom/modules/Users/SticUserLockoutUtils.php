@@ -22,109 +22,187 @@
  */
 
 /**
- * Utilities to manage the user lockout preferences
+ * Utilities to manage the user lockout state
+ *
+ * Lockout state is stored in users_cstm fields so it can be filtered in the
+ * Users list. Direct database access preserves other users' preferences and
+ * avoids triggering user save hooks.
  */
 class SticUserLockoutUtils
 {
     /**
-     * Removes the lockout related preferences of a user directly in the database,
-     * preserving the rest of their preferences
+     * Locks a user account: sets the locked flag, the lockout time and the number
+     * of failed logins that caused the lockout
      *
-     * The bean preference API must not be used for a user other than the current one:
-     * their preferences are not loaded into the session, so saving would overwrite the
-     * whole preferences set with only the modified keys. This would wipe preferences
-     * such as 'ut' and make the user wizard appear again on the next login
-     *
-     * @param string $userId
-     * @return array The updated preferences
+     * @param string $userId User id
+     * @param int $failedLogins Number of failed logins at the moment of the lockout
+     * @return void
      */
-    public static function clearLockoutPreferences($userId)
+    public static function lockUser($userId, $failedLogins)
     {
-        if (empty($userId)) {
-            return array();
+        $userId = trim((string) $userId);
+        if ($userId === '') {
+            return;
         }
+        self::saveLockoutFields($userId, array(
+            'user_locked_out_c' => 1,
+            'user_locked_out_time_c' => time(),
+            'user_loginfailed_c' => (int) $failedLogins,
+        ));
+    }
 
+    /**
+     * Unlocks a user account: clears the locked flag, the lockout time and the
+     * failed logins counter, and removes the legacy lockout preferences
+     *
+     * @param string $userId User id
+     * @return void
+     */
+    public static function unlockUser($userId)
+    {
+        $userId = trim((string) $userId);
+        if ($userId === '') {
+            return;
+        }
+        self::saveLockoutFields($userId, array(
+            'user_locked_out_c' => 0,
+            'user_locked_out_time_c' => 0,
+            'user_loginfailed_c' => 0,
+        ));
+        self::clearLegacyPreferences($userId);
+    }
+
+    /**
+     * Sets the number of failed logins of a user
+     *
+     * @param string $userId User id
+     * @param int $count Number of consecutive failed logins
+     * @return void
+     */
+    public static function setFailedLogins($userId, $count)
+    {
+        $userId = trim((string) $userId);
+        if ($userId === '') {
+            return;
+        }
+        self::saveLockoutFields($userId, array(
+            'user_loginfailed_c' => (int) $count,
+        ));
+    }
+
+    /**
+     * Returns the number of locked users
+     *
+     * @return int Number of users with the locked flag set
+     */
+    public static function countLockedUsers()
+    {
+        $db = DBManagerFactory::getInstance();
+        $result = $db->query("SELECT COUNT(*) AS total FROM users_cstm WHERE user_locked_out_c = 1");
+        $row = $db->fetchByAssoc($result);
+        return $row ? (int) $row['total'] : 0;
+    }
+
+    /**
+     * Returns the number of consecutive failed logins of a user, read directly
+     * from the database. It must be used instead of the bean property whenever
+     * the state may have been changed through SticUserLockoutUtils in the same
+     * request, because the bean does not reload its custom field values
+     *
+     * @param string $userId User id
+     * @return int Number of consecutive failed logins
+     */
+    public static function getFailedLogins($userId)
+    {
+        $db = DBManagerFactory::getInstance();
+        $result = $db->query(
+            "SELECT user_loginfailed_c FROM users_cstm WHERE id_c = '" . $db->quote((string) $userId) . "'"
+        );
+        $row = $db->fetchByAssoc($result);
+        return $row ? (int) $row['user_loginfailed_c'] : 0;
+    }
+
+    /**
+     * Saves the given lockout fields of a user directly in users_cstm.
+     * If the user has no custom fields row yet, it is created
+     *
+     * @param string $userId User id
+     * @param array $values Array of field name => value
+     * @return void
+     */
+    protected static function saveLockoutFields($userId, array $values)
+    {
         $db = DBManagerFactory::getInstance();
         $userId = $db->quote($userId);
 
-        // Load existing preferences to preserve non-lockout settings
-        $result = $db->query("SELECT contents FROM user_preferences WHERE assigned_user_id = '{$userId}' AND category = 'global' AND deleted = 0");
-        $row = $db->fetchByAssoc($result);
-        $prefs = ($row && !empty($row['contents'])) ? unserialize(base64_decode($row['contents'])) : array();
-        if (!is_array($prefs)) {
-            $prefs = array();
+        $setParts = array();
+        foreach ($values as $field => $value) {
+            $setParts[] = $field . " = '" . $db->quote((string) $value) . "'";
         }
+        $setSql = implode(', ', $setParts);
 
-        // Clear lockout-related keys
-        unset($prefs['user_locked_out'], $prefs['user_locked_out_time'], $prefs['lockout'], $prefs['loginfailed']);
-
-        // Persist updated preferences, keeping the rest of them untouched
-        $encoded = $db->quote(base64_encode(serialize($prefs)));
-        if ($row) {
-            $db->query("UPDATE user_preferences SET contents = '{$encoded}' WHERE assigned_user_id = '{$userId}' AND category = 'global' AND deleted = 0");
-        } else {
-            $id = $db->quote(create_guid());
-            $db->query("INSERT INTO user_preferences (id, assigned_user_id, category, contents, deleted) VALUES ('{$id}', '{$userId}', 'global', '{$encoded}', 0)");
+        $result = $db->query("UPDATE users_cstm SET $setSql WHERE id_c = '{$userId}'");
+        if ($db->getAffectedRowCount($result) === 0) {
+            // The user has no custom fields row yet: create it
+            $rowResult = $db->query("SELECT id_c FROM users_cstm WHERE id_c = '{$userId}'");
+            if (!$db->fetchByAssoc($rowResult)) {
+                $columns = array('id_c');
+                $quotedValues = array("'" . $userId . "'");
+                foreach ($values as $field => $value) {
+                    $columns[] = $field;
+                    $quotedValues[] = "'" . $db->quote((string) $value) . "'";
+                }
+                $db->query(
+                    "INSERT INTO users_cstm (" . implode(', ', $columns) . ") VALUES (" . implode(', ', $quotedValues) . ")"
+                );
+            }
         }
-
-        return $prefs;
     }
 
     /**
-     * Removes the lockout related preferences of every user
+     * Removes the legacy lockout keys from the 'global' preferences of a user
+     * directly in the database, preserving the rest of their preferences
      *
-     * This is used when the lockout feature is enabled or disabled, so the failed
-     * login counter always starts from zero when the feature is turned on and is
-     * reset again when it is turned off
-     */
-    public static function clearAllLockoutPreferences()
-    {
-        $db = DBManagerFactory::getInstance();
-
-        $result = $db->query("SELECT assigned_user_id, contents FROM user_preferences WHERE category = 'global' AND deleted = 0");
-        while ($row = $db->fetchByAssoc($result)) {
-            if (empty($row['contents'])) {
-                continue;
-            }
-
-            $prefs = unserialize(base64_decode($row['contents']));
-            if (!is_array($prefs)) {
-                continue;
-            }
-
-            if (!isset($prefs['user_locked_out'])
-                && !isset($prefs['user_locked_out_time'])
-                && !isset($prefs['lockout'])
-                && !isset($prefs['loginfailed'])
-            ) {
-                continue;
-            }
-
-            unset($prefs['user_locked_out'], $prefs['user_locked_out_time'], $prefs['lockout'], $prefs['loginfailed']);
-
-            $encoded = $db->quote(base64_encode(serialize($prefs)));
-            $userId = $db->quote($row['assigned_user_id']);
-            $db->query("UPDATE user_preferences SET contents = '{$encoded}' WHERE assigned_user_id = '{$userId}' AND category = 'global' AND deleted = 0");
-        }
-    }
-
-    /**
-     * Removes the lockout related preferences of a user and refreshes the session
-     * cache for that user when it is already loaded
+     * These keys stored the lockout state before it was moved to real fields, so
+     * they are removed when the state changes to clean up any leftover from
+     * previous versions
+     *
+     * The bean preference API must not be used for a user other than the current
+     * one: their preferences are not loaded into the session, so saving would
+     * overwrite the whole preferences set with only the modified keys
      *
      * @param string $userId
-     * @param string $userName
-     * @return array The updated preferences
+     * @return void
      */
-    public static function clearLockoutPreferencesAndSession($userId, $userName)
+    protected static function clearLegacyPreferences($userId)
     {
-        $prefs = self::clearLockoutPreferences($userId);
+        $db = DBManagerFactory::getInstance();
+        $userId = $db->quote($userId);
 
-        $prefKey = $userName . '_PREFERENCES';
-        if (isset($_SESSION[$prefKey]['global'])) {
-            $_SESSION[$prefKey]['global'] = $prefs;
+        $result = $db->query("SELECT contents FROM user_preferences WHERE assigned_user_id = '{$userId}' AND category = 'global' AND deleted = 0");
+        $row = $db->fetchByAssoc($result);
+        if (!$row || empty($row['contents'])) {
+            return;
         }
 
-        return $prefs;
+        $prefs = unserialize(base64_decode($row['contents']));
+        if (!is_array($prefs)) {
+            return;
+        }
+
+        $legacyKeys = array('user_locked_out', 'user_locked_out_time', 'lockout', 'loginfailed');
+        $found = false;
+        foreach ($legacyKeys as $key) {
+            if (isset($prefs[$key])) {
+                unset($prefs[$key]);
+                $found = true;
+            }
+        }
+        if (!$found) {
+            return;
+        }
+
+        $encoded = $db->quote(base64_encode(serialize($prefs)));
+        $db->query("UPDATE user_preferences SET contents = '{$encoded}' WHERE assigned_user_id = '{$userId}' AND category = 'global' AND deleted = 0");
     }
 }

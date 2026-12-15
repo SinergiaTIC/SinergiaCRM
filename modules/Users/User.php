@@ -1510,7 +1510,7 @@ EOQ;
         // STIC-Custom 20261028 ART - Clear the user lockout when the password is changed
         // https://github.com/SinergiaTIC/SinergiaCRM/pull/1242
         require_once 'custom/modules/Users/SticUserLockoutUtils.php';
-        SticUserLockoutUtils::clearLockoutPreferencesAndSession($this->id, $this->user_name);
+        SticUserLockoutUtils::unlockUser($this->id);
         // END STIC-Custom
         //set new password
         $now = TimeDate::getInstance()->nowDb();

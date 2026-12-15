@@ -82,7 +82,7 @@ class SugarAuthenticate
     // STIC-Custom 20260612 ART - User Lockout Settings 
     // https://github.com/SinergiaTIC/SinergiaCRM/pull/1242
     /**
-     * Given a user returns true if this user is currently locked out based on the user_locked_out and
+     * Given a user returns true if this user is currently locked out based on the user_locked_out_c field and
      * on whether the unlock time has passed, if set.
      *
      * @see SugarAuthenticate::loginAuthenticate()
@@ -92,14 +92,14 @@ class SugarAuthenticate
      */
 	public function isUserLockedOut(User $user){
         global $sugar_config;
-	    if(!$user->getPreference('user_locked_out')){
+	    if(empty($user->user_locked_out_c)){
 	        return false;
         }
         if(empty($sugar_config['userlockout']['automaticunlocktime'])){
 	       return true;
         }
         $unlockCutoff = time() - ($sugar_config['userlockout']['automaticunlocktime'] * 60);
-        if($user->getPreference('user_locked_out_time') < $unlockCutoff){
+        if((int)$user->user_locked_out_time_c < $unlockCutoff){
             return false;
         }
         return true;
@@ -154,15 +154,15 @@ class SugarAuthenticate
 
         // STIC-Custom 20260612 ART - User Lockout Settings 
         // https://github.com/SinergiaTIC/SinergiaCRM/pull/1242
+        require_once 'custom/modules/Users/SticUserLockoutUtils.php';
         $userLockoutEnabled = !empty($sugar_config['userlockout']['enabled']);
 
         // When the lockout feature is disabled, clear any stale lockout state so that
         // re-enabling it starts from scratch instead of reusing old counters
         if (!$userLockoutEnabled && $usr->status === 'Active'
-            && ($usr->getPreference('user_locked_out') || $usr->getPreference('loginfailed'))
+            && (!empty($usr->user_locked_out_c) || !empty($usr->user_loginfailed_c))
         ) {
-            require_once 'custom/modules/Users/SticUserLockoutUtils.php';
-            SticUserLockoutUtils::clearLockoutPreferencesAndSession($usr->id, $usr->user_name);
+            SticUserLockoutUtils::unlockUser($usr->id);
         }
 
         // Check if user lockout feature is enabled. Only active users are subject to lockout.
@@ -174,9 +174,8 @@ class SugarAuthenticate
 
             // Reset the lockout once the automatic unlock period has elapsed
             // Clear the counter as well, so a wrong password does not lock the account again immediately
-            if ($usr->getPreference('user_locked_out') && !empty($sugar_config['userlockout']['automaticunlocktime'])) {
-                require_once 'custom/modules/Users/SticUserLockoutUtils.php';
-                SticUserLockoutUtils::clearLockoutPreferencesAndSession($usr->id, $usr->user_name);
+            if (!empty($usr->user_locked_out_c) && !empty($sugar_config['userlockout']['automaticunlocktime'])) {
+                SticUserLockoutUtils::unlockUser($usr->id);
             }
         }
         // END STIC-Custom
@@ -186,14 +185,15 @@ class SugarAuthenticate
                 $_SESSION['hasExpiredPassword'] = '1';
             }
             // now that user is authenticated, reset loginfailed
-            if ($usr->getPreference('loginfailed') != '' && $usr->getPreference('loginfailed') != 0) {
-                $usr->setPreference('loginfailed', '0');
-                // STIC-Custom 20260612 ART - User Lockout Settings 
-                // https://github.com/SinergiaTIC/SinergiaCRM/pull/1242
-                $usr->setPreference('user_locked_out', false);
-                $usr->setPreference('user_locked_out_time', '');
+            // STIC-Custom 20260612 ART - User Lockout Settings 
+            // https://github.com/SinergiaTIC/SinergiaCRM/pull/1242
+            // if ($usr->getPreference('loginfailed') != '' && $usr->getPreference('loginfailed') != 0) {
+            //     $usr->setPreference('loginfailed', '0');
+
+            //     $usr->savePreferencesToDB();
+            if (!empty($usr->user_loginfailed_c) || !empty($usr->user_locked_out_c)) {
+                SticUserLockoutUtils::unlockUser($usr->id);
                 // END STIC-Custom
-                $usr->savePreferencesToDB();
             }
             return $this->postLoginAuthenticate();
         } else {
@@ -209,20 +209,19 @@ class SugarAuthenticate
                 // $usr->savePreferencesToDB();
                 // Track failed logins and lockout only when the feature is enabled and the user is active
                 if ($userLockoutEnabled && $usr->status === 'Active') {
-                    if (($logout=$usr->getPreference('loginfailed'))=='') {
-                        $usr->setPreference('loginfailed', '1');
-                    } else {
-                        $usr->setPreference('loginfailed', $logout+1);
-                    }
+                    // Increment the counter of consecutive failed logins, kept in a real field.
+                    // Read it fresh from the database: the bean property would be stale if the
+                    // lockout state has been cleared in this same request (e.g. after the
+                    // automatic unlock period elapsed)
+                    $failedLogins = SticUserLockoutUtils::getFailedLogins($usr->id) + 1;
+                    SticUserLockoutUtils::setFailedLogins($usr->id, $failedLogins);
 
                     // Apply lockout logic only if a maximum has been configured
                     if (!empty($sugar_config['userlockout']['maxfailedlogins']) &&
-                        ($logout + 1) >= $sugar_config['userlockout']['maxfailedlogins']
+                        $failedLogins >= $sugar_config['userlockout']['maxfailedlogins']
                     ) {
-                        $usr->setPreference('user_locked_out', true);
-                        $usr->setPreference('user_locked_out_time', time());
+                        SticUserLockoutUtils::lockUser($usr->id, $failedLogins);
                     }
-                    $usr->savePreferencesToDB();
                 }
                 if (empty($_SESSION['login_error'])) {
                     $_SESSION['login_error'] = $this->getLoginErrorMessage();

@@ -44,7 +44,7 @@ class UsersLogicHooks
                 && $bean->status === 'Active'
             ) {
                 require_once 'custom/modules/Users/SticUserLockoutUtils.php';
-                SticUserLockoutUtils::clearLockoutPreferencesAndSession($bean->id, $bean->user_name);
+                SticUserLockoutUtils::unlockUser($bean->id);
             }
             // END STIC-Custom
         }

@@ -112,3 +112,7 @@ $mod_strings['LBL_USER_LOCKOUT_COUNTDOWN'] = '⛔ User blocked for reaching the 
 $mod_strings['LBL_USER_LOCKOUT_FINISHED_REFRESHING'] = '✅ Lockout period finished. Unlocking user...';
 $mod_strings['ERR_USER_IS_LOCKED_OUT_DETAILVIEW'] = '⛔ User blocked for reaching the maximum number of failed login attempts. You can unlock them using the "Unlock user" action.';
 $mod_strings['ERR_INVALID_PASSWORD_OR_USER_LOCKED_OUT'] = 'You must specify a valid username and password. If you have reached the maximum number of failed login attempts, your account may be locked.';
+$mod_strings['LBL_USER_LOCKED_OUT'] = 'Locked out';
+$mod_strings['LBL_UNLOCK_USERS_BUTTON'] = 'Unlock users';
+$mod_strings['LBL_UNLOCK_USERS_CONFIRM'] = 'Do you want to unlock the selected users?';
+$mod_strings['LBL_USERS_UNLOCKED_MSG'] = '✅ Users unlocked';
