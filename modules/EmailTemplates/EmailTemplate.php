@@ -438,6 +438,7 @@ class EmailTemplate extends SugarBean
 
                             //store the localized strings if the field is of type enum..
                             // STIC Custom 20261215 PCS - Translate dynamicenum fields in email templates (#334)
+                            // https://github.com/SinergiaTIC/SinergiaCRM/pull/1660
                             // if (isset($focus->field_defs[$matches[0][$i][2]]) && $focus->field_defs[$matches[0][$i][2]]['type'] == 'enum' && isset($focus->field_defs[$matches[0][$i][2]]['options'])) {
                             if (isset($focus->field_defs[$matches[0][$i][2]]) && in_array($focus->field_defs[$matches[0][$i][2]]['type'], ['enum', 'dynamicenum']) && isset($focus->field_defs[$matches[0][$i][2]]['options'])) {
                                 $matches[0][$i][3] = $focus->field_defs[$matches[0][$i][2]]['options'];
