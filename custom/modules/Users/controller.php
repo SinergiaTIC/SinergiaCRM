@@ -94,7 +94,7 @@ class CustomUsersController extends UsersController
         }
 
         // An admin can unlock any user, including another admin
-        SticUserLockoutUtils::clearLockoutPreferencesAndSession($user->id, $user->user_name);
+        SticUserLockoutUtils::unlockUser($user->id);
 
         $GLOBALS['log']->debug(__METHOD__ . '(' . __LINE__ . ') ### User ' . $user->user_name . ' unlocked manually ###');
 
@@ -105,5 +105,35 @@ class CustomUsersController extends UsersController
         $_SESSION['stic_user_unlocked_flash'] = true;
 
         return;
+    }
+
+    /**
+    * Action to manually unlock several user accounts at once by an admin user
+    * This is used from the Users list view, where an admin can select the locked
+    * users and unlock them without waiting for the automatic unlock period
+    */
+    public function action_massunlockusers()
+    {
+        global $current_user;
+
+        $uids = $_REQUEST['uid'] ?? '';
+
+        if (!is_admin($current_user) || empty($uids)) {
+            SugarApplication::redirect('index.php?module=Users&action=index');
+            return;
+        }
+
+        $ids = array_filter(array_map('trim', explode(',', $uids)));
+
+        foreach ($ids as $id) {
+            SticUserLockoutUtils::unlockUser($id);
+        }
+
+        $GLOBALS['log']->debug(__METHOD__ . '(' . __LINE__ . ') ### ' . count($ids) . ' users unlocked manually ###');
+
+        // Set a one-shot flag so the ListView shows a confirmation message after the page reload
+        $_SESSION['stic_users_unlocked_flash'] = count($ids);
+
+        SugarApplication::redirect('index.php?module=Users&action=index');
     }
 }

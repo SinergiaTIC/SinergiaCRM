@@ -82,6 +82,18 @@ switch (viewTypeUsers()) {
             onclick: "onClickWorkCalendarPeriodicCreationButton()",
         };
         createListViewButton(button);
+        // Unlock users button, only shown when the user lockout feature is enabled
+        // and there is at least one locked user (the Users list view is restricted to admins)
+        if (typeof userLockoutEnabled !== 'undefined' && userLockoutEnabled
+            && typeof userLockoutHasLockedUsers !== 'undefined' && userLockoutHasLockedUsers) {
+            unlockButton = {
+                id: "bt_users_mass_unlock_listview",
+                title: SUGAR.language.get(module, "LBL_UNLOCK_USERS_BUTTON"),
+                text: SUGAR.language.get(module, "LBL_UNLOCK_USERS_BUTTON"),
+                onclick: "onClickMassUnlockUsersButton()",
+            };
+            createListViewButton(unlockButton);
+        }
         break;
 
     default:
@@ -102,6 +114,25 @@ function onClickWorkCalendarPeriodicCreationButton() {
     document.MassUpdate.module.value='stic_Work_Calendar';
     document.MassUpdate.submit();
   }
+
+/**
+ * Submits the selected users to the mass unlock action
+ * The ids of the checked rows are collected in the hidden "uid" field of the
+ * MassUpdate form and the form is submitted to the custom controller action
+ */
+function onClickMassUnlockUsersButton() {
+    sugarListView.get_checks();
+    if (sugarListView.get_checks_count() < 1) {
+        alert(SUGAR.language.get('app_strings', 'LBL_LISTVIEW_NO_SELECTED'));
+        return false;
+    }
+    if (!confirm(getUsersLang('LBL_UNLOCK_USERS_CONFIRM', 'Do you want to unlock the selected users?'))) {
+        return false;
+    }
+    document.MassUpdate.action.value = 'massunlockusers';
+    document.MassUpdate.module.value = 'Users';
+    document.MassUpdate.submit();
+}
 
 /**
  * Initializes lockout countdown timer and unlock button
