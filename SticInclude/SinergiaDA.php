@@ -452,7 +452,6 @@ class ExternalReporting
                     case 'mailchimprating':
                     case 'Signature':
                     case 'Esignature':
-                    case 'wysiwyg':
                     case 'time':
                     case 'iframe':
                     case 'currency_id':
@@ -774,6 +773,11 @@ class ExternalReporting
                         $fieldSrc = "IFNULL({$tzDateValue},'') AS {$fieldName}";
                         break;
 
+                    case 'url':
+                        $fieldV['alias'] = $fieldV['name'];
+                        $fieldSrc = "IF(IFNULL({$fieldPrefix}.{$fieldV['name']},'') = '', '', CONCAT('<a href=\"', {$fieldPrefix}.{$fieldV['name']}, '\" target=\"_blank\">', {$fieldPrefix}.{$fieldV['name']}, '</a>')) AS {$fieldName}";
+                        break;
+
                     case 'date':
                     case 'varchar':
                     case 'phone':
@@ -781,8 +785,8 @@ class ExternalReporting
                     case 'readonly':
                     case 'fullname':
                     case 'name':
-                    case 'url':
                     case 'html':
+                    case 'wysiwyg':
                     case 'user_name':
                     case 'ColorPicker':
                     case 'email':
@@ -856,6 +860,14 @@ class ExternalReporting
                     case 'bool':
                     case 'radioenum':
                         $edaType = 'enumeration';
+                        break;
+                    // Fields whose content is HTML (url is built as an <a> tag, html and wysiwyg store HTML).
+                    // They must be registered as 'html' in sda_def_columns so SinergiaDA renders them as HTML,
+                    // the same way as the link_detail / link_edit columns
+                    case 'url':
+                    case 'html':
+                    case 'wysiwyg':
+                        $edaType = 'html';
                         break;
                     default:
                         $edaType = 'text';
