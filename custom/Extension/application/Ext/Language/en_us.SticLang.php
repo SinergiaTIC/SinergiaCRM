@@ -127,14 +127,14 @@ $app_strings['LBL_SECURITYGROUPS_NAME'] = 'Security Group';
 $app_strings['LBL_STIC_SDA_LINK_DETAIL'] = 'Detail view link';
 $app_strings['LBL_STIC_SDA_LINK_EDIT'] = 'Edit view link';
 
-// Portal Actions popup labels (application level: shared by Contacts, Accounts and AOW_Actions)
+// Portal actions popup labels (application level: shared by Contacts, Accounts and AOW_Actions)
 $app_strings['LBL_STIC_PORTAL_POPUP_ACTION'] = 'Action';
-$app_strings['LBL_STIC_PORTAL_POPUP_INVITATION'] = 'Send Invitation Email';
-$app_strings['LBL_STIC_PORTAL_POPUP_RESET'] = 'Send Password Reset';
-$app_strings['LBL_STIC_PORTAL_POPUP_TARGET_APP'] = 'Target App for Redirect';
+$app_strings['LBL_STIC_PORTAL_POPUP_INVITATION'] = 'Send invitation email';
+$app_strings['LBL_STIC_PORTAL_POPUP_RESET'] = 'Send password reset request';
+$app_strings['LBL_STIC_PORTAL_POPUP_TARGET_APP'] = 'Target app for redirect';
 $app_strings['LBL_STIC_PORTAL_POPUP_APP_GENERIC'] = 'Generic (no specific app)';
-$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE'] = 'Email Template';
-$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE_HELP'] = 'Defaults to the template selected in Portal Configuration (per action type). Choose another template to override it for this send.';
+$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE'] = 'Email template';
+$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE_HELP'] = 'Defaults to the template selected in Portal Configuration (per action type). Choose another template to override it for this sending.';
 $app_strings['LBL_STIC_PORTAL_POPUP_CANCEL'] = 'Cancel';
 $app_strings['LBL_STIC_PORTAL_POPUP_EXECUTE'] = 'Send';
 $app_strings['LBL_STIC_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] = 'Default (from Portal Configuration)';
@@ -4144,18 +4144,11 @@ $app_list_strings['stic_recycle_deletion_source_list']['mass'] = 'Mass action';
 $app_list_strings['stic_recycle_deletion_source_list']['merge'] = 'Record merge';
 $app_list_strings['stic_recycle_deletion_source_list']['other'] = 'External action';
 
-// Options for the portal login audit parent_type filter
+// Authentication Portal: Login audit parent_type filter
 $app_list_strings['stic_portal_audit_parent_types']['Contacts'] = 'Contacts';
 $app_list_strings['stic_portal_audit_parent_types']['Accounts'] = 'Accounts';
 
-$app_list_strings['stic_portal_failure_reason_list'][''] = '';
-$app_list_strings['stic_portal_failure_reason_list']['not_found'] = 'User not found';
-$app_list_strings['stic_portal_failure_reason_list']['invalid_credentials'] = 'Invalid credentials';
-$app_list_strings['stic_portal_failure_reason_list']['locked_out'] = 'Account locked';
-$app_list_strings['stic_portal_failure_reason_list']['ip_locked'] = 'IP locked';
-$app_list_strings['stic_portal_failure_reason_list']['no_portal_username'] = 'No portal username';
-$app_list_strings['stic_portal_failure_reason_list']['no_email_address'] = 'No email address';
-$app_list_strings['stic_portal_failure_reason_list']['email_failed'] = 'Email failed';
+// Authentication Portal: Authentication methods
 $app_list_strings['stic_portal_auth_method_list'][''] = '';
 $app_list_strings['stic_portal_auth_method_list']['password'] = 'Password';
 $app_list_strings['stic_portal_auth_method_list']['invitation'] = 'Invitation';
@@ -4166,6 +4159,16 @@ $app_list_strings['stic_portal_auth_method_list']['reset_request'] = 'Reset requ
 $app_list_strings['stic_portal_auth_method_list']['reset'] = 'Password reset (portal)';
 $app_list_strings['stic_portal_auth_method_list']['magic_link_request'] = 'Magic link requested';
 $app_list_strings['stic_portal_auth_method_list']['password_change'] = 'Password changed';
+
+// Authentication Portal: Login failure reasons
+$app_list_strings['stic_portal_failure_reason_list'][''] = '';
+$app_list_strings['stic_portal_failure_reason_list']['not_found'] = 'User not found';
+$app_list_strings['stic_portal_failure_reason_list']['invalid_credentials'] = 'Invalid credentials';
+$app_list_strings['stic_portal_failure_reason_list']['locked_out'] = 'Account locked';
+$app_list_strings['stic_portal_failure_reason_list']['ip_locked'] = 'IP locked';
+$app_list_strings['stic_portal_failure_reason_list']['no_portal_username'] = 'No portal username';
+$app_list_strings['stic_portal_failure_reason_list']['no_email_address'] = 'No email address';
+$app_list_strings['stic_portal_failure_reason_list']['email_failed'] = 'Email failed';
 
 // SuiteCRM Core modifications
 
@@ -4296,4 +4299,3 @@ $app_list_strings['oauth2_grant_type_dom']['portal_authorization_code'] = 'Porta
 
 // Dynamic list
 include 'modules/stic_Message_Marketing/dynamicLPOs.php';
-
