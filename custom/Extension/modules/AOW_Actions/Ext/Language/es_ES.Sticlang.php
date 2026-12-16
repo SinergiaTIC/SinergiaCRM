@@ -24,10 +24,11 @@
 if (!defined('sugarEntry') || !sugarEntry) {
     die('Not A Valid Entry Point');
 }
-// Las etiquetas de las acciones del flujo de trabajo deben definirse como el nombre de la clase/archivo de la acción
+// Las etiquetas internas de las acciones del flujo de trabajo deben definirse como el nombre de la clase/archivo de la acción
 $mod_strings['LBL_SENDMESSAGE'] = 'Enviar mensaje';
 $mod_strings['LBL_PORTALACTIONS'] = 'Acciones del portal';
 
+// Authentication portal
 $mod_strings['LBL_STIC_PORTAL_ACTIONS_TYPE'] = 'Acción';
 $mod_strings['LBL_STIC_PORTAL_ACTIONS_TARGET_APP'] = 'Aplicación de destino para la redirección';
 $mod_strings['LBL_STIC_PORTAL_ACTIONS_GENERIC_APP'] = 'Genérica (sin aplicación específica)';
@@ -40,6 +41,7 @@ $mod_strings['LBL_STIC_PORTAL_ACTIONS_TARGET_APP_HELP'] = 'Después de establece
 $mod_strings['LBL_STIC_PORTAL_ACTIONS_INDIVIDUAL_HELP'] = 'Marcado (recomendado): un correo por registro, de modo que cada destinatario solo ve su propia dirección. Sin marcar: un único correo en el que todos los destinatarios ven las direcciones del resto en el campo "Para".';
 $mod_strings['LBL_STIC_PORTAL_ACTIONS_TEMPLATE_HELP'] = 'Por defecto usa la plantilla seleccionada en la Configuración del portal para el tipo de acción seleccionado. Elija cualquier otra plantilla si desea sobrescribirla en este flujo. Variables disponibles en la plantilla:<ul><li>Cualquier campo del módulo base (Personas / Organizaciones), incluidos los campos personalizados creados en Estudio. Por ejemplo: $contact_first_name, $account_name</li><li><b>$portal_app_name</b>: nombre de la aplicación de destino (si no la hay, usa el título del portal)</li><li><b>$portal_address</b>: URL del portal/aplicación</li><li><b>$portal_reset_link</b>: enlace para establecer o restablecer la contraseña</li><li><b>$portal_title</b>: título del portal</li></ul>';
 
+// Signatures 
 $mod_strings['LBL_SENDTOSIGN'] = 'Enviar a firma';
 $mod_strings['LBL_SENDTOSIGN_SIGNATURE'] = 'Proceso de firma';
 $mod_strings['LBL_SENDTOSIGN_ACTION_TYPE'] = 'Tipo de acción';
