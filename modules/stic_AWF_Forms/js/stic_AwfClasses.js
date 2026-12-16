@@ -5009,8 +5009,8 @@ class stic_AwfConfiguration {
       // See SinergiaTIC/SinergiaCRM#1345.
       activeRels.forEach(rel => {
         if (rel.datablock_orig === blockId) {
-          // Skip only if handled by SaveRecordAction AND not deferred (cycle-breaking): deferred edges must be handled by RelateRecordsAction.
-          if (handledRelationshipNames.has(rel.name) && !deferredFkEdges.has(`${blockId}|${rel.datablock_dest}|${rel.name}`)) return;
+          // Skip only if handled by SaveRecordAction, is not a self-reference AND not deferred (cycle-breaking): deferred edges must be handled by RelateRecordsAction.
+          if (handledRelationshipNames.has(rel.name) && rel.datablock_orig !== rel.datablock_dest && !deferredFkEdges.has(`${blockId}|${rel.datablock_dest}|${rel.name}`)) return;
           // Skip non-initiator: N-M is bidirectional (one action suffices),
           // 1-N fallback FK injection is done on the initiator side.
           if (rel.initiator_id && rel.initiator_id !== blockId) return;
