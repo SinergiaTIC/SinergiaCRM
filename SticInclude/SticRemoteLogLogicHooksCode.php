@@ -39,34 +39,49 @@ class SticRemoteLogLogicHooks
         if (
             isset($sugar_config['stic_remote_monitor_enabled']) && $sugar_config['stic_remote_monitor_enabled']
             && isset($sugar_config['stic_remote_monitor_url']) && $sugar_config['stic_remote_monitor_url']
-            && (!isset($sugar_config['stic_remote_monitor_duration_threshold']) 
+            && (!isset($sugar_config['stic_remote_monitor_duration_threshold'])
                 || (isset($sugar_config['stic_remote_monitor_duration_threshold']) && $sugar_config['stic_remote_monitor_duration_threshold'] > (microtime(true) - $_SERVER['REQUEST_TIME_FLOAT'])))
-            && (!isset($sugar_config['stic_remote_monitor_memory_threshold']) 
+            && (!isset($sugar_config['stic_remote_monitor_memory_threshold'])
                 || (isset($sugar_config['stic_remote_monitor_memory_threshold']) && $sugar_config['stic_remote_monitor_memory_threshold'] > memory_get_peak_usage()))
-            && (!isset($_REQUEST['module']) || (isset($_REQUEST['module']) 
-                && $_REQUEST['module'] != 'Alerts' && $_REQUEST['module'] != 'stic_Time_Tracker') && $_REQUEST['module'] != 'Favorites')
+            && (!isset($_REQUEST['module']) || (isset($_REQUEST['module'])
+                && $_REQUEST['module'] != 'Alerts' && $_REQUEST['module'] != 'stic_Time_Tracker' && $_REQUEST['module'] != 'Favorites'))
         ) {
-            $this->sticShutdownHandler();
+            $httpStatusCode = http_response_code();
+            $sessionId = session_id();
+
+            register_shutdown_function(function () use ($httpStatusCode, $sessionId) {
+                // Release session lock so parallel AJAX requests are not blocked
+                if (session_status() === PHP_SESSION_ACTIVE) {
+                    session_write_close();
+                }
+
+                // Flush the response to the browser so the user never waits for the Loki request.
+                // Only possible on PHP-FPM; on other SAPIs the send stays in the response path,
+                // bounded by the 1s curl timeout configured below.
+                if (function_exists('fastcgi_finish_request')) {
+                    fastcgi_finish_request();
+                }
+
+                $this->sticShutdownHandler($httpStatusCode, $sessionId);
+            });
         }
     }
 
     /**
      * Handles logging to SuiteCRM and Loki, even when no errors occur.
      */
-    protected function sticShutdownHandler() {
+    protected function sticShutdownHandler($httpStatusCode = null, $sessionId = null)
+    {
         global $current_user, $sugar_config;
         $appName = 'SinergiaCRM';
-        
-        $site_url = $sugar_config['site_url'] ?? '';
-        // Clean site URL (removing http/https)
-        // $instanceClean = preg_replace('/^https?:\/\//', '', $site_url);
 
+        $site_url = $sugar_config['site_url'] ?? '';
         $hostname = $sugar_config['host_name'] ?? 'unknown';
-        $full_url = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+        $full_url = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? '') . ($_SERVER['REQUEST_URI'] ?? '');
 
         // Get last error, if any and extract details
         $errorInfo = self::getErrorInfo($appName);
-        if ($errorInfo['HasError']) {
+        if ($errorInfo['HasError'] && isset($GLOBALS['log'])) {
             // Log to SuiteCRM built-in logger
             $GLOBALS['log']->{$errorInfo['SuitecrmLevel']}($errorInfo['LogMessage']);
         }
@@ -81,26 +96,25 @@ class SticRemoteLogLogicHooks
             $entryPointWithParams = substr($request_uri, strlen('/index.php?entryPoint='));
             $entryPontParts = explode('&', $entryPointWithParams, 2);
             $entryPoint = $entryPontParts[0];
-        } else if(str_starts_with($request_uri, '/SticMonitor.php')) {
+        } elseif (str_starts_with($request_uri, '/SticMonitor.php')) {
             $action = 'SticMonitor';
-        } else if(str_starts_with($request_uri, '/SticCron.php')) {
+        } elseif (str_starts_with($request_uri, '/SticCron.php')) {
             $action = 'SticCron';
-        } else if(str_starts_with($request_uri, '/SticCronMassEmailCampaigns.php')) {
+        } elseif (str_starts_with($request_uri, '/SticCronMassEmailCampaigns.php')) {
             $action = 'SticCronMassEmailCampaigns';
-        } else if (!empty($_REQUEST['method'])) {
+        } elseif (!empty($_REQUEST['method'])) {
             $module = 'API';
             $action = $_REQUEST['method'];
-        }
-        else {
+        } else {
             $module = $_REQUEST['module'] ?? 'N/A';
             $action = $_REQUEST['action'] ?? 'N/A';
         }
 
-
         if (!class_exists(\Itspire\MonologLoki\Handler\LokiHandler::class)) {
-            require_once 'vendor/autoload.php';
-            require_once 'SticInclude/vendor/monolog-loki/src/main/php/Handler/LokiHandler.php';
-            require_once 'SticInclude/vendor/monolog-loki/src/main/php/Formatter/LokiFormatter.php';
+            // Absolute paths: CWD may differ between SAPIs
+            require_once dirname(__DIR__) . '/vendor/autoload.php';
+            require_once __DIR__ . '/vendor/monolog-loki/src/main/php/Handler/LokiHandler.php';
+            require_once __DIR__ . '/vendor/monolog-loki/src/main/php/Formatter/LokiFormatter.php';
         }
 
         $logger = new \Monolog\Logger('loki-no-failure', [
@@ -110,14 +124,14 @@ class SticRemoteLogLogicHooks
                     'context' => [],
                     'labels' => [
                         'app' => $appName,
-                        'app_version' => $sugar_config['sinergiacrm_version'] ?? 'unknown', 
+                        'app_version' => $sugar_config['sinergiacrm_version'] ?? 'unknown',
                         'environment' => $sugar_config['stic_environment'] ?? 'production',
                         'host_name' => $hostname,
                         'error_type' => $errorInfo['ErrorNumber'],
                         'detected_level' => $errorInfo['MonologLevel'],
 
-                        'http_method' => $_SERVER['REQUEST_METHOD'],
-                        'http_status_code' => http_response_code(),
+                        'http_method' => $_SERVER['REQUEST_METHOD'] ?? 'CLI',
+                        'http_status_code' => $httpStatusCode ?? http_response_code(),
                         'is_ajax_request' => (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == 'xmlhttprequest'),
 
                         'crm_module' => $module,
@@ -127,8 +141,8 @@ class SticRemoteLogLogicHooks
                         'user_admin' => is_admin($current_user),
                     ],
                     'curl_options' => [
-                        CURLOPT_CONNECTTIMEOUT_MS => $sugar_config['stic_remote_monitor_curlopt_connecttimeout'] ?? 20,
-                        CURLOPT_TIMEOUT_MS => $sugar_config['stic_remote_monitor_curlopt_timeout'] ?? 25,
+                        CURLOPT_CONNECTTIMEOUT_MS => $sugar_config['stic_remote_monitor_curlopt_connecttimeout'] ?? 500,
+                        CURLOPT_TIMEOUT_MS => $sugar_config['stic_remote_monitor_curlopt_timeout'] ?? 1000,
                     ]
                 ])
             ])
@@ -137,7 +151,7 @@ class SticRemoteLogLogicHooks
         // Send execution data and error (if any) to Loki
         $logger->{$errorInfo['MonologLevel']}($errorInfo['LogMessage'], [
             'crm_record' => $_REQUEST['record'] ?? 'N/A',
-            
+
             'error_message' => $errorInfo['ErrorMessage'],
             'error_file_full' => $errorInfo['ErrorFileFull'],
             'error_file' => $errorInfo['ErrorFile'],
@@ -147,14 +161,14 @@ class SticRemoteLogLogicHooks
             'memory_peak_usage_bytes' => memory_get_peak_usage(),
 
             'php_pid' => getmypid(),
-            'php_session_id' => session_id(),
+            'php_session_id' => $sessionId ?? session_id(),
 
             'time_duration_log' => round(microtime(true) - $this->startLogTime, 4),
             'time_duration_script' => round($this->scriptDuration, 4),
             'time_sent_log' => microtime(true),
             'time_start' => $_SERVER['REQUEST_TIME_FLOAT'],
 
-            'url_string' => $queryString, 
+            'url_string' => $queryString,
             'url_full' => $full_url,
             'url_site' => $site_url,
             'url_request_uri' => $request_uri,
@@ -163,10 +177,10 @@ class SticRemoteLogLogicHooks
             'user_name' => $current_user->user_name ?? 'unknown',
             'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'unknown',
         ]);
-
     }
 
-    private static function getErrorInfo(string $appName) : array {
+    private static function getErrorInfo(string $appName): array
+    {
         // Get last error, if any
         $error = error_get_last();
         $errno = $error['type'] ?? null;
@@ -176,7 +190,7 @@ class SticRemoteLogLogicHooks
             'ErrorName' => '',
             'ErrorDesc' => '',
             'ErrorFileFull' => $error['file'] ?? null,
-            'ErrorFile' => str_replace(dirname(__DIR__, 1). '/', '', $error['file'] ?? ''),
+            'ErrorFile' => str_replace(dirname(__DIR__, 1) . '/', '', $error['file'] ?? ''),
             'ErrorMessage' => $error['message'] ?? '',
             'ErrorLine' => $error['line'] ?? '',
             'ErrorType' => 'Info',
@@ -229,7 +243,7 @@ class SticRemoteLogLogicHooks
                     $result['SuitecrmLevel'] = 'warn';
                     $result['MonologLevel'] = 'warning';
                     break;
-                
+
                 case E_COMPILE_ERROR: // Fatal compile-time error (64)
                     $result['ErrorName'] = "E_COMPILE_ERROR";
                     $result['ErrorDesc'] = "Fatal compile-time error";
@@ -294,14 +308,9 @@ class SticRemoteLogLogicHooks
                     break;
             }
             $result['ErrorType'] = ucfirst($result['MonologLevel']);
-            $result['LogMessage'] = "[{$appName} {$result['ErrorType']} {$result['ErrorName']} ({$result['ErrorDesc']}:{$result['ErrorNumber']})] ". 
-                                    "{$result['ErrorMessage']} in {$result['ErrorFile']}:{$result['ErrorLine']}";
-        }        
+            $result['LogMessage'] = "[{$appName} {$result['ErrorType']} {$result['ErrorName']} ({$result['ErrorDesc']}:{$result['ErrorNumber']})] " .
+                "{$result['ErrorMessage']} in {$result['ErrorFile']}:{$result['ErrorLine']}";
+        }
         return $result;
     }
-
 }
-
-
-// Register shutdown function to log execution and errors
-// register_shutdown_function('suitecrmShutdownHandler');
