@@ -4151,17 +4151,17 @@ $app_list_strings['stic_recycle_deletion_source_list']['other'] = 'Acción exter
 $app_list_strings['stic_portal_audit_parent_types']['Contacts'] = 'Personas (Contacts)';
 $app_list_strings['stic_portal_audit_parent_types']['Accounts'] = 'Organizaciones (Accounts)';
 
-// Authentication Portal: Authentication methods
-$app_list_strings['stic_portal_auth_method_list'][''] = '';
-$app_list_strings['stic_portal_auth_method_list']['password'] = 'Contraseña';
-$app_list_strings['stic_portal_auth_method_list']['invitation'] = 'Invitación';
-$app_list_strings['stic_portal_auth_method_list']['admin_reset'] = 'Restablecimiento de contraseña (administrador)';
-$app_list_strings['stic_portal_auth_method_list']['magic_link'] = 'Enlace mágico';
-$app_list_strings['stic_portal_auth_method_list']['remember'] = 'Recordarme';
-$app_list_strings['stic_portal_auth_method_list']['reset_request'] = 'Solicitud de restablecimiento (portal)';
-$app_list_strings['stic_portal_auth_method_list']['reset'] = 'Restablecimiento de contraseña (portal)';
-$app_list_strings['stic_portal_auth_method_list']['magic_link_request'] = 'Solicitud de enlace mágico';
-$app_list_strings['stic_portal_auth_method_list']['password_change'] = 'Cambio de contraseña';
+// Authentication Portal: Authentication actions
+$app_list_strings['stic_portal_auth_actions_list'][''] = '';
+$app_list_strings['stic_portal_auth_actions_list']['invitation_sent'] = 'Envío de invitación';
+$app_list_strings['stic_portal_auth_actions_list']['password_login'] = 'Login vía contraseña';
+$app_list_strings['stic_portal_auth_actions_list']['magic_link_login'] = 'Login vía enlace mágico';
+$app_list_strings['stic_portal_auth_actions_list']['remember_login'] = 'Login vía recordarme';
+$app_list_strings['stic_portal_auth_actions_list']['crm_pwd_reset_request'] = 'Solicitud de restablecimiento de contraseña (desde el CRM)';
+$app_list_strings['stic_portal_auth_actions_list']['portal_pwd_reset_request'] = 'Solicitud de restablecimiento de contraseña (desde el portal)';
+$app_list_strings['stic_portal_auth_actions_list']['magic_link_request'] = 'Solicitud de enlace mágico';
+$app_list_strings['stic_portal_auth_actions_list']['required_password_change'] = 'Contraseña cambiada obligatoriamente';
+$app_list_strings['stic_portal_auth_actions_list']['optional_password_reset'] = 'Contraseña cambiada voluntariamente';
 
 // Authentication Portal: Login failure reasons
 $app_list_strings['stic_portal_failure_reason_list'][''] = '';
