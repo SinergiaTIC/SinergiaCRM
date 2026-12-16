@@ -25,8 +25,15 @@
  * Utilities to manage the user lockout state
  *
  * Lockout state is stored in users_cstm fields so it can be filtered in the
- * Users list. Direct database access preserves other users' preferences and
- * avoids triggering user save hooks.
+ * Users list. The state is written in two ways depending on the context:
+ * - Direct database access, used when the change happens outside a save cycle
+ *   (login flow, unlock actions, detail view...). It preserves other users'
+ *   preferences and avoids triggering user save hooks.
+ * - Setting the fields on the bean, used when the change happens inside a save
+ *   cycle (e.g. in a save logic hook), so the user save itself persists the
+ *   values. Writing the database directly inside a save cycle would not work:
+ *   the user save always writes all custom fields back to users_cstm from the
+ *   bean values, which would overwrite the direct update.
  */
 class SticUserLockoutUtils
 {
@@ -70,6 +77,24 @@ class SticUserLockoutUtils
             'user_loginfailed_c' => 0,
         ));
         self::clearLegacyPreferences($userId);
+    }
+
+    /**
+     * Clears the lockout state of a user by setting the fields on the bean
+     * instead of writing them directly to the database. It must be used when
+     * the change is made inside a save cycle (e.g. in a save logic hook): the
+     * user save then persists the cleared values, whereas a direct database
+     * update would be overwritten by the save, which writes all custom fields
+     * back to users_cstm from the bean values
+     *
+     * @param User $bean User bean that is being saved
+     * @return void
+     */
+    public static function clearLockoutFieldsOnBean($bean)
+    {
+        $bean->user_locked_out_c = 0;
+        $bean->user_locked_out_time_c = 0;
+        $bean->user_loginfailed_c = 0;
     }
 
     /**
@@ -174,7 +199,7 @@ class SticUserLockoutUtils
      * @param string $userId
      * @return void
      */
-    protected static function clearLegacyPreferences($userId)
+    public static function clearLegacyPreferences($userId)
     {
         $db = DBManagerFactory::getInstance();
         $userId = $db->quote($userId);
