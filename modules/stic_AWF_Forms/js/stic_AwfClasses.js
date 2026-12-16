@@ -1400,6 +1400,15 @@ class stic_AwfField {
     }
   }
 
+  /**
+   * Clears the list of validators explicitly deleted by the user, so
+   * syncAutomaticValidators() can apply them again (e.g. when the field
+   * is replaced by another one).
+   */
+  clearDeletedAutomaticValidations() {
+    this.deleted_automatic_validations = [];
+  }
+
   addOrUpdateValidation(validation) {
     let newValidation = new stic_AwfFieldValidation(validation);
 

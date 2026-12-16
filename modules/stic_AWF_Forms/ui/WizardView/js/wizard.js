@@ -1775,6 +1775,8 @@ class WizardStep2 {
               return;
             }
             this.field.updateWithFieldInformation(this.selectedFieldInfo);
+            this.field.clearDeletedAutomaticValidations();
+            this.field.syncAutomaticValidators();
             if (this.field.type_field == 'fixed' || this.isInFormSelectableValues) {
               this.field.setValueOptions(utils.getFieldOptions(this.selectedFieldInfo));
             } else {
