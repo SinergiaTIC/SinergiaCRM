@@ -4152,13 +4152,13 @@ $app_list_strings['stic_portal_audit_parent_types']['Accounts'] = 'Accounts';
 $app_list_strings['stic_portal_auth_method_list'][''] = '';
 $app_list_strings['stic_portal_auth_method_list']['password'] = 'Password';
 $app_list_strings['stic_portal_auth_method_list']['invitation'] = 'Invitation';
-$app_list_strings['stic_portal_auth_method_list']['admin_reset'] = 'Admin password reset';
+$app_list_strings['stic_portal_auth_method_list']['admin_reset'] = 'Password reset (admin)';
 $app_list_strings['stic_portal_auth_method_list']['magic_link'] = 'Magic link';
 $app_list_strings['stic_portal_auth_method_list']['remember'] = 'Remember me';
-$app_list_strings['stic_portal_auth_method_list']['reset_request'] = 'Reset requested (portal)';
+$app_list_strings['stic_portal_auth_method_list']['reset_request'] = 'Reset request (portal)';
 $app_list_strings['stic_portal_auth_method_list']['reset'] = 'Password reset (portal)';
-$app_list_strings['stic_portal_auth_method_list']['magic_link_request'] = 'Magic link requested';
-$app_list_strings['stic_portal_auth_method_list']['password_change'] = 'Password changed';
+$app_list_strings['stic_portal_auth_method_list']['magic_link_request'] = 'Magic link request';
+$app_list_strings['stic_portal_auth_method_list']['password_change'] = 'Password change';
 
 // Authentication Portal: Login failure reasons
 $app_list_strings['stic_portal_failure_reason_list'][''] = '';
@@ -4174,22 +4174,22 @@ $app_list_strings['stic_portal_failure_reason_list']['email_failed'] = 'Email fa
 
 // Opportunities: Roles of the contacts in the opportunity context
 $app_list_strings['opportunity_relationship_type_dom'][''] = '';
-$app_list_strings['opportunity_relationship_type_dom']['Primary Decision Maker'] = 'Primary Decision Maker';
-$app_list_strings['opportunity_relationship_type_dom']['Technical Decision Maker'] = 'Technical Decision Maker';
+$app_list_strings['opportunity_relationship_type_dom']['Primary Decision Maker'] = 'Primary decision maker';
+$app_list_strings['opportunity_relationship_type_dom']['Technical Decision Maker'] = 'Technical decision maker';
 $app_list_strings['opportunity_relationship_type_dom']['Technical Evaluator'] = 'Technical Evaluator';
 $app_list_strings['opportunity_relationship_type_dom']['organization_manager'] = 'Organization manager';
 $app_list_strings['opportunity_relationship_type_dom']['Other'] = 'Other';
 
 // Campaign Log: Activity type
 $app_list_strings['campainglog_activity_type_dom'][''] = '';
-$app_list_strings['campainglog_activity_type_dom']['targeted'] = 'Message Sent/Attempted';
-$app_list_strings['campainglog_activity_type_dom']['send error'] = 'Bounced Messages,Other';
-$app_list_strings['campainglog_activity_type_dom']['invalid email'] = 'Bounced Messages,Invalid Email';
-$app_list_strings['campainglog_activity_type_dom']['link'] = 'Click-thru Link';
-$app_list_strings['campainglog_activity_type_dom']['viewed'] = 'Viewed Message';
-$app_list_strings['campainglog_activity_type_dom']['removed'] = 'Opted Out';
-$app_list_strings['campainglog_activity_type_dom']['lead'] = 'Leads Created';
-$app_list_strings['campainglog_activity_type_dom']['contact'] = 'Contacts Created';
+$app_list_strings['campainglog_activity_type_dom']['targeted'] = 'Message sent/attempted';
+$app_list_strings['campainglog_activity_type_dom']['send error'] = 'Bounced messages (other)';
+$app_list_strings['campainglog_activity_type_dom']['invalid email'] = 'Bounced messages (invalid email)';
+$app_list_strings['campainglog_activity_type_dom']['link'] = 'Click-thru link';
+$app_list_strings['campainglog_activity_type_dom']['viewed'] = 'Viewed message';
+$app_list_strings['campainglog_activity_type_dom']['removed'] = 'Opted out';
+$app_list_strings['campainglog_activity_type_dom']['lead'] = 'Leads created';
+$app_list_strings['campainglog_activity_type_dom']['contact'] = 'Contacts created';
 $app_list_strings['campainglog_activity_type_dom']['blocked'] = 'Suppressed by address or domain';
 $app_list_strings['campainglog_activity_type_dom']['Survey'] = 'Survey answered';
 
