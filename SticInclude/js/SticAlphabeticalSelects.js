@@ -703,8 +703,11 @@
             }
             isOpen = true;
             select.setAttribute('aria-expanded', 'true');
-            renderItems();
+            // The filter of a previous session must be cleared BEFORE
+            // rendering, otherwise the list reopens already filtered by the
+            // last search (e.g. without the "none" option).
             searchInput.value = filterText = '';
+            renderItems();
             position();
             dropdown.style.display = 'block';
             window.addEventListener('scroll', onScrollClose, true);
