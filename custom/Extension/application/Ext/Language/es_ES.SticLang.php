@@ -133,7 +133,7 @@ $app_strings['LBL_STIC_SDA_LINK_EDIT'] = 'Enlace a la vista de edición';
 // Portal Actions popup labels (application level: shared by Contacts, Accounts and AOW_Actions)
 $app_strings['LBL_STIC_PORTAL_POPUP_ACTION'] = 'Acción';
 $app_strings['LBL_STIC_PORTAL_POPUP_INVITATION'] = 'Enviar correo de invitación';
-$app_strings['LBL_STIC_PORTAL_POPUP_RESET'] = 'Enviar restablecimiento de contraseña';
+$app_strings['LBL_STIC_PORTAL_POPUP_RESET'] = 'Enviar solicitud de restablecimiento de contraseña';
 $app_strings['LBL_STIC_PORTAL_POPUP_TARGET_APP'] = 'Aplicación de destino para la redirección';
 $app_strings['LBL_STIC_PORTAL_POPUP_APP_GENERIC'] = 'Genérica (sin aplicación específica)';
 $app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE'] = 'Plantilla de correo';
@@ -212,7 +212,7 @@ $app_list_strings['moduleList']['stic_AWF_Forms'] = 'Formularios Web Avanzados';
 $app_list_strings['moduleList']['stic_AWF_Deferred_Tickets'] = 'Procesos en espera de formularios';
 $app_list_strings['moduleList']['stic_AWF_Incoming_Events'] = 'Notificaciones externas de formularios';
 $app_list_strings['moduleList']['stic_Conversations'] = 'Conversaciones';
-$app_list_strings['moduleList']['stic_Portal_Login_Audit'] = 'Registro de auditoría de accesos al portal';
+$app_list_strings['moduleList']['stic_Portal_Login_Audit'] = 'Registro de accesos al portal';
 $app_list_strings['moduleList']['stic_Recycle_Bin'] = 'Papelera de reciclaje';
 $app_list_strings['moduleList']['stic_Recycle_Bin_Relationships'] = 'Relaciones de la papelera';
 
@@ -280,7 +280,7 @@ $app_list_strings['moduleListSingular']['stic_AWF_Forms'] = 'Formulario Web Avan
 $app_list_strings['moduleListSingular']['stic_AWF_Deferred_Tickets'] = 'Proceso en espera de formulario';
 $app_list_strings['moduleListSingular']['stic_AWF_Incoming_Events'] = 'Notificación externa de formulario';
 $app_list_strings['moduleListSingular']['stic_Conversations'] = 'Conversación';
-$app_list_strings['moduleListSingular']['stic_Portal_Login_Audit'] = 'Registro de auditoría de accesos al portal';
+$app_list_strings['moduleListSingular']['stic_Portal_Login_Audit'] = 'Registro de de accesos al portal';
 $app_list_strings['moduleListSingular']['stic_Recycle_Bin'] = 'Papelera de reciclaje';
 $app_list_strings['moduleListSingular']['stic_Recycle_Bin_Relationships'] = 'Relación de la papelera';
 
@@ -4147,10 +4147,23 @@ $app_list_strings['stic_recycle_deletion_source_list']['mass'] = 'Acción masiva
 $app_list_strings['stic_recycle_deletion_source_list']['merge'] = 'Combinación de registros';
 $app_list_strings['stic_recycle_deletion_source_list']['other'] = 'Acción externa';
 
-// Options for the portal login audit parent_type filter
+// Authentication Portal: Login audit parent_type filter
 $app_list_strings['stic_portal_audit_parent_types']['Contacts'] = 'Personas (Contacts)';
 $app_list_strings['stic_portal_audit_parent_types']['Accounts'] = 'Organizaciones (Accounts)';
 
+// Authentication Portal: Authentication methods
+$app_list_strings['stic_portal_auth_method_list'][''] = '';
+$app_list_strings['stic_portal_auth_method_list']['password'] = 'Contraseña';
+$app_list_strings['stic_portal_auth_method_list']['invitation'] = 'Invitación';
+$app_list_strings['stic_portal_auth_method_list']['admin_reset'] = 'Restablecimiento de contraseña (administrador)';
+$app_list_strings['stic_portal_auth_method_list']['magic_link'] = 'Enlace mágico';
+$app_list_strings['stic_portal_auth_method_list']['remember'] = 'Recordarme';
+$app_list_strings['stic_portal_auth_method_list']['reset_request'] = 'Solicitud de restablecimiento (portal)';
+$app_list_strings['stic_portal_auth_method_list']['reset'] = 'Restablecimiento de contraseña (portal)';
+$app_list_strings['stic_portal_auth_method_list']['magic_link_request'] = 'Solicitud de enlace mágico';
+$app_list_strings['stic_portal_auth_method_list']['password_change'] = 'Cambio de contraseña';
+
+// Authentication Portal: Login failure reasons
 $app_list_strings['stic_portal_failure_reason_list'][''] = '';
 $app_list_strings['stic_portal_failure_reason_list']['not_found'] = 'Usuario no encontrado';
 $app_list_strings['stic_portal_failure_reason_list']['invalid_credentials'] = 'Credenciales incorrectas';
@@ -4159,17 +4172,6 @@ $app_list_strings['stic_portal_failure_reason_list']['ip_locked'] = 'IP bloquead
 $app_list_strings['stic_portal_failure_reason_list']['no_portal_username'] = 'Sin usuario del portal';
 $app_list_strings['stic_portal_failure_reason_list']['no_email_address'] = 'Sin dirección de correo';
 $app_list_strings['stic_portal_failure_reason_list']['email_failed'] = 'Error al enviar correo';
-
-$app_list_strings['stic_portal_auth_method_list'][''] = '';
-$app_list_strings['stic_portal_auth_method_list']['password'] = 'Contraseña';
-$app_list_strings['stic_portal_auth_method_list']['invitation'] = 'Invitación';
-$app_list_strings['stic_portal_auth_method_list']['admin_reset'] = 'Restablecimiento por el administrador';
-$app_list_strings['stic_portal_auth_method_list']['magic_link'] = 'Enlace mágico';
-$app_list_strings['stic_portal_auth_method_list']['remember'] = 'Recordarme';
-$app_list_strings['stic_portal_auth_method_list']['reset_request'] = 'Solicitud de restablecimiento (portal)';
-$app_list_strings['stic_portal_auth_method_list']['reset'] = 'Restablecimiento de contraseña';
-$app_list_strings['stic_portal_auth_method_list']['magic_link_request'] = 'Solicitud de enlace mágico';
-$app_list_strings['stic_portal_auth_method_list']['password_change'] = 'Cambio de contraseña';
 
 // Modificaciones del core de SuiteCRM
 
@@ -4315,4 +4317,3 @@ $app_list_strings['oauth2_grant_type_dom']['portal_authorization_code'] = 'Códi
 
 // Lista dinámica
 include 'modules/stic_Message_Marketing/dynamicLPOs.php';
-
