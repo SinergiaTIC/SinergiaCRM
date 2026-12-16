@@ -75,7 +75,7 @@ $sdaEnabled = $sugar_config['stic_sinergiada']['enabled'] ?? false;
 if ($sdaEnabled) {
     $db = DBManagerFactory::getInstance();
 
-    $q = "SELECT sda_allowed_c FROM users_cstm WHERE id_c='" . $current_user->id . "'";
+    $q = "SELECT sda_allowed_c FROM users_cstm WHERE id_c='" . $db->quote($current_user->id) . "'";
     $r = $db->query($q);
     $a = $db->fetchByAssoc($r);
 

@@ -57,17 +57,46 @@ function sticSdaSsoJsonResponse($status, array $payload)
     exit;
 }
 
-// CSRF guard: when the browser sends an Origin header it must match this site.
-$scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-$allowedOrigins = [$scheme . '://' . $_SERVER['HTTP_HOST']];
-$siteUrl = $GLOBALS['sugar_config']['site_url'] ?? '';
-if (!empty($siteUrl)) {
-    $allowedOrigins[] = rtrim($siteUrl, '/');
+if (!function_exists('sticSdaSsoOriginOf')) {
+    /**
+     * Normalized origin (scheme://host[:port]) of a URL, or '' when it cannot be parsed.
+     *
+     * @param string $url URL or origin.
+     * @return string
+     */
+    function sticSdaSsoOriginOf($url)
+    {
+        $parts = parse_url((string) $url);
+        if (empty($parts['scheme']) || empty($parts['host'])) {
+            return '';
+        }
+        $origin = strtolower($parts['scheme'] . '://' . $parts['host']);
+        if (!empty($parts['port'])) {
+            $origin .= ':' . $parts['port'];
+        }
+
+        return $origin;
+    }
 }
-$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if ($origin !== '' && !in_array($origin, $allowedOrigins, true)) {
+
+// CSRF guard: the request must come from this site. Origin is checked when the
+// browser sends it; otherwise (same-origin GET requests omit it) Referer is used.
+// Requests carrying neither header are rejected.
+$scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+$requestOrigin = sticSdaSsoOriginOf($_SERVER['HTTP_ORIGIN'] ?? '');
+if ($requestOrigin === '') {
+    $requestOrigin = sticSdaSsoOriginOf($_SERVER['HTTP_REFERER'] ?? '');
+}
+$allowedOrigins = [];
+foreach ([$GLOBALS['sugar_config']['site_url'] ?? '', $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? '')] as $candidate) {
+    $candidateOrigin = sticSdaSsoOriginOf($candidate);
+    if ($candidateOrigin !== '' && !in_array($candidateOrigin, $allowedOrigins, true)) {
+        $allowedOrigins[] = $candidateOrigin;
+    }
+}
+if ($requestOrigin === '' || !in_array($requestOrigin, $allowedOrigins, true)) {
     $GLOBALS['log']->warn(
-        'Line ' . __LINE__ . ': ' . __METHOD__ . ': Rejected SDA SSO token request from origin ' . $origin
+        'Line ' . __LINE__ . ': ' . __METHOD__ . ': Rejected SDA SSO token request from origin ' . ($requestOrigin !== '' ? $requestOrigin : '(none)')
     );
     sticSdaSsoJsonResponse(403, ['error' => 'origin_not_allowed']);
 }

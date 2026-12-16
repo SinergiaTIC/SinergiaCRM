@@ -36,8 +36,13 @@ class CustomHomeController extends HomeController
     {
         global $sugar_config, $current_user, $mod_strings;
         $allowed = SticSdaSso::getAllowed($current_user->id);
-        $currentDomain = $_SERVER['HTTP_HOST'];
-        $sdaUrl = $sugar_config['stic_sinergiada_public']['url'] ?? "https://" . str_replace("sinergiacrm", "sinergiada", $currentDomain);
+        $sdaUrl = rtrim($sugar_config['stic_sinergiada_public']['url'] ?? '', '/');
+        if ($sdaUrl === '') {
+            // Fail closed: never derive the redirect target from the Host header.
+            $GLOBALS['log']->error('Line ' . __LINE__ . ': ' . __METHOD__ . ': stic_sinergiada_public.url is not configured; cannot redirect to SinergiaDA.');
+            SugarApplication::redirect('index.php');
+            die();
+        }
 
         // Idioma de la URL de SDA: preferencia del usuario; si no, el idioma actual
         // de la sesión; y en último término, el idioma por defecto del CRM.

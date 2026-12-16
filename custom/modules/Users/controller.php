@@ -96,8 +96,14 @@ class CustomUsersController extends UsersController
                 && SticSdaSso::getAllowed($user->id) !== false;
         }
 
-        $sdaUrl = $sugar_config['stic_sinergiada_public']['url'] ?? "https://" . str_replace("sinergiacrm", "sinergiada", $_SERVER['HTTP_HOST']);
-        $sdaBase = rtrim($sdaUrl, '/');
+        $sdaUrl = rtrim($sugar_config['stic_sinergiada_public']['url'] ?? '', '/');
+        if ($sdaUrl === '') {
+            // Fail closed: never derive the redirect target from the Host header.
+            $GLOBALS['log']->error('Line ' . __LINE__ . ': ' . __METHOD__ . ': stic_sinergiada_public.url is not configured; cannot redirect back to SinergiaDA.');
+            SugarApplication::redirect('index.php');
+            die();
+        }
+        $sdaBase = $sdaUrl;
         $sdaLanguages = $sugar_config['stic_sinergiada']['sso_locale_languages'] ?? ['es', 'ca', 'en', 'gl'];
         $lang = explode('_', $sugar_config['default_language'])[0];
         if (!in_array($lang, $sdaLanguages, true)) {
