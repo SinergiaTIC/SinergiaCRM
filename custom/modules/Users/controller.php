@@ -22,6 +22,7 @@
  */
 
 require_once 'modules/Users/controller.php';
+require_once 'custom/modules/Users/SticUserLockoutUtils.php';
 class CustomUsersController extends UsersController
 {
     /**
@@ -69,5 +70,70 @@ class CustomUsersController extends UsersController
             $GLOBALS['log']->fatal(__METHOD__.__LINE__.'Failed to stop impersonation.');
             die('Failed to stop impersonation.');
         }
+    }
+
+    /**
+    * Action to manually unlock a user account by an admin user
+    * This is used when the automatic unlock period has not yet expired but an admin wants to unlock the user immediately
+    */
+    public function action_unlockuser()
+    {
+        global $current_user;
+        $record = $_REQUEST['record'] ?? '';
+
+        if (!is_admin($current_user) || empty($record)) {
+            SugarApplication::redirect('index.php?module=Users&record=' . $record . '&action=DetailView');
+            return;
+        }
+
+        $user = BeanFactory::newBean('Users');
+        $user->retrieve($record);
+        if (empty($user->id)) {
+            SugarApplication::redirect('index.php?module=Users&action=index');
+            return;
+        }
+
+        // An admin can unlock any user, including another admin
+        SticUserLockoutUtils::unlockUser($user->id);
+
+        $GLOBALS['log']->debug(__METHOD__ . '(' . __LINE__ . ') ### User ' . $user->user_name . ' unlocked manually ###');
+
+        // Set a one-shot flag so the DetailView shows a confirmation message after
+        // the page reload. The message is not appended here as a flash message nor
+        // redirected, because the fetch request sent by the unlock button follows
+        // redirects and would consume the message before the browser reloads the view.
+        $_SESSION['stic_user_unlocked_flash'] = true;
+
+        return;
+    }
+
+    /**
+    * Action to manually unlock several user accounts at once by an admin user
+    * This is used from the Users list view, where an admin can select the locked
+    * users and unlock them without waiting for the automatic unlock period
+    */
+    public function action_massunlockusers()
+    {
+        global $current_user;
+
+        $uids = $_REQUEST['uid'] ?? '';
+
+        if (!is_admin($current_user) || empty($uids)) {
+            SugarApplication::redirect('index.php?module=Users&action=index');
+            return;
+        }
+
+        $ids = array_filter(array_map('trim', explode(',', $uids)));
+
+        foreach ($ids as $id) {
+            SticUserLockoutUtils::unlockUser($id);
+        }
+
+        $GLOBALS['log']->debug(__METHOD__ . '(' . __LINE__ . ') ### ' . count($ids) . ' users unlocked manually ###');
+
+        // Set a one-shot flag so the ListView shows a confirmation message after the page reload
+        $_SESSION['stic_users_unlocked_flash'] = count($ids);
+
+        SugarApplication::redirect('index.php?module=Users&action=index');
     }
 }

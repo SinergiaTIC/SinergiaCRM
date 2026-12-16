@@ -48,6 +48,24 @@ class CustomUsersViewList extends UsersViewList
 
     public function display()
     {
+        global $sugar_config;
+
+        // One-shot confirmation message after unlocking users manually
+        if (!empty($_SESSION['stic_users_unlocked_flash'])) {
+            unset($_SESSION['stic_users_unlocked_flash']);
+            echo '<p class="success">' . translate('LBL_USERS_UNLOCKED_MSG', 'Users') . '</p>';
+        }
+
+        // Flags used by SticUtils.js to show the "Unlock users" button only when the
+        // lockout feature is enabled and there is at least one locked user. The Users
+        // list view is restricted to admins, so no additional permission check is needed here
+        require_once 'custom/modules/Users/SticUserLockoutUtils.php';
+        $userLockoutHasLockedUsers = SticUserLockoutUtils::countLockedUsers() > 0;
+        echo '<script>'
+            . ' var userLockoutEnabled = ' . (!empty($sugar_config['userlockout']['enabled']) ? 'true' : 'false') . ';'
+            . ' var userLockoutHasLockedUsers = ' . ($userLockoutHasLockedUsers ? 'true' : 'false') . ';'
+            . '</script>';
+
         parent::display();
 
         SticViews::display($this);

@@ -162,6 +162,18 @@
           'default' => true,
           'width' => '10%',
         ),
+        // STIC-Custom 20261215 ART - User Lockout
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/1242
+        'user_locked_out_c' => 
+        array (
+          'type' => 'bool',
+          'default' => true,
+          'studio' => 'visible',
+          'label' => 'LBL_USER_LOCKED_OUT',
+          'width' => '10%',
+          'name' => 'user_locked_out_c',
+        ),
+        // END STIC-Custom
         'is_admin' => 
         array (
           'name' => 'is_admin',
