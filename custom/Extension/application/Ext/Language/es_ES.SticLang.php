@@ -132,7 +132,7 @@ $app_strings['LBL_STIC_SDA_LINK_EDIT'] = 'Enlace a la vista de edición';
 
 // Portal Actions popup labels (application level: shared by Contacts, Accounts and AOW_Actions)
 $app_strings['LBL_STIC_PORTAL_POPUP_ACTION'] = 'Acción';
-$app_strings['LBL_STIC_PORTAL_POPUP_INVITATION'] = 'Enviar correo de invitación';
+$app_strings['LBL_STIC_PORTAL_POPUP_INVITATION'] = 'Enviar invitación';
 $app_strings['LBL_STIC_PORTAL_POPUP_RESET'] = 'Enviar solicitud de restablecimiento de contraseña';
 $app_strings['LBL_STIC_PORTAL_POPUP_TARGET_APP'] = 'Aplicación de destino para la redirección';
 $app_strings['LBL_STIC_PORTAL_POPUP_APP_GENERIC'] = 'Genérica (sin aplicación específica)';
