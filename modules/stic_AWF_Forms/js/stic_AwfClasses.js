@@ -4793,11 +4793,11 @@ class stic_AwfConfiguration {
     const deferredFkEdges = new Set();
 
     // 1. Collect all candidate FK edges (initiator block -> target block)
+    const allDataBlockRels = this.getAllDataBlockRelationships();
     const fkEdgeCandidates = [];
     this.data_blocks.forEach(block => {
       if (!block.module || block.is_document_block) return;
-      const allRels = this.getAllDataBlockRelationships();
-      const blockRels = allRels[block.id] || [];
+      const blockRels = allDataBlockRels[block.id] || [];
       const activeRels = blockRels.filter(r => r.datablock_orig && r.datablock_dest);
       const moduleInfo = utils.getModuleInformation(block.module);
       activeRels.forEach(r => {
@@ -4820,6 +4820,8 @@ class stic_AwfConfiguration {
     });
 
     // 2. Iteratively defer ONE edge of each detected cycle until the FK dependency graph is acyclic.
+    // Terminates: each iteration defers exactly one edge from the finite candidate set;
+    // once every edge is deferred the graph has no edges left and cannot be cyclic.
     while (true) {
       // Dependency graph: edge target -> initiator 
       const adjacency = new Map();
@@ -5086,8 +5088,8 @@ class stic_AwfConfiguration {
    * (requisite_actions) allow it.
    * While unsorted actions remain, it locates ONE requirement cycle (a strongly connected
    * component) and breaks ONE of its edges (removes it from requisites) before resuming the
-   * sort, preserving every other ordering constraint. Broken (deferred) edges are returned
-   * so the caller knows which RelateRecordsAction dependencies were broken.
+   * sort, preserving every other ordering constraint. The deferred (broken) edges are
+   * returned for informational purposes; the current callers do not consume them.
    * @param {stic_AwfFlow} flow The flow to sort
    * @param {Map<string, number>} priority Saved action positions
    * @returns {Array} Deferred cycle edges
