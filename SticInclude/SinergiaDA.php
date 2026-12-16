@@ -397,6 +397,28 @@ class ExternalReporting
                             continue 2;
                         }
                         break;
+                    case 'Contacts':
+                        // A display-only relate field (rname !== 'id') that shares its id_name with a sibling
+                        // FK relate field (rname === 'id') resolves to the same relationship/join (e.g.
+                        // account_name vs account_id -> accounts_contacts). Skip the display field so we do not
+                        // register a duplicate row in sda_def_relationships nor a duplicate LEFT JOIN.
+                        if (($fieldV['type'] ?? null) === 'relate'
+                            && ($fieldV['rname'] ?? null) !== 'id'
+                            && !empty($fieldV['id_name'])) {
+                            $hasFkSibling = false;
+                            foreach ($moduleBean->getFieldDefinitions() as $siblingField) {
+                                if (($siblingField['type'] ?? null) === 'relate'
+                                    && ($siblingField['id_name'] ?? null) === ($fieldV['id_name'] ?? null)
+                                    && ($siblingField['rname'] ?? null) === 'id') {
+                                    $hasFkSibling = true;
+                                    break;
+                                }
+                            }
+                            if ($hasFkSibling) {
+                                continue 2;
+                            }
+                        }
+                        break;
                     default:
                         break;
                 }
@@ -477,19 +499,52 @@ class ExternalReporting
                                     $fieldV['rLabel'] = translate('LBL_' . strtoupper($fieldV['link']) . '_FROM_' . strtoupper($moduleName) . '_R_TITLE', $fieldV['module']);
                                     $fieldV['lLabel'] = translate('LBL_' . strtoupper($fieldV['link']) . '_FROM_' . strtoupper($moduleName) . '_L_TITLE', $fieldV['module']);
                                     $fieldV['autoRelJoinModuleRelLabel'] = 'LBL_' . strtoupper($fieldV['link']) . '_FROM_' . strtoupper($moduleName) . '_R_TITLE';
-                                    // Resolve the actual relationship name from the link field definition
-                                    // (needed when the link field name differs from the relationship name, e.g. member_of vs member_accounts)
-                                    $linkFieldDef = $moduleBean->getFieldDefinitions()[$fieldV['link']] ?? null;
-                                    if ($linkFieldDef && !empty($linkFieldDef['relationship'])) {
-                                        $fieldV['rel_name'] = $linkFieldDef['relationship'];
-                                    }
                                     $autoRelationships[$fieldV['link']] = $fieldV;
                                     $this->autoRelationshipsRegistered[$fieldV['link']] = $fieldV['table'];
                                 }
 
+                                
+                                // Needed for every relate field, not only auto-relationships: the link name
+                                // can differ from the relationship name (e.g. 'surveyquestion' vs
+                                // 'surveyquestions_surveyquestionresponses'), which used to skip the field.
+                                $moduleFieldDefs = $moduleBean->getFieldDefinitions();
+                                $linkFieldDef = $moduleFieldDefs[$fieldV['link']] ?? null;
+
+                                // Fallback: the relate field's link name may not exist as a field key in the module
+                                // (e.g. SurveyQuestionResponses.surveyresponse_name -> link 'survey_response', while the
+                                // link field is 'surveyresponse'). It is only used when the link name is not a valid
+                                // relationship name either, so existing links keep their previous resolution.
+                                if (!$linkFieldDef && !empty($fieldV['id_name'])) {
+                                    $linkIsRelationship = !empty($db->fetchOne("select relationship_name from relationships where relationship_name='" . $db->quote($fieldV['link']) . "'"));
+                                    if (!$linkIsRelationship) {
+                                        foreach ($moduleFieldDefs as $candidateDef) {
+                                            if (
+                                                ($candidateDef['type'] ?? null) == 'link'
+                                                && ($candidateDef['id_name'] ?? null) == $fieldV['id_name']
+                                                && !empty($candidateDef['relationship'])
+                                            ) {
+                                                $linkFieldDef = $candidateDef;
+                                                break;
+                                            }
+                                        }
+                                    }
+                                }
+
+                                if ($linkFieldDef && !empty($linkFieldDef['relationship'])) {
+                                    $fieldV['rel_name'] = $linkFieldDef['relationship'];
+                                }
+                                
+
                                 $res = $this->createRelateLeftJoin($fieldV, $tableName, $joinLabel, ($fieldV['isAutoRelationship'] ?? null));
 
                                 if (empty($res)) {
+                                    continue 2;
+                                }
+
+                                // Two relate fields (e.g. Contacts account_name/account_id) may resolve to the same
+                                // relationship (accounts_contacts). A second LEFT JOIN with the same table/alias fails
+                                // with "Not unique table/alias", so skip this field keeping the first occurrence.
+                                if (!empty($res['leftJoin']) && strpos($leftJoins, $res['leftJoin']) !== false) {
                                     continue 2;
                                 }
 
@@ -751,11 +806,16 @@ class ExternalReporting
                     case 'int':
                     case 'currency':
                     case 'float':
+                    case 'long':
                         $fieldV['alias'] = $fieldV['name'];
 
                         if ($fieldV['type'] == 'float' && in_array($fieldV['name'], ['jjwg_maps_lat_c', 'jjwg_maps_lng_c'])) {
                             // We use a specific configuration for the latitude and longitude fields of the JJWG Maps module
                             $decConfig = '11,8';
+                        } elseif ($fieldV['type'] == 'long') {
+                            // 'long' fields are BIGINT in the database, so they need a scale of 0 and enough
+                            // integer digits to hold the whole BIGINT range without truncation
+                            $decConfig = '20,0';
                         } else {
                             $decConfig = '20,4';
                         }
@@ -780,6 +840,7 @@ class ExternalReporting
                     case 'int':
                     case 'currency':
                     case 'float':
+                    case 'long':
                         $edaType = !in_array($fieldV['name'], ['jjwg_maps_lat_c', 'jjwg_maps_lng_c']) ? 'numeric' : 'coordinate';
                         $edaPrecision = $fieldV['type'] == 'currency' ? 2 : 0;
                         $edaPrecision = $fieldV['precision'] ?? $edaPrecision;
@@ -1005,6 +1066,55 @@ class ExternalReporting
                     'label' => "(n) {$txModuleName}",
                     'description' => 'Special field allow count',
                     'stic_type' => 'none',
+                ]
+            );
+
+            // Special fields: CRM links to open the record in Detail/Edit view (rendered as HTML by SinergiaDA)
+            $crmSiteUrl = rtrim($sugar_config['site_url'] ?? '', '/');
+            $crmBaseUrl = $crmSiteUrl !== '' ? $crmSiteUrl . '/' : '';
+
+            // Translated labels for the CRM link columns (available in all supported languages)
+            $sdaAppStrings = return_application_language($this->langCode);
+            $sdaLinkDetailLabel = $sdaAppStrings['LBL_STIC_SDA_LINK_DETAIL'] ?? 'Enlace detalle';
+            $sdaLinkEditLabel = $sdaAppStrings['LBL_STIC_SDA_LINK_EDIT'] ?? 'Enlace edición';
+            $sdaLinkDetailText = $sdaAppStrings['LBL_VIEW_BUTTON'] ?? 'Ver';
+            $sdaLinkEditText = $sdaAppStrings['LBL_EDIT_BUTTON'] ?? 'Editar';
+
+            $detailLinkExpr = 'CONCAT(\'<a href="' . $crmBaseUrl . 'index.php?module=' . $moduleName . '&action=DetailView&record=\', m.id, \'" target="_blank"><i class="fa fa-eye"></i> ' . $sdaLinkDetailText . '</a>\')';
+            $editLinkExpr = 'CONCAT(\'<a href="' . $crmBaseUrl . 'index.php?module=' . $moduleName . '&action=EditView&record=\', m.id, \'" target="_blank"><i class="fa fa-pencil"></i> ' . $sdaLinkEditText . '</a>\')';
+
+            $createViewQueryFields .= ' ' . $detailLinkExpr . ' AS link_detail, ';
+            $createViewQueryFields .= ' ' . $editLinkExpr . ' AS link_edit, ';
+
+            // Add metadata for the detail link column
+            $this->addMetadataRecord(
+                'sda_def_columns',
+                [
+                    'table' => "{$this->viewPrefix}_{$tableName}",
+                    'column' => 'link_detail',
+                    'type' => 'html',
+                    'aggregations' => 'none',
+                    'decimals' => 0,
+                    'label' => $sdaLinkDetailLabel,
+                    'description' => $sdaLinkDetailLabel,
+                    'sda_hidden' => 0,
+                    'stic_type' => 'html',
+                ]
+            );
+
+            // Add metadata for the edit link column
+            $this->addMetadataRecord(
+                'sda_def_columns',
+                [
+                    'table' => "{$this->viewPrefix}_{$tableName}",
+                    'column' => 'link_edit',
+                    'type' => 'html',
+                    'aggregations' => 'none',
+                    'decimals' => 0,
+                    'label' => $sdaLinkEditLabel,
+                    'description' => $sdaLinkEditLabel,
+                    'sda_hidden' => 0,
+                    'stic_type' => 'html',
                 ]
             );
 
@@ -2366,7 +2476,7 @@ class ExternalReporting
      */
     public function runPostRebuildSQLScripts($modulesList)
     {
-        global $db;
+        global $db, $sugar_config;
 
         // 1) Include script for managing campaign_log view && relationships if Campaigns module is enabled
         // Replace campaign_log view with this version which include differente LEFT JOINS and fields
@@ -2374,6 +2484,14 @@ class ExternalReporting
 
         if (in_array('Campaigns', $modulesList)) {
             $this->info .= '<h2>Rebuilding SinergiaDA campaign_log view and relationships</h2>';
+
+            // CRM link columns (HTML) for the campaign_log view
+            $sdaAppStrings = return_application_language($this->langCode);
+            $crmBaseUrl = !empty($sugar_config['site_url']) ? rtrim($sugar_config['site_url'], '/') . '/' : '';
+            $campaignLogDetailText = $sdaAppStrings['LBL_VIEW_BUTTON'] ?? 'Ver';
+            $campaignLogEditText = $sdaAppStrings['LBL_EDIT_BUTTON'] ?? 'Editar';
+            $campaignLogLinkDetail = "CONCAT('<a href=\"" . $crmBaseUrl . "index.php?module=CampaignLog&action=DetailView&record=', m.id, '\" target=\"_blank\"><i class=\"fa fa-eye\"></i> " . $campaignLogDetailText . "</a>')";
+            $campaignLogLinkEdit = "CONCAT('<a href=\"" . $crmBaseUrl . "index.php?module=CampaignLog&action=EditView&record=', m.id, '\" target=\"_blank\"><i class=\"fa fa-pencil\"></i> " . $campaignLogEditText . "</a>')";
 
             $campaignLogQueries['view'] = "CREATE OR REPLACE VIEW sda_campaign_log AS
             SELECT
@@ -2396,6 +2514,8 @@ class ExternalReporting
                 ) AS date_modified,
                 IFNULL(m.more_information, '') AS more_information,
                 1 as N,
+                $campaignLogLinkDetail AS link_detail,
+                $campaignLogLinkEdit AS link_edit,
                 IFNULL(m.campaign_id, '') AS campaign_id,
                 c.id AS contact_id,
                 u.id AS user_id,

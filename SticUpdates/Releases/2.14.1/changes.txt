@@ -1,0 +1,2 @@
+M	SticInclude/SticRemoteLogLogicHooksCode.php
+M	modules/stic_AWF_Forms/EntryPoints/ResponseHandler.php
