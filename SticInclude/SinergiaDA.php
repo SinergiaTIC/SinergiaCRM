@@ -861,6 +861,14 @@ class ExternalReporting
                     case 'radioenum':
                         $edaType = 'enumeration';
                         break;
+                    // Fields whose content is HTML (url is built as an <a> tag, html and wysiwyg store HTML).
+                    // They must be registered as 'html' in sda_def_columns so SinergiaDA renders them as HTML,
+                    // the same way as the link_detail / link_edit columns
+                    case 'url':
+                    case 'html':
+                    case 'wysiwyg':
+                        $edaType = 'html';
+                        break;
                     default:
                         $edaType = 'text';
                         break;
