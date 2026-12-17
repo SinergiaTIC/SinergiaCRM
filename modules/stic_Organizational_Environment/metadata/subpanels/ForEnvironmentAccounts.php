@@ -57,17 +57,6 @@ $subpanel_layout = array(
             'width' => '10%',
             'default' => true,
         ),
-        'stic_organizational_environment_accounts_name' => array(
-            'type' => 'relate',
-            'link' => true,
-            'vname' => 'LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_FROM_ACCOUNTS_TITLE',
-            'id' => 'STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTSACCOUNTS_IDA',
-            'width' => '10%',
-            'default' => true,
-            'widget_class' => 'SubPanelDetailViewLink',
-            'target_module' => 'Accounts',
-            'target_record_key' => 'stic_organizational_environment_accountsaccounts_ida',
-        ),
         'start_date' => array(
             'type' => 'date',
             'vname' => 'LBL_START_DATE',
