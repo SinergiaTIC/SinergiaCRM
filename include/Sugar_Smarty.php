@@ -422,8 +422,6 @@ class Sugar_Smarty extends Smarty
     {
         $names = [];
 
-        // STIC-Custom 20261217 ART - Alphabetical dropdowns
-        // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
         // Defense in depth: the language comes from the session language,
         // which the core can initialize from the "login_language" request
         // (see include/utils.php), so its format is validated before building
@@ -433,7 +431,6 @@ class Sugar_Smarty extends Smarty
         if (!preg_match('/^[A-Za-z]{2,3}_[A-Za-z]{2,3}$/', $language)) {
             return $names;
         }
-        // END STIC-Custom
 
         // Files written by the Dropdown Editor of Studio. The include runs
         // inside this method scope, so its variables never touch the globals.
