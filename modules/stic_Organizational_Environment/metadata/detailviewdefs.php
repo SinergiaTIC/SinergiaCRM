@@ -76,6 +76,19 @@ array (
         array (
           0 => 
           array (
+            'name' => 'stic_organizational_environment_accounts_name',
+            'label' => 'LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_FROM_ACCOUNTS_TITLE',
+          ),
+          1 => 
+          array (
+            'name' => 'stic_organizational_environment_contacts_name',
+            'label' => 'LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_CONTACTS_FROM_CONTACTS_TITLE',
+          ),
+        ),
+        2 => 
+        array (
+          0 => 
+          array (
             'name' => 'stic_organizational_environment_accounts_1_name',
             'label' => 'LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_1_FROM_ACCOUNTS_TITLE',
           ),
@@ -84,19 +97,6 @@ array (
             'name' => 'relationship_type',
             'studio' => 'visible',
             'label' => 'LBL_RELATIONSHIP_TYPE',
-          ),
-        ),
-        2 => 
-        array (
-          0 => 
-          array (
-            'name' => 'stic_organizational_environment_accounts_name',
-            'label' => 'LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_FROM_ACCOUNTS_TITLE',
-          ),
-          1 => 
-          array (
-            'name' => 'stic_organizational_environment_contacts_name',
-            'label' => 'LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_CONTACTS_FROM_CONTACTS_TITLE',
           ),
         ),
         3 => 
