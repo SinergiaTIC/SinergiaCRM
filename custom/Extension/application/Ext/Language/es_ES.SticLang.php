@@ -4154,23 +4154,23 @@ $app_list_strings['stic_portal_audit_parent_types']['Accounts'] = 'Organizacione
 // Authentication Portal: Authentication actions
 $app_list_strings['stic_portal_auth_actions_list'][''] = '';
 $app_list_strings['stic_portal_auth_actions_list']['invitation_sent'] = 'Envío de invitación';
-$app_list_strings['stic_portal_auth_actions_list']['password_login'] = 'Login vía contraseña';
+$app_list_strings['stic_portal_auth_actions_list']['pwd_login'] = 'Login vía contraseña';
 $app_list_strings['stic_portal_auth_actions_list']['magic_link_login'] = 'Login vía enlace mágico';
 $app_list_strings['stic_portal_auth_actions_list']['remember_login'] = 'Login vía recordarme';
 $app_list_strings['stic_portal_auth_actions_list']['crm_pwd_reset_request'] = 'Solicitud de restablecimiento de contraseña (desde el CRM)';
 $app_list_strings['stic_portal_auth_actions_list']['portal_pwd_reset_request'] = 'Solicitud de restablecimiento de contraseña (desde el portal)';
 $app_list_strings['stic_portal_auth_actions_list']['magic_link_request'] = 'Solicitud de enlace mágico';
-$app_list_strings['stic_portal_auth_actions_list']['required_password_change'] = 'Contraseña cambiada obligatoriamente';
-$app_list_strings['stic_portal_auth_actions_list']['optional_password_reset'] = 'Contraseña cambiada voluntariamente';
+$app_list_strings['stic_portal_auth_actions_list']['required_pwd_change'] = 'Contraseña cambiada obligatoriamente';
+$app_list_strings['stic_portal_auth_actions_list']['optional_pwd_reset'] = 'Contraseña cambiada voluntariamente';
 
 // Authentication Portal: Login failure reasons
 $app_list_strings['stic_portal_failure_reason_list'][''] = '';
 $app_list_strings['stic_portal_failure_reason_list']['not_found'] = 'Usuario no encontrado';
 $app_list_strings['stic_portal_failure_reason_list']['invalid_credentials'] = 'Credenciales incorrectas';
-$app_list_strings['stic_portal_failure_reason_list']['locked_out'] = 'Cuenta bloqueada';
-$app_list_strings['stic_portal_failure_reason_list']['ip_locked'] = 'IP bloqueada';
-$app_list_strings['stic_portal_failure_reason_list']['no_portal_username'] = 'Sin usuario del portal';
-$app_list_strings['stic_portal_failure_reason_list']['no_email_address'] = 'Sin dirección de correo';
+$app_list_strings['stic_portal_failure_reason_list']['locked_account'] = 'Cuenta bloqueada';
+$app_list_strings['stic_portal_failure_reason_list']['locked_ip'] = 'IP bloqueada';
+$app_list_strings['stic_portal_failure_reason_list']['no_portal_user'] = 'Sin usuario del portal';
+$app_list_strings['stic_portal_failure_reason_list']['no_email'] = 'Sin dirección de correo';
 $app_list_strings['stic_portal_failure_reason_list']['email_failed'] = 'Error al enviar correo';
 
 // Modificaciones del core de SuiteCRM
