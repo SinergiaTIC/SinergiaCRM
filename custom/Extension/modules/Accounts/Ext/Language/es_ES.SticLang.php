@@ -216,5 +216,5 @@ $mod_strings['LBL_STIC_PORTAL_INVITATION_SUBJECT'] = 'Acceso al portal de autent
 $mod_strings['LBL_STIC_PORTAL_INVITATION_BODY'] = 'Apreciado/a $account_name:<br><br>Se ha creado la cuenta del portal de autenticación de SinergiaCRM para su organización.<br><br><strong>Antes de poder acceder al portal deberá establecer su contraseña.</strong><br><br><a href=\"$portal_reset_link\">Establecer contraseña</a><br><br>Después de establecer su contraseña, abra la aplicación: <a href=\"$portal_address\">$portal_address</a><br>Usuario del portal: $account_stic_portal_username<br><br>El enlace para establecer la contraseña caduca en 24 horas. Si no esperaba este correo, ignórelo.';
 
 // Cadenas Entorno Organizacional
-$mod_strings['LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_1_FROM_STIC_ORGANIZATIONAL_ENVIRONMENT_TITLE'] = 'Vínculos con otras organizaciones en las que aparece como organización base';
+$mod_strings['LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_1_FROM_STIC_ORGANIZATIONAL_ENVIRONMENT_TITLE'] = 'Vínculos con otras personas u organizaciones en las que aparece como organización base';
 $mod_strings['LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_FROM_STIC_ORGANIZATIONAL_ENVIRONMENT_TITLE'] = 'Vínculos con otras organizaciones en las que aparece como organización del entorno';
