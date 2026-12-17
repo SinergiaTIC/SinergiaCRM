@@ -155,10 +155,10 @@ $mod_strings['LBL_OAUTH_AUTH_ENABLE_HELP'] = 'When enabling this option users wi
 
 // Authentication Portal
 $mod_strings['LBL_STIC_PORTAL_ACTIONS'] = 'Portal actions';
-$mod_strings['LBL_STIC_PORTAL_INVITATION_SENT_ONE'] = 'portal invitation sent successfully';
-$mod_strings['LBL_STIC_PORTAL_INVITATION_SENT_MANY'] = 'portal invitations sent successfully';
-$mod_strings['LBL_STIC_PORTAL_RESET_SENT_ONE'] = 'password reset request email sent successfully';
-$mod_strings['LBL_STIC_PORTAL_RESET_SENT_MANY'] = 'password reset request emails sent successfully';
+$mod_strings['LBL_STIC_PORTAL_INVITATION_SENT_ONE'] = 'invitation sent successfully';
+$mod_strings['LBL_STIC_PORTAL_INVITATION_SENT_MANY'] = 'invitations sent successfully';
+$mod_strings['LBL_STIC_PORTAL_RESET_SENT_ONE'] = 'password reset request sent successfully';
+$mod_strings['LBL_STIC_PORTAL_RESET_SENT_MANY'] = 'password reset request sent successfully';
 $mod_strings['LBL_STIC_PORTAL_ACTION_ERROR_ONE'] = 'record could not be processed:';
 $mod_strings['LBL_STIC_PORTAL_ACTION_ERROR_MANY'] = 'records could not be processed:';
 $mod_strings['LBL_STIC_PORTAL_CONFIG_LINK_TITLE'] = 'Portal configuration';
@@ -246,19 +246,19 @@ $mod_strings['LBL_STIC_PORTAL_TEMPLATE_RESET_HELP'] = 'Portal variables:<ul><li>
 $mod_strings['LBL_STIC_PORTAL_ACTION_LIMIT'] = 'Too many records selected: the maximum is %s records per request. Only the first %s will be processed.';
 $mod_strings['LBL_STIC_PORTAL_TEMPLATE_MAGIC_HELP'] = 'Portal variables:<ul><li>$portal_magic_link</b>: one-click access link</li><li><b>$portal_title</b>: portal title</li></ul>';
 $mod_strings['LBL_STIC_PORTAL_NOTIFICATIONS_HELP'] = 'Security notifications inform portal users via email about important events related to their account. Mark any checkbox to enable a notification and, if desired, select an email template to customize the message. If no template is chosen, the default template will be used. Notifications that are not checked will never be sent.';
-$mod_strings['LBL_STIC_PORTAL_NOTIFY_PASSWORD_CHANGED_HELP'] = 'Sent to the user when they change their portal password. Check the box to enable it and, optionally, choose a custom template. Available variables: <b>$notification_time</b>, <b>$notification_ip</b>, <b>$notification_ua</b>, <b>$notification_event</b>, <b>$portal_title</b>, <b>$contact_full_name</b> / <b>$account_name</b>.';
+$mod_strings['LBL_STIC_PORTAL_NOTIFY_PASSWORD_CHANGED_HELP'] = 'Sent to the user when their portal password is changed. Check the box to enable it and, optionally, choose a custom template. Available variables: <b>$notification_time</b>, <b>$notification_ip</b>, <b>$notification_ua</b>, <b>$notification_event</b>, <b>$portal_title</b>, <b>$contact_full_name</b> / <b>$account_name</b>.';
 $mod_strings['LBL_STIC_PORTAL_NOTIFY_NEW_LOGIN_HELP'] = 'Sent to the user each time they log in to the portal, allowing them to monitor their account activity. Check the box to enable it and, optionally, choose a template. Available variables: <b>$notification_time</b>, <b>$notification_ip</b>, <b>$notification_ua</b>, <b>$notification_event</b>, <b>$portal_title</b>, <b>$contact_full_name</b> / <b>$account_name</b>.'; $mod_strings['LBL_STIC_PORTAL_NOTIFY_ACCOUNT_LOCKED_HELP'] = 'Sent to the user when their account is locked due to repeated failed login attempts. The user will not be able to access the account until the lock expires or an administrator unlocks it. Check the box to enable this notification and, optionally, select a template. Available variables: <b>$notification_time</b>, <b>$notification_ip</b>, <b>$notification_ua</b>, <b>$notification_event</b>, <b>$portal_title</b>, <b>$contact_full_name</b> / <b>$account_name</b>.';
 $mod_strings['LBL_STIC_PORTAL_NOTIFY_RESET_REQUESTED_HELP'] = 'Sent to the user when a password reset is requested via the "Forgot your password?" link. Check the box to enable this notification and, optionally, select a template. Available variables: <b>$notification_time</b>, <b>$notification_ip</b>, <b>$notification_ua</b>, <b>$notification_event</b>, <b>$portal_title</b>, <b>$contact_full_name</b> / <b>$account_name</b>.';
 $mod_strings['LBL_STIC_PORTAL_INVITATION_SUBJECT'] = 'SinergiaCRM authentication portal access';
 
 $mod_strings['LBL_STIC_PORTAL_INVITATION_BODY'] = 'Dear user:<br><br>Your SinergiaCRM authentication portal account has been created.<br><br><strong>You must set your password before you can access the portal.</strong><br><br><a href="$portal_reset_link">Set password</a><br><br>After setting your password, open the application: <a href="$portal_address">$portal_address</a><br>Portal username: $contact_stic_portal_username<br><br>The link to set your password expires in 24 hours. If you were not expecting this email, please ignore it.';
 $mod_strings['LBL_STIC_PORTAL_NOTIFY_PWCHG_SUBJECT'] = '$portal_title - Your password was changed';
-$mod_strings['LBL_STIC_PORTAL_NOTIFY_PWCHG_BODY'] = 'Your portal password was changed at $notification_time from IP address $notification_ip.\n\nPlease contact the portal administration if this was not you.';
+$mod_strings['LBL_STIC_PORTAL_NOTIFY_PWCHG_BODY'] = 'Your authentication portal password was changed.\n\nDate/time: $notification_time\nIP address: $notification_ip.\n\nPlease contact the portal administration if this was not you.';
 $mod_strings['LBL_STIC_PORTAL_NOTIFY_LOGIN_SUBJECT'] = '$portal_title - New login detected';
-$mod_strings['LBL_STIC_PORTAL_NOTIFY_LOGIN_BODY'] = 'A new login to the authentication portal was detected at $notification_time.\n\nIP: $notification_ip\nBrowser: $notification_ua\n\nPlease contact the portal administration if this was not you.';
-$mod_strings['LBL_STIC_PORTAL_NOTIFY_LOCK_SUBJECT'] = '$portal_title - Account locked'; $mod_strings['LBL_STIC_PORTAL_NOTIFY_LOCK_BODY'] = 'At $notification_time, your authentication portal account was locked due to repeated failed login attempts from IP address $notification_ip.\n\nPlease wait for the account to be automatically unlocked before trying again, or contact the portal administration.';
+$mod_strings['LBL_STIC_PORTAL_NOTIFY_LOGIN_BODY'] = 'A new login to the authentication portal was detected at $notification_time.\n\nDate/time: $notification_time\nIP address: $notification_ip.\nBrowser: $notification_ua\n\nPlease contact the portal administration if this was not you.';
+$mod_strings['LBL_STIC_PORTAL_NOTIFY_LOCK_SUBJECT'] = '$portal_title - Account locked'; $mod_strings['LBL_STIC_PORTAL_NOTIFY_LOCK_BODY'] = 'Your authentication portal account was locked due to repeated failed login attempts.\n\nDate/time: $notification_time\nIP address: $notification_ip.\n\nPlease wait for the account to be automatically unlocked before trying again or contact the portal administration.';
 $mod_strings['LBL_STIC_PORTAL_NOTIFY_RESET_SUBJECT'] = '$portal_title - Password reset requested';
-$mod_strings['LBL_STIC_PORTAL_NOTIFY_RESET_BODY'] = 'A password reset was requested at $notification_time from IP address $notification_ip.\n\nIf this was not you, please contact the portal administration.';
+$mod_strings['LBL_STIC_PORTAL_NOTIFY_RESET_BODY'] = 'A reset for your authentication portal password was requested.\n\nDate/time: $notification_time\nIP address: $notification_ip.\n\nIf this was not you, please contact the portal administration.';
 $mod_strings['LBL_STIC_PORTAL_BACK_CONFIG'] = 'Back to portal configuration';
 $mod_strings['LBL_STIC_PORTAL_AUDIT_DATE'] = 'Date';
 $mod_strings['LBL_STIC_PORTAL_AUDIT_USERNAME'] = 'Username';
