@@ -682,7 +682,7 @@ eoq;
                                     // STIC-Custom 20261117 ART - Alphabetical dropdowns
                                     // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
                                     // Administrator-customized dropdowns keep their defined order
-                                    \Sugar_Smarty::sticIsCustomDropdown($field["options"])
+                                    \Sugar_Smarty::sticIsCustomDropdown($field["options"] ?? '')
                                     // END STIC-Custom
                                 );
                                 break;
