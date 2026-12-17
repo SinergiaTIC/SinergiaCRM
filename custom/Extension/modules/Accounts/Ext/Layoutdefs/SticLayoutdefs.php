@@ -352,7 +352,7 @@ $layout_defs["Accounts"]["subpanel_setup"]['stic_organizational_environment_acco
 $layout_defs["Accounts"]["subpanel_setup"]['stic_organizational_environment_accounts_1'] = array (
   'order' => 100,
   'module' => 'stic_Organizational_Environment',
-  'subpanel_name' => 'ForEnvironmentAccounts',
+  'subpanel_name' => 'ForBaseAccounts',
   'sort_order' => 'desc',
   'sort_by' => 'start_date',
   'title_key' => 'LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_1_FROM_STIC_ORGANIZATIONAL_ENVIRONMENT_TITLE',
