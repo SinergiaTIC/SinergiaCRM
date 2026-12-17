@@ -126,6 +126,12 @@ $app_strings['LBL_SECURITYGROUPS_NAME'] = 'Security Group';
 $app_strings['LBL_STIC_SDA_LINK_DETAIL'] = 'Detail view link';
 $app_strings['LBL_STIC_SDA_LINK_EDIT'] = 'Edit view link';
 
+// Search in dropdowns
+$app_strings['LBL_STIC_SEARCH_SELECT_PLACEHOLDER'] = 'Type to search...';
+$app_strings['LBL_STIC_SEARCH_SELECT_INPUT_LABEL'] = 'Search';
+$app_strings['LBL_STIC_SEARCH_SELECT_NO_RESULTS'] = 'No results found';
+$app_strings['LBL_STIC_SEARCH_SELECT_MASSUPDATE_CLEAR'] = 'Clear';
+
 // SinergiaCRM own modules and SuiteCRM renamed modules
 $app_list_strings['moduleList']['Accounts'] = 'Accounts';
 $app_list_strings['moduleList']['Contacts'] = 'Contacts';
@@ -4128,6 +4134,15 @@ $app_list_strings['stic_recycle_deletion_source_list']['detail'] = 'Detail view'
 $app_list_strings['stic_recycle_deletion_source_list']['mass'] = 'Mass action';
 $app_list_strings['stic_recycle_deletion_source_list']['merge'] = 'Record merge';
 $app_list_strings['stic_recycle_deletion_source_list']['other'] = 'External action';
+
+// Administration: Search options in dropdown fields
+$app_list_strings['stic_search_selects_options']['-1'] = 'Never';
+$app_list_strings['stic_search_selects_options']['0'] = 'Always';
+$app_list_strings['stic_search_selects_options']['10'] = 'From 10 options';
+$app_list_strings['stic_search_selects_options']['20'] = 'From 20 options';
+$app_list_strings['stic_search_selects_options']['30'] = 'From 30 options';
+$app_list_strings['stic_search_selects_options']['50'] = 'From 50 options';
+$app_list_strings['stic_search_selects_options']['100'] = 'From 100 options';
 
 // SuiteCRM Core modifications
 
