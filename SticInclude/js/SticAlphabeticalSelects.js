@@ -1100,6 +1100,12 @@
         }
         observerStarted = true;
 
+        // The observer deliberately rescans the whole document on every batch
+        // of mutations (debounced below): this keeps the code simple and
+        // covers every dynamic select, even ones built or moved anywhere in
+        // the page. On very dynamic pages (Studio, AWF editors, listview
+        // refreshes) this adds a small recurring cost; restricting the scan
+        // to the mutated nodes is a possible future optimization.
         var timer = null;
         var observer = new MutationObserver(function () {
             if (selfSorting) {

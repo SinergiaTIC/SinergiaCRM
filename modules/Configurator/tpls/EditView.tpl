@@ -116,7 +116,9 @@
 	<tr>
 		<td scope="row" nowrap>{$MOD.LBL_STIC_SEARCH_SELECTS_THRESHOLD}: &nbsp;{sugar_help text=$MOD.LBL_STIC_SEARCH_SELECTS_THRESHOLD_DESC}</td>
 		<td>
-			<select name='stic_search_selects_threshold' id='ConfigureSettings_stic_search_selects_threshold'>{$STIC_SEARCH_SELECTS_OPTIONS}</select>
+			<!-- data-stic-sort="false": the options have a semantic order
+			     (-1 = never, 0 = always, N options...), not an alphabetical one -->
+			<select name='stic_search_selects_threshold' id='ConfigureSettings_stic_search_selects_threshold' data-stic-sort="false">{$STIC_SEARCH_SELECTS_OPTIONS}</select>
 		</td>
 		<td colspan="2"></td>
 	</tr>
