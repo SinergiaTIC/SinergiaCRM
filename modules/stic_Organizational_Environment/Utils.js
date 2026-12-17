@@ -34,6 +34,57 @@ var validationDependencies = {
   stic_organizational_environment_contacts_name: "stic_organizational_environment_accounts_name",
 };
 
+// Fields data
+const environmentFields = {
+  environmentAccount: {
+    id: "stic_organizational_environment_accountsaccounts_ida",
+    name: "stic_organizational_environment_accounts_name",
+    type: "accounts",
+  },
+  environmentContact: {
+    id: "stic_organizational_environment_contactscontacts_ida",
+    name: "stic_organizational_environment_contacts_name",
+    type: "contacts",
+  },
+};
+
+const ENVIRONMENT_RELATES = [
+  environmentFields.environmentAccount,
+  environmentFields.environmentContact,
+];
+
+let relationshipTypeOptions = null;
+
+// Find a field element
+const getFieldElement = (fieldId) =>
+  document.forms[getFormName()]?.querySelector(`#${fieldId}`) ?? null;
+
+// A relate is selected when either its hidden ID or visible name has a value.
+const hasRelateValue = ({ id, name }) =>
+  Boolean(getFieldValue(id) || getFieldValue(name));
+
+// Check if an environment relate has a value.
+const hasEnvironmentRelate = ({ id, name }) => {
+  const isInlineEdit = ["detail", "list"].includes(viewType());
+  if (isInlineEdit) {
+    return Boolean(getFieldValue(name));
+  }
+  return Boolean(getFieldValue(id));
+};
+
+// True while both relates are filled, which the only-one rule rejects at save time.
+const hasBothEnvironmentRelates = () =>
+  hasRelateValue(environmentFields.environmentAccount) &&
+  hasRelateValue(environmentFields.environmentContact);
+
+// Identify which relationship-type prefix belongs to the selected relate. With none or both relates
+// filled there is no single environment, so no prefix applies and every option stays visible.
+const getActiveEnvironmentType = () => {
+  const selected = ENVIRONMENT_RELATES.filter(hasRelateValue);
+
+  return selected.length === 1 ? selected[0].type : "";
+};
+
 /* VALIDATION CALLBACKS */
 
 // Must relate to either an account or a contact - Accounts
@@ -60,8 +111,8 @@ addToValidateCallback(
     hasEnvironmentRelate(environmentFields.environmentContact),
 );
 
-// Only one environment record allowed at a time: filling one relate no longer clears the other,
-// so having both filled is only possible by hand and is reported when saving.
+// Only one environment record allowed at a time: selecting one relate clears and disables the
+// other, so this save-time rule is only a safety net for records that already hold both.
 addToValidateCallback(
   getFormName(),
   "stic_organizational_environment_accounts_name",
@@ -118,63 +169,14 @@ for (const date of ["start_date", "end_date"]) {
   );
 }
 
-// Fields data
-const environmentFields = {
-  environmentAccount: {
-    id: "stic_organizational_environment_accountsaccounts_ida",
-    name: "stic_organizational_environment_accounts_name",
-    type: "accounts",
-  },
-  environmentContact: {
-    id: "stic_organizational_environment_contactscontacts_ida",
-    name: "stic_organizational_environment_contacts_name",
-    type: "contacts",
-  },
-};
-
-let relationshipTypeOptions = null;
-
-// Find a field element
-const getFieldElement = (fieldId) =>
-  document.forms[getFormName()]?.querySelector(`#${fieldId}`) ?? null;
-
-// A relate is selected when either its hidden ID or visible name has a value.
-const hasRelateValue = ({ id, name }) =>
-  Boolean(getFieldValue(id) || getFieldValue(name));
-
-// Validation reads a relate by its hidden ID: that is the value the server saves, and it proves
-// a record was really selected, while the name input accepts free text.
-// During inline edit (detail|list) the hidden ID is not rendered, so there we read the name instead.
-const hasEnvironmentRelate = ({ id, name }) => {
-  const isInlineEdit = ["detail", "list"].includes(viewType());
-  if (isInlineEdit) {
-    return Boolean(getFieldValue(name));
-  }
-  return Boolean(getFieldValue(id));
-};
-
-// True while both relates are filled, which the only-one rule rejects at save time.
-const hasBothEnvironmentRelates = () =>
-  hasRelateValue(environmentFields.environmentAccount) &&
-  hasRelateValue(environmentFields.environmentContact);
-
-// Identify which relationship-type prefix belongs to the selected relate. With none or both relates
-// filled there is no single environment, so no prefix applies and every option stays visible.
-const getActiveEnvironmentType = () => {
-  const selected = [
-    environmentFields.environmentAccount,
-    environmentFields.environmentContact,
-  ].filter(hasRelateValue);
-
-  return selected.length === 1 ? selected[0].type : "";
-};
-
-// Show options for the active relate; with no single relate selected, show every option.
-const filterRelationshipTypeOptions = (type, clearSelection = false) => {
+// Rebuild the relationship-type options to match the relate that stays filled.
+const updateRelationshipTypeOptions = (clearSelection = false) => {
   const select = getFieldElement("relationship_type");
   if (!select) return;
 
-  relationshipTypeOptions ??= [...select.options].map((o) => o.cloneNode(true));
+  const type = getActiveEnvironmentType();
+
+  relationshipTypeOptions ??= [...select.options].map((option) => option.cloneNode(true));
 
   const selected = clearSelection ? "" : select.value;
 
@@ -189,73 +191,96 @@ const filterRelationshipTypeOptions = (type, clearSelection = false) => {
   select.value = selected;
 };
 
-// Refresh the relationship-type options. The opposite relate is left untouched: exclusivity is
-// reported by the only-one validation at save time instead of clearing what the user just filled.
-const syncEnvironmentRelates = (clearSelection = false) => {
-  filterRelationshipTypeOptions(getActiveEnvironmentType(), clearSelection);
+// Clear both the visible name and hidden foreign key for a relate field.
+const clearRelateField = ({ id, name }) => {
+  for (const fieldId of [id, name]) {
+    const element = getFieldElement(fieldId);
+    if (element) element.value = "";
+  }
 };
 
-// Handle changes from either relate input, including manual deletion of its name.
-const onEnvironmentRelateChange = (field, isNameInput = false) => {
-  // Only the name input owns this rule: the popup writes the hidden ID first,
-  // so clearing it here would drop the ID just returned by the popup.
+// Enable or disable every control that lets the user pick a record for a relate field
+const setRelateDisabled = ({ name }, disabled) => {
+  const element = getFieldElement(name);
+  if (element) element.disabled = disabled;
+};
+
+// Only one environment relate can be selected: filling one clears and disables the other
+const clearAndDisableOtherRelateField = (field) => {
+  const isEnvironmentAccount = field === environmentFields.environmentAccount;
+  const other = isEnvironmentAccount
+    ? environmentFields.environmentContact
+    : environmentFields.environmentAccount;
+
+  // If the current field has a value, clear and disable the other relate field.
+  if (hasRelateValue(field)) {
+    clearRelateField(other);
+    setRelateDisabled(field, false);
+    setRelateDisabled(other, true);
+  } else {
+    setRelateDisabled(other, false);
+  }
+};
+
+// Handle changes from either relate input Id or name.
+const onEnvironmentRelateChange = (field, changedElement) => {
+  const isNameInput = changedElement.id === field.name;
+
+  // If the name input is cleared, also clear the hidden ID input.
   if (isNameInput && !getFieldValue(field.name)) {
     const idInput = getFieldElement(field.id);
     if (idInput) idInput.value = "";
   }
 
-  // Keep the relationship type options in sync; the opposite relate stays as it is.
-  syncEnvironmentRelates(true);
+  clearAndDisableOtherRelateField(field);
+
+  updateRelationshipTypeOptions(true);
 };
 
-// Register change handlers on each visible relate name and hidden foreign key.
+// Initialize the environment edit view.
+// Sets up event listeners and initial state for the environment edit view.
 function initOEEditView() {
-  for (const field of [
-    environmentFields.environmentAccount,
-    environmentFields.environmentContact,
-  ]) {
+  for (const field of ENVIRONMENT_RELATES) {
     for (const fieldId of [field.id, field.name]) {
       const element = getFieldElement(fieldId);
       if (!element) continue;
 
       const handleChange = () =>
-        onEnvironmentRelateChange(field, fieldId === field.name);
+        onEnvironmentRelateChange(field, element);
       YAHOO.util.Event.addListener(element, "change", handleChange);
     }
   }
 
-  syncEnvironmentRelates();
+  const filled = ENVIRONMENT_RELATES.find(hasRelateValue);
+  if (filled) clearAndDisableOtherRelateField(filled);
+
+  updateRelationshipTypeOptions();
 }
 
-// The relate that must not be filled should not look editable and should not respond to double clicks.
+// En detail and list views, hide visually the pencil icon for relates that should not be filled.
 const hideBlockedRelatePencil = () => {
-  const [accountField, contactField] = Object.values(environmentFields).map(
-    ({ name }) => name,
-  );
+  const relateNames = Object.values(environmentFields).map(({ name }) => name);
 
   const editableRelateFields = document.querySelectorAll(
-    `[field="${accountField}"], [field="${contactField}"]`,
+    relateNames.map((name) => `[field="${name}"]`).join(", "),
   );
 
   for (const editableRelateField of editableRelateFields) {
-    const editableFieldParentScope =
-      editableRelateField.closest("tr") ?? document;
+    const rowScope = editableRelateField.closest("tr") ?? document;
 
-    const otherFieldType =
-      editableRelateField.getAttribute("field") === accountField
-        ? contactField
-        : accountField;
-
-    const otherFieldElement = editableFieldParentScope.querySelector(
-      `[field="${otherFieldType}"]`,
+    const otherFieldName = relateNames.find(
+      (name) => name !== editableRelateField.getAttribute("field"),
     );
 
+    const otherFieldElement = rowScope.querySelector(
+      `[field="${otherFieldName}"]`,
+    );
+
+    const isEmptyRelate = !editableRelateField.textContent.trim();
+    const isOtherFilled = Boolean(otherFieldElement?.textContent.trim());
+
     // Hide the pencil icon if the other field has a value and this one is empty.
-    if (
-      otherFieldElement &&
-      !editableRelateField.textContent.trim() &&
-      otherFieldElement.textContent.trim()
-    ) {
+    if (isEmptyRelate && isOtherFilled) {
       editableRelateField.classList.add("non-editable");
       editableRelateField.classList.remove("inlineEdit");
       editableRelateField.style.cursor = "default";
@@ -264,8 +289,6 @@ const hideBlockedRelatePencil = () => {
     }
   }
 };
-
-hideBlockedRelatePencil();
 
 /* VIEWS CUSTOM CODE */
 switch (viewType()) {
