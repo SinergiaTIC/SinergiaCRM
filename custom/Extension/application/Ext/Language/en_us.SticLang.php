@@ -4151,9 +4151,9 @@ $app_list_strings['stic_portal_audit_parent_types']['Accounts'] = 'Accounts';
 // Authentication Portal: Authentication actions
 $app_list_strings['stic_portal_auth_method_list'][''] = '';
 $app_list_strings['stic_portal_auth_method_list']['invitation_sent'] = 'Invitation sent';
-$app_list_strings['stic_portal_auth_method_list']['pwd_login'] = 'Login by password';
-$app_list_strings['stic_portal_auth_method_list']['magic_link_login'] = 'Login by magic link';
-$app_list_strings['stic_portal_auth_method_list']['remember_login'] = 'Login by remember me';
+$app_list_strings['stic_portal_auth_method_list']['pwd_login'] = 'Password login';
+$app_list_strings['stic_portal_auth_method_list']['magic_link_login'] = 'Magic link login';
+$app_list_strings['stic_portal_auth_method_list']['remember_login'] = '«Remember me» login';
 $app_list_strings['stic_portal_auth_method_list']['crm_pwd_reset_request'] = 'Password reset request (CRM)';
 $app_list_strings['stic_portal_auth_method_list']['portal_pwd_reset_request'] = 'Password reset (portal)';
 $app_list_strings['stic_portal_auth_method_list']['magic_link_request'] = 'Magic link request';
