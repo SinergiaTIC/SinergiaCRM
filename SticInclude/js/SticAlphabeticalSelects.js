@@ -28,6 +28,8 @@
  * 1. ALPHETICAL ORDER
  *    All dropdown options (except those explicitly customized) are sorted
  *    alphabetically so that it is easy to locate a value in any module.
+ *    Reordering the <option> nodes never changes the current selection (nor
+ *    the "nothing selected" state) and never fires any "change" event.
  * 2. SEARCH BOX
  *    The <select> keeps its native look (it is the same control, with the same
  *    style, as any other dropdown). When it is opened a list with a search box
@@ -36,6 +38,12 @@
  *    Settings), can be forced with the class "stic-searchable-select"
  *    (same behaviour as the field selectors of the advanced forms -
  *    stic_AWF_Forms), and can be disabled with data-stic-search="false".
+ *    The list adapts to its widest option (narrow selects with wide options
+ *    stay readable) and takes the colors and typography of the control (text
+ *    level properties), so the Custom Views field styles ("Color del fondo",
+ *    "Color del texto", "Negrita", "Cursiva", "Subrayado", "Estilo CSS")
+ *    applied to the whole field or to the input only are shown in the list
+ *    exactly like the native list did.
  *
  * The automatic alphabetical sort skips the controls in which the order is
  * already customized or semantic:
@@ -326,6 +334,22 @@
         if (!isEnabledByOption() || shouldSkip(select)) {
             return;
         }
+        // Moving the options reorders them with appendChild, which removes and
+        // re-inserts every node: while an option is out of the select the
+        // browser resets the selection and, when the option is inserted back,
+        // it silently selects the first option instead, WITHOUT firing any
+        // "change" event. Dropdowns without a blank option then look "changed"
+        // (the first value appears selected) while the handlers listening to
+        // "change" are never triggered (e.g. the dependent dropdowns of the
+        // Custom Views conditions). The selected options are remembered before
+        // sorting and restored afterwards; the restore is programmatic, so it
+        // never fires events and the value stays exactly as the user had it.
+        var selected = [];
+        for (var s = 0; s < select.options.length; s++) {
+            if (select.options[s].selected) {
+                selected.push(select.options[s]);
+            }
+        }
         var optgroups = select.querySelectorAll('optgroup');
         if (optgroups.length) {
             for (var i = 0; i < optgroups.length; i++) {
@@ -350,6 +374,17 @@
             }
         } else {
             sortOptions(select);
+        }
+        // Restore the selection captured before sorting. When nothing was
+        // selected, the browser may have auto-selected the first option while
+        // the nodes were being moved: that "nothing selected" state is
+        // restored too (selectedIndex = -1 never fires events either).
+        if (selected.length) {
+            for (var r = 0; r < selected.length; r++) {
+                selected[r].selected = true;
+            }
+        } else if (select.selectedIndex !== -1) {
+            select.selectedIndex = -1;
         }
         select.setAttribute('data-stic-sorted', '1');
     }
@@ -425,6 +460,48 @@
     }
 
     /**
+     * Current typography of the items of the search list (mirrored from the
+     * control that owns the opened list). It is kept by applyTheme() so the
+     * hidden width measurer always measures with the very same typography.
+     */
+    var currentMeasureFont = { family: '', size: '' };
+
+    /**
+     * Measures the widest of the given texts using the same typography as the
+     * items of the search list. All the texts are placed inside one hidden
+     * block and measured together, so a single layout pass is needed no
+     * matter how many options the list has. Returns 0 when the measurement
+     * is not possible.
+     */
+    var measureHolder = null;
+    function measureWidestText(texts) {
+        if (!(document && document.body) || !texts || !texts.length) {
+            return 0;
+        }
+        if (!measureHolder) {
+            measureHolder = document.createElement('span');
+            measureHolder.className = 'stic-search-select__measure';
+            if (currentMeasureFont.family) {
+                measureHolder.style.fontFamily = currentMeasureFont.family;
+            }
+            if (currentMeasureFont.size) {
+                measureHolder.style.setProperty('--stic-item-font-size', currentMeasureFont.size);
+            }
+            (document.body).appendChild(measureHolder);
+        }
+        while (measureHolder.firstChild) {
+            measureHolder.removeChild(measureHolder.firstChild);
+        }
+        for (var i = 0; i < texts.length; i++) {
+            var line = document.createElement('span');
+            line.className = 'stic-search-select__measureLine';
+            line.textContent = texts[i];
+            measureHolder.appendChild(line);
+        }
+        return measureHolder.offsetWidth;
+    }
+
+    /**
      * Search box for long dropdown lists.
      * The <select> is not modified nor hidden: it keeps the native appearance
      * shared by all the dropdowns. Only when it is opened, the native list is
@@ -477,13 +554,6 @@
         // Accessibility state of the control that opens the search list.
         select.setAttribute('aria-haspopup', 'listbox');
         select.setAttribute('aria-expanded', 'false');
-
-        // Adapt the list to the active theme (accent from the control border).
-        var accent = themeAccent(select);
-        dropdown.style.setProperty('--stic-accent', accent);
-        dropdown.style.setProperty('--stic-hover', themeHover(accent));
-        var accentRgb = themeRgb(accent);
-        dropdown.style.setProperty('--stic-selected', accentRgb ? 'rgba(' + accentRgb + ', 0.25)' : '#E4E8A8');
 
         (document.body || document.documentElement).appendChild(dropdown);
 
@@ -674,18 +744,103 @@
             close(null, false);
         }
 
+        /**
+         * Colors and typography of the search list. They are read from the
+         * computed style of the control itself, so the customizations applied
+         * per field are shown in the list exactly like the native dropdown
+         * did. That covers, for example, the Custom Views actions "Color del
+         * fondo" / "Color del texto", "Negrita", "Cursiva", "Subrayado" and
+         * the text related properties of "Estilo CSS", whether they are
+         * applied to the whole field or to the input only (both style the
+         * <select>), and leaves the list neutral when only the label is
+         * styled. It runs on every open because those styles can change
+         * dynamically. Only text level properties are mirrored: mirroring
+         * box properties (width, margins, position...) would break the popup,
+         * and its border already follows the field through the accent.
+         */
+        function applyTheme() {
+            var accent = themeAccent(select);
+            var background = '';
+            var color = '';
+            var family = '';
+            var size = '';
+            // All of these are inherited text properties: setting them on the
+            // popup cascades to the search input and to every item.
+            var typography = {};
+            try {
+                var cs = window.getComputedStyle ? window.getComputedStyle(select) : null;
+                if (cs) {
+                    background = cs.backgroundColor || '';
+                    color = cs.color || '';
+                    family = cs.fontFamily || '';
+                    size = cs.fontSize || '';
+                    typography['font-weight'] = cs.fontWeight || '';
+                    typography['font-style'] = cs.fontStyle || '';
+                    typography['letter-spacing'] = cs.letterSpacing || '';
+                    typography['text-transform'] = cs.textTransform || '';
+                    typography['text-decoration-line'] = cs.textDecorationLine || '';
+                }
+            } catch (e) { }
+            if (!background || background === 'transparent' || background === 'rgba(0, 0, 0, 0)') {
+                background = '#FFFFFF';
+            }
+            dropdown.style.setProperty('--stic-accent', accent);
+            dropdown.style.setProperty('--stic-hover', themeHover(accent));
+            var accentRgb = themeRgb(accent);
+            dropdown.style.setProperty('--stic-selected', accentRgb ? 'rgba(' + accentRgb + ', 0.25)' : '#E4E8A8');
+            dropdown.style.setProperty('--stic-item-background', background);
+            dropdown.style.setProperty('--stic-item-color', color || '#353535');
+            if (family) {
+                dropdown.style.fontFamily = family;
+            }
+            if (size) {
+                dropdown.style.setProperty('--stic-item-font-size', size);
+            }
+            for (var prop in typography) {
+                if (typography[prop]) {
+                    dropdown.style.setProperty(prop, typography[prop]);
+                } else {
+                    dropdown.style.removeProperty(prop);
+                }
+            }
+            // Keep the width measurer in the same typography as the items, so
+            // the adapted width of the list stays exact.
+            currentMeasureFont.family = family;
+            currentMeasureFont.size = size;
+            if (measureHolder) {
+                if (family) {
+                    measureHolder.style.fontFamily = family;
+                }
+                if (size) {
+                    measureHolder.style.setProperty('--stic-item-font-size', size);
+                }
+            }
+        }
+
         function position() {
             var rect = select.getBoundingClientRect();
-            var width = rect.width > 180 ? rect.width : 180;
-            dropdown.style.top = (rect.bottom + 2) + 'px';
-            dropdown.style.left = rect.left + 'px';
-            dropdown.style.width = width + 'px';
-            // Keep it inside the viewport horizontally.
-            var right = rect.left + width;
-            var viewport = document.documentElement.clientWidth;
-            if (right > viewport - 4) {
-                dropdown.style.left = Math.max(4, viewport - width - 4) + 'px';
+            // The list adapts to its content so that narrow selects with wide
+            // options remain readable (like the native list did). It is never
+            // wider than the viewport: when the limit is reached the items
+            // fall back to the ellipsis. The extra pixels cover the vertical
+            // scrollbar of the list.
+            var entries = optionEntries();
+            var labels = [];
+            for (var i = 0; i < entries.length; i++) {
+                labels.push(entries[i].label);
             }
+            var width = Math.max(rect.width, 180, measureWidestText(labels) + 20);
+            var viewport = document.documentElement.clientWidth;
+            if (width > viewport - 8) {
+                width = viewport - 8;
+            }
+            dropdown.style.top = (rect.bottom + 2) + 'px';
+            var left = rect.left;
+            if (left + width > viewport - 4) {
+                left = Math.max(4, viewport - width - 4);
+            }
+            dropdown.style.left = left + 'px';
+            dropdown.style.width = width + 'px';
         }
 
         function open() {
@@ -707,6 +862,9 @@
             // rendering, otherwise the list reopens already filtered by the
             // last search (e.g. without the "none" option).
             searchInput.value = filterText = '';
+            // The colors of the list are recalculated on every open: the
+            // Custom Views colors of the field can change dynamically.
+            applyTheme();
             renderItems();
             position();
             dropdown.style.display = 'block';
@@ -908,10 +1066,10 @@
         style.type = 'text/css';
         style.id = 'stic-search-select-css';
         style.appendChild(document.createTextNode(
-            '.stic-search-select__dropdown{position:fixed;z-index:100000;background:#FFFFFF;border:1px solid var(--stic-accent,#b5bc31);border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.2);display:none;overflow:hidden;}' +
-            '.stic-search-select__search{box-sizing:border-box;width:100%;border:none;border-bottom:1px solid var(--stic-accent,#E6E6E6);background:#FFFFFF;padding:7px 8px;font-size:13px;color:#353535;outline:none;height:auto;margin:0;font-family:inherit;}' +
+            '.stic-search-select__dropdown{position:fixed;z-index:100000;background:var(--stic-item-background,#FFFFFF);border:1px solid var(--stic-accent,#b5bc31);border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.2);display:none;overflow:hidden;}' +
+            '.stic-search-select__search{box-sizing:border-box;width:100%;border:none;border-bottom:1px solid var(--stic-accent,#E6E6E6);background:transparent;padding:7px 8px;font-size:var(--stic-item-font-size,13px);color:var(--stic-item-color,#353535);outline:none;height:auto;margin:0;font-family:inherit;}' +
             '.stic-search-select__list{list-style:none;margin:0;padding:0;max-height:240px;overflow-y:auto;}' +
-            '.stic-search-select__item{padding:6px 8px;cursor:pointer;font-size:13px;color:#353535;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
+            '.stic-search-select__item{padding:6px 8px;cursor:pointer;font-size:var(--stic-item-font-size,13px);color:var(--stic-item-color,#353535);font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
             '.stic-search-select__item.is-active,.stic-search-select__item:hover{background:var(--stic-hover,#F0F0F0);}' +
             '.stic-search-select__item.is-empty{font-style:italic;color:#8F8F8F;}' +
             '.stic-search-select__item.is-selected{background:var(--stic-selected,rgba(181,188,49,.25));font-weight:600;}' +
@@ -919,7 +1077,9 @@
             '.stic-search-select__empty{padding:10px 8px;color:#999999;font-style:italic;text-align:center;font-size:13px;font-family:inherit;}' +
             '.stic-search-select__item.is-disabled{color:#AAAAAA;cursor:not-allowed;}' +
             '.stic-search-select__item.is-disabled.is-active,.stic-search-select__item.is-disabled:hover{background:transparent;color:#AAAAAA;}' +
-            '.stic-search-select__srlabel{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}'
+            '.stic-search-select__srlabel{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}' +
+            '.stic-search-select__measure{position:absolute;display:block;top:0;left:-9999px;visibility:hidden;pointer-events:none;white-space:pre;}' +
+            '.stic-search-select__measureLine{display:block;white-space:pre;padding:0 8px;font-size:var(--stic-item-font-size,13px);font-family:inherit;}'
         ));
         document.head.appendChild(style);
     }
