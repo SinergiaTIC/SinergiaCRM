@@ -47,6 +47,13 @@ value="{{if !empty($displayParams.isWorkFlowCall)}}{{""}}{{else}}{{"true"}}{{/if
 name="{{if empty($displayParams.idName)}}{{sugarvar key='name'}}{{else}}{{$displayParams.idName}}{{/if}}[]"
 multiple="true" size='{{$displayParams.size|default:6}}' style="width:150" title='{{$vardef.help}}' tabindex="{{$tabindex}}" {{$displayParams.field}}
 {{if !empty($displayParams.accesskey)}} accesskey='{{$displayParams.accesskey}}' {{/if}}
+{* STIC-Custom 20261217 ART - Alphabetical dropdowns *}
+{* https://github.com/SinergiaTIC/SinergiaCRM/pull/1551 *}
+{* Custom dropdowns (defined in custom/include/language) keep the order defined by the administrator.
+   The sugarvar call emits the "$fields.<field>.stic_dropdown_name" expression (set by EditView2),
+   which is evaluated in the second pass, where the vardef name is still available as stic_dropdown_name *}
+{stic_custom_dropdown dropdown={{sugarvar key='stic_dropdown_name' string=true}}}
+{* END STIC-Custom *}
 {{if isset($displayParams.javascript)}}{{$displayParams.javascript}}{{/if}}>
 {html_options options={{sugarvar key='options' string=true}} selected=$values}
 </select>
