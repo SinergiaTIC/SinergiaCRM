@@ -4148,26 +4148,26 @@ $app_list_strings['stic_recycle_deletion_source_list']['other'] = 'External acti
 $app_list_strings['stic_portal_audit_parent_types']['Contacts'] = 'Contacts';
 $app_list_strings['stic_portal_audit_parent_types']['Accounts'] = 'Accounts';
 
-// Authentication Portal: Authentication methods
+// Authentication Portal: Authentication actions
 $app_list_strings['stic_portal_auth_method_list'][''] = '';
-$app_list_strings['stic_portal_auth_method_list']['password'] = 'Password';
-$app_list_strings['stic_portal_auth_method_list']['invitation'] = 'Invitation';
-$app_list_strings['stic_portal_auth_method_list']['admin_reset'] = 'Password reset (admin)';
-$app_list_strings['stic_portal_auth_method_list']['magic_link'] = 'Magic link';
-$app_list_strings['stic_portal_auth_method_list']['remember'] = 'Remember me';
-$app_list_strings['stic_portal_auth_method_list']['reset_request'] = 'Reset request (portal)';
-$app_list_strings['stic_portal_auth_method_list']['reset'] = 'Password reset (portal)';
+$app_list_strings['stic_portal_auth_method_list']['invitation_sent'] = 'Invitation sent';
+$app_list_strings['stic_portal_auth_method_list']['pwd_login'] = 'Login by password';
+$app_list_strings['stic_portal_auth_method_list']['magic_link_login'] = 'Login by magic link';
+$app_list_strings['stic_portal_auth_method_list']['remember_login'] = 'Login by remember me';
+$app_list_strings['stic_portal_auth_method_list']['crm_pwd_reset_request'] = 'Password reset request (CRM)';
+$app_list_strings['stic_portal_auth_method_list']['portal_pwd_reset_request'] = 'Password reset (portal)';
 $app_list_strings['stic_portal_auth_method_list']['magic_link_request'] = 'Magic link request';
-$app_list_strings['stic_portal_auth_method_list']['password_change'] = 'Password change';
+$app_list_strings['stic_portal_auth_method_list']['required_pwd_change'] = 'Required password change';
+$app_list_strings['stic_portal_auth_method_list']['optional_pwd_change'] = 'Optional password change';
 
 // Authentication Portal: Login failure reasons
 $app_list_strings['stic_portal_failure_reason_list'][''] = '';
 $app_list_strings['stic_portal_failure_reason_list']['not_found'] = 'User not found';
 $app_list_strings['stic_portal_failure_reason_list']['invalid_credentials'] = 'Invalid credentials';
-$app_list_strings['stic_portal_failure_reason_list']['locked_out'] = 'Account locked';
-$app_list_strings['stic_portal_failure_reason_list']['ip_locked'] = 'IP locked';
-$app_list_strings['stic_portal_failure_reason_list']['no_portal_username'] = 'No portal username';
-$app_list_strings['stic_portal_failure_reason_list']['no_email_address'] = 'No email address';
+$app_list_strings['stic_portal_failure_reason_list']['locked_account'] = 'Account locked';
+$app_list_strings['stic_portal_failure_reason_list']['locked_ip'] = 'IP locked';
+$app_list_strings['stic_portal_failure_reason_list']['no_portal_user'] = 'No portal username';
+$app_list_strings['stic_portal_failure_reason_list']['no_email'] = 'No email address';
 $app_list_strings['stic_portal_failure_reason_list']['email_failed'] = 'Email failed';
 
 // SuiteCRM Core modifications
