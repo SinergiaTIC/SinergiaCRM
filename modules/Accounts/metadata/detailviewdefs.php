@@ -333,6 +333,11 @@ array (
           'newTab' => true,
           'panelDefault' => 'expanded',
         ),
+        'LBL_STIC_PANEL_PORTAL_AUTHENTICATION' =>
+        array (
+          'newTab' => true, 
+          'panelDefault' => 'expanded'
+        ),
         'LBL_STIC_PANEL_INCORPORA' => 
         array (
           'newTab' => true,
@@ -635,6 +640,62 @@ array (
           ),
         ),
       ),
+      'LBL_STIC_PANEL_PORTAL_AUTHENTICATION' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array(
+            'name' => 'stic_portal_enabled',
+            'label' => 'LBL_STIC_PORTAL_ENABLED',
+          ),
+          1 => 
+          array(
+            'name' => 'stic_portal_username',
+            'label' => 'LBL_STIC_PORTAL_USERNAME',
+          ),
+        ),
+        1 => 
+        array (
+          0 => 
+          array(
+            'name' => 'stic_portal_last_login',
+            'label' => 'LBL_STIC_PORTAL_LAST_LOGIN',
+          ),
+          1 => 
+          array(
+            'name' => 'stic_portal_failed_attempts',
+            'label' => 'LBL_STIC_PORTAL_FAILED_ATTEMPTS',
+          ),
+        ),
+        2 => 
+        array (
+          0 => 
+          array(
+            'name' => 'stic_portal_locked_until',
+            'label' => 'LBL_STIC_PORTAL_LOCKED_UNTIL',
+          ),
+          1 => 
+          array(
+            'name' => 'stic_portal_force_pw_change',
+            'label' => 'LBL_STIC_PORTAL_FORCE_PW_CHANGE',
+          ),
+        ),
+        3 => 
+        array (
+          0 => 
+          array(
+            'name' => 'stic_portal_password_changed',
+            'label' => 'LBL_STIC_PORTAL_PASSWORD_CHANGED',
+          ),
+          1 => 
+          array(
+            'name' => 'stic_portal_password_expires',
+            'label' => 'LBL_STIC_PORTAL_PASSWORD_EXPIRES',
+          ),
+        ),
+      ),
+
       'LBL_STIC_PANEL_INCORPORA' => 
       array (
         0 => 
