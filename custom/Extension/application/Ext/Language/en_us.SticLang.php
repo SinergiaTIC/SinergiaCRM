@@ -4149,8 +4149,6 @@ $app_list_strings['stic_portal_audit_parent_types']['Contacts'] = 'Contacts';
 $app_list_strings['stic_portal_audit_parent_types']['Accounts'] = 'Accounts';
 
 // Authentication Portal: Authentication actions
-
-// Authentication Portal: Login failure reasons
 $app_list_strings['stic_portal_auth_actions_list'][''] = '';
 $app_list_strings['stic_portal_auth_actions_list']['invitation_sent'] = 'Invitation sent';
 $app_list_strings['stic_portal_auth_actions_list']['pwd_login'] = 'Password login';
@@ -4162,6 +4160,7 @@ $app_list_strings['stic_portal_auth_actions_list']['magic_link_request'] = 'Magi
 $app_list_strings['stic_portal_auth_actions_list']['required_pwd_change'] = 'Mandatory password change';
 $app_list_strings['stic_portal_auth_actions_list']['optional_pwd_reset'] = 'Voluntary password change';
 
+// Authentication Portal: Login failure reasons
 $app_list_strings['stic_portal_failure_reason_list'][''] = '';
 $app_list_strings['stic_portal_failure_reason_list']['not_found'] = 'User not found';
 $app_list_strings['stic_portal_failure_reason_list']['invalid_credentials'] = 'Invalid credentials';
