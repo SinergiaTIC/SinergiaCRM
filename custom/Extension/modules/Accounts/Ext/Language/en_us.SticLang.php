@@ -71,15 +71,24 @@ $mod_strings['LBL_ACCOUNT_INFORMATION'] = 'Overview';
 $mod_strings['LBL_STIC_PANEL_ADDRESSES'] = 'Addresses';
 $mod_strings['LBL_STIC_PANEL_GEOLOCATION'] = 'Geolocation';
 $mod_strings['LBL_STIC_PANEL_RECORD_DETAILS'] = 'Record details';
+$mod_strings['LBL_ACCOUNT_IDENTIFICATION_NUMBER_ERROR'] = 'The identification number is not valid. A valid Spanish organization NIF is expected.';
+
+// Subpanels
+$mod_strings['LBL_STIC_ACCOUNTS_RELATIONSHIPS_ACCOUNTS_FROM_STIC_ACCOUNTS_RELATIONSHIPS_TITLE'] = 'Accounts Relationships';
 $mod_strings['LBL_STIC_PAYMENTS_ACCOUNTS_FROM_STIC_PAYMENTS_TITLE'] = 'Payments';
 $mod_strings['LBL_STIC_PAYMENT_COMMITMENTS_ACCOUNTS_FROM_STIC_PAYMENT_COMMITMENTS_TITLE'] = 'Payment Commitments';
 $mod_strings['LBL_STIC_PAYMENT_COMMITMENTS_ACCOUNTS_1_FROM_STIC_PAYMENT_COMMITMENTS_TITLE'] = 'Payment Commitments in which the account is the recipient';
-$mod_strings['LBL_STIC_ACCOUNTS_RELATIONSHIPS_ACCOUNTS_FROM_STIC_ACCOUNTS_RELATIONSHIPS_TITLE'] = 'Accounts Relationships';
 $mod_strings['LBL_STIC_REGISTRATIONS_ACCOUNTS_FROM_STIC_REGISTRATIONS_TITLE'] = 'Registrations';
 $mod_strings['LBL_STIC_PROSPECT_LISTS_SUBPANEL_TITLE'] = 'Target Lists';
-$mod_strings['LBL_ACCOUNT_IDENTIFICATION_NUMBER_ERROR'] = 'The identification number is not valid. A valid Spanish organization NIF is expected.';
-$mod_strings['LBL_STIC_PERSONAL_ENVIRONMENT_ACCOUNTS_FROM_STIC_PERSONAL_ENVIRONMENT_TITLE'] = 'Personal environment relationships of which the organization is a part';
 $mod_strings['LBL_STIC_CENTERS_ACCOUNTS_FROM_STIC_CENTERS_TITLE'] = 'Centers';
+$mod_strings['LBL_STIC_GRANTS_ACCOUNTS_FROM_STIC_GRANTS_TITLE'] = 'Grants';
+$mod_strings['LBL_STIC_TRAINING_ACCOUNTS_FROM_STIC_TRAINING_TITLE'] = 'Training';
+$mod_strings['LBL_STIC_WORK_EXPERIENCE_ACCOUNTS_FROM_STIC_WORK_EXPERIENCE_TITLE'] = 'Work experience';
+$mod_strings['LBL_STIC_BOOKINGS_ACCOUNTS_FROM_STIC_BOOKINGS_TITLE'] = 'Bookings';
+$mod_strings['LBL_STIC_GROUP_OPPORTUNITIES_ACCOUNTS_FROM_STIC_GROUP_OPPORTUNITIES_TITLE'] = 'Participation in Opportunities';
+$mod_strings['LBL_STIC_PERSONAL_ENVIRONMENT_ACCOUNTS_FROM_STIC_PERSONAL_ENVIRONMENT_TITLE'] = 'Personal environment relationships of which the organization is a part';
+$mod_strings['LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_1_FROM_STIC_ORGANIZATIONAL_ENVIRONMENT_TITLE'] = 'Organizational environment (relationships where it appears as the base organization)';
+$mod_strings['LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_FROM_STIC_ORGANIZATIONAL_ENVIRONMENT_TITLE'] = 'Organizational environment relationships of which the organization is part (it appears as the environment organization)';
 
 // Labour Insertion strings
 $mod_strings['LBL_STIC_PANEL_INCORPORA'] = 'Incorpora';
@@ -139,23 +148,9 @@ $mod_strings['LBL_INC_TYPE'] = 'Type (Incorpora)';
 $mod_strings['LBL_STIC_JOB_OFFERS_ACCOUNTS_FROM_STIC_JOB_OFFERS_TITLE'] = 'Job offers';
 $mod_strings['LBL_INC_INCORPORA_RECORD_HELP'] = "When this field is enabled, all the fields that are required for a record creation synchronization within Incorpora network, they will be marked with a red hashtag (<span style='color:red;'>#</span>).";
 
-// Resources and Bookings strings
-$mod_strings['LBL_STIC_BOOKINGS_ACCOUNTS_FROM_STIC_BOOKINGS_TITLE'] = 'Bookings';
-
-// Group opportunities Strings
-$mod_strings['LBL_STIC_GROUP_OPPORTUNITIES_ACCOUNTS_FROM_STIC_GROUP_OPPORTUNITIES_TITLE'] = 'Participation in Opportunities';
-
 // Virtual Field Kreporter
 $mod_strings['LBL_KREPORTER_EMAILS_LIST'] = 'Email addresses list';
 
-// Grants strings
-$mod_strings['LBL_STIC_GRANTS_ACCOUNTS_FROM_STIC_GRANTS_TITLE'] = 'Grants';
-
-// Training strings
-$mod_strings['LBL_STIC_TRAINING_ACCOUNTS_FROM_STIC_TRAINING_TITLE'] = 'Training';
-
-// Work experience strings
-$mod_strings['LBL_STIC_WORK_EXPERIENCE_ACCOUNTS_FROM_STIC_WORK_EXPERIENCE_TITLE'] = 'Work experience';
 
 // Private Area strings
 $mod_strings['LBL_STIC_PA_USERNAME'] = 'Private area user';
