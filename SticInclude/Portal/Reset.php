@@ -77,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 SticPortalAuthUtils::sendSecurityNotification($bean, 'reset_requested');
                 // Also send the actual reset link email. The app name must be
                 // passed explicitly: PHP functions do not see the outer scope.
-                sendResetLinkEmail($bean, $rawToken, $oauthRedirectUri, (string) $oauthClientName);
+                sendResetLinkEmail($bean, $rawToken, $oauthRedirectUri, (string) $oauthClientName, $oauthClientId);
                 // Audit: password reset requested from the portal (not from the CRM UI),
                 // including the OAuth app the request came from (when any)
                 SticPortalAuthUtils::recordLoginAudit($bean, $result['type'], $bean->stic_portal_username,
@@ -103,12 +103,14 @@ $ss->assign('LANG', SticPortalConfigUtils::getHtmlLang());
 $ss->assign('CSS_LINK', SticPortalConfigUtils::getPortalCssLink());
 $ss->display('custom/themes/SuiteP/tpls/SticPortalReset.tpl');
 
-function sendResetLinkEmail($bean, $rawToken, $redirectUri = '', $appName = '') {
+function sendResetLinkEmail($bean, $rawToken, $redirectUri = '', $appName = '', $clientId = '') {
     $portalUrl = SticPortalConfigUtils::getPortalUrl();
     $link = $portalUrl . '/index.php?entryPoint=sticPortalResetConfirm&token=' . urlencode($rawToken) . '&id=' . urlencode($bean->id);
     // Validated app callback (requested from an external app): the flow returns
     // there after the password change, instead of the generic portal login.
     if (!empty($redirectUri)) $link .= '&redirect_uri=' . urlencode($redirectUri);
+    // client_id disambiguates apps that share the same callback URL
+    if (!empty($clientId)) $link .= '&client_id=' . urlencode($clientId);
 
     $templateId = SticPortalConfigUtils::get('PORTAL_TMPL_RESET', '');
     $to = SticPortalAuthUtils::getPrimaryEmail($bean);

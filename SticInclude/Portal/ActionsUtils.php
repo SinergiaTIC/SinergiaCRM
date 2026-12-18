@@ -142,6 +142,10 @@ class SticPortalActionsUtils
         if (!empty($redirectUri)) {
             $resetLink .= '&redirect_uri=' . urlencode($redirectUri);
         }
+        // client_id disambiguates apps that share the same callback URL
+        if ($oauthClientId !== '') {
+            $resetLink .= '&client_id=' . urlencode($oauthClientId);
+        }
 
         // Get template content (or use defaults)
         // One default invitation per module: Contacts and Accounts use their
@@ -286,6 +290,8 @@ class SticPortalActionsUtils
 
         $link = $portalUrl . '/index.php?entryPoint=sticPortalResetConfirm&token=' . urlencode($token) . '&id=' . urlencode($bean->id);
         if (!empty($redirectUri)) $link .= '&redirect_uri=' . urlencode($redirectUri);
+        // client_id disambiguates apps that share the same callback URL
+        if ($oauthClientId !== '') $link .= '&client_id=' . urlencode($oauthClientId);
 
         // Portal variables are parsed manually; record variables go through the
         // SinergiaCRM template parser (see SticPortalAuthUtils::parsePortalTemplate()).

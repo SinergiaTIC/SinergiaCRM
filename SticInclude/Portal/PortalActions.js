@@ -78,7 +78,9 @@ function openPortalActionsPopup() {
     if (STIC.portalClients) {
         STIC.portalClients.forEach(function(c) {
             var opt = document.createElement("option");
-            opt.value = c.url;
+            // The client id, not the redirect URL: several apps may share the
+            // same callback URL and the URL value would make them indistinguishable
+            opt.value = c.id;
             opt.textContent = c.name;
             sel.appendChild(opt);
         });
@@ -154,7 +156,12 @@ function executePortalAction() {
     var btn = document.querySelector('.pap-btn-execute');
     if (btn) btn.disabled = true;
     var action = document.getElementById("portalActionType").value;
-    var redirectUri = document.getElementById("portalAppSelect").value;
+    // The select holds client ids: resolve the redirect URL of the selected app
+    var appId = document.getElementById("portalAppSelect").value;
+    var redirectUri = "";
+    (STIC.portalClients || []).forEach(function(c) {
+        if (c.id === appId) redirectUri = c.url;
+    });
     var ids = portalActionTargetIds();
     if (!ids.length) {
         alert(SUGAR.language.get("app_strings", "LBL_LISTVIEW_NO_SELECTED") || "Please select at least one record.");
@@ -163,12 +170,6 @@ function executePortalAction() {
     // Detail view returns to the record, list view back to the (filtered) list
     var returnAction = portalActionsIsListView() ? "index" : "DetailView";
     var templateId = document.getElementById("portalTemplateSelect") ? document.getElementById("portalTemplateSelect").value : "";
-    // Resolve the selected app's client id (for the audit log and the app name
-    // variable in the email templates)
-    var appId = "";
-    (STIC.portalClients || []).forEach(function(c) {
-        if (c.url === redirectUri) appId = c.id;
-    });
     if (!STIC.portalCsrf) {
         // Popup initialized without a session token — reload to get one
         location.reload();

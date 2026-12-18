@@ -35,6 +35,7 @@ if (session_status() === PHP_SESSION_NONE) session_start();
 $token       = $_GET['token'] ?? '';
 $id          = $_GET['id'] ?? '';
 $redirectUri = SticPortalActionsUtils::validateRedirectUri($_REQUEST['redirect_uri'] ?? '');
+$clientId    = trim((string) ($_REQUEST['client_id'] ?? ''));
 $result      = SticPortalAuthUtils::validateResetToken($token, $id);
 
 if (!$result) {
@@ -119,9 +120,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (empty($error)) {
                 $GLOBALS['log']->info('ResetConfirm: save done, stored hash length=' . strlen($bean->stic_portal_hashed ?? ''));
                 SticPortalAuthUtils::sendSecurityNotification($bean, 'password_changed');
-                // Audit: password changed through the portal reset link
-                // The link only carries redirect_uri: resolve the app from it
-                $auditClient = SticPortalActionsUtils::getPortalClientByRedirectUri($redirectUri);
+                // Audit: password changed through the portal reset link.
+                // Prefer the client_id carried by the link (validated against the
+                // redirect_uri): several apps may share the same callback URL.
+                // Older links only carry redirect_uri: resolve the app from it.
+                $auditClient = null;
+                if ($clientId !== '' && $redirectUri !== '') {
+                    $candidate = BeanFactory::getBean('OAuth2Clients', $clientId);
+                    if ($candidate && $candidate->id && $candidate->deleted != 1
+                        && $candidate->allowed_grant_type === 'portal_authorization_code'
+                        && (string) ($candidate->redirect_url ?? '') === $redirectUri) {
+                        $auditClient = $candidate;
+                    }
+                }
+                if ($auditClient === null) {
+                    $auditClient = SticPortalActionsUtils::getPortalClientByRedirectUri($redirectUri);
+                }
                 SticPortalAuthUtils::recordLoginAudit($bean, $bean->module_name, $bean->stic_portal_username,
                     $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'required_pwd_change',
                     $auditClient ? (string) $auditClient->id : '', $auditClient ? (string) $auditClient->name : '');
