@@ -4169,8 +4169,6 @@ $app_list_strings['stic_portal_failure_reason_list']['not_found'] = 'Usuario no 
 $app_list_strings['stic_portal_failure_reason_list']['invalid_credentials'] = 'Credenciales incorrectas';
 $app_list_strings['stic_portal_failure_reason_list']['locked_account'] = 'Cuenta bloqueada';
 $app_list_strings['stic_portal_failure_reason_list']['locked_ip'] = 'IP bloqueada';
-$app_list_strings['stic_portal_failure_reason_list']['no_portal_user'] = 'Sin usuario del portal';
-$app_list_strings['stic_portal_failure_reason_list']['no_email'] = 'Sin dirección de correo';
 $app_list_strings['stic_portal_failure_reason_list']['email_failed'] = 'Error al enviar correo';
 
 // Modificaciones del core de SuiteCRM
