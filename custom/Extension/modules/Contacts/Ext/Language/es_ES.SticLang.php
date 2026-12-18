@@ -224,7 +224,6 @@ $mod_strings['LNK_NEW_OPPORTUNITY'] = 'Nueva Subvención';
 $mod_strings['LNK_SELECT_ACCOUNT'] = 'Seleccione una Organización';
 $mod_strings['NTC_OPPORTUNITY_REQUIRES_ACCOUNT'] = 'La creación de una subvención requiere una organización. Cree una o seleccione una existente.';
 $mod_strings['NTC_REMOVE_CONFIRMATION'] = '¿Seguro que desea eliminar esta persona del caso?';
-$mod_strings['LBL_LEADS_SUBPANEL_TITLE'] = 'Interesados';
 $mod_strings['LBL_OPPORTUNITIES_SUBPANEL_TITLE'] = 'Subvenciones';
 $mod_strings['LBL_HOMEPAGE_TITLE'] = 'Mis Personas';
 $mod_strings['LBL_OPPORTUNITIES'] = 'Subvenciones';
