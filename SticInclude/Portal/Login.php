@@ -137,7 +137,7 @@ $loggedIn = $sessionBean !== null;
 if (!$loggedIn && $_SERVER['REQUEST_METHOD'] !== 'POST' && !empty($_COOKIE['portal_remember'])) {
     $remembered = SticPortalAuthUtils::validateRememberToken($_COOKIE['portal_remember']);
     if ($remembered) {
-        SticPortalAuthUtils::recordLoginAudit($remembered['bean'], $remembered['type'], $remembered['bean']->stic_portal_username, $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'remember',
+        SticPortalAuthUtils::recordLoginAudit($remembered['bean'], $remembered['type'], $remembered['bean']->stic_portal_username, $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'remember_login',
             $isOAuth ? $oauthClientId : '', $isOAuth ? $oauthClientName : '');
         SticPortalAuthUtils::createPortalSession($remembered['bean'], $remembered['type']);
         $mustChange = ($remembered['bean']->stic_portal_force_pw_change || SticPortalAuthUtils::isPasswordExpired($remembered['bean']));

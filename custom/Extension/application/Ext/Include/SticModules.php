@@ -78,7 +78,7 @@ $moduleList[] = 'stic_Conversations';
 $moduleList[] = 'stic_Portal_Login_Audit';
 $moduleList[] = 'stic_Portal_Password_History';
 $moduleList[] = 'stic_Portal_Login_Attempts';
-$moduleList[] = 'stic_Portal_Magic_Rate_Limit';
+$moduleList[] = 'stic_Portal_Magic_Links';
 $moduleList[] = 'stic_Recycle_Bin';
 $moduleList[] = 'stic_Recycle_Bin_Relationships';
 
@@ -149,7 +149,7 @@ $beanList['stic_Conversations'] = 'stic_Conversations';
 $beanList['stic_Portal_Login_Audit'] = 'stic_Portal_Login_Audit';
 $beanList['stic_Portal_Password_History'] = 'stic_Portal_Password_History';
 $beanList['stic_Portal_Login_Attempts'] = 'stic_Portal_Login_Attempts';
-$beanList['stic_Portal_Magic_Rate_Limit'] = 'stic_Portal_Magic_Rate_Limit';
+$beanList['stic_Portal_Magic_Links'] = 'stic_Portal_Magic_Links';
 $beanList['stic_Recycle_Bin'] = 'stic_Recycle_Bin';
 $beanList['stic_Recycle_Bin_Relationships'] = 'stic_Recycle_Bin_Relationships';
 
@@ -219,7 +219,7 @@ $beanFiles['stic_Conversations'] = 'modules/stic_Conversations/stic_Conversation
 $beanFiles['stic_Portal_Login_Audit'] = 'modules/stic_Portal_Login_Audit/stic_Portal_Login_Audit.php';
 $beanFiles['stic_Portal_Password_History'] = 'modules/stic_Portal_Password_History/stic_Portal_Password_History.php';
 $beanFiles['stic_Portal_Login_Attempts'] = 'modules/stic_Portal_Login_Attempts/stic_Portal_Login_Attempts.php';
-$beanFiles['stic_Portal_Magic_Rate_Limit'] = 'modules/stic_Portal_Magic_Rate_Limit/stic_Portal_Magic_Rate_Limit.php';
+$beanFiles['stic_Portal_Magic_Links'] = 'modules/stic_Portal_Magic_Links/stic_Portal_Magic_Links.php';
 $beanFiles['stic_Recycle_Bin'] = 'modules/stic_Recycle_Bin/stic_Recycle_Bin.php';
 $beanFiles['stic_Recycle_Bin_Relationships'] = 'modules/stic_Recycle_Bin_Relationships/stic_Recycle_Bin_Relationships.php';
 
@@ -228,7 +228,7 @@ $beanFiles['stic_Recycle_Bin_Relationships'] = 'modules/stic_Recycle_Bin_Relatio
 $modInvisList[] = 'stic_Portal_Login_Audit';
 $modInvisList[] = 'stic_Portal_Password_History';
 $modInvisList[] = 'stic_Portal_Login_Attempts';
-$modInvisList[] = 'stic_Portal_Magic_Rate_Limit';
+$modInvisList[] = 'stic_Portal_Magic_Links';
 $modInvisList[] = 'stic_Settings';
 $modInvisList[] = 'stic_Validation_Actions';
 $modInvisList[] = 'stic_Web_Forms';
@@ -268,7 +268,7 @@ $report_include_modules['stic_AWF_Response_Details'] = 'stic_AWF_Response_Detail
 $adminOnlyList['stic_Portal_Login_Audit'] = array('all' => 1);
 $adminOnlyList['stic_Portal_Password_History'] = array('all' => 1);
 $adminOnlyList['stic_Portal_Login_Attempts'] = array('all' => 1);
-$adminOnlyList['stic_Portal_Magic_Rate_Limit'] = array('all' => 1);
+$adminOnlyList['stic_Portal_Magic_Links'] = array('all' => 1);
 $adminOnlyList['stic_Settings'] = array('all' => 1);
 $adminOnlyList['stic_Validation_Actions'] = array('all' => 1);
 $adminOnlyList['stic_Security_Groups_Rules'] = array('all' => 1);

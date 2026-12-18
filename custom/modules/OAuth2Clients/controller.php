@@ -46,4 +46,22 @@ class CustomOAuth2ClientsController extends OAuth2ClientsController
     {
         $this->view = 'edit';
     }
+
+    /**
+     * A secret only makes sense for confidential clients: for public clients
+     * (SPA, mobile, desktop) it would be exposed anyway. The creation form
+     * hides the field, and this drops it server-side so a crafted POST cannot
+     * store a secret on a public client either.
+     */
+    public function action_save()
+    {
+        if (empty($this->bean->is_confidential)) {
+            // A public client must not have a secret: validateClient() would
+            // require it at authentication and break the app. Covers both a
+            // crafted POST and unchecking the box on a client that had one.
+            unset($_REQUEST['new_secret']);
+            $this->bean->secret = '';
+        }
+        parent::action_save();
+    }
 }

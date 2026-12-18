@@ -81,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Audit: password reset requested from the portal (not from the CRM UI),
                 // including the OAuth app the request came from (when any)
                 SticPortalAuthUtils::recordLoginAudit($bean, $result['type'], $bean->stic_portal_username,
-                    $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'reset_request',
+                    $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'portal_pwd_reset_request',
                     $oauthClientId, $oauthClientName);
             }
         }

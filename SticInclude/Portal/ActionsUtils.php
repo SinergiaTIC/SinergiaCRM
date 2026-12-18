@@ -230,7 +230,7 @@ class SticPortalActionsUtils
         self::archiveSentEmail($bean, $subject, $bodyHtml, $toList, $ccList, $bccList, $options);
 
         SticPortalAuthUtils::recordLoginAudit($bean, $bean->module_name, $bean->stic_portal_username,
-            $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'invitation', $oauthClientId, $oauthClientName);
+            $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'invitation_sent', $oauthClientId, $oauthClientName);
         return array('success' => true, 'error' => '');
     }
 
@@ -323,7 +323,7 @@ class SticPortalActionsUtils
         self::archiveSentEmail($bean, $subjectParsed, $bodyHtmlParsed, $toList, $ccList, $bccList, $options);
 
         SticPortalAuthUtils::recordLoginAudit($bean, $bean->module_name, $bean->stic_portal_username,
-            $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'admin_reset', $oauthClientId, $oauthClientName);
+            $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'crm_pwd_reset_request', $oauthClientId, $oauthClientName);
         SticPortalAuthUtils::sendSecurityNotification($bean, 'reset_requested');
         return array('success' => true, 'error' => '');
     }

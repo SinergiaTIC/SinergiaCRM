@@ -47,6 +47,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $current = $_POST['current_password'] ?? '';
         $new     = $_POST['new_password'] ?? '';
         $confirm = $_POST['confirm_password'] ?? '';
+        // Whether this change was mandatory (forced/expired) is known only
+        // before the save clears the flag: it drives the audit value.
+        $wasForced = !empty($bean->stic_portal_force_pw_change) || SticPortalAuthUtils::isPasswordExpired($bean);
         $changeResult = SticPortalAuthUtils::changePassword($bean, $current, $new, $confirm, $_SERVER['REMOTE_ADDR'] ?? '');
         if ($changeResult['success']) {
             // The pending OAuth context (if the login started an authorization)
@@ -63,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             // Audit: password changed by the user after login (force change / expired)
             SticPortalAuthUtils::recordLoginAudit($bean, $bean->module_name, $bean->stic_portal_username,
-                $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'password_change',
+                $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, $wasForced ? 'required_pwd_change' : 'optional_pwd_reset',
                 $auditClientName !== '' ? (string) $pending['client_id'] : '', $auditClientName);
             SticPortalAuthUtils::destroyPortalSession();
             if ($pending && !empty($pending['client_id']) && !empty($pending['redirect_uri'])) {

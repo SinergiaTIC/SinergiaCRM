@@ -90,7 +90,7 @@ class stic_Portal_Login_Audit extends Basic
         }
         // Translate auth_method
         if (isset($data['AUTH_METHOD']) && !empty($data['AUTH_METHOD'])) {
-            $data['AUTH_METHOD'] = $app_list_strings['stic_portal_auth_method_list'][$data['AUTH_METHOD']] ?? $data['AUTH_METHOD'];
+            $data['AUTH_METHOD'] = $app_list_strings['stic_portal_auth_actions_list'][$data['AUTH_METHOD']] ?? $data['AUTH_METHOD'];
         }
         return $data;
     }

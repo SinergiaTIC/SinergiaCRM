@@ -1,5 +1,5 @@
 <?php
-$module_name = 'stic_Portal_Magic_Rate_Limit';
+$module_name = 'stic_Portal_Magic_Links';
 $metafiles[$module_name] = array(
     'detailviewdefs' => 'modules/' . $module_name . '/metadata/detailviewdefs.php',
     'listviewdefs' => 'modules/' . $module_name . '/metadata/listviewdefs.php',

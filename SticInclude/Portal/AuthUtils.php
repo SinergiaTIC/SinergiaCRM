@@ -523,11 +523,12 @@ class SticPortalAuthUtils
  * @param string $clientId OAuth2 client id.
      * @param string $redirectUri Redirect URI presented by the app.
      * @param string $state OAuth state to preserve.
-     * @return string Query string ('' when the context is not valid).
+     * @return array{query: string, client_name: string} Query string ('' when the
+     *         context is not valid) and the app name for $portal_app_name.
      */
     private static function validatedMagicLinkOauthQuery($clientId, $redirectUri, $state, $codeChallenge = '', $codeChallengeMethod = 'S256')
     {
-        if ((string)$clientId === '' || (string)$redirectUri === '') return '';
+        if ((string)$clientId === '' || (string)$redirectUri === '') return array('query' => '', 'client_name' => '');
         $client = BeanFactory::getBean('OAuth2Clients', $clientId);
         $registeredUrl = $client->redirect_url ?? '';
         $valid = $client && $client->id && $client->deleted != 1
@@ -535,14 +536,16 @@ class SticPortalAuthUtils
             && !empty($registeredUrl) && $redirectUri === $registeredUrl;
         if (!$valid) {
             $GLOBALS['log']->warning(__METHOD__ . ' - Magic link requested with invalid OAuth context; generating a plain one');
-            return '';
+            return array('query' => '', 'client_name' => '');
         }
         $query = 'client_id=' . urlencode($clientId) . '&redirect_uri=' . urlencode($redirectUri);
         if ((string)$state !== '') $query .= '&state=' . urlencode($state);
         if ((string)$codeChallenge !== '' && preg_match('/^[A-Za-z0-9_-]{43,128}$/', (string)$codeChallenge)) {
             $query .= '&code_challenge=' . urlencode($codeChallenge) . '&code_challenge_method=S256';
         }
-        return $query;
+        // The client name feeds $portal_app_name so the email can name the
+        // application the link will send the user back to.
+        return array('query' => $query, 'client_name' => (string) $client->name);
     }
 
     public static function generateMagicLinkToken($bean, $oauthClientId = '', $oauthRedirectUri = '', $oauthState = '', $oauthCodeChallenge = '')
@@ -696,12 +699,13 @@ class SticPortalAuthUtils
         // A magic link requested from an OAuth app carries the app context, so
         // clicking it continues the authorization back to that app (same
         // behavior as password and remember-me logins). Only validated
-        // contexts (portal client + registered redirect) are embedded.
-        $oauthQuery = self::validatedMagicLinkOauthQuery($oauthClientId, $oauthRedirectUri, $oauthState, $oauthCodeChallenge);
-        if ($oauthQuery !== '') $link .= '&' . $oauthQuery;
+        // contexts (portal client + registered redirect) are embedded, and
+        // only then does $portal_app_name name the app (portal title otherwise).
+        $oauth = self::validatedMagicLinkOauthQuery($oauthClientId, $oauthRedirectUri, $oauthState, $oauthCodeChallenge);
+        if ($oauth['query'] !== '') $link .= '&' . $oauth['query'];
         // Portal variables are parsed manually; record variables go through the
         // SinergiaCRM template parser (see parsePortalTemplate()).
-        $portalVars = self::getStandardPortalVars($bean) + array(
+        $portalVars = self::getStandardPortalVars($bean, $oauth['client_name']) + array(
             '$portal_magic_link' => $link,
         );
         $tpl->subject    = html_entity_decode($tpl->subject, ENT_QUOTES);
@@ -827,7 +831,7 @@ class SticPortalAuthUtils
         // per-user timing or audit differences at all, and unknown usernames
         // from a locked IP do not reveal whether the account exists.
         if (self::isIpLocked($ipAddress)) {
-            self::recordLoginAudit(null, null, $username, $ipAddress, $_SERVER['HTTP_USER_AGENT'] ?? '', false, 'ip_locked', 'password', $oauthClientId, $oauthClientName);
+            self::recordLoginAudit(null, null, $username, $ipAddress, $_SERVER['HTTP_USER_AGENT'] ?? '', false, 'ip_locked', 'pwd_login', $oauthClientId, $oauthClientName);
             $GLOBALS['log']->info(__METHOD__ . " - IP locked: $ipAddress");
             return array('success' => false, 'error_code' => 'ip_locked', 'error' => translate('LBL_PORTAL_MSG_IP_LOCKED', 'Administration'));
         }
@@ -841,7 +845,7 @@ class SticPortalAuthUtils
             // Unknown usernames still count towards the shared per-IP lockout
             // (credential stuffing must not enjoy a free pass on fake names).
             self::recordIpFailedAttempt($ipAddress);
-            self::recordLoginAudit(null, null, $username, $ipAddress, $_SERVER['HTTP_USER_AGENT'] ?? '', false, 'not_found', 'password', $oauthClientId, $oauthClientName);
+            self::recordLoginAudit(null, null, $username, $ipAddress, $_SERVER['HTTP_USER_AGENT'] ?? '', false, 'not_found', 'pwd_login', $oauthClientId, $oauthClientName);
             $GLOBALS['log']->info(__METHOD__ . " - User not found: $username");
             return array('success' => false, 'error_code' => 'invalid_credentials', 'error' => translate('LBL_PORTAL_MSG_INVALID_CREDENTIALS', 'Administration'));
         }
@@ -850,14 +854,14 @@ class SticPortalAuthUtils
         $lockout = self::checkLockout($bean);
         if ($lockout['locked']) {
             $mins = max(1, ceil($lockout['remaining_seconds'] / 60));
-            self::recordLoginAudit($bean, $type, $username, $ipAddress, $_SERVER['HTTP_USER_AGENT'] ?? '', false, 'locked_out', 'password', $oauthClientId, $oauthClientName);
+            self::recordLoginAudit($bean, $type, $username, $ipAddress, $_SERVER['HTTP_USER_AGENT'] ?? '', false, 'locked_out', 'pwd_login', $oauthClientId, $oauthClientName);
             $GLOBALS['log']->info(__METHOD__ . " - Account locked: $username, remaining: {$mins}min");
             return array('success' => false, 'error_code' => 'locked', 'error' => sprintf(translate('LBL_PORTAL_MSG_ACCOUNT_LOCKED_RETRY', 'Administration'), $mins));
         }
         if (!self::verifyPassword($password, $bean->stic_portal_hashed)) {
             $GLOBALS['log']->error(__METHOD__ . " - Password verification FAILED for: $username, stored hash length=" . strlen($bean->stic_portal_hashed ?? ''));
             $lockedNow = self::recordFailedAttempt($bean, $ipAddress);
-            self::recordLoginAudit($bean, $type, $username, $ipAddress, $_SERVER['HTTP_USER_AGENT'] ?? '', false, 'invalid_credentials', 'password', $oauthClientId, $oauthClientName);
+            self::recordLoginAudit($bean, $type, $username, $ipAddress, $_SERVER['HTTP_USER_AGENT'] ?? '', false, 'invalid_credentials', 'pwd_login', $oauthClientId, $oauthClientName);
             $GLOBALS['log']->info(__METHOD__ . " - Invalid password for: $username");
             if ($lockedNow) {
                 // The lock (and its notification email) was triggered by this very
@@ -876,7 +880,7 @@ class SticPortalAuthUtils
         self::resetFailedAttempts($bean);
         // Successful login: also clear the shared per-IP failure counter
         self::resetIpFailedAttempts($ipAddress);
-        self::recordLoginAudit($bean, $type, $username, $ipAddress, $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'password', $oauthClientId, $oauthClientName);
+        self::recordLoginAudit($bean, $type, $username, $ipAddress, $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'pwd_login', $oauthClientId, $oauthClientName);
         self::sendSecurityNotification($bean, 'new_login');
         $mustChange = ($bean->stic_portal_force_pw_change || self::isPasswordExpired($bean));
         if ($remember) self::generateRememberToken($bean);
@@ -938,7 +942,7 @@ class SticPortalAuthUtils
             }
             $GLOBALS['log']->debug($logPrefix . "plaintext (len=" . strlen($plain) . ") — validating and hashing");
             $violations = self::validatePasswordPolicy($plain);
-            if (!empty($violations)) throw new RuntimeException('Password policy violations: ' . implode('; ', $violations));
+            if (!empty($violations)) throw new RuntimeException('Password policy violations: ' . implode("\n", $violations));
             $oldHash = $fetched;
             if (self::isPasswordInHistory($bean, $plain)) throw new RuntimeException('Password was used recently. Please choose a different password.');
             self::archivePasswordHistory($bean, $oldHash);
@@ -1012,12 +1016,15 @@ class SticPortalAuthUtils
      */
     public static function getPasswordPolicyHelpText($modStrings)
     {
-        $help = sprintf($modStrings['LBL_PORTAL_UI_HELP_MIN'] ?? 'Minimum %s characters.', SticPortalConfigUtils::get('PORTAL_PASSWORD_MIN_LENGTH', '8'));
-        if (SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_UPPER', '0') === '1') $help .= ' ' . ($modStrings['LBL_PORTAL_UI_REQ_UPPER'] ?? 'Must contain an uppercase letter.');
-        if (SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_LOWER', '0') === '1') $help .= ' ' . ($modStrings['LBL_PORTAL_UI_REQ_LOWER'] ?? 'Must contain a lowercase letter.');
-        if (SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_NUMBER', '0') === '1') $help .= ' ' . ($modStrings['LBL_PORTAL_UI_REQ_NUMBER'] ?? 'Must contain a number.');
-        if (SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_SPECIAL', '0') === '1') $help .= ' ' . ($modStrings['LBL_PORTAL_UI_REQ_SPECIAL'] ?? 'Must contain a special character.');
-        return $help;
+        // The SAME labels as the validation errors (LBL_PORTAL_MSG_POLICY_*):
+        // a requirement reads identically before and after failing it.
+        $reqs = array();
+        if (SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_UPPER', '0') === '1') $reqs[] = $modStrings['LBL_PORTAL_MSG_POLICY_UPPER'] ?? 'At least one uppercase letter is required.';
+        if (SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_LOWER', '0') === '1') $reqs[] = $modStrings['LBL_PORTAL_MSG_POLICY_LOWER'] ?? 'At least one lowercase letter is required.';
+        if (SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_NUMBER', '0') === '1') $reqs[] = $modStrings['LBL_PORTAL_MSG_POLICY_NUMBER'] ?? 'At least one number is required.';
+        if (SticPortalConfigUtils::get('PORTAL_PASSWORD_REQUIRE_SPECIAL', '0') === '1') $reqs[] = $modStrings['LBL_PORTAL_MSG_POLICY_SPECIAL'] ?? 'At least one special character is required.';
+        $min = sprintf($modStrings['LBL_PORTAL_MSG_POLICY_MINLEN'] ?? 'Minimum length is %s characters.', SticPortalConfigUtils::get('PORTAL_PASSWORD_MIN_LENGTH', '8'));
+        return implode("\n", array_merge(array($min), $reqs));
     }
 
     // ── Security notifications ───────────────────────
@@ -1079,7 +1086,7 @@ class SticPortalAuthUtils
     }
 
     // ── Login audit ──────────────────────────────────
-    public static function recordLoginAudit($bean, $type, $username, $ipAddress, $userAgent, $success, $failureReason = null, $authMethod = 'password', $oauthClientId = '', $oauthClientName = '')
+    public static function recordLoginAudit($bean, $type, $username, $ipAddress, $userAgent, $success, $failureReason = null, $authMethod = 'pwd_login', $oauthClientId = '', $oauthClientName = '')
     {
         global $db;
         $id = create_guid();
@@ -1092,7 +1099,7 @@ class SticPortalAuthUtils
         // Clamp free-text input to the column widths (usernames come from POST)
         $username = substr((string)$username, 0, 100);
         $failureReason = substr((string)$failureReason, 0, 32);
-        $authMethod = substr((string)$authMethod, 0, 20);
+        $authMethod = substr((string)$authMethod, 0, 40);
         $oauthClientId = substr((string)$oauthClientId, 0, 36);
         $oauthClientName = substr((string)$oauthClientName, 0, 255);
         $query = "INSERT INTO stic_portal_login_audit (id, parent_id, parent_type, username, ip_address, user_agent, success, failure_reason, auth_method, oauth_client_id, oauth_client_name, date_entered, date_modified, deleted) VALUES ("
@@ -1167,18 +1174,18 @@ class SticPortalAuthUtils
         $identifierType = substr((string)$identifierType, 0, 10);
         $ident = $db->quoted($identifier);
         $idType = $db->quoted($identifierType);
-        $result = $db->query("SELECT COUNT(*) c FROM stic_portal_magic_rate_limit WHERE identifier=$ident AND identifier_type=$idType AND window_start > DATE_SUB(NOW(), INTERVAL 60 SECOND) AND deleted=0");
+        $result = $db->query("SELECT COUNT(*) c FROM stic_portal_magic_links WHERE identifier=$ident AND identifier_type=$idType AND window_start > DATE_SUB(UTC_TIMESTAMP(), INTERVAL 60 SECOND) AND deleted=0");
         $row = $db->fetchByAssoc($result);
         if ($result === false || $row === false) return true; // fail-closed
         if ($row && (int)$row['c'] >= $maxPerMin) return true;
         if ($identifierType === 'ip') {
-            $result = $db->query("SELECT COUNT(*) c FROM stic_portal_magic_rate_limit WHERE identifier=$ident AND identifier_type='ip' AND window_start > DATE_SUB(NOW(), INTERVAL 1 HOUR) AND deleted=0");
+            $result = $db->query("SELECT COUNT(*) c FROM stic_portal_magic_links WHERE identifier=$ident AND identifier_type='ip' AND window_start > DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 HOUR) AND deleted=0");
             $row = $db->fetchByAssoc($result);
             if ($row && (int)$row['c'] >= $maxPerHr) return true;
         }
         $id = create_guid();
         $now = self::nowDb();
-        $db->query("INSERT INTO stic_portal_magic_rate_limit (id, identifier, identifier_type, window_start) VALUES (" . $db->quoted($id) . ", $ident, $idType, " . $db->quoted($now) . ")");
+        $db->query("INSERT INTO stic_portal_magic_links (id, identifier, identifier_type, window_start) VALUES (" . $db->quoted($id) . ", $ident, $idType, " . $db->quoted($now) . ")");
         return false;
     }
 

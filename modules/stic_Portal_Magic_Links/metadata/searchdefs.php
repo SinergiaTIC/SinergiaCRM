@@ -1,5 +1,5 @@
 <?php
-$searchdefs['stic_Portal_Magic_Rate_Limit'] = array(
+$searchdefs['stic_Portal_Magic_Links'] = array(
     'templateMeta' => array(
         'maxColumns' => '3',
         'widths' => array('label' => '10', 'field' => '30'),

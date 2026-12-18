@@ -27,6 +27,6 @@ if (!defined('sugarEntry') || !sugarEntry) {
 
 global $mod_strings, $app_strings, $sugar_config;
 
-if (ACLController::checkAccess('stic_Portal_Magic_Rate_Limit', 'list', true)) {
-    $module_menu[] = array('index.php?module=stic_Portal_Magic_Rate_Limit&action=index&return_module=stic_Portal_Magic_Rate_Limit&return_action=DetailView', $mod_strings['LNK_LIST'], 'View', 'stic_Portal_Magic_Rate_Limit');
+if (ACLController::checkAccess('stic_Portal_Magic_Links', 'list', true)) {
+    $module_menu[] = array('index.php?module=stic_Portal_Magic_Links&action=index&return_module=stic_Portal_Magic_Links&return_action=DetailView', $mod_strings['LNK_LIST'], 'View', 'stic_Portal_Magic_Links');
 }

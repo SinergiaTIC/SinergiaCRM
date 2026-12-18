@@ -4149,18 +4149,19 @@ $app_list_strings['stic_portal_audit_parent_types']['Contacts'] = 'Contacts';
 $app_list_strings['stic_portal_audit_parent_types']['Accounts'] = 'Accounts';
 
 // Authentication Portal: Authentication actions
-$app_list_strings['stic_portal_auth_method_list'][''] = '';
-$app_list_strings['stic_portal_auth_method_list']['invitation_sent'] = 'Invitation sent';
-$app_list_strings['stic_portal_auth_method_list']['pwd_login'] = 'Password login';
-$app_list_strings['stic_portal_auth_method_list']['magic_link_login'] = 'Magic link login';
-$app_list_strings['stic_portal_auth_method_list']['remember_login'] = '«Remember me» login';
-$app_list_strings['stic_portal_auth_method_list']['crm_pwd_reset_request'] = 'Password reset request (CRM)';
-$app_list_strings['stic_portal_auth_method_list']['portal_pwd_reset_request'] = 'Password reset (portal)';
-$app_list_strings['stic_portal_auth_method_list']['magic_link_request'] = 'Magic link request';
-$app_list_strings['stic_portal_auth_method_list']['required_pwd_change'] = 'Required password change';
-$app_list_strings['stic_portal_auth_method_list']['optional_pwd_change'] = 'Optional password change';
 
 // Authentication Portal: Login failure reasons
+$app_list_strings['stic_portal_auth_actions_list'][''] = '';
+$app_list_strings['stic_portal_auth_actions_list']['invitation_sent'] = 'Invitation sent';
+$app_list_strings['stic_portal_auth_actions_list']['pwd_login'] = 'Password login';
+$app_list_strings['stic_portal_auth_actions_list']['magic_link_login'] = 'Magic link login';
+$app_list_strings['stic_portal_auth_actions_list']['remember_login'] = '«Remember me» login';
+$app_list_strings['stic_portal_auth_actions_list']['crm_pwd_reset_request'] = 'Password reset request (CRM)';
+$app_list_strings['stic_portal_auth_actions_list']['portal_pwd_reset_request'] = 'Password reset request (portal)';
+$app_list_strings['stic_portal_auth_actions_list']['magic_link_request'] = 'Magic link request';
+$app_list_strings['stic_portal_auth_actions_list']['required_pwd_change'] = 'Mandatory password change';
+$app_list_strings['stic_portal_auth_actions_list']['optional_pwd_reset'] = 'Voluntary password change';
+
 $app_list_strings['stic_portal_failure_reason_list'][''] = '';
 $app_list_strings['stic_portal_failure_reason_list']['not_found'] = 'User not found';
 $app_list_strings['stic_portal_failure_reason_list']['invalid_credentials'] = 'Invalid credentials';

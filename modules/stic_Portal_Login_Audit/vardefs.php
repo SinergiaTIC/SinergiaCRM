@@ -205,7 +205,7 @@ $dictionary['stic_Portal_Login_Audit'] = array(
             'name' => 'auth_method',
             'vname' => 'LBL_AUTH_METHOD',
             'type' => 'enum',
-            'options' => 'stic_portal_auth_method_list',
+            'options' => 'stic_portal_auth_actions_list',
             'massupdate' => 0,
             'no_default' => false,
             'comments' => '',
@@ -218,7 +218,7 @@ $dictionary['stic_Portal_Login_Audit'] = array(
             'reportable' => true,
             'unified_search' => false,
             'merge_filter' => 'enabled',
-            'len' => 20,
+            'len' => 40,
             'size' => '20',
         ),
         'oauth_client_id' => array(

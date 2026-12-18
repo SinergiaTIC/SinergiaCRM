@@ -428,25 +428,25 @@ class SticPortalConfigUtils
         // MySQL/MariaDB DELETE only accepts the single-argument LIMIT n form.
         if ($days > 0) {
             for ($i = 0; $i < $maxBatches; $i++) {
-                $res = $db->query("DELETE FROM stic_portal_login_audit WHERE date_entered < DATE_SUB(NOW(), INTERVAL $days DAY) LIMIT 5000");
+                $res = $db->query("DELETE FROM stic_portal_login_audit WHERE date_entered < DATE_SUB(UTC_TIMESTAMP(), INTERVAL $days DAY) LIMIT 5000");
                 if ($db->getAffectedRowCount($res) < 5000) break;
             }
         }
         // Short-lived infra tables: drop anything older than a day so they
         // cannot grow without bound. Drained like the audit purge.
         for ($i = 0; $i < $maxBatches; $i++) {
-            $res = $db->query("DELETE FROM stic_portal_login_attempts WHERE last_attempt < DATE_SUB(NOW(), INTERVAL 1 DAY) OR last_attempt IS NULL LIMIT 5000");
+            $res = $db->query("DELETE FROM stic_portal_login_attempts WHERE last_attempt < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 DAY) OR last_attempt IS NULL LIMIT 5000");
             if ($db->getAffectedRowCount($res) < 5000) break;
         }
         for ($i = 0; $i < $maxBatches; $i++) {
-            $res = $db->query("DELETE FROM stic_portal_magic_rate_limit WHERE window_start < DATE_SUB(NOW(), INTERVAL 1 DAY) LIMIT 5000");
+            $res = $db->query("DELETE FROM stic_portal_magic_links WHERE window_start < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 DAY) LIMIT 5000");
             if ($db->getAffectedRowCount($res) < 5000) break;
         }
         // Portal OAuth tokens ONLY (description 'Contact|id' / 'Account|id'):
         // expired or revoked rows are dead weight; other CRM clients are out
         // of this feature's scope. 90-day grace for forensics/revocation checks.
         for ($i = 0; $i < $maxBatches; $i++) {
-            $res = $db->query("DELETE FROM oauth2tokens WHERE (description LIKE 'Contact|%' OR description LIKE 'Account|%') AND (token_is_revoked = 1 OR (access_token_expires IS NOT NULL AND access_token_expires < NOW())) AND date_entered < DATE_SUB(NOW(), INTERVAL 90 DAY) LIMIT 5000");
+            $res = $db->query("DELETE FROM oauth2tokens WHERE (description LIKE 'Contact|%' OR description LIKE 'Account|%') AND (token_is_revoked = 1 OR (access_token_expires IS NOT NULL AND access_token_expires < UTC_TIMESTAMP())) AND date_entered < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 90 DAY) LIMIT 5000");
             if ($db->getAffectedRowCount($res) < 5000) break;
         }
         self::set('PORTAL_PURGE_LAST_RUN', (string) $now);

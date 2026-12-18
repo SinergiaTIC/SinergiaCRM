@@ -1,6 +1,6 @@
 <?php
 if (!defined('sugarEntry')) die('Not A Valid Entry point');
-$searchFields['stic_Portal_Magic_Rate_Limit'] = array(
+$searchFields['stic_Portal_Magic_Links'] = array(
     'identifier' => array(
         'query_type' => 'default',
     ),

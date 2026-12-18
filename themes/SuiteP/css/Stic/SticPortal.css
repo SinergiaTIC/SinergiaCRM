@@ -78,6 +78,9 @@ h1 {
   border-radius: 4px;
   margin-bottom: 15px;
   font-size: 13px;
+  /* Messages may carry a list of reasons separated by newlines (password
+     policy): render them one per line while keeping the output escaped. */
+  white-space: pre-line;
 }
 
 .msg-error {

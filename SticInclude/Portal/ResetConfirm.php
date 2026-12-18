@@ -80,7 +80,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $violations = SticPortalAuthUtils::validatePasswordPolicy($newPassword);
             if (!empty($violations)) {
-                $error = implode('; ', $violations);
+                // One requirement per line (see .msg { white-space: pre-line })
+                $error = implode("\n", $violations);
             } elseif (SticPortalAuthUtils::isPasswordInHistory($bean, $newPassword)) {
                 // validate BEFORE consuming the token, otherwise
                 // a rejected password burns the link without changing anything.
@@ -122,7 +123,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // The link only carries redirect_uri: resolve the app from it
                 $auditClient = SticPortalActionsUtils::getPortalClientByRedirectUri($redirectUri);
                 SticPortalAuthUtils::recordLoginAudit($bean, $bean->module_name, $bean->stic_portal_username,
-                    $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'reset',
+                    $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'required_pwd_change',
                     $auditClient ? (string) $auditClient->id : '', $auditClient ? (string) $auditClient->name : '');
                 $success = true;
                 }

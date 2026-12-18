@@ -1,5 +1,5 @@
 <?php
-$module_name = 'stic_Portal_Magic_Rate_Limit';
+$module_name = 'stic_Portal_Magic_Links';
 $viewdefs[$module_name] =
 array(
     'DetailView' => array(

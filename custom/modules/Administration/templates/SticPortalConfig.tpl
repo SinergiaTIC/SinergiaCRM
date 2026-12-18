@@ -135,18 +135,18 @@
     <td width="25%" valign="middle"><input type="number" name="PORTAL_PASSWORD_HISTORY_COUNT" value="{$SETTINGS.PORTAL_PASSWORD_HISTORY_COUNT|default:'0'}" min="0" max="50" class="portal-input-narrow"> {$MOD.LBL_STIC_PORTAL_DISABLED}</td>
 </tr>
 <tr>
-    <td width="25%" scope="row" valign="middle">{$MOD.LBL_STIC_PORTAL_PASSWORD_UPPER}</td>
+    <td width="25%" scope="row" valign="middle">{$MOD.LBL_PORTAL_MSG_POLICY_UPPER}</td>
     <td width="25%" valign="middle"><input type="hidden" name="PORTAL_PASSWORD_REQUIRE_UPPER" value="0">
                <input type="checkbox" name="PORTAL_PASSWORD_REQUIRE_UPPER" value="1" {if $SETTINGS.PORTAL_PASSWORD_REQUIRE_UPPER eq '1'}checked{/if}></td>
-    <td width="25%" scope="row" valign="middle">{$MOD.LBL_STIC_PORTAL_PASSWORD_LOWER}</td>
+    <td width="25%" scope="row" valign="middle">{$MOD.LBL_PORTAL_MSG_POLICY_LOWER}</td>
     <td width="25%" valign="middle"><input type="hidden" name="PORTAL_PASSWORD_REQUIRE_LOWER" value="0">
                <input type="checkbox" name="PORTAL_PASSWORD_REQUIRE_LOWER" value="1" {if $SETTINGS.PORTAL_PASSWORD_REQUIRE_LOWER eq '1'}checked{/if}></td>
 </tr>
 <tr>
-    <td width="25%" scope="row" valign="middle">{$MOD.LBL_STIC_PORTAL_PASSWORD_NUMBER}</td>
+    <td width="25%" scope="row" valign="middle">{$MOD.LBL_PORTAL_MSG_POLICY_NUMBER}</td>
     <td width="25%" valign="middle"><input type="hidden" name="PORTAL_PASSWORD_REQUIRE_NUMBER" value="0">
                <input type="checkbox" name="PORTAL_PASSWORD_REQUIRE_NUMBER" value="1" {if $SETTINGS.PORTAL_PASSWORD_REQUIRE_NUMBER eq '1'}checked{/if}></td>
-    <td width="25%" scope="row" valign="middle">{$MOD.LBL_STIC_PORTAL_PASSWORD_SPECIAL}</td>
+    <td width="25%" scope="row" valign="middle">{$MOD.LBL_PORTAL_MSG_POLICY_SPECIAL}</td>
     <td width="25%" valign="middle"><input type="hidden" name="PORTAL_PASSWORD_REQUIRE_SPECIAL" value="0">
                <input type="checkbox" name="PORTAL_PASSWORD_REQUIRE_SPECIAL" value="1" {if $SETTINGS.PORTAL_PASSWORD_REQUIRE_SPECIAL eq '1'}checked{/if}></td>
 </tr>

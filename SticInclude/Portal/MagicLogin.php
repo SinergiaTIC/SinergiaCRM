@@ -123,7 +123,7 @@ if ($oauthClientId !== '') {
         $auditClientName = (string) $auditClient->name;
     }
 }
-SticPortalAuthUtils::recordLoginAudit($bean, $type, $bean->stic_portal_username, $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'magic_link', $auditClientId, $auditClientName);
+SticPortalAuthUtils::recordLoginAudit($bean, $type, $bean->stic_portal_username, $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '', true, null, 'magic_link_login', $auditClientId, $auditClientName);
 SticPortalAuthUtils::sendSecurityNotification($bean, 'new_login');
 SticPortalAuthUtils::createPortalSession($bean, $type);
 

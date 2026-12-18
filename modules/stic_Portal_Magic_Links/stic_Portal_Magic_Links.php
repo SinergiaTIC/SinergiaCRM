@@ -22,12 +22,12 @@
  */
 if (!defined('sugarEntry') || !sugarEntry) die('Not A Valid Entry Point');
 #[\AllowDynamicProperties]
-class stic_Portal_Magic_Rate_Limit extends Basic
+class stic_Portal_Magic_Links extends Basic
 {
     public $new_schema = true;
-    public $module_dir = 'stic_Portal_Magic_Rate_Limit';
-    public $object_name = 'stic_Portal_Magic_Rate_Limit';
-    public $table_name = 'stic_portal_magic_rate_limit';
+    public $module_dir = 'stic_Portal_Magic_Links';
+    public $object_name = 'stic_Portal_Magic_Links';
+    public $table_name = 'stic_portal_magic_links';
     public $importable = false;
     public $disable_row_level_security = true; // to ensure that modules created and deployed under CE will continue to function under team security if the instance is upgraded to PRO
 

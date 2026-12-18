@@ -21,14 +21,14 @@
  * You can contact SinergiaTIC Association at email address info@sinergiacrm.org.
  */
 /*
- * stic_Portal_Magic_Rate_Limit - SinergiaCRM Basic module (same vardefs idiom as stic_Bookings).
- * Maintains the portal infrastructure table `stic_portal_magic_rate_limit` through the standard
+ * stic_Portal_Magic_Links - SinergiaCRM Basic module (same vardefs idiom as stic_Bookings).
+ * Maintains the portal infrastructure table `stic_portal_magic_links` through the standard
  * vardefs + quick-repair pipeline. Hidden from the UI (see
  * custom/Extension/application/Ext/Include/SticModules.php).
  */
 
-$dictionary['stic_Portal_Magic_Rate_Limit'] = array(
-    'table' => 'stic_portal_magic_rate_limit',
+$dictionary['stic_Portal_Magic_Links'] = array(
+    'table' => 'stic_portal_magic_links',
     'audited' => false,
     'inline_edit' => false,
     'unified_search' => false,
@@ -115,5 +115,5 @@ $dictionary['stic_Portal_Magic_Rate_Limit'] = array(
 if (!class_exists('VardefManager')) {
     require_once 'include/SugarObjects/VardefManager.php';
 }
-VardefManager::createVardef('stic_Portal_Magic_Rate_Limit', 'stic_Portal_Magic_Rate_Limit', array('basic', 'assignable', 'security_groups'));
+VardefManager::createVardef('stic_Portal_Magic_Links', 'stic_Portal_Magic_Links', array('basic', 'assignable', 'security_groups'));
 

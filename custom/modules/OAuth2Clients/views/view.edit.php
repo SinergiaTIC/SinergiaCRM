@@ -29,6 +29,30 @@ require_once 'modules/OAuth2Clients/views/view.edit.php';
 
 class CustomOAuth2ClientsViewEdit extends OAuth2ClientsViewEdit
 {
+    /**
+     * Portal client form: a confidential client needs a secret, so a secure one
+     * is generated server-side on creation and rendered read-only (the user
+     * must copy it: only its hash is stored). Non-confidential clients get no
+     * secret at all (hidden field, ignored on save).
+     */
+    public function display()
+    {
+        parent::display();
+        if ($this->type === 'editportal') {
+            echo getVersionedScript('custom/modules/OAuth2Clients/SticUtils.js');
+        }
+    }
+
+    public function preDisplay()
+    {
+        parent::preDisplay();
+        if ($this->type === 'editportal') {
+            $isNew = empty($this->bean->id);
+            $this->ev->ss->assign('PORTAL_SECRET_IS_NEW', $isNew ? '1' : '0');
+            $this->ev->ss->assign('PORTAL_AUTO_SECRET', $isNew ? bin2hex(random_bytes(32)) : '');
+        }
+    }
+
     public function getMetaDataFile()
     {
         if ($this->bean && $this->bean->allowed_grant_type === 'portal_authorization_code') {

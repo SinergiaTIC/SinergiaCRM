@@ -41,24 +41,33 @@ $viewdefs[$module_name]['EditView'] = [
                     [
                         0 => 'name',
                     ],
+                // Hierarchically relevant: decides whether the secret exists
                 1 =>
+                    [
+                        0 => 'is_confidential',
+                    ],
+                2 =>
                     [
                         0 =>
                             [
                                 'name' => 'new_secret',
                                 'label' => 'LBL_SECRET_HASHED',
-                                'customCode' => '<input type="password" name="new_secret" id="new_secret" placeholder="{$MOD.LBL_LEAVE_BLANK}" size="30">'
-                                    . '<input type="hidden" name="allowed_grant_type" id="allowed_grant_type" value="portal_authorization_code">'
-                                    . '<br /><span>{$MOD.LBL_REMEMBER_SECRET}</span>',
+                                'customCode' => '<span id="new_secret_wrap">'
+                                    . '{if $PORTAL_SECRET_IS_NEW == "1"}'
+                                    . '<input type="text" name="new_secret" id="new_secret" value="{$PORTAL_AUTO_SECRET}" readonly size="40" style="font-family:monospace;background:#f5f5f5">'
+                                    . '{else}'
+                                    . '<input type="password" name="new_secret" id="new_secret" placeholder="{$MOD.LBL_LEAVE_BLANK}" size="30">'
+                                    . '{/if}'
+                                    // The "take a note" warning only applies when the secret
+                                    // is generated now (creation): on edit it is not shown.
+                                    . '{if $PORTAL_SECRET_IS_NEW == "1"}<br /><span>{$MOD.LBL_REMEMBER_SECRET}</span>{/if}'
+                                    . '</span>'
+                                    . '<input type="hidden" name="allowed_grant_type" id="allowed_grant_type" value="portal_authorization_code">',
                             ],
-                    ],
-                2 =>
-                    [
-                        0 => 'redirect_url',
                     ],
                 3 =>
                     [
-                        0 => 'is_confidential',
+                        0 => 'redirect_url',
                     ],
                 4 =>
                     [
