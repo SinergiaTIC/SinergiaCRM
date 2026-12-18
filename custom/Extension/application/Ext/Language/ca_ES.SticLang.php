@@ -1206,19 +1206,19 @@ $app_list_strings['stic_personal_environment_coexistence_list']['coexistence'] =
 $app_list_strings['stic_personal_environment_coexistence_list']['no_coexistence'] = 'No hi conviu';
 $app_list_strings['stic_personal_environment_coexistence_list']['deceased'] = 'Mort/a';
 
-// Entorn organitzacional: Tipus de relació
+// Entorn organitzacional: Tipus de relacions
 $app_list_strings['stic_organizational_environment_relationships_list'][''] = '';
 $app_list_strings['stic_organizational_environment_relationships_list']['accounts_belongs_to'] = 'Pertany a';
 $app_list_strings['stic_organizational_environment_relationships_list']['accounts_related_to'] = 'Relacionada amb';
 $app_list_strings['stic_organizational_environment_relationships_list']['contacts_administration_manager'] = "Responsable d'administració";
 $app_list_strings['stic_organizational_environment_relationships_list']['contacts_area_manager'] = 'Responsable de servei/programa/àrea';
 $app_list_strings['stic_organizational_environment_relationships_list']['contacts_board'] = 'Junta directiva';
-$app_list_strings['stic_organizational_environment_relationships_list']['contacts_communication_manager'] = "Responsable de comunicació";
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_communication_manager'] = 'Responsable de comunicació';
 $app_list_strings['stic_organizational_environment_relationships_list']['contacts_director'] = 'Director/a';
 $app_list_strings['stic_organizational_environment_relationships_list']['contacts_general_manager'] = 'Gerent';
 $app_list_strings['stic_organizational_environment_relationships_list']['contacts_president'] = 'President/a';
 $app_list_strings['stic_organizational_environment_relationships_list']['contacts_trustee'] = 'Patró/na';
-$app_list_strings['stic_organizational_environment_relationships_list']['contacts_volunteer_coordinator'] = "Responsable de voluntariat";
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_volunteer_coordinator'] = 'Responsable de voluntariat';
 $app_list_strings['stic_organizational_environment_relationships_list']['contacts_worker'] = 'Treballador/a';
 $app_list_strings['stic_organizational_environment_relationships_list']['contacts_generic_contact'] = 'Contacte genèric';
 
