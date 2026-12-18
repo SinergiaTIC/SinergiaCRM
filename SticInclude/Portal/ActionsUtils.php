@@ -144,9 +144,12 @@ class SticPortalActionsUtils
         }
 
         // Get template content (or use defaults)
-        $adminStrings = return_module_language($GLOBALS['current_language'], 'Administration');
-        $subject  = str_replace('$portal_title', $portalTitle, $adminStrings['LBL_STIC_PORTAL_INVITATION_SUBJECT']);
-        $bodyHtml = $adminStrings['LBL_STIC_PORTAL_INVITATION_BODY'];
+        // One default invitation per module: Contacts and Accounts use their
+        // own $contact_ / $account_ variables, so each module language file
+        // holds its own subject and body.
+        $inviteStrings = return_module_language($GLOBALS['current_language'], $bean->module_dir);
+        $subject  = str_replace('$portal_title', $portalTitle, $inviteStrings['LBL_STIC_PORTAL_INVITATION_SUBJECT']);
+        $bodyHtml = $inviteStrings['LBL_STIC_PORTAL_INVITATION_BODY'];
 
         if (!empty($templateId)) {
             $tmpl = BeanFactory::getBean('EmailTemplates', $templateId);

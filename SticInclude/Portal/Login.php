@@ -81,6 +81,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($mode === 'magic_link' && SticPortalConfigUtils::get('PORTAL_MAGIC_LINK_ENABLED','0') === '1') {
             $ip = $_SERVER['REMOTE_ADDR'] ?? '';
             if (SticPortalAuthUtils::isMagicLinkRateLimited($username,'username') || SticPortalAuthUtils::isMagicLinkRateLimited($ip,'ip')) {
+                // Same message as a real send (no account enumeration), but the
+                // log must tell both cases apart when diagnosing "no email".
+                $GLOBALS['log']->info("sticPortalLogin - Magic link request throttled (1/min per user, 5/h per IP): $username ($ip)");
                 $message = $portalLang['LBL_PORTAL_MSG_MAGIC_SENT'];
             } else {
                 $result = SticPortalAuthUtils::getPortalUserByUsername($username);
