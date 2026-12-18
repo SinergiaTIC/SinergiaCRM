@@ -1224,8 +1224,8 @@ $app_list_strings['stic_personal_environment_coexistence_list']['deceased'] = 'F
 // Entorno organizacional: Tipos de relaciones
 $app_list_strings['stic_organizational_environment_relationships_list'][''] = '';
 $app_list_strings['stic_organizational_environment_relationships_list']['accounts_belongs_to'] = 'Pertenece a';
-$app_list_strings['stic_organizational_environment_relationships_list']['accounts_related_to'] = 'Relacionado con';
-$app_list_strings['stic_organizational_environment_relationships_list']['contacts_administration_manager'] = "Responsable de administración";
+$app_list_strings['stic_organizational_environment_relationships_list']['accounts_related_to'] = 'Relacionada con';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_administration_manager'] = 'Responsable de administración';
 $app_list_strings['stic_organizational_environment_relationships_list']['contacts_area_manager'] = 'Responsable de servicio/programa/área';
 $app_list_strings['stic_organizational_environment_relationships_list']['contacts_board'] = 'Junta directiva';
 $app_list_strings['stic_organizational_environment_relationships_list']['contacts_communication_manager'] = 'Responsable de comunicación';
@@ -4158,12 +4158,12 @@ $app_list_strings['stic_awf_incoming_events_status']['processed'] = 'Procesado';
 $app_list_strings['stic_awf_incoming_events_status']['error'] = 'Fallido';
 $app_list_strings['stic_awf_incoming_events_status']['ignored'] = 'Ignorado';
 
-// Motivos de no restauración de relaciones de la papelera
+// Papelera de reciclaje: Motivos de no restauración de relaciones
 $app_list_strings['stic_recycle_skip_reason_list'][''] = '';
 $app_list_strings['stic_recycle_skip_reason_list']['related_deleted'] = 'Registro relacionado eliminado';
 $app_list_strings['stic_recycle_skip_reason_list']['reassigned'] = 'Registro relacionado reasignado';
 
-// Procedencia de la eliminación en la papelera
+// Papelera de reciclaje: Origen de la eliminación
 $app_list_strings['stic_recycle_deletion_source_list'][''] = '';
 $app_list_strings['stic_recycle_deletion_source_list']['detail'] = 'Vista de detalle';
 $app_list_strings['stic_recycle_deletion_source_list']['mass'] = 'Acción masiva';
