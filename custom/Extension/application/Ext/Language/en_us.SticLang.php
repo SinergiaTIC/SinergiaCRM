@@ -4176,7 +4176,7 @@ $app_list_strings['stic_portal_failure_reason_list']['email_failed'] = 'Email fa
 $app_list_strings['opportunity_relationship_type_dom'][''] = '';
 $app_list_strings['opportunity_relationship_type_dom']['Primary Decision Maker'] = 'Primary decision maker';
 $app_list_strings['opportunity_relationship_type_dom']['Technical Decision Maker'] = 'Technical decision maker';
-$app_list_strings['opportunity_relationship_type_dom']['Technical Evaluator'] = 'Technical Evaluator';
+$app_list_strings['opportunity_relationship_type_dom']['Technical Evaluator'] = 'Technical evaluator';
 $app_list_strings['opportunity_relationship_type_dom']['organization_manager'] = 'Organization manager';
 $app_list_strings['opportunity_relationship_type_dom']['Other'] = 'Other';
 
