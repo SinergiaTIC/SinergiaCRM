@@ -71,21 +71,30 @@ $mod_strings['LBL_ACCOUNT_INFORMATION'] = 'Dades generals';
 $mod_strings['LBL_STIC_PANEL_ADDRESSES'] = 'Adreces';
 $mod_strings['LBL_STIC_PANEL_GEOLOCATION'] = 'Geolocalització';
 $mod_strings['LBL_STIC_PANEL_RECORD_DETAILS'] = 'Detalls del registre';
+$mod_strings['LBL_ACCOUNT_IDENTIFICATION_NUMBER_ERROR'] = "El número d'identificació no és correcte. Cal que sigui un NIF de persona jurídica vàlid.";
+
+// Subpanells
+$mod_strings['LBL_STIC_ACCOUNTS_RELATIONSHIPS_ACCOUNTS_FROM_STIC_ACCOUNTS_RELATIONSHIPS_TITLE'] = 'Relacions amb Organitzacions';
 $mod_strings['LBL_STIC_PAYMENTS_ACCOUNTS_FROM_STIC_PAYMENTS_TITLE'] = 'Pagaments';
 $mod_strings['LBL_STIC_PAYMENT_COMMITMENTS_ACCOUNTS_FROM_STIC_PAYMENT_COMMITMENTS_TITLE'] = 'Compromisos de Pagament';
 $mod_strings['LBL_STIC_PAYMENT_COMMITMENTS_ACCOUNTS_1_FROM_STIC_PAYMENT_COMMITMENTS_TITLE'] = "Compromisos de Pagament en què l'organització és la destinatària";
-$mod_strings['LBL_STIC_ACCOUNTS_RELATIONSHIPS_ACCOUNTS_FROM_STIC_ACCOUNTS_RELATIONSHIPS_TITLE'] = 'Relacions amb Organitzacions';
 $mod_strings['LBL_STIC_REGISTRATIONS_ACCOUNTS_FROM_STIC_REGISTRATIONS_TITLE'] = 'Inscripcions';
 $mod_strings['LBL_STIC_PROSPECT_LISTS_SUBPANEL_TITLE'] = 'Llistes de Públic Objectiu';
-$mod_strings['LBL_ACCOUNT_IDENTIFICATION_NUMBER_ERROR'] = "El número d'identificació no és correcte. Cal que sigui un NIF de persona jurídica vàlid.";
-$mod_strings['LBL_STIC_PERSONAL_ENVIRONMENT_ACCOUNTS_FROM_STIC_PERSONAL_ENVIRONMENT_TITLE'] = "Relacions d'entorn personal de les quals l'organització forma part";
 $mod_strings['LBL_STIC_CENTERS_ACCOUNTS_FROM_STIC_CENTERS_TITLE'] = 'Centres';
+$mod_strings['LBL_STIC_GRANTS_ACCOUNTS_FROM_STIC_GRANTS_TITLE'] = 'Ajuts';
+$mod_strings['LBL_STIC_TRAINING_ACCOUNTS_FROM_STIC_TRAINING_TITLE'] = 'Formació';
+$mod_strings['LBL_STIC_WORK_EXPERIENCE_ACCOUNTS_FROM_STIC_WORK_EXPERIENCE_TITLE'] = 'Experiència laboral';
+$mod_strings['LBL_STIC_BOOKINGS_ACCOUNTS_FROM_STIC_BOOKINGS_TITLE'] = 'Reserves';
+$mod_strings['LBL_STIC_GROUP_OPPORTUNITIES_ACCOUNTS_FROM_STIC_GROUP_OPPORTUNITIES_TITLE'] = 'Participació en subvencions';
+$mod_strings['LBL_STIC_PERSONAL_ENVIRONMENT_ACCOUNTS_FROM_STIC_PERSONAL_ENVIRONMENT_TITLE'] = "Relacions d'entorn personal de les quals l'organització forma part";
+$mod_strings['LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_1_FROM_STIC_ORGANIZATIONAL_ENVIRONMENT_TITLE'] = 'Entorn organitzacional (relacions en què hi apareix com a organització base)';
+$mod_strings['LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_FROM_STIC_ORGANIZATIONAL_ENVIRONMENT_TITLE'] = "Relacions d'entorn organitzacional de les quals l'organització forma part (hi apareix com a organització de l'entorn)";
 
 // Cadenes Inserció Laboral
 $mod_strings['LBL_STIC_PANEL_INCORPORA'] = 'Incorpora';
+$mod_strings['LBL_STIC_PANEL_INCORPORA_AGREEMENTS'] = 'Convenis Incorpora';
 $mod_strings['LBL_STIC_PANEL_INCORPORA_ADDRESS'] = 'Ubicació / Adreça Incorpora';
 $mod_strings['LBL_STIC_PANEL_INCORPORA_SYNC'] = 'Detalls connexió Incorpora';
-$mod_strings['LBL_STIC_PANEL_INCORPORA_AGREEMENTS'] = 'Convenis Incorpora';
 $mod_strings['LBL_INC_ACTIVITY_SECTOR'] = "Sector d'activitat (Incorpora)";
 $mod_strings['LBL_INC_ADDRESS_BLOCK'] = 'Escala (Incorpora)';
 $mod_strings['LBL_INC_ADDRESS_DISTRICT'] = 'Barri (Incorpora)';
@@ -139,12 +148,6 @@ $mod_strings['LBL_INC_TYPE'] = 'Tipus (Incorpora)';
 $mod_strings['LBL_STIC_JOB_OFFERS_ACCOUNTS_FROM_STIC_JOB_OFFERS_TITLE'] = 'Ofertes laborals';
 $mod_strings['LBL_INC_INCORPORA_RECORD_HELP'] = "Quan aquest camp és activat, tots el camps que son obligatoris per fer una sincronització del tipus Alta a la intranet d'Incopora, es marcarán amb un apòstrof en vermell (<span style='color:red;'>#</span>).";
 
-// Cadenes Recursos i Reserves
-$mod_strings['LBL_STIC_BOOKINGS_ACCOUNTS_FROM_STIC_BOOKINGS_TITLE'] = 'Reserves';
-
-// Cadenes Organitzacions subvencionades
-$mod_strings['LBL_STIC_GROUP_OPPORTUNITIES_ACCOUNTS_FROM_STIC_GROUP_OPPORTUNITIES_TITLE'] = 'Participació en subvencions';
-
 // Virtual Field Kreporter
 $mod_strings['LBL_KREPORTER_EMAILS_LIST'] = "Llista d'adreces de correu";
 
@@ -173,15 +176,6 @@ $mod_strings['LNK_IMPORT_ACCOUNTS'] = 'Importa Organitzacions';
 $mod_strings['MSG_DUPLICATE'] = "El registre que esteu a punt de crear podria ser un duplicat d'una altra organització existent. Els registres d'organització amb noms similars es llisten a continuació. Per confirmar la creació d'aquesta organització feu clic a Desa. En cas contrari, cliqueu Cancel·la.";
 $mod_strings['MSG_SHOW_DUPLICATES'] = "El registre que esteu a punt de crear podria ser un duplicat d'una altra organització existent. Els registres d'organització amb noms similars es llisten a continuació. Per confirmar la creació d'aquesta organització feu clic a Desa. En cas contrari, cliqueu Cancel·la.";
 $mod_strings['LBL_ACCOUNTS_SUBPANEL_TITLE'] = 'Organitzacions';
-
-// Cadenes Ajuts
-$mod_strings['LBL_STIC_GRANTS_ACCOUNTS_FROM_STIC_GRANTS_TITLE'] = 'Ajuts';
-
-// Cadenes Formació
-$mod_strings['LBL_STIC_TRAINING_ACCOUNTS_FROM_STIC_TRAINING_TITLE'] = 'Formació';
-
-// Cadenes Experiència laboral
-$mod_strings['LBL_STIC_WORK_EXPERIENCE_ACCOUNTS_FROM_STIC_WORK_EXPERIENCE_TITLE'] = 'Experiència laboral';
 
 // Cadenes Àrea Privada
 $mod_strings['LBL_STIC_PA_USERNAME'] = "Usuari de l'àrea privada";

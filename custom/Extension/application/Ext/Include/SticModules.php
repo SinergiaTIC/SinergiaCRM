@@ -81,6 +81,7 @@ $moduleList[] = 'stic_Portal_Login_Attempts';
 $moduleList[] = 'stic_Portal_Magic_Links';
 $moduleList[] = 'stic_Recycle_Bin';
 $moduleList[] = 'stic_Recycle_Bin_Relationships';
+$moduleList[] = 'stic_Organizational_Environment';
 
 // Bean names for custom modules
 // Although they should be singular ModuleBuilder outputs them in plural and we keep them this way
@@ -152,6 +153,7 @@ $beanList['stic_Portal_Login_Attempts'] = 'stic_Portal_Login_Attempts';
 $beanList['stic_Portal_Magic_Links'] = 'stic_Portal_Magic_Links';
 $beanList['stic_Recycle_Bin'] = 'stic_Recycle_Bin';
 $beanList['stic_Recycle_Bin_Relationships'] = 'stic_Recycle_Bin_Relationships';
+$beanList['stic_Organizational_Environment'] = 'stic_Organizational_Environment';
 
 // Location of custom modules main class files
 $beanFiles['stic_Accounts_Relationships'] = 'modules/stic_Accounts_Relationships/stic_Accounts_Relationships.php';
@@ -222,6 +224,7 @@ $beanFiles['stic_Portal_Login_Attempts'] = 'modules/stic_Portal_Login_Attempts/s
 $beanFiles['stic_Portal_Magic_Links'] = 'modules/stic_Portal_Magic_Links/stic_Portal_Magic_Links.php';
 $beanFiles['stic_Recycle_Bin'] = 'modules/stic_Recycle_Bin/stic_Recycle_Bin.php';
 $beanFiles['stic_Recycle_Bin_Relationships'] = 'modules/stic_Recycle_Bin_Relationships/stic_Recycle_Bin_Relationships.php';
+$beanFiles['stic_Organizational_Environment'] = 'modules/stic_Organizational_Environment/stic_Organizational_Environment.php';
 
 // Modules in $modInvisList are hidden in the main menu, in reporting and as subpanels
 // Internal portal infrastructure tables (created and maintained by their vardefs)

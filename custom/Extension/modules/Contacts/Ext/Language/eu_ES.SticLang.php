@@ -81,8 +81,16 @@ $mod_strings['LBL_STIC_PANEL_SOCIOECONOMIC_DATA'] = 'Datos socioeconómicos';
 $mod_strings['LBL_STIC_PANEL_GDPR'] = 'RGPD';
 $mod_strings['LBL_STIC_PANEL_RECORD_DETAILS'] = 'Detalles del registro';
 $mod_strings['LBL_STIC_PANEL_GEOLOCATION'] = 'Geolocalización';
-$mod_strings['LBL_STIC_PAYMENTS_CONTACTS_FROM_STIC_PAYMENTS_TITLE'] = 'Pagos';
+$mod_strings['LBL_STIC_INVALID_IDENTIFICATION_NUMBER_OR_TYPE'] = 'Si se indica un tipo de identificación es necesario indicar también un número de identificación y viceversa. Si el tipo es NIF o NIE el número de identificación deberá tener el formato adecuado.';
+$mod_strings['LBL_ATTACHMENT_DESCRIPTION'] = 'Fichero recibido desde un formulario web relacionado con la campaña: ';
+$mod_strings['LBL_PROJECTS_RESOURCES'] = 'Recursos de proyectos';
+$mod_strings['LBL_PROJECTS_TEMPLATES_RESOURCES'] = 'Recursos de plantillas de proyectos';
+$mod_strings['LBL_MASS_JOB_APPLICATIONS_BUTTON_TITTLE'] = 'Generar Candidaturas';
+$mod_strings['LBL_MASS_JOB_APPLICATIONS_INFO_ALERT'] = 'Seleccione una oferta laboral en la ventana emergente';
+
+// Subpaneles
 $mod_strings['LBL_STIC_CONTACTS_RELATIONSHIPS_CONTACTS_FROM_STIC_CONTACTS_RELATIONSHIPS_TITLE'] = 'Relaciones con Personas';
+$mod_strings['LBL_STIC_PAYMENTS_CONTACTS_FROM_STIC_PAYMENTS_TITLE'] = 'Pagos';
 $mod_strings['LBL_STIC_PAYMENT_COMMITMENTS_CONTACTS_FROM_STIC_PAYMENT_COMMITMENTS_TITLE'] = 'Compromisos de pago';
 $mod_strings['LBL_STIC_PAYMENT_COMMITMENTS_CONTACTS_1_FROM_STIC_PAYMENT_COMMITMENTS_TITLE'] = 'Compromisos de pago en los que la persona es la destinataria';
 $mod_strings['LBL_STIC_REGISTRATIONS_CONTACTS_FROM_STIC_REGISTRATIONS_TITLE'] = 'Inscripciones';
@@ -91,19 +99,23 @@ $mod_strings['LBL_STIC_FOLLOWUPS_CONTACTS_FROM_STIC_FOLLOWUPS_TITLE'] = 'Seguimi
 $mod_strings['LBL_STIC_GOALS_CONTACTS_FROM_STIC_GOALS_TITLE'] = 'Objetivos';
 $mod_strings['LBL_STIC_PERSONAL_ENVIRONMENT_CONTACTS_FROM_STIC_PERSONAL_ENVIRONMENT_TITLE'] = 'Entorno personal de la persona atendida';
 $mod_strings['LBL_STIC_PERSONAL_ENVIRONMENT_CONTACTS_1_FROM_STIC_PERSONAL_ENVIRONMENT_TITLE'] = 'Relaciones de entorno personal de las que la persona forma parte';
+$mod_strings['LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_CONTACTS_FROM_STIC_ORGANIZATIONAL_ENVIRONMENT_TITLE'] = 'Relaciones de entorno organizacional de las que la persona forma parte';
 $mod_strings['LBL_STIC_BOOKINGS_CONTACTS_FROM_STIC_BOOKINGS_TITLE'] = 'Reservas';
 $mod_strings['LBL_STIC_PROSPECT_LISTS_SUBPANEL_TITLE'] = 'Listas de Público Objetivo';
 $mod_strings['LBL_LEADS_SUBPANEL_TITLE'] = 'Interesados';
 $mod_strings['LBL_FP_EVENTS_CONTACTS_FROM_FP_EVENTS_TITLE'] = 'Eventos-FP'; // This module is not used in SinergiaCRM and it's relabelled to avoid confusion with SinergiaCRM Events module
-$mod_strings['LBL_STIC_INVALID_IDENTIFICATION_NUMBER_OR_TYPE'] = 'Si se indica un tipo de identificación es necesario indicar también un número de identificación y viceversa. Si el tipo es NIF o NIE el número de identificación deberá tener el formato adecuado.';
-$mod_strings['LBL_ATTACHMENT_DESCRIPTION'] = 'Fichero recibido desde un formulario web relacionado con la campaña: ';
-$mod_strings['LBL_PROJECTS_RESOURCES'] = 'Recursos de proyectos';
-$mod_strings['LBL_PROJECTS_TEMPLATES_RESOURCES'] = 'Recursos de plantillas de proyectos';
-$mod_strings['LBL_MASS_JOB_APPLICATIONS_BUTTON_TITTLE'] = 'Generar Candidaturas';
-$mod_strings['LBL_MASS_JOB_APPLICATIONS_INFO_ALERT'] = 'Seleccione una oferta laboral en la ventana emergente';
 $mod_strings['LBL_STIC_CENTERS_CONTACTS_FROM_STIC_CENTERS_TITLE'] = 'Centro';
 $mod_strings['LBL_STIC_ASSETS_CONTACTS_FROM_STIC_ASSETS_TITLE'] = 'Activos';
 $mod_strings['LBL_STIC_SIGNERS_CONTACTS_FROM_STIC_SIGNERS_TITLE'] = 'Firmas';
+$mod_strings['LBL_STIC_CONVERSATIONS_SUBPANEL_TITLE'] = 'Conversaciones';
+$mod_strings['LBL_STIC_MEDICATION_LOG_CONTACTS_FROM_STIC_MEDICATION_LOG_TITLE'] = 'Registro de medicación';
+$mod_strings['LBL_STIC_PRESCRIPTION_CONTACTS_FROM_STIC_PRESCRIPTION_TITLE'] = 'Prescripciones';
+$mod_strings['LBL_STIC_GRANTS_CONTACTS_FROM_STIC_GRANTS_TITLE'] = 'Ayudas';
+$mod_strings['LBL_STIC_JOURNAL_CONTACTS_FROM_STIC_JOURNAL_TITLE'] = 'Diario';
+$mod_strings['LBL_STIC_TRAINING_CONTACTS_FROM_STIC_TRAINING_TITLE'] = 'Formación';
+$mod_strings['LBL_STIC_WORK_EXPERIENCE_CONTACTS_FROM_STIC_WORK_EXPERIENCE_TITLE'] = 'Experiencia laboral';
+$mod_strings['LBL_STIC_SKILLS_CONTACTS_FROM_STIC_SKILLS_TITLE'] = 'Competencias';
+$mod_strings['LBL_STIC_FINANCIAL_PRODUCTS_CONTACTS_FROM_STIC_FINANCIAL_PRODUCTS_TITLE'] = 'Productos financieros';
 
 // Cadenas Inserción Laboral
 $mod_strings['LBL_STIC_PANEL_INCORPORA'] = 'Incorpora';
@@ -213,7 +225,6 @@ $mod_strings['LNK_NEW_OPPORTUNITY'] = 'Nueva Subvención';
 $mod_strings['LNK_SELECT_ACCOUNT'] = 'Seleccione una Organización';
 $mod_strings['NTC_OPPORTUNITY_REQUIRES_ACCOUNT'] = 'La creación de una subvención requiere una organización. Cree una o seleccione una existente.';
 $mod_strings['NTC_REMOVE_CONFIRMATION'] = '¿Seguro que desea eliminar esta persona del caso?';
-$mod_strings['LBL_LEADS_SUBPANEL_TITLE'] = 'Interesados';
 $mod_strings['LBL_OPPORTUNITIES_SUBPANEL_TITLE'] = 'Subvenciones';
 $mod_strings['LBL_HOMEPAGE_TITLE'] = 'Mis Personas';
 $mod_strings['LBL_OPPORTUNITIES'] = 'Subvenciones';
@@ -223,31 +234,9 @@ $mod_strings['LNK_IMPORT_CONTACTS'] = 'Importar Personas';
 // Virtual Field Kreporter
 $mod_strings['LBL_KREPORTER_EMAILS_LIST'] = "Lista de direcciones de correo";
 
-// Medicación
-$mod_strings['LBL_STIC_MEDICATION_LOG_CONTACTS_FROM_STIC_MEDICATION_LOG_TITLE'] = 'Registro de medicación';
-$mod_strings['LBL_STIC_PRESCRIPTION_CONTACTS_FROM_STIC_PRESCRIPTION_TITLE'] = 'Prescripciones';
-
-// Ayudas
-$mod_strings['LBL_STIC_GRANTS_CONTACTS_FROM_STIC_GRANTS_TITLE'] = 'Ayudas';
-
-// Diario
-$mod_strings['LBL_STIC_JOURNAL_CONTACTS_FROM_STIC_JOURNAL_TITLE'] = 'Diario';
-
-// Formación
-$mod_strings['LBL_STIC_TRAINING_CONTACTS_FROM_STIC_TRAINING_TITLE'] = 'Formación';
-
-// Experiencia laboral
-$mod_strings['LBL_STIC_WORK_EXPERIENCE_CONTACTS_FROM_STIC_WORK_EXPERIENCE_TITLE'] = 'Experiencia laboral';
-
-// Competencias
-$mod_strings['LBL_STIC_SKILLS_CONTACTS_FROM_STIC_SKILLS_TITLE'] = 'Competencias';
-
 // Campos de filtro en relaciones muchos a muchos
 $mod_strings['LBL_STIC_PROSPECT_LIST_CONTACTS_NAME'] = 'Lista de público objectivo';
 $mod_strings['LBL_STIC_CURRENT_PROJECTS_CONTACTS_NAME'] = 'Egungo proiektua';
-
-// Productos financieros
-$mod_strings['LBL_STIC_FINANCIAL_PRODUCTS_CONTACTS_FROM_STIC_FINANCIAL_PRODUCTS_TITLE'] = 'Productos financieros';
 
 // Cadenas Área Privada
 $mod_strings['LBL_STIC_PA_USERNAME'] = 'Usuario Área Privada';

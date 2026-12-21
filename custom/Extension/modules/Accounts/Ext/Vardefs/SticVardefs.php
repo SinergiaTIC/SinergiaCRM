@@ -2409,3 +2409,25 @@ $dictionary['Account']['indices'][] = array(
     'type' => 'index',
     'fields' => array('stic_portal_remember_token'),
 );
+
+$dictionary["Account"]["fields"]["stic_organizational_environment_accounts"] = array (
+  'name' => 'stic_organizational_environment_accounts',
+  'type' => 'link',
+  'relationship' => 'stic_organizational_environment_accounts',
+  'source' => 'non-db',
+  'module' => 'stic_Organizational_Environment',
+  'bean_name' => 'stic_Organizational_Environment',
+  'side' => 'right',
+  'vname' => 'LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_FROM_STIC_ORGANIZATIONAL_ENVIRONMENT_TITLE',
+);
+
+$dictionary["Account"]["fields"]["stic_organizational_environment_accounts_1"] = array (
+  'name' => 'stic_organizational_environment_accounts_1',
+  'type' => 'link',
+  'relationship' => 'stic_organizational_environment_accounts_1',
+  'source' => 'non-db',
+  'module' => 'stic_Organizational_Environment',
+  'bean_name' => 'stic_Organizational_Environment',
+  'side' => 'right',
+  'vname' => 'LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_1_FROM_STIC_ORGANIZATIONAL_ENVIRONMENT_TITLE',
+);
