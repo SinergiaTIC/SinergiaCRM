@@ -799,7 +799,10 @@ class WizardStep2 {
              */
             deleteValidation(index) {
                 if (this.field && this.field.validations) {
+                    const validation = this.field.validations[index];
                     this.field.validations.splice(index, 1);
+                    // Remember the explicit deletion
+                    this.field.markValidationDeleted(validation);
                 }
             },
 
@@ -1772,6 +1775,8 @@ class WizardStep2 {
               return;
             }
             this.field.updateWithFieldInformation(this.selectedFieldInfo);
+            this.field.clearDeletedAutomaticValidations();
+            this.field.syncAutomaticValidators();
             if (this.field.type_field == 'fixed' || this.isInFormSelectableValues) {
               this.field.setValueOptions(utils.getFieldOptions(this.selectedFieldInfo));
             } else {
