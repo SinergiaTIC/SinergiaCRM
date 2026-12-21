@@ -189,3 +189,28 @@ $mod_strings['LBL_STIC_PA_PASSWORD'] = "Contrasenya de l'àrea privada";
 $mod_strings['LBL_STIC_PA_ENABLE'] = "Activa l'àrea privada";
 $mod_strings['LBL_STIC_PA_ENABLE_HELP'] = "Per tal que l'organització pugui accedir a l'àrea privada cal que aquest camp estigui marcat. Si no ho està, no s'hi podrà accedir encara que es disposi de nom d'usuari i contrasenya. En marcar aquest camp, si el paràmetre de configuració <a href='index.php?module=stic_Settings&action=DetailView&record=f8b4a3a2-9f40-4c2e-9f8d-5e76a20f5d11' target='_blank'>PRIVATEAREA_SEND_CREDENTIALS_ON_ENABLE</a> està activat, s'enviaran automàticament a l'organització les credencials d'accés. En cas contrari, caldrà fer-ho de forma manual.";
 $mod_strings['LBL_STIC_PA_PASSWORD_HELP'] = "Per tal de poder editar la contrasenya cal que el camp 'Activa l'àrea privada' estigui marcat.";
+
+// Cadene del portal d'autenticació
+$mod_strings['LBL_STIC_PANEL_PORTAL_AUTHENTICATION'] = 'Autenticació del portal';
+$mod_strings['LBL_STIC_PORTAL_ENABLED'] = 'Habilita el portal';
+$mod_strings['LBL_STIC_PORTAL_ENABLED_HELP'] = 'Habilita l\'accés al portal per al registre.';
+$mod_strings['LBL_STIC_PORTAL_USERNAME'] = 'Usuari del portal';
+$mod_strings['LBL_STIC_PORTAL_USERNAME_HELP'] = 'Nom d\'usuari del portal amb el qual s\'inicia la sessió. S\'omple automàticament a partir del camp configurat als ajustos del portal i també es pot editar aquí. Ha de ser únic entre totes les Persones i Organitzacions.';
+$mod_strings['LBL_STIC_PORTAL_LAST_LOGIN'] = 'Últim accés';
+$mod_strings['LBL_STIC_PORTAL_LAST_LOGIN_HELP'] = 'Data i hora de l\'últim accés correcte al portal. Només lectura, establert automàticament pel sistema.';
+$mod_strings['LBL_STIC_PORTAL_FAILED_ATTEMPTS'] = 'Intents fallits';
+$mod_strings['LBL_STIC_PORTAL_FAILED_ATTEMPTS_HELP'] = 'Nombre d\'intents fallits consecutius d\'accés al portal. Només lectura, establert automàticament pel sistema.';
+$mod_strings['LBL_STIC_PORTAL_LOCKED_UNTIL'] = 'Blocat fins';
+$mod_strings['LBL_STIC_PORTAL_LOCKED_UNTIL_HELP'] = 'Si el compte està blocat per intents fallits, la data i hora en què es desblocarà automàticament. Només lectura.';
+$mod_strings['LBL_STIC_PORTAL_FORCE_PW_CHANGE'] = 'Força el canvi de contrasenya';
+$mod_strings['LBL_STIC_PORTAL_FORCE_PW_CHANGE_HELP'] = 'Força l\'usuari a canviar la seva contrasenya en el següent accés al portal.';
+$mod_strings['LBL_STIC_PORTAL_PASSWORD_CHANGED'] = 'Últim canvi de contrasenya';
+$mod_strings['LBL_STIC_PORTAL_PASSWORD_CHANGED_HELP'] = 'Data en què es va canviar per última vegada la contrasenya del portal. Només lectura, actualitzada automàticament.';
+$mod_strings['LBL_STIC_PORTAL_PASSWORD_EXPIRES'] = 'Caducitat de la contrasenya';
+$mod_strings['LBL_STIC_PORTAL_PASSWORD_EXPIRES_HELP'] = 'Data en què caduca la contrasenya del portal. Després d\'aquesta data, l\'usuari haurà de canviar-la en iniciar la sessió. Només lectura.';
+$mod_strings['LBL_STIC_PORTAL_ACTIONS'] = 'Accions del portal';
+$mod_strings['LBL_STIC_PORTAL_ACTIONS_HELP'] = 'El portal permet a persones i organitzacions externes iniciar la sessió de manera segura mitjançant OAuth2 per accedir a les seves dades i relacions. Useu aquesta finestra emergent per enviar una invitació al portal o una sol·licitud de restabliment de contrasenya. El destinatari rebrà un enllaç per establir la seva contrasenya d\'accés. L\'accés al portal de l\'organització s\'habilita automàticament quan s\'envia la invitació o la sol·licitud de restabliment de contrasenya.';
+$mod_strings['LBL_STIC_PORTAL_ACTION_TYPE_HELP'] = '<i>Enviar invitació:</i> Envia un correu de benvinguda amb la URL del portal, el nom d\'usuari i un enllaç per establir la contrasenya. La plantilla del correu es pot personalitzar a <i>Administració > Configuració del portal > Plantilles de correu > Credencials del portal (Persones/Organitzacions)</i>.<br><br><b>Enviar sol·licitud de restabliment de contrasenya:</b> Envia un enllaç per establir la contrasenya. La plantilla del correu es pot personalitzar a <i>Administració > Configuració del portal > Plantilles de correu > Restabliment de contrasenya</i>.<br><br>En tots dos casos, el nom d\'usuari del portal s\'estableix automàticament, si és buit, a partir del correu electrònic i el camp %PORTAL_ENABLED_LABEL% s\'habilita automàticament.';
+$mod_strings['LBL_STIC_PORTAL_TARGET_APP_HELP'] = 'Després d\'establir la contrasenya, el compte és redirigit a l\'aplicació externa seleccionada mitjançant el flux de codi d\'autorització OAuth2.<br><br>Per afegir una aplicació nova, aneu a <i>Administració > Clients OAuth2 > Nou client del portal (codi d\'autorització)</i> i ompliu els camps <i>Nom</i> i <i>URL de redirecció</i>. En desar, l\'aplicació apareixerà en aquest desplegable.<br><br>Trieu <i>Genèrica (sense aplicació específica)</i> per ometre la redirecció i mostrar la pàgina d\'accés del portal.';
+$mod_strings['LBL_STIC_PORTAL_INVITATION_SUBJECT'] = 'Accés al portal d\'autenticació de SinergiaCRM';
+$mod_strings['LBL_STIC_PORTAL_INVITATION_BODY'] = 'Apreciat/a $account_name:<br><br>S\'ha creat el compte del portal d\'autenticació de SinergiaCRM per a la seva organització.<br><br><strong>Abans de poder accedir al portal haurà d\'establir la seva contrasenya.</strong><br><br><a href=\\"$portal_reset_link\\">Establir la contrasenya</a><br><br>Després d\'establir la contrasenya, obri l\'aplicació: <a href=\\"$portal_address\\">$portal_address</a><br>Usuari del portal: $account_stic_portal_username<br><br>L\'enllaç per establir la contrasenya caduca en 24 hores. Si no esperava aquest correu, ignori\'l.';
