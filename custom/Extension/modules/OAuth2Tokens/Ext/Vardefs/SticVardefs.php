@@ -22,22 +22,13 @@ if (!defined('sugarEntry') || !sugarEntry) die('Not A Valid Entry Point');
  *
  * You can contact SinergiaTIC Association at email address info@sinergiacrm.org.
  *
- * Portal authentication lookups on oauth2tokens run on hashed token columns
- * (retrieve_by_string_fields by access_token / refresh_token, see the portal
- * OAuth token endpoint). The core module declares no secondary indexes, so
- * every token validation was a full table scan. The date_entered index also
- * serves the portal token retention purge.
+ * Portal authentication: index on date_entered to serve the portal token
+ * retention purge. Indexes on access_token / refresh_token are deliberately
+ * NOT declared: both columns are varchar(4000), so InnoDB only builds
+ * truncated prefix indexes for them and SticRefresh ended up dropping and
+ * re-adding those indexes on every rebuild. Upgraded instances drop them via
+ * SticUpdates/Migrations/20261221_feature_portalAuthentication_DropOauth2TokensIndexes.sql.
  */
-$dictionary["OAuth2Tokens"]["indices"][] = array(
-    "name" => "idx_oauth2tokens_access_token",
-    "type" => "index",
-    "fields" => array("access_token"),
-);
-$dictionary["OAuth2Tokens"]["indices"][] = array(
-    "name" => "idx_oauth2tokens_refresh_token",
-    "type" => "index",
-    "fields" => array("refresh_token"),
-);
 $dictionary["OAuth2Tokens"]["indices"][] = array(
     "name" => "idx_oauth2tokens_date_entered",
     "type" => "index",
