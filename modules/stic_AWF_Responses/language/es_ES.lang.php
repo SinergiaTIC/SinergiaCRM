@@ -99,7 +99,7 @@ $mod_strings = array (
 
   // Internal processing errors
   'LBL_RESPONSE_NO_PUBLIC_STATUS' => 'Respuesta recibida con el formulario sin publicar.',
-  'LBL_RESPONSE_NO_ACTIVE_DATES' => 'Respuesta recibida con el formulario fuera de su periodo de admisión de respuestas.',
+  'LBL_RESPONSE_NO_ACTIVE_DATES' => 'Respuesta recibida fuera del periodo habilitado.',
   'LBL_RESPONSE_HONEYPOT_SPAM' => 'Respuesta no deseada: se ha rellenado el campo trampa oculto.',
   'LBL_RESPONSE_TIMETRAP_SPAM' => 'Respuesta no deseada: se ha rellenado el formulario demasiado rápido.',
   'LBL_RESPONSE_USERAGENT_SPAM' => 'Respuesta no deseada: el formulario ha sido enviado por una aplicación.',
