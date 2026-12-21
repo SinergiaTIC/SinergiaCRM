@@ -260,14 +260,14 @@ $mod_strings['LBL_STIC_PA_PASSWORD_HELP'] = 'Se podrá introducir/cambiar la con
 $mod_strings['LBL_STIC_CONVERSATIONS_SUBPANEL_TITLE'] = 'Conversacións';
 
 // Cadenas Portal de autenticación
-$mod_strings['LBL_STIC_PANEL_PORTAL_AUTHENTICATION'] = 'Autenticación del portal';
-$mod_strings['LBL_STIC_PORTAL_ENABLED'] = 'Habilitar el portal';
+$mod_strings['LBL_STIC_PANEL_PORTAL_AUTHENTICATION'] = 'Aplicación do Portal';
+$mod_strings['LBL_STIC_PORTAL_ENABLED'] = 'Habilitar o Portal';
 $mod_strings['LBL_STIC_PORTAL_ENABLED_HELP'] = 'Habilita el acceso al portal para el registro.';
-$mod_strings['LBL_STIC_PORTAL_USERNAME'] = 'Usuario del portal';
+$mod_strings['LBL_STIC_PORTAL_USERNAME'] = 'Usuario do Portal';
 $mod_strings['LBL_STIC_PORTAL_USERNAME_HELP'] = 'Nombre de usuario del portal con el que se inicia sesión. Se rellena automáticamente a partir del campo configurado en los ajustes del portal y también puede editarse aquí. Debe ser único entre todas las Personas y Organizaciones.';
 $mod_strings['LBL_STIC_PORTAL_LAST_LOGIN'] = 'Último acceso';
 $mod_strings['LBL_STIC_PORTAL_LAST_LOGIN_HELP'] = 'Fecha y hora del último acceso correcto al portal. Solo lectura, establecido automáticamente por el sistema.';
-$mod_strings['LBL_STIC_PORTAL_FAILED_ATTEMPTS'] = 'Intentos fallidos';
+$mod_strings['LBL_STIC_PORTAL_FAILED_ATTEMPTS'] = 'Intentos errados';
 $mod_strings['LBL_STIC_PORTAL_FAILED_ATTEMPTS_HELP'] = 'Número de intentos fallidos consecutivos de acceso al portal. Solo lectura, establecido automáticamente por el sistema.';
 $mod_strings['LBL_STIC_PORTAL_LOCKED_UNTIL'] = 'Bloqueado hasta';
 $mod_strings['LBL_STIC_PORTAL_LOCKED_UNTIL_HELP'] = 'Si la cuenta está bloqueada por intentos fallidos, la fecha y hora en que se desbloqueará automáticamente. Solo lectura.';
