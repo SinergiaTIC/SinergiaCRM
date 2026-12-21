@@ -82,7 +82,7 @@ class DataBlockResolved {
                 // Field is not present in the form; compute the logical key it would have
                 $formKey = ""; 
                 $logicalKey = $fieldDef->getKey();
-                $fieldResolved = new DataBlockFieldResolved($logicalKey, $fieldName, $fieldDef, $castedValue);
+                $fieldResolved = new DataBlockFieldResolved($logicalKey, $fieldName, $fieldDef, $castedValue, $fieldDef->value);
 
                 // Store the field in the appropriate array
                 if ($fieldDef->type_field === DataBlockFieldType::UNLINKED) {
@@ -120,7 +120,7 @@ class DataBlockResolved {
 
                 // Rebuild the original logical key
                 $logicalKey = ($isUnlinked ? '_detached.' : '') . $config->name . '.' . $fieldName;
-                $fieldResolved = new DataBlockFieldResolved($logicalKey, $fieldName, $definition, $castedValue);
+                $fieldResolved = new DataBlockFieldResolved($logicalKey, $fieldName, $definition, $castedValue, $value);
 
                 // Store the field in the appropriate array
                 if ($isUnlinked) {
@@ -143,7 +143,7 @@ class DataBlockResolved {
             if ($fieldDef->type === 'bool' || $fieldDef->type === 'checkbox') {
                 // Rebuild the original logical key
                 $logicalKey = ($isUnlinked ? '_detached.' : '') . $config->name . '.' . $fieldName;
-                $fieldResolved = new DataBlockFieldResolved($logicalKey, $fieldName, $fieldDef, 0); // 0 = False en DB
+                $fieldResolved = new DataBlockFieldResolved($logicalKey, $fieldName, $fieldDef, 0, null); // 0 = False en DB
                 
                 // Store the field in the appropriate array
                 if ($isUnlinked) {
@@ -188,7 +188,7 @@ class DataBlockResolved {
                 || $fieldDef->type_field === DataBlockFieldType::FIXED) {
                 $castedValue = stic_AWFUtils::castCrmValue($fieldDef->value, $fieldDef->type, $context);
                 $logicalKey = $fieldDef->getKeyForIndexes($keyIndexes);
-                $fieldResolved = new DataBlockFieldResolved($logicalKey, $fieldName, $fieldDef, $castedValue);
+                $fieldResolved = new DataBlockFieldResolved($logicalKey, $fieldName, $fieldDef, $castedValue, $fieldDef->value);
                 if ($fieldDef->type_field === DataBlockFieldType::UNLINKED) {
                     $this->detachedData[$fieldName] = $fieldResolved;
                 } else {
@@ -202,7 +202,7 @@ class DataBlockResolved {
             $crmFieldType = $fieldDef->type;
             $castedValue = stic_AWFUtils::castCrmValue($value, $crmFieldType, $context);
             $logicalKey = $fieldDef->getKeyForIndexes($keyIndexes);
-            $fieldResolved = new DataBlockFieldResolved($logicalKey, $fieldName, $fieldDef, $castedValue);
+            $fieldResolved = new DataBlockFieldResolved($logicalKey, $fieldName, $fieldDef, $castedValue, $value);
             $this->formData[$fieldName] = $fieldResolved;
         }
 
@@ -219,7 +219,7 @@ class DataBlockResolved {
             $crmFieldType = $fieldDef->type;
             $castedValue = stic_AWFUtils::castCrmValue($value, $crmFieldType, $context);
             $logicalKey = $fieldDef->getKeyForIndexes($keyIndexes);
-            $fieldResolved = new DataBlockFieldResolved($logicalKey, $fieldName, $fieldDef, $castedValue);
+            $fieldResolved = new DataBlockFieldResolved($logicalKey, $fieldName, $fieldDef, $castedValue, $value);
             $this->detachedData[$fieldName] = $fieldResolved;
         }
 
@@ -232,7 +232,7 @@ class DataBlockResolved {
             if (isset($resolvedMap[$fieldName]) && $resolvedMap[$fieldName]->value !== null && $resolvedMap[$fieldName]->value !== '') continue;
             if ($fieldDef->type === 'bool' || $fieldDef->type === 'checkbox') {
                 $logicalKey = $fieldDef->getKeyForIndexes($keyIndexes);
-                $fieldResolved = new DataBlockFieldResolved($logicalKey, $fieldName, $fieldDef, 0);
+                $fieldResolved = new DataBlockFieldResolved($logicalKey, $fieldName, $fieldDef, 0, null);
                 if ($isUnlinked) {
                     $this->detachedData[$fieldName] = $fieldResolved;
                 } else {

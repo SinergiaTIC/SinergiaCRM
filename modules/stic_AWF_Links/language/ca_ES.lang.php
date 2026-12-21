@@ -82,6 +82,7 @@ $mod_strings = array (
   'LBL_FIELD_METADATA' => 'Metadades',
   'LBL_FIELD_CHANGE_APPLIED' => 'Actualitzat',
   'LBL_FIELD_CHANGE_IGNORED_ENRICH' => 'Ignorat per no estar buit',
+  'LBL_FIELD_CHANGE_IGNORED_UPDATE_FILLED' => 'Ignorat per estar buit al formulari',
   'LBL_FIELD_CHANGE_SKIPPED_DUPLICATE' => 'Saltat per duplicat',
   'LBL_FIELD_CHANGE_UNCHANGED' => 'Sense canvis',
   'LBL_ADDITIONAL_INFO' => 'Informació addicional',

@@ -30,6 +30,7 @@ enum FieldModificationStatus: string
     case APPLIED = 'applied';
     case UNCHANGED = 'unchanged';
     case IGNORED_ENRICH = 'ignored_enrich';
+    case IGNORED_EMPTY = 'ignored_empty';
     case SKIPPED_DUPLICATE = 'skipped_duplicate';
 }
 

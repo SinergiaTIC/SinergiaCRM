@@ -1590,7 +1590,7 @@ class stic_AwfDuplicateDetection {
     // 1. Set default values
     Object.assign(this, {
       fields: [],              // Array with the name of fields for duplicate detection
-      on_duplicate: "enrich"   // Action to perform with duplicates: update, enrich, skip, error
+      on_duplicate: "enrich"   // Action to perform with duplicates: update, update_filled, enrich, skip, error
     });
 
     // 2. Overwrite with provided data

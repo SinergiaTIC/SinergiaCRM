@@ -226,6 +226,12 @@ function getLinkDataHtml($focus, $field, $value, $view) {
                         $finalHtml = "<span class='awf-final-val'>{$displayOld}</span>";
                         break;
 
+                    case 'ignored_empty':
+                        $rowClass = "awf-row-info";
+                        $statusIcon = "<span class='awf-tiny-icon awf-icon-info' title='". translate('LBL_FIELD_CHANGE_IGNORED_UPDATE_FILLED', 'stic_AWF_Links') ."'>🛡</span>";
+                        $finalHtml = "<span class='awf-final-val'>{$displayOld}</span>";
+                        break;
+
                     case 'skipped_duplicate':
                         $rowClass = "awf-row-danger";
                         $statusIcon = "<span class='awf-tiny-icon awf-icon-danger' title='". translate('LBL_FIELD_CHANGE_SKIPPED_DUPLICATE', 'stic_AWF_Links') ."'>✗</span>";

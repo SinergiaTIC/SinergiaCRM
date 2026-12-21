@@ -35,12 +35,14 @@ class DataBlockFieldResolved {
     public string $fieldName;       // The field name (after the prefix) (ex: email1, first_name)
     public mixed $value;            // The value sent from the form in DB-ready format
     public mixed $originalValue;    // The original value in complex object form (e.g., DateTime)
+    public mixed $rawValue;         // The raw value as received from the form (before casting/normalization); null when not applicable (e.g. fixed config values)
 
-    public function __construct(string $formKey, string $fieldName, ?FormDataBlockField $config, mixed $value) {
+    public function __construct(string $formKey, string $fieldName, ?FormDataBlockField $config, mixed $value, mixed $rawValue = null) {
         $this->formKey = $formKey;
         $this->fieldName = $fieldName;
         $this->dataBlockField = $config;
         $this->originalValue = $value;
+        $this->rawValue = $rawValue;
 
         // Normalize the value so it can be mapped to the Database
         if ($value instanceof \DateTime) {

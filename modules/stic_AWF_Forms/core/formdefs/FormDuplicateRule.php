@@ -27,6 +27,7 @@ if (!defined('sugarEntry') || !sugarEntry) {
 
 enum OnDuplicateAction: string {
     case UPDATE = 'update';
+    case UPDATE_FILLED = 'update_filled';
     case ENRICH = 'enrich';
     case SKIP   = 'skip';
     case ERROR  = 'error';
@@ -37,7 +38,7 @@ class FormDuplicateRule {
 
     /** @var string[] */
     public array $fields;                     // Array with the field names for duplicate detection
-    public OnDuplicateAction $on_duplicate;   // Action to perform with duplicates: update, enrich, skip, error
+    public OnDuplicateAction $on_duplicate;   // Action to perform with duplicates: update, update_filled, enrich, skip, error
 
     /**
      * Creates an instance of FormDuplicateRule from a JSON array.
