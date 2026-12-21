@@ -61,11 +61,21 @@ function generateMenu($items, $isFirstLevel = true, $validTabs = null)
 
     $module = $_REQUEST['module'];
     
-    $recents = array_slice(getUserModuleRecents($current_user->id, $module), 0, 5);
-    $favs = array_slice(getUserModuleFavs($current_user->id, $module), 0, 5);
+    $recents = array();
+    $favs = array();
 
     // Add the new menu icon as the first item if it's the first level
     if ($isFirstLevel) {
+        // STIC-Custom 20261218 ESE - Advanced Menu
+        // https://github.com/SinergiaTIC/SinergiaCRM/issues/1664
+        // Resolve "Recents" and "Favorites" only once per page. generateMenu() is
+        // recursive and these loads were executed on every recursion level (once
+        // per menu group), multiplying the favorites/tracker queries and the
+        // favorite bean loads on every page render.
+        // END STIC-Custom
+        $recents = array_slice(getUserModuleRecents($current_user->id, $module), 0, 5);
+        $favs = array_slice(getUserModuleFavs($current_user->id, $module), 0, 5);
+
         $html .= '<li class="dropdown">
                 <a href="#" class="dropdown-toggle" data-toggle="dropdown">
                     <i class="glyphicon glyphicon-menu-hamburger"></i>
@@ -248,28 +258,71 @@ function getUserModuleRecents($userId, $module)
 }
 function getUserModuleFavs($userId, $module)
 {
+    // STIC-Custom 20261218 ESE - Advanced Menu
+    // https://github.com/SinergiaTIC/SinergiaCRM/issues/1664
+    // The old implementation called getCurrentUserSidebarFavorites(), which
+    // loads EVERY favorite of the user as a full bean (one retrieve with its
+    // related queries and after_retrieve hooks per record), and then filtered
+    // by module in PHP. Filter by module and limit in SQL instead: the menu
+    // only displays 5 favorites, so at most 5 beans are loaded. The result
+    // is cached per request because generateMenu() is recursive.
+    // END STIC-Custom
+    static $cache = array();
 
-    $favoritesBean = BeanFactory::getBean('Favorites');
-    $favs = $favoritesBean->getCurrentUserSidebarFavorites();
-
-    $favs = array_filter($favs, function ($item) use ($module) {
-        return $item['module_name'] == $module;
-    });
-
-    foreach ($favs as $key => $row) {
-        $history[$key]['item_summary_short'] =
-            to_html(getTrackerSubstring($row['item_summary'])); //bug 56373 - need to re-HTML-encode
-        $history[$key]['image'] =
-        SugarThemeRegistry::current()->getImage(
-            $row['module_name'],
-            'border="0" align="absmiddle"',
-            null,
-            null,
-            '.gif',
-            $row['item_summary']
-        );
+    $cacheKey = $userId . '|' . $module;
+    if (isset($cache[$cacheKey])) {
+        return $cache[$cacheKey];
     }
 
-    return $favs;
+    $db = DBManagerFactory::getInstance();
 
+    $userIdQuote = $db->quote($userId);
+    $moduleQuote = $db->quote($module);
+    $query = "SELECT parent_id, parent_type FROM favorites
+        WHERE assigned_user_id = '" . $userIdQuote . "'
+        AND parent_type = '" . $moduleQuote . "'
+        AND deleted = 0
+        ORDER BY date_entered DESC";
+    $result = $db->limitQuery($query, 0, 5);
+
+    $favs = array();
+
+    $i = 0;
+    while ($row = $db->fetchByAssoc($result)) {
+        $bean = BeanFactory::getBean($row['parent_type'], $row['parent_id']);
+        if ($bean) {
+            $favs[$i]['item_summary'] = $bean->name;
+            $favs[$i]['item_summary_short'] = to_html(getTrackerSubstring($bean->name));
+            $favs[$i]['id'] = $row['parent_id'];
+            $favs[$i]['module_name'] = $row['parent_type'];
+
+            // Change since 7.7 side bar icons can exist in images/sidebar.
+            $sidebarPath = 'themes/' . SugarThemeRegistry::current() . '/images/sidebar/modules/';
+            if (file_exists($sidebarPath)) {
+                $favs[$i]['image'] = SugarThemeRegistry::current()->getImage(
+                    'sidebar/modules/' . $row['parent_type'],
+                    'border="0" align="absmiddle"',
+                    null,
+                    null,
+                    '.gif',
+                    $bean->name
+                );
+            } else {
+                $favs[$i]['image'] = SugarThemeRegistry::current()->getImage(
+                    $row['parent_type'],
+                    'border="0" align="absmiddle"',
+                    null,
+                    null,
+                    '.gif',
+                    $bean->name
+                );
+            }
+
+            ++$i;
+        }
+    }
+
+    $cache[$cacheKey] = $favs;
+
+    return $favs;
 }
