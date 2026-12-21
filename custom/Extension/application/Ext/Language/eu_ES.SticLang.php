@@ -120,6 +120,7 @@ $app_strings['LBL_NEW_MSG_NOTIFICATION'] = 'Nueva notificación por mensaje tele
 $app_strings['LBL_SUBPANEL_NEW_MESSAGE_CONVERSATION_LABEL'] = 'Enviar mensaje (conversación)';
 
 // Envío masivo de correos
+$app_strings['LBL_PORTAL_INVITATION_LIMIT_ALERT'] = 'Se ha superado el limite de invitaciones.';
 $app_strings['LBL_EMAIL_SENDING_ALERT_CURRENT_PAGE'] = 'El envío sólo se aplicará a los registros de la página actual. Para envíos masivos se recomienda utilizar el módulo Campañas.';
 
 // Campos de filtro en relaciones muchos a muchos
@@ -128,6 +129,18 @@ $app_strings['LBL_SECURITYGROUPS_NAME'] = 'Grupo de seguridad';
 // SinergiaDA: Enlaces CRM
 $app_strings['LBL_STIC_SDA_LINK_DETAIL'] = 'Enlace a la vista de detalle';
 $app_strings['LBL_STIC_SDA_LINK_EDIT'] = 'Enlace a la vista de edición';
+
+// Portal Actions popup labels (application level: shared by Contacts, Accounts and AOW_Actions)
+$app_strings['LBL_STIC_PORTAL_POPUP_ACTION'] = 'Acción';
+$app_strings['LBL_STIC_PORTAL_POPUP_INVITATION'] = 'Enviar invitación';
+$app_strings['LBL_STIC_PORTAL_POPUP_RESET'] = 'Enviar solicitud de restablecimiento de contraseña';
+$app_strings['LBL_STIC_PORTAL_POPUP_TARGET_APP'] = 'Aplicación de destino para la redirección';
+$app_strings['LBL_STIC_PORTAL_POPUP_APP_GENERIC'] = 'Genérica (sin aplicación específica)';
+$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE'] = 'Plantilla de correo';
+$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE_HELP'] = 'Por defecto se usa la plantilla seleccionada en Configuración del portal (según el tipo de acción). Elija otra plantilla para sobrescribirla en este envío.';
+$app_strings['LBL_STIC_PORTAL_POPUP_CANCEL'] = 'Cancelar';
+$app_strings['LBL_STIC_PORTAL_POPUP_EXECUTE'] = 'Enviar';
+$app_strings['LBL_STIC_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] = 'Predeterminada (de la Configuración del portal)';
 
 // Módulos propios de SinergiaCRM y módulos de SuiteCRM renombrados
 $app_list_strings['moduleList']['Accounts'] = 'Organizaciones';
@@ -199,6 +212,7 @@ $app_list_strings['moduleList']['stic_AWF_Forms'] = 'Formularios Web Avanzados';
 $app_list_strings['moduleList']['stic_AWF_Deferred_Tickets'] = 'Procesos en espera de formularios';
 $app_list_strings['moduleList']['stic_AWF_Incoming_Events'] = 'Notificaciones externas de formularios';
 $app_list_strings['moduleList']['stic_Conversations'] = 'Conversaciones';
+$app_list_strings['moduleList']['stic_Portal_Login_Audit'] = 'Registro de accesos al portal';
 $app_list_strings['moduleList']['stic_Recycle_Bin'] = 'Papelera de reciclaje';
 $app_list_strings['moduleList']['stic_Recycle_Bin_Relationships'] = 'Relaciones de la papelera';
 
@@ -266,6 +280,7 @@ $app_list_strings['moduleListSingular']['stic_AWF_Forms'] = 'Formulario Web Avan
 $app_list_strings['moduleListSingular']['stic_AWF_Deferred_Tickets'] = 'Proceso en espera de formulario';
 $app_list_strings['moduleListSingular']['stic_AWF_Incoming_Events'] = 'Notificación externa de formulario';
 $app_list_strings['moduleListSingular']['stic_Conversations'] = 'Conversación';
+$app_list_strings['moduleListSingular']['stic_Portal_Login_Audit'] = 'Registro de accesos al portal';
 $app_list_strings['moduleListSingular']['stic_Recycle_Bin'] = 'Papelera de reciclaje';
 $app_list_strings['moduleListSingular']['stic_Recycle_Bin_Relationships'] = 'Relación de la papelera';
 
@@ -3736,6 +3751,7 @@ $app_list_strings['stic_custom_views_views_list']['quickcreate'] = 'Vista de cre
 $app_list_strings['stic_custom_views_action_type_list']['field_modification'] = 'Campo';
 $app_list_strings['stic_custom_views_action_type_list']['panel_modification'] = 'Panel';
 $app_list_strings['stic_custom_views_action_type_list']['tab_modification'] = 'Pestaña';
+$app_list_strings['stic_custom_views_action_type_list']['subpanel_modification'] = 'Subpanel';
 
 // Vistas personalizadas: Acciones
 $app_list_strings['stic_custom_views_action_list']['visible'] = 'Visible';
@@ -3761,6 +3777,7 @@ $app_list_strings['stic_custom_views_element_list']['panel_content'] = 'Solo el 
 $app_list_strings['stic_custom_views_element_list']['tab'] = 'Toda la pestaña';
 $app_list_strings['stic_custom_views_element_list']['tab_header'] = 'Solo la cabecera de la pestaña';
 $app_list_strings['stic_custom_views_element_list']['tab_content'] = 'Solo el contenido de la pestaña';
+$app_list_strings['stic_custom_views_element_list']['subpanel'] = 'Todo el subpanel';
 
 // Vistas personalizadas: Estado
 $app_list_strings['stic_custom_views_status_list']['active'] = 'Activo';
@@ -4132,6 +4149,30 @@ $app_list_strings['stic_recycle_deletion_source_list']['mass'] = 'Acción masiva
 $app_list_strings['stic_recycle_deletion_source_list']['merge'] = 'Combinación de registros';
 $app_list_strings['stic_recycle_deletion_source_list']['other'] = 'Acción externa';
 
+// Authentication Portal: Login audit parent_type filter
+$app_list_strings['stic_portal_audit_parent_types']['Contacts'] = 'Personas (Contacts)';
+$app_list_strings['stic_portal_audit_parent_types']['Accounts'] = 'Organizaciones (Accounts)';
+
+// Authentication Portal: Authentication actions
+$app_list_strings['stic_portal_auth_actions_list'][''] = '';
+$app_list_strings['stic_portal_auth_actions_list']['invitation_sent'] = 'Envío de invitación';
+$app_list_strings['stic_portal_auth_actions_list']['pwd_login'] = 'Login vía contraseña';
+$app_list_strings['stic_portal_auth_actions_list']['magic_link_login'] = 'Login vía enlace mágico';
+$app_list_strings['stic_portal_auth_actions_list']['remember_login'] = 'Login vía «Recordarme»';
+$app_list_strings['stic_portal_auth_actions_list']['crm_pwd_reset_request'] = 'Solicitud de restablecimiento de contraseña (desde el CRM)';
+$app_list_strings['stic_portal_auth_actions_list']['portal_pwd_reset_request'] = 'Solicitud de restablecimiento de contraseña (desde el portal)';
+$app_list_strings['stic_portal_auth_actions_list']['magic_link_request'] = 'Solicitud de enlace mágico';
+$app_list_strings['stic_portal_auth_actions_list']['required_pwd_change'] = 'Contraseña cambiada obligatoriamente';
+$app_list_strings['stic_portal_auth_actions_list']['optional_pwd_reset'] = 'Contraseña cambiada voluntariamente';
+
+// Authentication Portal: Login failure reasons
+$app_list_strings['stic_portal_failure_reason_list'][''] = '';
+$app_list_strings['stic_portal_failure_reason_list']['not_found'] = 'Usuario no encontrado';
+$app_list_strings['stic_portal_failure_reason_list']['invalid_credentials'] = 'Credenciales incorrectas';
+$app_list_strings['stic_portal_failure_reason_list']['locked_account'] = 'Cuenta bloqueada';
+$app_list_strings['stic_portal_failure_reason_list']['locked_ip'] = 'IP bloqueada';
+$app_list_strings['stic_portal_failure_reason_list']['email_failed'] = 'Error al enviar correo';
+
 // Modificaciones del core de SuiteCRM
 
 // Cadenas generales (procedentes de include)
@@ -4270,6 +4311,9 @@ $app_list_strings['collection_temp_list']['Calls'] = 'Llamadas';
 $app_list_strings['collection_temp_list']['Notes'] = 'Notas';
 $app_list_strings['collection_temp_list']['Emails'] = 'Correos';
 $app_list_strings['collection_temp_list']['stic_Messages'] = 'Mensajes';
+
+// OAuth2 grant type of the portal clients
+$app_list_strings['oauth2_grant_type_dom']['portal_authorization_code'] = 'Código de autorización de portal';
 
 // Lista dinámica
 include 'modules/stic_Message_Marketing/dynamicLPOs.php';
