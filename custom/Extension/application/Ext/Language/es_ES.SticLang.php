@@ -4194,18 +4194,6 @@ $app_list_strings['stic_portal_failure_reason_list']['locked_account'] = 'Cuenta
 $app_list_strings['stic_portal_failure_reason_list']['locked_ip'] = 'IP bloqueada';
 $app_list_strings['stic_portal_failure_reason_list']['email_failed'] = 'Error al enviar correo';
 
-// Papelera: Origen de la eliminación
-$app_list_strings['stic_recycle_deletion_source_list'][''] = '';
-$app_list_strings['stic_recycle_deletion_source_list']['detail'] = 'Vista de detalle';
-$app_list_strings['stic_recycle_deletion_source_list']['mass'] = 'Acción masiva';
-$app_list_strings['stic_recycle_deletion_source_list']['merge'] = 'Combinación de registros';
-$app_list_strings['stic_recycle_deletion_source_list']['other'] = 'Acción externa';
-
-// Papelera: Motivos de no restauración de relaciones
-$app_list_strings['stic_recycle_skip_reason_list'][''] = '';
-$app_list_strings['stic_recycle_skip_reason_list']['related_deleted'] = 'Registro relacionado eliminado';
-$app_list_strings['stic_recycle_skip_reason_list']['reassigned'] = 'Registro relacionado reasignado';
-
 // Modificaciones del core de SuiteCRM
 
 // Cadenas generales (procedentes de include)
