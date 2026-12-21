@@ -1388,8 +1388,31 @@ class SearchForm
                                             }
                                         }
 
+                                        // STIC-Custom 20261204 ART - Filter by first name and last name
+                                        // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+                                        // //field is not last name or this is not from global unified search, so do normal where clause
+                                        // $where .= $db_field . " like " . $this->seed->db->quoted(sql_like_string($field_value, $like_char));
+                                        // Normalize values typed in the user's display format, e.g. "Last, First"
+                                        $normalizedNameValue = trim(preg_replace('/\s+/', ' ', str_replace(',', ' ', $field_value)));
+
+                                        // Lookup the vardef using the original field name, since $db_field may already be a concat expression
+                                        $vardefEntry = null;
+                                        if (isset($this->seed->field_name_map) && isset($this->seed->field_name_map[$field])) {
+                                            $vardefEntry = $this->seed->field_name_map[$field];
+                                        }
+
                                         //field is not last name or this is not from global unified search, so do normal where clause
-                                        $where .= $db_field . " like " . $this->seed->db->quoted(sql_like_string($field_value, $like_char));
+                                        if (isset($vardefEntry) && !empty($vardefEntry['db_concat_fields'])
+                                            && in_array('first_name', $vardefEntry['db_concat_fields'])
+                                            && in_array('last_name', $vardefEntry['db_concat_fields'])) {
+                                            $table = $this->seed->table_name;
+                                            $reverseField = $this->seed->db->concat($table, array_reverse($vardefEntry['db_concat_fields']));
+                                            $where .= "(" . $db_field . " like " . $this->seed->db->quoted(sql_like_string($field_value, $like_char))
+                                                . " OR " . $reverseField . " like " . $this->seed->db->quoted(sql_like_string($normalizedNameValue, $like_char)) . ")";
+                                        } else {
+                                            $where .= $db_field . " like " . $this->seed->db->quoted(sql_like_string($field_value, $like_char));
+                                        }
+                                        // END STIC-Custom
                                     }
                                 }
                                 break;
