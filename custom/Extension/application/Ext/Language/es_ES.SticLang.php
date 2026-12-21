@@ -165,6 +165,7 @@ $app_list_strings['moduleList']['stic_Sessions'] = 'Sesiones';
 $app_list_strings['moduleList']['stic_Assessments'] = 'Valoraciones';
 $app_list_strings['moduleList']['stic_Goals'] = 'Objetivos';
 $app_list_strings['moduleList']['stic_Personal_Environment'] = 'Entorno personal';
+$app_list_strings['moduleList']['stic_Organizational_Environment'] = 'Entorno organizacional';
 $app_list_strings['moduleList']['stic_FollowUps'] = 'Seguimientos';
 $app_list_strings['moduleList']['stic_Families'] = 'Unidades familiares';
 $app_list_strings['moduleList']['stic_Bookings'] = 'Reservas';
@@ -235,6 +236,7 @@ $app_list_strings['moduleListSingular']['stic_Sessions'] = 'Sesión';
 $app_list_strings['moduleListSingular']['stic_Assessments'] = 'Valoración';
 $app_list_strings['moduleListSingular']['stic_Goals'] = 'Objetivo';
 $app_list_strings['moduleListSingular']['stic_Personal_Environment'] = 'Entorno personal';
+$app_list_strings['moduleListSingular']['stic_Organizational_Environment'] = 'Entorno organizacional';
 $app_list_strings['moduleListSingular']['stic_FollowUps'] = 'Seguimiento';
 $app_list_strings['moduleListSingular']['stic_Families'] = 'Unidad familiar';
 $app_list_strings['moduleListSingular']['stic_Incorpora'] = 'Incorpora';
@@ -304,6 +306,7 @@ $app_list_strings['parent_type_display']['stic_Sessions'] = 'Sesiones';
 $app_list_strings['parent_type_display']['stic_Assessments'] = 'Valoraciones';
 $app_list_strings['parent_type_display']['stic_Goals'] = 'Objetivos';
 $app_list_strings['parent_type_display']['stic_Personal_Environment'] = 'Entorno personal';
+$app_list_strings['parent_type_display']['stic_Organizational_Environment'] = 'Entorno organizacional';
 $app_list_strings['parent_type_display']['stic_FollowUps'] = 'Seguimientos';
 $app_list_strings['parent_type_display']['stic_Families'] = 'Unidades familiares';
 $app_list_strings['parent_type_display']['stic_Job_Applications'] = 'Candidaturas';
@@ -353,6 +356,7 @@ $app_list_strings['record_type_display']['stic_Sessions'] = 'Sesiones';
 $app_list_strings['record_type_display']['stic_Assessments'] = 'Valoraciones';
 $app_list_strings['record_type_display']['stic_Goals'] = 'Objetivos';
 $app_list_strings['record_type_display']['stic_Personal_Environment'] = 'Entorno personal';
+$app_list_strings['record_type_display']['stic_Organizational_Environment'] = 'Entorno organizacional';
 $app_list_strings['record_type_display']['stic_FollowUps'] = 'Seguimientos';
 $app_list_strings['record_type_display']['stic_Families'] = 'Unidades familiares';
 $app_list_strings['record_type_display']['stic_Job_Applications'] = 'Candidaturas';
@@ -404,6 +408,7 @@ $app_list_strings['record_type_display_notes']['stic_Sessions'] = 'Sesiones';
 $app_list_strings['record_type_display_notes']['stic_Assessments'] = 'Valoraciones';
 $app_list_strings['record_type_display_notes']['stic_Goals'] = 'Objetivos';
 $app_list_strings['record_type_display_notes']['stic_Personal_Environment'] = 'Entorno personal';
+$app_list_strings['record_type_display_notes']['stic_Organizational_Environment'] = 'Entorno organizacional';
 $app_list_strings['record_type_display_notes']['stic_FollowUps'] = 'Seguimientos';
 $app_list_strings['record_type_display_notes']['stic_Families'] = 'Unidades familiares';
 $app_list_strings['record_type_display_notes']['stic_Job_Applications'] = 'Candidaturas';
@@ -1215,6 +1220,22 @@ $app_list_strings['stic_personal_environment_coexistence_list'][''] = '';
 $app_list_strings['stic_personal_environment_coexistence_list']['coexistence'] = 'Convive';
 $app_list_strings['stic_personal_environment_coexistence_list']['no_coexistence'] = 'No convive';
 $app_list_strings['stic_personal_environment_coexistence_list']['deceased'] = 'Fallecido/a';
+
+// Entorno organizacional: Tipos de relaciones
+$app_list_strings['stic_organizational_environment_relationships_list'][''] = '';
+$app_list_strings['stic_organizational_environment_relationships_list']['accounts_belongs_to'] = 'Pertenece a';
+$app_list_strings['stic_organizational_environment_relationships_list']['accounts_related_to'] = 'Relacionada con';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_administration_manager'] = 'Responsable de administración';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_area_manager'] = 'Responsable de servicio/programa/área';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_board'] = 'Junta directiva';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_communication_manager'] = 'Responsable de comunicación';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_director'] = 'Director/a';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_general_manager'] = 'Gerente';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_president'] = 'Presidente/a';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_trustee'] = 'Patrono/a';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_volunteer_coordinator'] = 'Responsable de voluntariado';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_worker'] = 'Trabajador/a';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_generic_contact'] = 'Contacto genérico';
 
 // Seguimientos: Asistentes
 $app_list_strings['stic_followups_attendees_list'][''] = '';
@@ -4137,12 +4158,12 @@ $app_list_strings['stic_awf_incoming_events_status']['processed'] = 'Procesado';
 $app_list_strings['stic_awf_incoming_events_status']['error'] = 'Fallido';
 $app_list_strings['stic_awf_incoming_events_status']['ignored'] = 'Ignorado';
 
-// Motivos de no restauración de relaciones de la papelera
+// Papelera de reciclaje: Motivos de no restauración de relaciones
 $app_list_strings['stic_recycle_skip_reason_list'][''] = '';
 $app_list_strings['stic_recycle_skip_reason_list']['related_deleted'] = 'Registro relacionado eliminado';
 $app_list_strings['stic_recycle_skip_reason_list']['reassigned'] = 'Registro relacionado reasignado';
 
-// Procedencia de la eliminación en la papelera
+// Papelera de reciclaje: Origen de la eliminación
 $app_list_strings['stic_recycle_deletion_source_list'][''] = '';
 $app_list_strings['stic_recycle_deletion_source_list']['detail'] = 'Vista de detalle';
 $app_list_strings['stic_recycle_deletion_source_list']['mass'] = 'Acción masiva';
