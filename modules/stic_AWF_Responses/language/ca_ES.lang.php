@@ -100,6 +100,7 @@ $mod_strings = array (
 
   // Internal processing errors
   'LBL_RESPONSE_NO_PUBLIC_STATUS' => 'Resposta rebuda amb el formulari sense publicar.',
+  'LBL_RESPONSE_NO_ACTIVE_DATES' => 'Resposta rebuda amb el formulari fora del període de recepció de respostes.',
   'LBL_RESPONSE_HONEYPOT_SPAM' => "Resposta no desitjada: s'ha omplert el camp trampa ocult.",
   'LBL_RESPONSE_TIMETRAP_SPAM' => "Resposta no desitjada: s'ha omplert el formulari massa de pressa.",
   'LBL_RESPONSE_USERAGENT_SPAM' => 'Resposta no desitjada: el formulari ha estat enviat per una aplicació.',

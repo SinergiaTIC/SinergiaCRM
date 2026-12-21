@@ -224,9 +224,20 @@ class ResponseHandler
 
         // We look for the response status
         $isPublic = ($formBean->status === 'public');
+        $isFormActive = $isPublic;
+        if ($isPublic) {
+            // Dates are stored in UTC DB format: compare against current UTC time (same as CheckStatus.php)
+            $nowUtc = gmdate('Y-m-d H:i:s');
+            if (!empty($formBean->start_date) && $formBean->start_date > $nowUtc) {
+                $isFormActive = false;
+            }
+            if (!empty($formBean->end_date) && $formBean->end_date < $nowUtc) {
+                $isFormActive = false;
+            }
+        }
         if ($isSpam) {
             $responseStatus = 'spam';
-        } elseif ($isPublic) {
+        } elseif ($isFormActive) {
             $responseStatus = 'pending';
             $responseDescription = '';
 
@@ -244,9 +255,13 @@ class ResponseHandler
             global $app_list_strings;
 
             $responseStatus = 'rejected';
-            $responseDescription = translate('LBL_RESPONSE_NO_PUBLIC_STATUS', 'stic_AWF_Responses')." ".
-                                   translate('LBL_STATUS', 'stic_AWF_Responses').": ". 
-                                   "'{$app_list_strings['stic_awf_responses_status_list'][$formBean->status]}'";
+            if (!$isPublic) {
+                $responseDescription = translate('LBL_RESPONSE_NO_PUBLIC_STATUS', 'stic_AWF_Responses')." ".
+                                       translate('LBL_STATUS', 'stic_AWF_Responses').": ".
+                                       "'{$app_list_strings['stic_awf_responses_status_list'][$formBean->status]}'";
+            } else {
+                $responseDescription = translate('LBL_RESPONSE_NO_ACTIVE_DATES', 'stic_AWF_Responses');
+            }
         }
 
         // Execution context
@@ -314,8 +329,8 @@ class ResponseHandler
             return;
         }
 
-        // Only 'public' forms process responses
-        if (!$isPublic) {
+        // Only active forms process responses
+        if (!$isFormActive) {
             $title = $formConfig->layout->closed_form_title ?? translate('LBL_THEME_CLOSED_FORM_TITLE_VALUE', 'stic_AWF_Forms');
             $msg = $formConfig->layout->closed_form_text ?? translate('LBL_THEME_CLOSED_FORM_TEXT_VALUE', 'stic_AWF_Forms');
             stic_AWFUtils::renderGenericResponse($formConfig, $title, $msg);
