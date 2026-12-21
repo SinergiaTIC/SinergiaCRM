@@ -132,7 +132,7 @@ $app_strings['LBL_STIC_SDA_LINK_EDIT'] = 'Enlace á vista de edición';
 
 // Portal Actions popup labels (application level: shared by Contacts, Accounts and AOW_Actions)
 $app_strings['LBL_STIC_PORTAL_POPUP_ACTION'] = 'Acción';
-$app_strings['LBL_STIC_PORTAL_POPUP_INVITATION'] = 'Enviar invitación';
+$app_strings['LBL_STIC_PORTAL_POPUP_INVITATION'] = 'Enviar Invitación';
 $app_strings['LBL_STIC_PORTAL_POPUP_RESET'] = 'Enviar solicitud de restablecimiento de contraseña';
 $app_strings['LBL_STIC_PORTAL_POPUP_TARGET_APP'] = 'Aplicación de destino para la redirección';
 $app_strings['LBL_STIC_PORTAL_POPUP_APP_GENERIC'] = 'Genérica (sin aplicación específica)';
@@ -212,7 +212,7 @@ $app_list_strings['moduleList']['stic_AWF_Forms'] = 'Formularios Web Avanzados';
 $app_list_strings['moduleList']['stic_AWF_Deferred_Tickets'] = 'Procesos en espera de formularios';
 $app_list_strings['moduleList']['stic_AWF_Incoming_Events'] = 'Notificacións externas de formularios';
 $app_list_strings['moduleList']['stic_Conversations'] = 'Conversacións';
-$app_list_strings['moduleList']['stic_Portal_Login_Audit'] = 'Registro de accesos al portal';
+$app_list_strings['moduleList']['stic_Portal_Login_Audit'] = 'Rexistro de accesos ao portal';
 $app_list_strings['moduleList']['stic_Recycle_Bin'] = 'Papeleira de reciclaxe';
 $app_list_strings['moduleList']['stic_Recycle_Bin_Relationships'] = 'Relacións da papeleira';
 
@@ -280,7 +280,7 @@ $app_list_strings['moduleListSingular']['stic_AWF_Forms'] = 'Formulario Web Avan
 $app_list_strings['moduleListSingular']['stic_AWF_Deferred_Tickets'] = 'Procesos en espera de formularios';
 $app_list_strings['moduleListSingular']['stic_AWF_Incoming_Events'] = 'Notificación externas de formularios';
 $app_list_strings['moduleListSingular']['stic_Conversations'] = 'Conversación';
-$app_list_strings['moduleListSingular']['stic_Portal_Login_Audit'] = 'Registro de accesos al portal';
+$app_list_strings['moduleListSingular']['stic_Portal_Login_Audit'] = 'Rexistro de accesos ao portal';
 $app_list_strings['moduleListSingular']['stic_Recycle_Bin'] = 'Papeleira de reciclaxe';
 $app_list_strings['moduleListSingular']['stic_Recycle_Bin_Relationships'] = 'Relación da papeleira';
 
@@ -4155,7 +4155,7 @@ $app_list_strings['stic_portal_audit_parent_types']['Accounts'] = 'Organizacione
 
 // Authentication Portal: Authentication actions
 $app_list_strings['stic_portal_auth_actions_list'][''] = '';
-$app_list_strings['stic_portal_auth_actions_list']['invitation_sent'] = 'Envío de invitación';
+$app_list_strings['stic_portal_auth_actions_list']['invitation_sent'] = 'Envío de Invitación';
 $app_list_strings['stic_portal_auth_actions_list']['pwd_login'] = 'Login vía contraseña';
 $app_list_strings['stic_portal_auth_actions_list']['magic_link_login'] = 'Login vía enlace mágico';
 $app_list_strings['stic_portal_auth_actions_list']['remember_login'] = 'Login vía «Recordarme»';
