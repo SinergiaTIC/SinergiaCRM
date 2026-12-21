@@ -34,6 +34,11 @@ $app_strings['LBL_EMAIL_PDF_ACTION_BUTTON'] = 'Enviar PDF por correo';
 $app_strings['LBL_WHATSAPP_CONVERSATION_BUTTON'] = 'Ver conversación de WhatsApp';
 $app_strings['LBL_ADD_TO_SIGNATURE_PROCESS'] = 'Engadir ao proceso de sinatura';
 $app_strings['LBL_SELECT_SIGNATURE'] = 'Seleccione un proceso de sinatura';
+$app_strings['LBL_SIGNATURE_RECORDS_COUNT'] = 'Registros a añadir';
+$app_strings['LBL_SIGNATURE_ACTION'] = 'Acción';
+$app_strings['LBL_SIGNATURE_ACTION_ADD_ONLY'] = 'Solo añadir';
+$app_strings['LBL_SIGNATURE_ACTION_REDIRECT_PORTAL'] = 'Añadir y abrir en el portal';
+$app_strings['LBL_SIGNATURE_ACTION_SEND_EMAIL'] = 'Añadir y enviar por email';
 $app_strings['LBL_SHOW_RELATED_SIGNATURES'] = 'Ver sinaturas relacionadas';
 $app_strings['LBL_SHOW_RELATED_SIGNATURES_TITLE'] = 'Sinaturas relacionadas';
 $app_strings['LBL_SHOW_RELATED_SIGNATURES_INFO'] = 'Móstranse as sinaturas relacionadas con este rexistro do módulo';
@@ -119,6 +124,10 @@ $app_strings['LBL_EMAIL_SENDING_ALERT_CURRENT_PAGE'] = 'O envío só se aplicar�
 
 // Campos de filtro en relaciones muchos a muchos
 $app_strings['LBL_SECURITYGROUPS_NAME'] = 'Grupos de seguridade';
+
+// SinergiaDA: Enlaces CRM
+$app_strings['LBL_STIC_SDA_LINK_DETAIL'] = 'Enlace a la vista de detalle';
+$app_strings['LBL_STIC_SDA_LINK_EDIT'] = 'Enlace a la vista de edición';
 
 // Módulos propios de SinergiaCRM y módulos de SuiteCRM renombrados
 $app_list_strings['moduleList']['Accounts'] = 'Organizacións';
@@ -3727,6 +3736,7 @@ $app_list_strings['stic_custom_views_views_list']['quickcreate'] = 'Vista de cre
 $app_list_strings['stic_custom_views_action_type_list']['field_modification'] = 'Campo';
 $app_list_strings['stic_custom_views_action_type_list']['panel_modification'] = 'Panel';
 $app_list_strings['stic_custom_views_action_type_list']['tab_modification'] = 'Pestana';
+$app_list_strings['stic_custom_views_action_type_list']['subpanel_modification'] = 'Subpanel';
 
 // Vistas personalizadas: Acciones
 $app_list_strings['stic_custom_views_action_list']['visible'] = 'Visible';
@@ -3752,6 +3762,7 @@ $app_list_strings['stic_custom_views_element_list']['panel_content'] = 'Só o co
 $app_list_strings['stic_custom_views_element_list']['tab'] = 'Toda a pestana';
 $app_list_strings['stic_custom_views_element_list']['tab_header'] = 'Só a cabeceira da pestana';
 $app_list_strings['stic_custom_views_element_list']['tab_content'] = 'Só o contido da pestana';
+$app_list_strings['stic_custom_views_element_list']['subpanel'] = 'Todo o subpanel';
 
 // Vistas personalizadas: Estado
 $app_list_strings['stic_custom_views_status_list']['active'] = 'Activo';
@@ -4018,7 +4029,7 @@ $app_list_strings['stic_awf_forms_field_subtype_in_form_list']['rating_stars'] =
 $app_list_strings['stic_awf_forms_field_subtype_in_form_list']['rating_emoji'] = '🙂 Caras';
 $app_list_strings['stic_awf_forms_field_subtype_in_form_list']['rating_lights'] = '🚦 Semáforo';
 $app_list_strings['stic_awf_forms_field_subtype_in_form_list']['rating_thumbs'] = '👍 Polgares';
-$app_list_strings['stic_awf_forms_field_subtype_in_form_list']['rating_nps']   = '🔟 Escala 0-10 (NPS)';
+$app_list_strings['stic_awf_forms_field_subtype_in_form_list']['rating_nps']   = '🔟 Escala 0-10';
 $app_list_strings['stic_awf_forms_field_subtype_in_form_list']['file_upload'] = '📎 Ficheiros adxunto';
 
 // Advanced Web Forms: configuration->data_block->field->value_type

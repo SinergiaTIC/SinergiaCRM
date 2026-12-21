@@ -22,6 +22,7 @@
  */
 require_once 'include/MVC/View/views/view.detail.php';
 require_once 'SticInclude/Views.php';
+require_once 'modules/stic_AWF_Forms/core/stic_AWFUtils.php';
 
 class stic_AWF_ResponsesViewDetail extends ViewDetail
 {
@@ -35,6 +36,17 @@ class stic_AWF_ResponsesViewDetail extends ViewDetail
     public function preDisplay()
     {
         parent::preDisplay();
+
+        // Inline legacy rating icons in stored response summaries
+        $fields = $this->ss->get_template_vars('fields');
+        if (is_array($fields) && !empty($fields['html_summary']['value'])) {
+            $summary = html_entity_decode((string)$fields['html_summary']['value'], ENT_QUOTES, 'UTF-8');
+            $normalizedSummary = stic_AWFUtils::inlineLegacyRatingIcons($summary);
+            if ($normalizedSummary !== $summary) {
+                $fields['html_summary']['value'] = htmlspecialchars($normalizedSummary, ENT_QUOTES, 'UTF-8');
+                $this->ss->assign('fields', $fields);
+            }
+        }
 
         SticViews::preDisplay($this);
 

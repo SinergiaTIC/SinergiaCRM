@@ -251,8 +251,8 @@ class stic_SignaturePortal extends SugarView
 ');
 
         $this->ss->assign('STYLESHEETS', '<link rel="stylesheet" href="modules/stic_Signatures/SignaturePortal/SignaturePortal.css">');
-        $this->ss->assign('JAVASCRIPT', '<script src="modules/stic_Signatures/SignaturePortal/SignaturePortal.js"></script>');
-        $this->ss->assign('JAVASCRIPT_VALIDATION', '<script src="modules/stic_Signatures/SignaturePortal/SignaturePortalValidation.js"></script>');
+        $this->ss->assign('JAVASCRIPT', getVersionedScript('modules/stic_Signatures/SignaturePortal/SignaturePortal.js'));
+        $this->ss->assign('JAVASCRIPT_VALIDATION', getVersionedScript('modules/stic_Signatures/SignaturePortal/SignaturePortalValidation.js'));
 
         // Load the Smarty template
         // The path should be relative to the SuiteCRM base directory

@@ -145,6 +145,29 @@ $mod_strings = array (
   'LBL_DATABLOCK_MODULE' => 'Module',
   'LBL_DATABLOCK_NAME' => 'Name',
   'LBL_DATABLOCK_INTERNAL_NAME' => 'Internal name',
+  'LBL_DATABLOCK_DELETE_CONFIRM' => 'Are you sure you want to delete the data block and all its fields? This action cannot be undone.',
+
+  // DataBlock Groups
+  'LBL_DATABLOCK_GROUP' => 'Data block group',
+  'LBL_DATABLOCK_GROUP_REPEATABLE' => 'Repeatable',
+  'LBL_DATABLOCK_GROUP_OPTIONAL' => 'Optional',
+  'LBL_DATABLOCK_GROUP_CONFIGURE' => 'Configure data block group',
+  'LBL_DATABLOCK_INCLUDE_LABEL' => 'Inclusion label',
+  'LBL_DATABLOCK_INCLUDE_LABEL_DESC' => 'Text that will appear on the form toggle to indicate that the data from this data block group should be included.',
+  'LBL_DATABLOCK_INCLUDE_LABEL_DEFAULT' => 'Include',
+  'LBL_DATABLOCK_MAX_REPETITIONS' => 'Maximum',
+  'LBL_DATABLOCK_MAX_REPETITIONS_DESC' => 'Maximum number of entries from this data block group that can be added to a form response. Leave blank to set no limit.',
+  'LBL_DATABLOCK_ADD_LABEL' => 'Text of the button for adding entries', 
+  'LBL_DATABLOCK_ADD_LABEL_DESC' => 'Text displayed on the form button to add another entry to this data block group.', 
+  'LBL_DATABLOCK_ADD_LABEL_DEFAULT' => 'Add %s', 
+  'LBL_DATABLOCK_REMOVE_LABEL' => 'Text of the button for removing entries', 
+  'LBL_DATABLOCK_REMOVE_LABEL_DESC' => 'Text displayed on the form button to remove an entry from this data block group.', 
+  'LBL_DATABLOCK_REMOVE_LABEL_DEFAULT' => 'Remove',
+  'LBL_DATABLOCK_ADD_TO_GROUP' => 'Add a data block to the group',
+  'LBL_DATABLOCK_ADD_TO_GROUP_TITLE' => 'Add to group',
+  'LBL_DATABLOCK_REMOVE_FROM_GROUP_TITLE' => 'Remove from data block group',
+  'LBL_DATABLOCK_IN_GROUP_TITLE' => 'Belongs to group',
+  'LBL_DATABLOCK_REPEATABLE_INDIVISIBLE_CHILD' => 'The children of a repeatable block cannot be moved independently.',
 
   // DataBlock -> Fields
   'LBL_FIELDS' => 'Fields',
@@ -242,12 +265,14 @@ $mod_strings = array (
   'LBL_FLOWS' => 'Action flows',
   'LBL_FLOW' => 'Action flow',
   'LBL_FLOW_RECEIPT' => 'Automatic response',
+  'LBL_FLOW_UI' => 'Form',
   'LBL_FLOW_MAIN' => 'Main',
   'LBL_FLOW_ONERROR' => 'Error',
   'LBL_FLOW_DEFERRED_MAIN' => 'Finished',
 
   // Flow -> Action
   'LBL_ACTION' => 'Action',
+  'LBL_ACTION_ADD_FORM' => 'Add form action',
   'LBL_ACTION_ADD' => 'Add action',
   'LBL_ACTION_NEW' => 'New action',
   'LBL_ACTION_TERMINAL' => 'Final action',
@@ -262,6 +287,7 @@ $mod_strings = array (
   'LBL_ACTION_PARAMETERS' => 'Parameters',
   'LBL_ACTION_ACTIONS' => 'Actions',
   'LBL_ACTION_AUTOMATIC' => 'Automatic',
+  'LBL_ACTION_AUTOMATIC_TITLE' => 'Automatic action',
   'LBL_ACTION_NO_PARAMS' => 'No parameters',
   'LBL_ACTION_PARAM_SELECT_NO_OPTION' => '-- Select --',
   'LBL_ACTION_PARAM_CRM_RECORD_MODULE' => 'Module',
@@ -271,6 +297,7 @@ $mod_strings = array (
   'LBL_ACTION_CONDITION_TEXT' => 'This action will only execute if the condition is met.',
   'LBL_ACTION_CONTINUE_ON_ERROR' => 'Continue on error',
   'LBL_ACTION_CONTINUE_ON_ERROR_DESC' => 'If activated, the flow will continue even if the action fails.',
+  'LBL_ACTION_DELETE_CONFIRM' => 'Are you sure you want to delete this action?',
 
   // Conditions (Datablock field validations & Actions)
   'LBL_CONDITION' => 'Execution condition',
@@ -285,6 +312,8 @@ $mod_strings = array (
   'LBL_LAYOUT_PREVIEW' => 'Preview',
   'LBL_LAYOUT_HEADER' => 'Header',
   'LBL_LAYOUT_FOOTER' => 'Footer',
+  'LBL_HTML_EDITOR_EDIT_HTML' => 'Edit HTML',
+  'LBL_HTML_EDITOR_EDIT_VISUAL' => 'Visual editor',
 
   // Layout -> Theme
   'LBL_THEME_GENERAL' => 'General',
@@ -352,18 +381,29 @@ $mod_strings = array (
   // Layout -> Sections
   'LBL_SECTIONS' => 'Sections',
   'LBL_SECTION_ADD' => 'Add section',
-  'LBL_SECTION_NEW' => 'New section',
-  'LBL_SECTION_CONFIG' => 'Configuration',
-  'LBL_SECTION_CONTENT' => 'Content',
+  'LBL_SECTION_CONFIG' => 'Section configuration',
+  'LBL_SECTION_TEMPLATE_TITLE' => 'Item',
+  'LBL_SECTION_GROUP_SINGULAR_NAME' => 'Singular name of the record',
+  'LBL_SECTION_GROUP_SINGULAR_NAME_DESC' => 'Singular name of each record in the group (e.g., "Minor" or "Participant").',
   'LBL_SECTION_TITLE' => 'Title',
   'LBL_SECTION_SUBTITLE' => 'Subtitle',
   'LBL_SECTION_NO_TITLE' => '< No title >',
   'LBL_SECTION_SHOW_TITLE' => 'Show title',
   'LBL_SECTION_CONTAINER' => 'Visual container',
+  'LBL_SECTION_CONTAINER_TAB_ITEM' => 'Tab',
+  'LBL_SECTION_CONTAINER_ACCORDION_ITEM' => 'Accordion item',
   'LBL_SECTION_IS_COLLAPSIBLE' => 'Collapsible',
   'LBL_SECTION_ISCOLLAPSED' => 'Initially collapsed',
   'LBL_SECTION_MOVE_ELEMENT_NO_OPTION' => 'Move to...',
+  'LBL_DATABLOCK_UNBUNDLE' => 'Unbundle into fields',
+  'LBL_DATABLOCK_BUNDLE' => 'Bundle the fields',
+  'LBL_FIELD_CONFIG' => 'Field configuration',
+  'LBL_FIELD_START_NEW_ROW' => 'Start on a new row',
+  'LBL_FIELD_FULL_WIDTH' => 'Take up full width',
   'LBL_SECTION_EMPTY_DESC' => 'This section is empty. Move blocks here from other sections.',
+  'LBL_SECTION_MOVE_FORM' => 'Outside of all sections',
+  'LBL_LAYOUT_RESET_SECTIONS' => 'Default section configuration',
+  'LBL_LAYOUT_RESET_SECTIONS_CONFIRM' => 'Are you sure you want to restore the sections to their default configuration? All configurations made in this step (titles, layout, tabs...) will be lost. This action cannot be undone.',
 
   // Form generation
   'LBL_CODE_GENERATING' => 'Generating code...',
@@ -373,12 +413,11 @@ $mod_strings = array (
 
   'LBL_REQUIRED_FIELD_MESSAGE' => 'This field must be informed',
   
-  'LBL_PREVIEW_RIBBON' => 'Preview',
+  'LBL_PREVIEW_TEXT' => 'Preview',
   'LBL_PREVIEW_LOADING' => 'Loading...',
   'LBL_PREVIEW_LOAD_ERROR' => 'Error loading preview',
   'LBL_PREVIEW_DESC' => 'Real view generated by the server.',
   'LBL_PREVIEW_MODE_ALERT' => 'The form is in preview mode. Data submission is not enabled.',
-  'LBL_PREVIEW_TOOLBAR' => 'Preview',
   'LBL_PREVIEW_ACTIVE_TEXT' => 'Active',
   'LBL_PREVIEW_INACTIVE_TEXT' => 'Inactive',
   'LBL_PREVIEW_IN_NEW_TAB' => 'Preview in new tab',
@@ -399,6 +438,12 @@ $mod_strings = array (
   'LBL_ERROR_DATABLOCK_IS_INVALID' => 'The data block has errors.',
   'LBL_ERROR_DATABLOCK_NAME' => 'The data block internal name is empty.',
   'LBL_ERROR_DATABLOCK_TITLE' => 'The data block must have a public name.',
+  'LBL_ERROR_DATABLOCK_OPTIONAL_REQUIRED' => 'This block is essential for the form and cannot be omitted.',
+  'LBL_ERROR_DATABLOCK_OPTIONAL_NO_FIELDS' => 'To be optional, the block must contain at least one visible field.',
+  'LBL_ERROR_DATABLOCK_OPTIONAL_MANDATORY_RELATION' => 'It has a mandatory link with other form data.',
+  'LBL_ERROR_DATABLOCK_REPEATABLE_NO_VISIBLE_FIELDS' => 'Only blocks with visible fields can be repeated.',
+  'LBL_ERROR_DATABLOCK_REPEATABLE_MAX_DEPTH' => 'The maximum limit of repeatable levels within this group has been reached.',
+  'LBL_ERROR_DATABLOCK_REPEATABLE_HAS_DEPENDENTS' => 'It cannot be repeated because other blocks depend on it.',
   'LBL_ERROR_NO_DATABLOCKS' => 'At least one data block must be defined to continue.',
   'LBL_ERROR_FIELD_IS_INVALID' => 'The field has errors.',
   'LBL_ERROR_FIELD_NAME' => 'The field internal name is empty.',
@@ -535,6 +580,22 @@ $mod_strings = array (
   'LBL_EMAIL_CONFIRMATION_ACTION_TEMPLATE_TEXT' => 'Email template',
   'LBL_EMAIL_CONFIRMATION_ACTION_TEMPLATE_DESC' => 'The email template must contain the variable {::confirmation_url::} in the message body to generate the confirmation link.',
 
+  // AbstractSignatureAction
+  'LBL_SIGNATURE_ACTION_FLOW_SUCCESS' => 'Document signed',
+  'LBL_SIGNATURE_ACTION_FLOW_ERROR' => 'Error',
+  'LBL_SIGNATURE_ACTION_RECIPIENT_BLOCK_TEXT' => 'Source record',
+  'LBL_SIGNATURE_ACTION_RECIPIENT_BLOCK_DESC' => 'Data block of the form that will be used as the source record. The signature process selector is pre-filtered by this block module. The action automatically detects the right block if this one does not match.',
+  'LBL_SIGNATURE_ACTION_SIGNATURE_PROCESS_TEXT' => 'Signature process',
+  'LBL_SIGNATURE_ACTION_SIGNATURE_PROCESS_DESC' => 'Select the signature process to which the user will be added as a signer.',
+
+  // SignatureEmailAction
+  'LBL_SIGNATURE_EMAIL_ACTION_TITLE' => 'Sign document by email',
+  'LBL_SIGNATURE_EMAIL_ACTION_DESC' => 'Adds the user as a signer to a signature process and sends an email with a link to sign it in the signature portal.',
+
+  // SignaturePortalAction
+  'LBL_SIGNATURE_PORTAL_ACTION_TITLE' => 'Sign document on signature portal',
+  'LBL_SIGNATURE_PORTAL_ACTION_DESC' => 'Adds the user as a signer to a signature process and redirects to the signature portal.',
+
   // PaymentRouterAction
   'LBL_PAYMENT_ROUTER_ACTION_TITLE' => 'Make payment',
   'LBL_PAYMENT_ROUTER_ACTION_DESC' => 'Processes the payment corresponding to a data block on an external platform.',
@@ -637,4 +698,63 @@ $mod_strings = array (
   'LBL_ALLOWED_EXTENSIONS_VALIDATOR_ACTION_DESC' => 'Validates that the uploaded file has an allowed extension.',
   'LBL_ALLOWED_EXTENSIONS_VALIDATOR_ACTION_EXTENSIONS_TEXT' => 'Allowed extensions (comma separated)',
   'LBL_ALLOWED_EXTENSIONS_VALIDATOR_ACTION_ERROR_MESSAGE_TEXT' => 'File extension is not allowed.',
+
+  // -- UI ACTIONS --
+  // UITargetFieldActionDefinition (common parameters of the UI actions that write into a field)
+  'LBL_UI_ACTION_TARGET_FIELD_TEXT' => 'Target field',
+  'LBL_UI_ACTION_TARGET_FIELD_DESC' => 'Select the form field where the result of the action will be written.',
+  'LBL_UI_ACTION_READONLY_TARGET_TEXT' => 'Set target field as read-only',
+  'LBL_UI_ACTION_READONLY_TARGET_DESC' => 'If enabled, the target field will be displayed as a calculated field (not editable) and users will not be able to modify it, including in newly added repeatable group rows. Disable it only if you want users to be able to change the result manually.',
+
+  // CalculateFieldsAction
+  'LBL_CALCULATE_FIELDS_ACTION_TITLE' => 'Calculate from fields',
+  'LBL_CALCULATE_FIELDS_ACTION_DESC' => 'Automatically calculates a result in the form by applying an operation (sum, average, product, minimum, maximum, or count) to one or more fields.',
+  'LBL_CALCULATE_FIELDS_ACTION_SOURCE_FIELDS_TEXT' => 'Source fields',
+  'LBL_CALCULATE_FIELDS_ACTION_SOURCE_FIELDS_DESC' => 'Select the form fields involved in the calculation (numeric fields, checkboxes, or fields with scored options).',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_TEXT' => 'Operation',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_DESC' => 'Operation to be applied to the values or scores of the source fields.',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_OPTION_SUM' => 'Sum',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_OPTION_AVERAGE' => 'Average',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_OPTION_PRODUCT' => 'Product',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_OPTION_MIN' => 'Minimum',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_OPTION_MAX' => 'Maximum',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_OPTION_COUNT' => 'Count of answered fields',
+  'LBL_CALCULATE_FIELDS_ACTION_DECIMALS_TEXT' => 'Decimals',
+  'LBL_CALCULATE_FIELDS_ACTION_DECIMALS_DESC' => 'Number of decimal places to round the result to (default is 2).',
+
+  // ApplyConstantOperationAction
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_TITLE' => 'Operate field with a fixed value',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_DESC' => 'Automatically calculates a result in the form by applying an arithmetic operation (addition, subtraction, multiplication or division) between a field and a fixed numeric value.',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_SOURCE_FIELD_TEXT' => 'Source field',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_SOURCE_FIELD_DESC' => 'Select the form field to which the operation will be applied (numeric or with scored options).',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_SCALAR_TEXT' => 'Fixed value',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_SCALAR_DESC' => 'Number (integer or decimal) acting as the second operand of the operation.',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_OPERATION_TEXT' => 'Operation',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_OPERATION_DESC' => 'Arithmetic operation to be applied between the source field and the fixed value.',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_OPERATION_OPTION_SUM' => 'Addition (field + fixed value)',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_OPERATION_OPTION_SUBTRACT' => 'Subtraction (field − fixed value)',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_OPERATION_OPTION_MULTIPLY' => 'Multiplication (field × fixed value)',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_OPERATION_OPTION_DIVIDE' => 'Division (field ÷ fixed value)',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_DECIMALS_TEXT' => 'Decimals',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_DECIMALS_DESC' => 'Number of decimal places to round the result to (default is 2).',
+
+  // MapRangeToLabelAction
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_TITLE' => 'Classify value by ranges (scale)',
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_DESC' => 'Evaluates the numeric value or score of a field against a range table (scale) and automatically writes the corresponding text or label into another form field.',
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_SCORE_FIELD_TEXT' => 'Field to evaluate',
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_SCORE_FIELD_DESC' => 'Select the form field whose value or score will be evaluated (for example, the result of a previous calculation).',
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_TARGET_FIELD_DESC' => 'Select the field where the text or label corresponding to the range will be written.',
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_RANGES_TEXT' => 'Range definition',
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_RANGES_DESC' => 'Enter one range per line (or separate them with a vertical bar "|") using the format "min-max: Label". Supports exact values and open ranges (<, <=, >, >=). Example: 0-20: Total dependency | 21-60: Severe | >60: Independent',
+
+  // CalculateAgeAction
+  'LBL_CALCULATE_AGE_ACTION_TITLE' => 'Calculate age',
+  'LBL_CALCULATE_AGE_ACTION_DESC' => 'Automatically calculates the age from a birth date field and writes it into another form field.',
+  'LBL_CALCULATE_AGE_ACTION_BIRTH_DATE_FIELD_TEXT' => 'Birth date',
+  'LBL_CALCULATE_AGE_ACTION_BIRTH_DATE_FIELD_DESC' => 'Select the date field containing the birth date. If it is empty or later than the reference date, the target field will remain empty.',
+  'LBL_CALCULATE_AGE_ACTION_REFERENCE_DATE_TEXT' => 'Reference date',
+  'LBL_CALCULATE_AGE_ACTION_REFERENCE_DATE_DESC' => 'Specify whether the age will be calculated relative to the current date or to a specific one.',
+  'LBL_CALCULATE_AGE_ACTION_OPT_TODAY_TEXT' => 'Current date (today)',
+  'LBL_CALCULATE_AGE_ACTION_OPT_FIXED_DATE_TEXT' => 'Specific date',
+  'LBL_CALCULATE_AGE_ACTION_TARGET_FIELD_DESC' => 'Select the form field where the calculated age will be written.',
 );
