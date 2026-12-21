@@ -58,7 +58,7 @@ $mod_strings = array(
     'LBL_STIC_PORTAL_MAGIC_RATE_LIMIT_SUBPANEL_TITLE' => 'Enllaços màgics del portal',
     'LBL_FLEX_RELATE' => 'Relacionat amb',
     'LBL_IDENTIFIER' => 'Identificador',
-    'LBL_IDENTIFIER_TYPE' => 'Tipus d\'identificador',
+    'LBL_IDENTIFIER_TYPE' => "Tipus d'identificador",
     'LBL_WINDOW_START' => 'Inici de la finestra',
     'LBL_COUNT' => 'Comptador',
 );
