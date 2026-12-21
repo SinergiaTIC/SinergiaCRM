@@ -120,6 +120,7 @@ $app_strings['LBL_NEW_MSG_NOTIFICATION'] = 'Nova notificació per missatge telef
 $app_strings['LBL_SUBPANEL_NEW_MESSAGE_CONVERSATION_LABEL'] = 'Envia un missatge (conversa)';
 
 // Enviament massiu de correus
+$app_strings['LBL_PORTAL_INVITATION_LIMIT_ALERT'] = "S'ha superat el límit d'invitacions.";
 $app_strings['LBL_EMAIL_SENDING_ALERT_CURRENT_PAGE'] = "L'enviament només s'aplicarà als registres de la pàgina actual. Per als enviaments massius es recomana fer servir el mòdul Campanyes.";
 
 // Camps de filtre en relacions molts a molts
@@ -128,6 +129,18 @@ $app_strings['LBL_SECURITYGROUPS_NAME'] = 'Grup de seguretat';
 // SinergiaDA: Enllaços CRM
 $app_strings['LBL_STIC_SDA_LINK_DETAIL'] = 'Enllaç a la vista de detall';
 $app_strings['LBL_STIC_SDA_LINK_EDIT'] = "Enllaç a la vista d'edició";
+
+// Etiquetes de la finestra emergent d'accions del portal (nivell d'aplicació: compartides per Persones, Organitzacions i AOW_Actions)
+$app_strings['LBL_STIC_PORTAL_POPUP_ACTION'] = 'Acció';
+$app_strings['LBL_STIC_PORTAL_POPUP_INVITATION'] = 'Envia una invitació';
+$app_strings['LBL_STIC_PORTAL_POPUP_RESET'] = 'Envia una sol·licitud de restabliment de contrasenya';
+$app_strings['LBL_STIC_PORTAL_POPUP_TARGET_APP'] = 'Aplicació de destinació per a la redirecció';
+$app_strings['LBL_STIC_PORTAL_POPUP_APP_GENERIC'] = 'Genèrica (sense aplicació específica)';
+$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE'] = 'Plantilla de correu';
+$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE_HELP'] = "Per defecte es fa servir la plantilla seleccionada a la Configuració del portal (segons el tipus d'acció). Trieu una altra plantilla per sobreescriure-la en aquest enviament.";
+$app_strings['LBL_STIC_PORTAL_POPUP_CANCEL'] = 'Cancel·la';
+$app_strings['LBL_STIC_PORTAL_POPUP_EXECUTE'] = 'Envia';
+$app_strings['LBL_STIC_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] = 'Predeterminada (de la Configuració del portal)';
 
 // Mòduls propis de SinergiaCRM i mòduls de SuiteCRM reanomenats
 $app_list_strings['moduleList']['Accounts'] = 'Organitzacions';
@@ -199,6 +212,7 @@ $app_list_strings['moduleList']['stic_AWF_Forms'] = 'Formularis Web Avançats';
 $app_list_strings['moduleList']['stic_AWF_Deferred_Tickets'] = 'Processos en espera de formularis';
 $app_list_strings['moduleList']['stic_AWF_Incoming_Events'] = 'Notificacions externes de formularis';
 $app_list_strings['moduleList']['stic_Conversations'] = 'Converses';
+$app_list_strings['moduleList']['stic_Portal_Login_Audit'] = "Registre d'accesos al portal";
 $app_list_strings['moduleList']['stic_Recycle_Bin'] = 'Paperera de reciclatge';
 $app_list_strings['moduleList']['stic_Recycle_Bin_Relationships'] = 'Relacions de la paperera';
 
@@ -266,6 +280,7 @@ $app_list_strings['moduleListSingular']['stic_AWF_Forms'] = 'Formulari Web Avan�
 $app_list_strings['moduleListSingular']['stic_AWF_Deferred_Tickets'] = 'Procés en espera de formulari';
 $app_list_strings['moduleListSingular']['stic_AWF_Incoming_Events'] = 'Notificació externa de formulari';
 $app_list_strings['moduleListSingular']['stic_Conversations'] = 'Conversa';
+$app_list_strings['moduleListSingular']['stic_Portal_Login_Audit'] = "Registre d'accés al portal";
 $app_list_strings['moduleListSingular']['stic_Recycle_Bin'] = 'Paperera de reciclatge';
 $app_list_strings['moduleListSingular']['stic_Recycle_Bin_Relationships'] = 'Relació de la paperera';
 
@@ -4134,6 +4149,30 @@ $app_list_strings['stic_recycle_deletion_source_list']['mass'] = 'Acció massiva
 $app_list_strings['stic_recycle_deletion_source_list']['merge'] = 'Combinació de registres';
 $app_list_strings['stic_recycle_deletion_source_list']['other'] = 'Acció externa';
 
+// Portal d'autenticació: filtre de mòdul pare del registre d'accés
+$app_list_strings['stic_portal_audit_parent_types']['Contacts'] = 'Persones (Contacts)';
+$app_list_strings['stic_portal_audit_parent_types']['Accounts'] = 'Organitzacions (Accounts)';
+
+// Portal d'autenticació: Accions d'autenticació
+$app_list_strings['stic_portal_auth_actions_list'][''] = '';
+$app_list_strings['stic_portal_auth_actions_list']['invitation_sent'] = "Enviament d'invitació";
+$app_list_strings['stic_portal_auth_actions_list']['pwd_login'] = 'Inici de sessió amb contrasenya';
+$app_list_strings['stic_portal_auth_actions_list']['magic_link_login'] = 'Inici de sessió amb enllaç màgic';
+$app_list_strings['stic_portal_auth_actions_list']['remember_login'] = "Inici de sessió amb «Recorda'm»";
+$app_list_strings['stic_portal_auth_actions_list']['crm_pwd_reset_request'] = 'Sol·licitud de restabliment de contrasenya (des del CRM)';
+$app_list_strings['stic_portal_auth_actions_list']['portal_pwd_reset_request'] = 'Sol·licitud de restabliment de contrasenya (des del portal)';
+$app_list_strings['stic_portal_auth_actions_list']['magic_link_request'] = "Sol·licitud d'enllaç màgic";
+$app_list_strings['stic_portal_auth_actions_list']['required_pwd_change'] = 'Contrasenya canviada obligatòriament';
+$app_list_strings['stic_portal_auth_actions_list']['optional_pwd_reset'] = 'Contrasenya canviada voluntàriament';
+
+// Portal d'autenticació: Motius dels errors d'accés
+$app_list_strings['stic_portal_failure_reason_list'][''] = '';
+$app_list_strings['stic_portal_failure_reason_list']['not_found'] = 'Usuari no trobat';
+$app_list_strings['stic_portal_failure_reason_list']['invalid_credentials'] = 'Credencials incorrectes';
+$app_list_strings['stic_portal_failure_reason_list']['locked_account'] = 'Compte bloquejat';
+$app_list_strings['stic_portal_failure_reason_list']['locked_ip'] = 'IP bloquejada';
+$app_list_strings['stic_portal_failure_reason_list']['email_failed'] = 'Error en enviar el correu';
+
 // Modificacions del core de SuiteCRM
 
 // Cadenes generals (procedents d'include)
@@ -4272,52 +4311,6 @@ $app_list_strings['collection_temp_list']['Calls'] = 'Trucades';
 $app_list_strings['collection_temp_list']['Notes'] = 'Notes';
 $app_list_strings['collection_temp_list']['Emails'] = 'Correus electrònics';
 $app_list_strings['collection_temp_list']['stic_Messages'] = 'Missatges';
-
-
-// Portal de SinergiaCRM: Autenticació d'usuaris de portal
-
-// Enviament massiu de correus
-$app_strings['LBL_PORTAL_INVITATION_LIMIT_ALERT'] = "S'ha superat el límit d'invitacions.";
-
-// Etiquetes de la finestra emergent d'accions del portal (nivell d'aplicació: compartides per Persones, Organitzacions i AOW_Actions)
-$app_strings['LBL_STIC_PORTAL_POPUP_ACTION'] = 'Acció';
-$app_strings['LBL_STIC_PORTAL_POPUP_INVITATION'] = 'Enviar invitació';
-$app_strings['LBL_STIC_PORTAL_POPUP_RESET'] = 'Enviar sol·licitud de restabliment de contrasenya';
-$app_strings['LBL_STIC_PORTAL_POPUP_TARGET_APP'] = 'Aplicació de destinació per a la redirecció';
-$app_strings['LBL_STIC_PORTAL_POPUP_APP_GENERIC'] = 'Genèrica (sense aplicació específica)';
-$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE'] = 'Plantilla de correu';
-$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE_HELP'] = "Per defecte s'usa la plantilla seleccionada a la Configuració del portal (segons el tipus d'acció). Trieu una altra plantilla per sobreescriure-la en aquest enviament.";
-$app_strings['LBL_STIC_PORTAL_POPUP_CANCEL'] = 'Cancel·lar';
-$app_strings['LBL_STIC_PORTAL_POPUP_EXECUTE'] = 'Enviar';
-$app_strings['LBL_STIC_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] = 'Predeterminada (de la Configuració del portal)';
-
-// Mòduls propis de SinergiaCRM i mòduls de SuiteCRM renombrats
-$app_list_strings['moduleList']['stic_Portal_Login_Audit'] = "Registre d'accés al portal";
-$app_list_strings['moduleListSingular']['stic_Portal_Login_Audit'] = "Registre d'accés al portal";
-
-// Autenticació del portal: filtre de mòdul pare del registre d'accés
-$app_list_strings['stic_portal_audit_parent_types']['Contacts'] = 'Persones (Contacts)';
-$app_list_strings['stic_portal_audit_parent_types']['Accounts'] = 'Organitzacions (Accounts)';
-
-// Autenticació del portal: accions d'autenticació
-$app_list_strings['stic_portal_auth_actions_list'][''] = '';
-$app_list_strings['stic_portal_auth_actions_list']['invitation_sent'] = "Enviament d'invitació";
-$app_list_strings['stic_portal_auth_actions_list']['pwd_login'] = 'Inici de sessió amb contrasenya';
-$app_list_strings['stic_portal_auth_actions_list']['magic_link_login'] = 'Inici de sessió amb enllaç màgic';
-$app_list_strings['stic_portal_auth_actions_list']['remember_login'] = "Inici de sessió amb «Recorda'm»";
-$app_list_strings['stic_portal_auth_actions_list']['crm_pwd_reset_request'] = 'Sol·licitud de restabliment de contrasenya (des del CRM)';
-$app_list_strings['stic_portal_auth_actions_list']['portal_pwd_reset_request'] = 'Sol·licitud de restabliment de contrasenya (des del portal)';
-$app_list_strings['stic_portal_auth_actions_list']['magic_link_request'] = "Sol·licitud d'enllaç màgic";
-$app_list_strings['stic_portal_auth_actions_list']['required_pwd_change'] = 'Contrasenya canviada obligatòriament';
-$app_list_strings['stic_portal_auth_actions_list']['optional_pwd_reset'] = 'Contrasenya canviada voluntàriament';
-
-// Autenticació del portal: motius dels errors d'accés
-$app_list_strings['stic_portal_failure_reason_list'][''] = '';
-$app_list_strings['stic_portal_failure_reason_list']['not_found'] = 'Usuari no trobat';
-$app_list_strings['stic_portal_failure_reason_list']['invalid_credentials'] = 'Credencials incorrectes';
-$app_list_strings['stic_portal_failure_reason_list']['locked_account'] = 'Compte blocat';
-$app_list_strings['stic_portal_failure_reason_list']['locked_ip'] = 'IP blocada';
-$app_list_strings['stic_portal_failure_reason_list']['email_failed'] = 'Error en enviar el correu';
 
 // Tipus de concessió OAuth2 dels clients del portal
 $app_list_strings['oauth2_grant_type_dom']['portal_authorization_code'] = "Codi d'autorització del portal";
