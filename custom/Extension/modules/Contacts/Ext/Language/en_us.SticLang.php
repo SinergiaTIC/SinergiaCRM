@@ -198,3 +198,28 @@ $mod_strings['LBL_STIC_PA_PASSWORD_HELP'] = 'To edit the password, the "Enable p
 
 // Conversations
 $mod_strings['LBL_STIC_CONVERSATIONS_SUBPANEL_TITLE'] = 'Conversations';
+
+// Portal strings
+$mod_strings['LBL_STIC_PANEL_PORTAL_AUTHENTICATION'] = 'Portal authentication';
+$mod_strings['LBL_STIC_PORTAL_ENABLED'] = 'Enable portal';
+$mod_strings['LBL_STIC_PORTAL_ENABLED_HELP'] = 'Enable portal access for the record.';
+$mod_strings['LBL_STIC_PORTAL_USERNAME'] = 'Portal username';
+$mod_strings['LBL_STIC_PORTAL_USERNAME_HELP'] = 'Portal username used to sign in. It is set automatically from the field configured in the portal settings and can also be edited here. Must be unique across all Contacts and Accounts.';
+$mod_strings['LBL_STIC_PORTAL_LAST_LOGIN'] = 'Last login';
+$mod_strings['LBL_STIC_PORTAL_LAST_LOGIN_HELP'] = 'Date and time of the last successful portal login. Read-only, set automatically by the system.';
+$mod_strings['LBL_STIC_PORTAL_FAILED_ATTEMPTS'] = 'Failed attempts';
+$mod_strings['LBL_STIC_PORTAL_FAILED_ATTEMPTS_HELP'] = 'Number of consecutive failed portal login attempts. Read-only, set automatically by the system.';
+$mod_strings['LBL_STIC_PORTAL_LOCKED_UNTIL'] = 'Locked until';
+$mod_strings['LBL_STIC_PORTAL_LOCKED_UNTIL_HELP'] = 'If the account is locked due to failed attempts, the date and time when it will be automatically unlocked. Read-only.';
+$mod_strings['LBL_STIC_PORTAL_FORCE_PW_CHANGE'] = 'Force password change';
+$mod_strings['LBL_STIC_PORTAL_FORCE_PW_CHANGE_HELP'] = 'Force the user to change their password on the next portal login.';
+$mod_strings['LBL_STIC_PORTAL_PASSWORD_CHANGED'] = 'Last password change';
+$mod_strings['LBL_STIC_PORTAL_PASSWORD_CHANGED_HELP'] = 'Date when the portal password was last changed. Read-only, updated automatically.';
+$mod_strings['LBL_STIC_PORTAL_PASSWORD_EXPIRES'] = 'Password expires';
+$mod_strings['LBL_STIC_PORTAL_PASSWORD_EXPIRES_HELP'] = 'Date when the portal password expires. After this date, the user will be forced to change it on login. Read-only.';
+$mod_strings['LBL_STIC_PORTAL_ACTIONS'] = 'Portal actions';
+$mod_strings['LBL_STIC_PORTAL_ACTIONS_HELP'] = "The portal allows external contacts and accounts to log in securely via OAuth2 to access their data and relationships. Use this popup to send a portal invitation or password reset request email. The recipient will receive a link to set their password for accessing the portal. The account's portal access is automatically enabled when the invitation or the password reset request is sent.";
+$mod_strings['LBL_STIC_PORTAL_ACTION_TYPE_HELP'] = '<b>Send invitation:</b> Sends a welcome email with the portal URL, the username and a password setup link. The email template can be customized in <i>Administration > Portal configuration > Email templates > Portal credentials (Contacts/Accounts)</i>.<br><br><b>Send password reset request:</b> Sends an email with a password setup link. The email template can be customized in <i>Administration > Portal Configuration > Email Templates > Password reset</i>.<br><br>In both cases, the portal username is auto-set from the account\'s email if empty, and the %PORTAL_ENABLED_LABEL% field is automatically enabled.';
+$mod_strings['LBL_STIC_PORTAL_TARGET_APP_HELP'] = 'After setting the password, the account is redirected to the selected external application via OAuth2 authorization code flow.<br><br>To add a new app, go to <i>Administration > OAuth2 clients > New portal client (authorization code)</i> and fill <i>Name</i> and <i>Redirect URL</i> fields. After saving, the app will appear in the dropdown.<br><br>Choose <i>Generic (no specific app)</i> to skip the redirect and show the portal login page instead.';
+$mod_strings['LBL_STIC_PORTAL_INVITATION_SUBJECT'] = 'SinergiaCRM authentication portal access';
+$mod_strings['LBL_STIC_PORTAL_INVITATION_BODY'] = 'Dear $contact_first_name:<br><br>Your SinergiaCRM authentication portal account has been created.<br><br><strong>Before you can access the portal, you must set your password.</strong><br><br><a href=\"$portal_reset_link\">Set password</a><br><br>After setting your password, open the application: <a href=\"$portal_address\">$portal_address</a><br>Portal username: $contact_stic_portal_username<br><br>The password setup link expires in 24 hours. If you did not expect this email, just forget it.';
