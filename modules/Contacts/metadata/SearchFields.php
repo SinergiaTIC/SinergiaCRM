@@ -458,7 +458,7 @@ $searchFields['Contacts'] = array (
       ),
     ),
     // STIC-Custom 20261120 ART - Add search field for STIC Identification Number
-    // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+    // https://github.com/SinergiaTIC/SinergiaCRM/pull/1583
     'stic_identification_number_c' => array(
         'query_type' => 'default',
     ),
