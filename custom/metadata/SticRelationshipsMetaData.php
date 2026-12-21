@@ -3675,6 +3675,18 @@ $dictionary["stic_registrations_stic_events"] = array(
                 0 => 'stic_registrations_stic_eventsstic_registrations_idb',
             ),
         ),
+        3 => array(
+            // Covering index for the attendees totals recalculation of the events
+            // (modules/stic_Registrations/Utils.php): allows to read all the registrations of an
+            // event from the index without accessing the table rows
+            'name' => 'idx_reg_event_del_idb',
+            'type' => 'index',
+            'fields' => array(
+                0 => 'stic_registrations_stic_eventsstic_events_ida',
+                1 => 'deleted',
+                2 => 'stic_registrations_stic_eventsstic_registrations_idb',
+            ),
+        ),
     ),
 );
 
@@ -8526,4 +8538,259 @@ $dictionary["stic_awf_responses_documents"] = array(
             ),
         ),
     ),
+);
+
+$dictionary["stic_organizational_environment_contacts"] = array (
+  'true_relationship_type' => 'one-to-many',
+  'relationships' => 
+  array (
+    'stic_organizational_environment_contacts' => 
+    array (
+      'lhs_module' => 'Contacts',
+      'lhs_table' => 'contacts',
+      'lhs_key' => 'id',
+      'rhs_module' => 'stic_Organizational_Environment',
+      'rhs_table' => 'stic_organizational_environment',
+      'rhs_key' => 'id',
+      'relationship_type' => 'many-to-many',
+      'join_table' => 'stic_organizational_environment_contacts_c',
+      'join_key_lhs' => 'stic_organizational_environment_contactscontacts_ida',
+      'join_key_rhs' => 'stic_organ4541ronment_idb',
+    ),
+  ),
+  'table' => 'stic_organizational_environment_contacts_c',
+  'fields' => 
+  array (
+    0 => 
+    array (
+      'name' => 'id',
+      'type' => 'varchar',
+      'len' => 36,
+    ),
+    1 => 
+    array (
+      'name' => 'date_modified',
+      'type' => 'datetime',
+    ),
+    2 => 
+    array (
+      'name' => 'deleted',
+      'type' => 'bool',
+      'len' => '1',
+      'default' => '0',
+      'required' => true,
+    ),
+    3 => 
+    array (
+      'name' => 'stic_organizational_environment_contactscontacts_ida',
+      'type' => 'varchar',
+      'len' => 36,
+    ),
+    4 => 
+    array (
+      'name' => 'stic_organ4541ronment_idb',
+      'type' => 'varchar',
+      'len' => 36,
+    ),
+  ),
+  'indices' => 
+  array (
+    0 => 
+    array (
+      'name' => 'stic_organizational_environment_contactsspk',
+      'type' => 'primary',
+      'fields' => 
+      array (
+        0 => 'id',
+      ),
+    ),
+    1 => 
+    array (
+      'name' => 'stic_organizational_environment_contacts_ida1',
+      'type' => 'index',
+      'fields' => 
+      array (
+        0 => 'stic_organizational_environment_contactscontacts_ida',
+      ),
+    ),
+    2 => 
+    array (
+      'name' => 'stic_organizational_environment_contacts_alt',
+      'type' => 'alternate_key',
+      'fields' => 
+      array (
+        0 => 'stic_organ4541ronment_idb',
+      ),
+    ),
+  ),
+);
+
+$dictionary["stic_organizational_environment_accounts"] = array (
+  'true_relationship_type' => 'one-to-many',
+  'relationships' => 
+  array (
+    'stic_organizational_environment_accounts' => 
+    array (
+      'lhs_module' => 'Accounts',
+      'lhs_table' => 'accounts',
+      'lhs_key' => 'id',
+      'rhs_module' => 'stic_Organizational_Environment',
+      'rhs_table' => 'stic_organizational_environment',
+      'rhs_key' => 'id',
+      'relationship_type' => 'many-to-many',
+      'join_table' => 'stic_organizational_environment_accounts_c',
+      'join_key_lhs' => 'stic_organizational_environment_accountsaccounts_ida',
+      'join_key_rhs' => 'stic_organ548cronment_idb',
+    ),
+  ),
+  'table' => 'stic_organizational_environment_accounts_c',
+  'fields' => 
+  array (
+    0 => 
+    array (
+      'name' => 'id',
+      'type' => 'varchar',
+      'len' => 36,
+    ),
+    1 => 
+    array (
+      'name' => 'date_modified',
+      'type' => 'datetime',
+    ),
+    2 => 
+    array (
+      'name' => 'deleted',
+      'type' => 'bool',
+      'len' => '1',
+      'default' => '0',
+      'required' => true,
+    ),
+    3 => 
+    array (
+      'name' => 'stic_organizational_environment_accountsaccounts_ida',
+      'type' => 'varchar',
+      'len' => 36,
+    ),
+    4 => 
+    array (
+      'name' => 'stic_organ548cronment_idb',
+      'type' => 'varchar',
+      'len' => 36,
+    ),
+  ),
+  'indices' => 
+  array (
+    0 => 
+    array (
+      'name' => 'stic_organizational_environment_accountsspk',
+      'type' => 'primary',
+      'fields' => 
+      array (
+        0 => 'id',
+      ),
+    ),
+    1 => 
+    array (
+      'name' => 'stic_organizational_environment_accounts_ida1',
+      'type' => 'index',
+      'fields' => 
+      array (
+        0 => 'stic_organizational_environment_accountsaccounts_ida',
+      ),
+    ),
+    2 => 
+    array (
+      'name' => 'stic_organizational_environment_accounts_alt',
+      'type' => 'alternate_key',
+      'fields' => 
+      array (
+        0 => 'stic_organ548cronment_idb',
+      ),
+    ),
+  ),
+);
+
+$dictionary["stic_organizational_environment_accounts_1"] = array (
+  'true_relationship_type' => 'one-to-many',
+  'relationships' => 
+  array (
+    'stic_organizational_environment_accounts_1' => 
+    array (
+      'lhs_module' => 'Accounts',
+      'lhs_table' => 'accounts',
+      'lhs_key' => 'id',
+      'rhs_module' => 'stic_Organizational_Environment',
+      'rhs_table' => 'stic_organizational_environment',
+      'rhs_key' => 'id',
+      'relationship_type' => 'many-to-many',
+      'join_table' => 'stic_organizational_environment_accounts_1_c',
+      'join_key_lhs' => 'stic_organizational_environment_accounts_1accounts_ida',
+      'join_key_rhs' => 'stic_organ521bronment_idb',
+    ),
+  ),
+  'table' => 'stic_organizational_environment_accounts_1_c',
+  'fields' => 
+  array (
+    0 => 
+    array (
+      'name' => 'id',
+      'type' => 'varchar',
+      'len' => 36,
+    ),
+    1 => 
+    array (
+      'name' => 'date_modified',
+      'type' => 'datetime',
+    ),
+    2 => 
+    array (
+      'name' => 'deleted',
+      'type' => 'bool',
+      'len' => '1',
+      'default' => '0',
+      'required' => true,
+    ),
+    3 => 
+    array (
+      'name' => 'stic_organizational_environment_accounts_1accounts_ida',
+      'type' => 'varchar',
+      'len' => 36,
+    ),
+    4 => 
+    array (
+      'name' => 'stic_organ521bronment_idb',
+      'type' => 'varchar',
+      'len' => 36,
+    ),
+  ),
+  'indices' => 
+  array (
+    0 => 
+    array (
+      'name' => 'stic_organizational_environment_accounts_1spk',
+      'type' => 'primary',
+      'fields' => 
+      array (
+        0 => 'id',
+      ),
+    ),
+    1 => 
+    array (
+      'name' => 'stic_organizational_environment_accounts_1_ida1',
+      'type' => 'index',
+      'fields' => 
+      array (
+        0 => 'stic_organizational_environment_accounts_1accounts_ida',
+      ),
+    ),
+    2 => 
+    array (
+      'name' => 'stic_organizational_environment_accounts_1_alt',
+      'type' => 'alternate_key',
+      'fields' => 
+      array (
+        0 => 'stic_organ521bronment_idb',
+      ),
+    ),
+  ),
 );

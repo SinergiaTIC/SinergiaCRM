@@ -34,6 +34,11 @@ $app_strings['LBL_EMAIL_PDF_ACTION_BUTTON'] = 'Enviar PDF por correo';
 $app_strings['LBL_WHATSAPP_CONVERSATION_BUTTON'] = 'Ver conversación de WhatsApp';
 $app_strings['LBL_ADD_TO_SIGNATURE_PROCESS'] = 'Añadir al proceso de firma';
 $app_strings['LBL_SELECT_SIGNATURE'] = 'Seleccione un proceso de firma';
+$app_strings['LBL_SIGNATURE_RECORDS_COUNT'] = 'Registros a añadir';
+$app_strings['LBL_SIGNATURE_ACTION'] = 'Ekintza';
+$app_strings['LBL_SIGNATURE_ACTION_ADD_ONLY'] = 'Solo añadir';
+$app_strings['LBL_SIGNATURE_ACTION_REDIRECT_PORTAL'] = 'Añadir y abrir en el portal';
+$app_strings['LBL_SIGNATURE_ACTION_SEND_EMAIL'] = 'Añadir y enviar por email';
 $app_strings['LBL_SHOW_RELATED_SIGNATURES'] = 'Ver firmas relacionadas';
 $app_strings['LBL_SHOW_RELATED_SIGNATURES_TITLE'] = 'Firmas relacionadas';
 $app_strings['LBL_SHOW_RELATED_SIGNATURES_INFO'] = 'Se muestran las firmas relacionadas con este registro del módulo';
@@ -120,6 +125,10 @@ $app_strings['LBL_EMAIL_SENDING_ALERT_CURRENT_PAGE'] = 'El envío sólo se aplic
 // Campos de filtro en relaciones muchos a muchos
 $app_strings['LBL_SECURITYGROUPS_NAME'] = 'Grupo de seguridad';
 
+// SinergiaDA: Enlaces CRM
+$app_strings['LBL_STIC_SDA_LINK_DETAIL'] = 'Enlace a la vista de detalle';
+$app_strings['LBL_STIC_SDA_LINK_EDIT'] = 'Enlace a la vista de edición';
+
 // Módulos propios de SinergiaCRM y módulos de SuiteCRM renombrados
 $app_list_strings['moduleList']['Accounts'] = 'Organizaciones';
 $app_list_strings['moduleList']['Contacts'] = 'Personas';
@@ -143,6 +152,7 @@ $app_list_strings['moduleList']['stic_Sessions'] = 'Sesiones';
 $app_list_strings['moduleList']['stic_Assessments'] = 'Valoraciones';
 $app_list_strings['moduleList']['stic_Goals'] = 'Objetivos';
 $app_list_strings['moduleList']['stic_Personal_Environment'] = 'Entorno personal';
+$app_list_strings['moduleList']['stic_Organizational_Environment'] = 'Entorno organizacional';
 $app_list_strings['moduleList']['stic_FollowUps'] = 'Seguimientos';
 $app_list_strings['moduleList']['stic_Families'] = 'Unidades familiares';
 $app_list_strings['moduleList']['stic_Bookings'] = 'Reservas';
@@ -212,6 +222,7 @@ $app_list_strings['moduleListSingular']['stic_Sessions'] = 'Sesión';
 $app_list_strings['moduleListSingular']['stic_Assessments'] = 'Valoración';
 $app_list_strings['moduleListSingular']['stic_Goals'] = 'Objetivo';
 $app_list_strings['moduleListSingular']['stic_Personal_Environment'] = 'Entorno personal';
+$app_list_strings['moduleListSingular']['stic_Organizational_Environment'] = 'Entorno organizacional';
 $app_list_strings['moduleListSingular']['stic_FollowUps'] = 'Seguimiento';
 $app_list_strings['moduleListSingular']['stic_Families'] = 'Unidad familiar';
 $app_list_strings['moduleListSingular']['stic_Incorpora'] = 'Incorpora';
@@ -280,6 +291,7 @@ $app_list_strings['parent_type_display']['stic_Sessions'] = 'Sesiones';
 $app_list_strings['parent_type_display']['stic_Assessments'] = 'Valoraciones';
 $app_list_strings['parent_type_display']['stic_Goals'] = 'Objetivos';
 $app_list_strings['parent_type_display']['stic_Personal_Environment'] = 'Entorno personal';
+$app_list_strings['parent_type_display']['stic_Organizational_Environment'] = 'Entorno organizacional';
 $app_list_strings['parent_type_display']['stic_FollowUps'] = 'Seguimientos';
 $app_list_strings['parent_type_display']['stic_Families'] = 'Unidades familiares';
 $app_list_strings['parent_type_display']['stic_Job_Applications'] = 'Candidaturas';
@@ -329,6 +341,7 @@ $app_list_strings['record_type_display']['stic_Sessions'] = 'Sesiones';
 $app_list_strings['record_type_display']['stic_Assessments'] = 'Valoraciones';
 $app_list_strings['record_type_display']['stic_Goals'] = 'Objetivos';
 $app_list_strings['record_type_display']['stic_Personal_Environment'] = 'Entorno personal';
+$app_list_strings['record_type_display']['stic_Organizational_Environment'] = 'Entorno organizacional';
 $app_list_strings['record_type_display']['stic_FollowUps'] = 'Seguimientos';
 $app_list_strings['record_type_display']['stic_Families'] = 'Unidades familiares';
 $app_list_strings['record_type_display']['stic_Job_Applications'] = 'Candidaturas';
@@ -380,6 +393,7 @@ $app_list_strings['record_type_display_notes']['stic_Sessions'] = 'Sesiones';
 $app_list_strings['record_type_display_notes']['stic_Assessments'] = 'Valoraciones';
 $app_list_strings['record_type_display_notes']['stic_Goals'] = 'Objetivos';
 $app_list_strings['record_type_display_notes']['stic_Personal_Environment'] = 'Entorno personal';
+$app_list_strings['record_type_display_notes']['stic_Organizational_Environment'] = 'Entorno organizacional';
 $app_list_strings['record_type_display_notes']['stic_FollowUps'] = 'Seguimientos';
 $app_list_strings['record_type_display_notes']['stic_Families'] = 'Unidades familiares';
 $app_list_strings['record_type_display_notes']['stic_Job_Applications'] = 'Candidaturas';
@@ -1191,6 +1205,22 @@ $app_list_strings['stic_personal_environment_coexistence_list'][''] = '';
 $app_list_strings['stic_personal_environment_coexistence_list']['coexistence'] = 'Convive';
 $app_list_strings['stic_personal_environment_coexistence_list']['no_coexistence'] = 'No convive';
 $app_list_strings['stic_personal_environment_coexistence_list']['deceased'] = 'Fallecido/a';
+
+// Entorno organizacional: Tipos de relaciones
+$app_list_strings['stic_organizational_environment_relationships_list'][''] = '';
+$app_list_strings['stic_organizational_environment_relationships_list']['accounts_belongs_to'] = 'Pertenece a';
+$app_list_strings['stic_organizational_environment_relationships_list']['accounts_related_to'] = 'Relacionado con';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_administration_manager'] = 'Responsable de administración';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_area_manager'] = 'Responsable de servicio/programa/área';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_board'] = 'Junta directiva';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_communication_manager'] = 'Responsable de comunicación';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_director'] = 'Director/a';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_general_manager'] = 'Gerente';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_president'] = 'Presidente/a';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_trustee'] = 'Patrono/a';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_volunteer_coordinator'] = 'Responsable de voluntariado';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_worker'] = 'Trabajador/a';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_generic_contact'] = 'Contacto genérico';
 
 // Seguimientos: Asistentes
 $app_list_strings['stic_followups_attendees_list'][''] = '';
@@ -3727,6 +3757,7 @@ $app_list_strings['stic_custom_views_views_list']['quickcreate'] = 'Vista de cre
 $app_list_strings['stic_custom_views_action_type_list']['field_modification'] = 'Campo';
 $app_list_strings['stic_custom_views_action_type_list']['panel_modification'] = 'Panel';
 $app_list_strings['stic_custom_views_action_type_list']['tab_modification'] = 'Pestaña';
+$app_list_strings['stic_custom_views_action_type_list']['subpanel_modification'] = 'Subpanel';
 
 // Vistas personalizadas: Acciones
 $app_list_strings['stic_custom_views_action_list']['visible'] = 'Visible';
@@ -3752,6 +3783,7 @@ $app_list_strings['stic_custom_views_element_list']['panel_content'] = 'Solo el 
 $app_list_strings['stic_custom_views_element_list']['tab'] = 'Toda la pestaña';
 $app_list_strings['stic_custom_views_element_list']['tab_header'] = 'Solo la cabecera de la pestaña';
 $app_list_strings['stic_custom_views_element_list']['tab_content'] = 'Solo el contenido de la pestaña';
+$app_list_strings['stic_custom_views_element_list']['subpanel'] = 'Todo el subpanel';
 
 // Vistas personalizadas: Estado
 $app_list_strings['stic_custom_views_status_list']['active'] = 'Activo';
@@ -4018,7 +4050,7 @@ $app_list_strings['stic_awf_forms_field_subtype_in_form_list']['rating_stars'] =
 $app_list_strings['stic_awf_forms_field_subtype_in_form_list']['rating_emoji'] = '🙂 Caras';
 $app_list_strings['stic_awf_forms_field_subtype_in_form_list']['rating_lights'] = '🚦 Semáforo';
 $app_list_strings['stic_awf_forms_field_subtype_in_form_list']['rating_thumbs'] = '👍 Pulgares';
-$app_list_strings['stic_awf_forms_field_subtype_in_form_list']['rating_nps']   = '🔟 Escala 0-10 (NPS)';
+$app_list_strings['stic_awf_forms_field_subtype_in_form_list']['rating_nps']   = '🔟 Escala 0-10';
 $app_list_strings['stic_awf_forms_field_subtype_in_form_list']['file_upload'] = '📎 Fichero adjunto';
 
 // Advanced Web Forms: configuration->data_block->field->value_type

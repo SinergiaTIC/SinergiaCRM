@@ -41,11 +41,17 @@ class SticViews {
         // Link basic stic css and JS files
         echo getVersionedScript("SticInclude/js/Utils.js");
 
-        // Enable bean values to
+        // Expose bean values to JS. 
         $parsedValuesToJS = array();
         $parsedValuesTextToJS = array();
         foreach ($view->bean as $key => $value) {
             if (is_string($value)) {
+                // Sensitive fields (marked in their vardefs
+                // with 'sensitive' => true — e.g. the portal password hash, session id
+                // and one-time tokens) are NEVER serialized into the page HTML
+                if (!empty($view->bean->field_name_map[$key]["sensitive"])) {
+                    continue;
+                }
                 // We separate the TextArea fields because they can contain line breaks. These produce an error when encoding them to JSON from PHP and decoding them from javascript. 
                 if (isset($view->bean->field_name_map[$key]["type"]) && $view->bean->field_name_map[$key]["type"] == 'text') {
                     $parsedValuesTextToJS[$key] = $value;
@@ -55,25 +61,29 @@ class SticViews {
             }
         }
 
-        // We encode the text type fields to JSON
-        $parsedValuesTextToJS = json_encode($parsedValuesTextToJS);
+        // We encode the text type fields to JSON. The JSON_HEX_* flags prevent
+        // embedding values that could close the <script> block or inject
+        // markup (<, >, &, ' and " are emitted as \uXXXX escapes).
+        $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+        $parsedValuesTextToJS = json_encode($parsedValuesTextToJS, $jsonFlags);
         $parsedValuesTextToJS = str_replace("\\", "\\\\", $parsedValuesTextToJS);
 
-        //  We encode the rest of the fields to JSON
-        $parsedValuesToJS = json_encode($parsedValuesToJS);
+        //  We encode the rest of the fields to JSON with the same flags
+        $parsedValuesToJS = json_encode($parsedValuesToJS, $jsonFlags);
 
-        // Pass the following PHP variables to use in JS
+        // Pass the following PHP variables to use in JS (JSON-encoded so a
+        // quote or backslash in the config cannot break out of the literals)
         $recordId = $view->bean->id;
-        $siteUrl = $sugar_config["site_url"];
-        $userDateFormat = $current_user->getPreference('datef');
+        $siteUrl = json_encode($sugar_config["site_url"], $jsonFlags);
+        $userDateFormat = json_encode($current_user->getPreference('datef'), $jsonFlags);
         echo <<<SCRIPT
         <script type="text/javascript">
         if(typeof STIC == "undefined"){
             var STIC={};
         }
             STIC.record = Object.assign($parsedValuesToJS, $parsedValuesTextToJS);
-            STIC.siteUrl = '$siteUrl';
-            STIC.userDateFormat = '$userDateFormat';
+            STIC.siteUrl = $siteUrl;
+            STIC.userDateFormat = $userDateFormat;
         </script>
 SCRIPT;
 

@@ -145,6 +145,29 @@ $mod_strings = array (
   'LBL_DATABLOCK_MODULE' => 'Módulo',
   'LBL_DATABLOCK_NAME' => 'Nombre',
   'LBL_DATABLOCK_INTERNAL_NAME' => 'Nombre interno',
+  'LBL_DATABLOCK_DELETE_CONFIRM' => '¿Seguro que desea eliminar el bloque de datos y todos sus campos? Esta acción no se puede deshacer.',
+
+  // DataBlock Groups
+  'LBL_DATABLOCK_GROUP' => 'Grupo de bloques de datos',
+  'LBL_DATABLOCK_GROUP_REPEATABLE' => 'Repetible',
+  'LBL_DATABLOCK_GROUP_OPTIONAL' => 'Opcional',
+  'LBL_DATABLOCK_GROUP_CONFIGURE' => 'Configura el grupo de bloques de datos',
+  'LBL_DATABLOCK_INCLUDE_LABEL' => 'Etiqueta de inclusión',
+  'LBL_DATABLOCK_INCLUDE_LABEL_DESC' => 'Texto que aparecerá en el interruptor del formulario para indicar que se deben incluir los datos de este grupo de bloques de datos.',
+  'LBL_DATABLOCK_INCLUDE_LABEL_DEFAULT' => 'Incluir',
+  'LBL_DATABLOCK_MAX_REPETITIONS' => 'Máximo',
+  'LBL_DATABLOCK_MAX_REPETITIONS_DESC' => 'Número máximo de entradas de este grupo de bloques de datos que se pueden añadir a una respuesta del formulario. Dejarlo vacío para no establecer ningún limite.',
+  'LBL_DATABLOCK_ADD_LABEL' => 'Texto del botón para añadir entradas', 
+  'LBL_DATABLOCK_ADD_LABEL_DESC' => 'Texto que se mostrará en el botón del formulario para añadir otra entrada de este grupo de bloques de datos.', 
+  'LBL_DATABLOCK_ADD_LABEL_DEFAULT' => 'Añadir %s', 
+  'LBL_DATABLOCK_REMOVE_LABEL' => 'Texto del botón para eliminar entradas', 
+  'LBL_DATABLOCK_REMOVE_LABEL_DESC' => 'Texto que se mostrará en el botón del formulario para eliminar una entrada de este grupo de bloques de datos.', 
+  'LBL_DATABLOCK_REMOVE_LABEL_DEFAULT' => 'Eliminar',
+  'LBL_DATABLOCK_ADD_TO_GROUP' => 'Añadir un bloque de datos al grupo',
+  'LBL_DATABLOCK_ADD_TO_GROUP_TITLE' => 'Añadir al grupo',
+  'LBL_DATABLOCK_REMOVE_FROM_GROUP_TITLE' => 'Quitar del grupo de bloques de datos',
+  'LBL_DATABLOCK_IN_GROUP_TITLE' => 'Pertenece al grupo',
+  'LBL_DATABLOCK_REPEATABLE_INDIVISIBLE_CHILD' => 'Los hijos de un bloque repetible no pueden moverse de forma independiente.',
 
   // DataBlock -> Fields
   'LBL_FIELDS' => 'Campos',
@@ -242,12 +265,14 @@ $mod_strings = array (
   'LBL_FLOWS' => 'Flujos de acciones',
   'LBL_FLOW' => 'Flujo de acciones',
   'LBL_FLOW_RECEIPT' => 'Respuesta automática',
+  'LBL_FLOW_UI' => 'Formulario',
   'LBL_FLOW_MAIN' => 'Principal',
   'LBL_FLOW_ONERROR' => 'Error',
   'LBL_FLOW_DEFERRED_MAIN' => 'Finalizada',
 
   // Flow -> Action
   'LBL_ACTION' => 'Acción',
+  'LBL_ACTION_ADD_FORM' => 'Añadir acción de formulario',
   'LBL_ACTION_ADD' => 'Añadir acción',
   'LBL_ACTION_NEW' => 'Nueva acción',
   'LBL_ACTION_TERMINAL' => 'Acción final',
@@ -262,6 +287,7 @@ $mod_strings = array (
   'LBL_ACTION_PARAMETERS' => 'Parámetros',
   'LBL_ACTION_ACTIONS' => 'Acciones',
   'LBL_ACTION_AUTOMATIC' => 'Automática',
+  'LBL_ACTION_AUTOMATIC_TITLE' => 'Acción automática',
   'LBL_ACTION_NO_PARAMS' => 'Sin parámetros',
   'LBL_ACTION_PARAM_SELECT_NO_OPTION' => '-- Seleccionar --',
   'LBL_ACTION_PARAM_CRM_RECORD_MODULE' => 'Módulo',
@@ -271,6 +297,7 @@ $mod_strings = array (
   'LBL_ACTION_CONDITION_TEXT' => 'Esta acción solo se ejecutará si se cumple la condición.',
   'LBL_ACTION_CONTINUE_ON_ERROR' => 'Continuar en caso de error',
   'LBL_ACTION_CONTINUE_ON_ERROR_DESC' => 'Si se activa, el flujo continuará incluso si la acción falla.',
+  'LBL_ACTION_DELETE_CONFIRM' => '¿Seguro que desea eliminar esta acción?',
 
   // Conditions (Datablock field validations & Actions)
   'LBL_CONDITION' => 'Condición para la ejecución',
@@ -285,6 +312,8 @@ $mod_strings = array (
   'LBL_LAYOUT_PREVIEW' => 'Previsualización',
   'LBL_LAYOUT_HEADER' => 'Cabecera',
   'LBL_LAYOUT_FOOTER' => 'Pie',
+  'LBL_HTML_EDITOR_EDIT_HTML' => 'Editar HTML',
+  'LBL_HTML_EDITOR_EDIT_VISUAL' => 'Editor visual',
 
   // Layout -> Theme
   'LBL_THEME_GENERAL' => 'General',
@@ -352,18 +381,29 @@ $mod_strings = array (
   // Layout -> Sections
   'LBL_SECTIONS' => 'Secciones',
   'LBL_SECTION_ADD' => 'Añadir sección',
-  'LBL_SECTION_NEW' => 'Nueva sección',
-  'LBL_SECTION_CONFIG' => 'Configuración',
-  'LBL_SECTION_CONTENT' => 'Contenido',
+  'LBL_SECTION_CONFIG' => 'Configuración de la sección',
+  'LBL_SECTION_TEMPLATE_TITLE' => 'Elemento',
+  'LBL_SECTION_GROUP_SINGULAR_NAME' => 'Nombre en singular del registro',
+  'LBL_SECTION_GROUP_SINGULAR_NAME_DESC' => 'Nombre en singular de cada registro del grupo (por ejemplo "Menor" o "Participante").',
   'LBL_SECTION_TITLE' => 'Título',
   'LBL_SECTION_SUBTITLE' => 'Subtítulo',
   'LBL_SECTION_NO_TITLE' => '< Sin título >',
   'LBL_SECTION_SHOW_TITLE' => 'Mostrar título',
   'LBL_SECTION_CONTAINER' => 'Contenedor visual',
+  'LBL_SECTION_CONTAINER_TAB_ITEM' => 'Pestaña',
+  'LBL_SECTION_CONTAINER_ACCORDION_ITEM' => 'Elemento de acordeón',
   'LBL_SECTION_IS_COLLAPSIBLE' => 'Colapsable',
   'LBL_SECTION_ISCOLLAPSED' => 'Colapsado inicialmente',
   'LBL_SECTION_MOVE_ELEMENT_NO_OPTION' => 'Mover a...',
+  'LBL_DATABLOCK_UNBUNDLE' => 'Desagrupar campos',
+  'LBL_DATABLOCK_BUNDLE' => 'Agrupar campos',
+  'LBL_FIELD_CONFIG' => 'Configuración del campo',
+  'LBL_FIELD_START_NEW_ROW' => 'Empezar en una línea nueva',
+  'LBL_FIELD_FULL_WIDTH' => 'Ocupar toda la línea',
   'LBL_SECTION_EMPTY_DESC' => 'Esta sección está vacía. Mueva bloques aquí desde otras secciones.',
+  'LBL_SECTION_MOVE_FORM' => 'Fuera de todas las secciones',
+  'LBL_LAYOUT_RESET_SECTIONS' => 'Configuración de secciones por defecto',
+  'LBL_LAYOUT_RESET_SECTIONS_CONFIRM' => '¿Seguro que desea restaurar las secciones a su configuración por defecto? Se perderán todas las configuraciones hechas en este paso (títulos, distribución, pestañas...). Esta acción no se puede deshacer.',
 
   // Form generation
   'LBL_CODE_GENERATING' => 'Generando el código...',
@@ -373,12 +413,11 @@ $mod_strings = array (
 
   'LBL_REQUIRED_FIELD_MESSAGE' => 'Es necesario informar este campo',
   
-  'LBL_PREVIEW_RIBBON' => 'Previsualización',
+  'LBL_PREVIEW_TEXT' => 'Previsualización',
   'LBL_PREVIEW_LOADING' => 'Cargando...',
   'LBL_PREVIEW_LOAD_ERROR' => 'Error cargando la previsualización',
   'LBL_PREVIEW_DESC' => 'Visualización real generada por el servidor.',
   'LBL_PREVIEW_MODE_ALERT' => 'El formulario está en modo previsualización. No está activado el envío de datos.',
-  'LBL_PREVIEW_TOOLBAR' => 'Previsualización',
   'LBL_PREVIEW_ACTIVE_TEXT' => 'Activo',
   'LBL_PREVIEW_INACTIVE_TEXT' => 'Inactivo',
   'LBL_PREVIEW_IN_NEW_TAB' => 'Previsualizar en pestaña nueva',
@@ -399,6 +438,12 @@ $mod_strings = array (
   'LBL_ERROR_DATABLOCK_IS_INVALID' => 'El bloque de datos tiene errores.',
   'LBL_ERROR_DATABLOCK_NAME' => 'El nombre interno del bloque de datos está vacío.',
   'LBL_ERROR_DATABLOCK_TITLE' => 'El bloque de datos debe tener un nombre público.',
+  'LBL_ERROR_DATABLOCK_OPTIONAL_REQUIRED' => 'Este bloque es esencial para el formulario y no puede omitirse.',
+  'LBL_ERROR_DATABLOCK_OPTIONAL_NO_FIELDS' => 'Para ser opcional, el bloque debe contener algún campo visible.',
+  'LBL_ERROR_DATABLOCK_OPTIONAL_MANDATORY_RELATION' => 'Tiene una vinculación obligatoria con otros datos del formulario.',
+  'LBL_ERROR_DATABLOCK_REPEATABLE_NO_VISIBLE_FIELDS' => 'Solo se pueden repetir bloques que tengan campos visibles.',
+  'LBL_ERROR_DATABLOCK_REPEATABLE_MAX_DEPTH' => 'Se ha alcanzado el límite máximo de niveles repetibles dentro de este grupo.',
+  'LBL_ERROR_DATABLOCK_REPEATABLE_HAS_DEPENDENTS' => 'No puede repetirse porque otros bloques dependen de este',
   'LBL_ERROR_NO_DATABLOCKS' => 'Debe definirse al menos un bloque de datos para continuar.',
   'LBL_ERROR_FIELD_IS_INVALID' => 'El campo tiene errores.',
   'LBL_ERROR_FIELD_NAME' => 'El nombre interno del campo está vacío.',
@@ -535,6 +580,22 @@ $mod_strings = array (
   'LBL_EMAIL_CONFIRMATION_ACTION_TEMPLATE_TEXT' => 'Plantilla de correo electrónico',
   'LBL_EMAIL_CONFIRMATION_ACTION_TEMPLATE_DESC' => 'La plantilla de correo electrónico deberá tener la variable {::confirmation_url::} en el cuerpo del mensaje para que se genere el enlace de confirmación.',
 
+  // AbstractSignatureAction
+  'LBL_SIGNATURE_ACTION_FLOW_SUCCESS' => 'Documento firmado',
+  'LBL_SIGNATURE_ACTION_FLOW_ERROR' => 'Error',
+  'LBL_SIGNATURE_ACTION_RECIPIENT_BLOCK_TEXT' => 'Registro de origen',
+  'LBL_SIGNATURE_ACTION_RECIPIENT_BLOCK_DESC' => 'Bloque de datos del formulario que se usará como registro de origen. El selector de proceso de firma se pre-filtra según el módulo de este bloque. La acción detecta automáticamente el bloque adecuado si este no coincide.',
+  'LBL_SIGNATURE_ACTION_SIGNATURE_PROCESS_TEXT' => 'Proceso de firma',
+  'LBL_SIGNATURE_ACTION_SIGNATURE_PROCESS_DESC' => 'Seleccione el proceso de firma al que se añadirá el usuario como firmante.',
+
+  // SignatureEmailAction
+  'LBL_SIGNATURE_EMAIL_ACTION_TITLE' => 'Firmar documento por correo electrónico',
+  'LBL_SIGNATURE_EMAIL_ACTION_DESC' => 'Añade al usuario como firmante a un proceso de firma y le envía un correo electrónico con el enlace para firmarlo en el portal de firma.',
+
+  // SignaturePortalAction
+  'LBL_SIGNATURE_PORTAL_ACTION_TITLE' => 'Firmar documento en el portal de firma',
+  'LBL_SIGNATURE_PORTAL_ACTION_DESC' => 'Añade al usuario como firmante a un proceso de firma y redirige al portal de firma.',
+
   // PaymentRouterAction
   'LBL_PAYMENT_ROUTER_ACTION_TITLE' => 'Realizar pago',
   'LBL_PAYMENT_ROUTER_ACTION_DESC' => 'Procesa el pago correspondiente a un bloque de datos en una plataforma externa.',
@@ -625,7 +686,7 @@ $mod_strings = array (
   'LBL_URL_VALIDATOR_ACTION_TITLE' => 'Validador de URL',
   'LBL_URL_VALIDATOR_ACTION_DESC' => 'Valida que un campo contenga una URL válida.',
   'LBL_URL_VALIDATOR_ACTION_ERROR_MESSAGE_TEXT' => 'La URL no es válida.',
-
+  
   // MaxDocumentSizeValidatorAction
   'LBL_MAX_DOCUMENT_SIZE_VALIDATOR_ACTION_TITLE' => 'Tamaño máximo de fichero',
   'LBL_MAX_DOCUMENT_SIZE_VALIDATOR_ACTION_DESC' => 'Valida que el fichero subido no supere el tamaño máximo permitido.',
@@ -637,4 +698,63 @@ $mod_strings = array (
   'LBL_ALLOWED_EXTENSIONS_VALIDATOR_ACTION_DESC' => 'Valida que el fichero subido tenga una extensión permitida.',
   'LBL_ALLOWED_EXTENSIONS_VALIDATOR_ACTION_EXTENSIONS_TEXT' => 'Extensiones permitidas (separadas por comas)',
   'LBL_ALLOWED_EXTENSIONS_VALIDATOR_ACTION_ERROR_MESSAGE_TEXT' => 'La extensión del fichero no está permitida.',
+
+  // -- UI ACTIONS --
+  // UITargetFieldActionDefinition (common parameters of the UI actions that write into a field)
+  'LBL_UI_ACTION_TARGET_FIELD_TEXT' => 'Campo para el resultado',
+  'LBL_UI_ACTION_TARGET_FIELD_DESC' => 'Indica el campo del formulario donde se escribirá el resultado de la acción.',
+  'LBL_UI_ACTION_READONLY_TARGET_TEXT' => 'Dejar el campo de resultado en solo lectura',
+  'LBL_UI_ACTION_READONLY_TARGET_DESC' => 'Si está activado, el campo de resultado se mostrará como un campo calculado (no editable) y el usuario no podrá modificarlo, tampoco en las filas de grupos repetibles que se añadan. Desactívelo solo si desea que el usuario pueda cambiar el resultado manualmente.',
+
+  // CalculateFieldsAction
+  'LBL_CALCULATE_FIELDS_ACTION_TITLE' => 'Calcular a partir de campos',
+  'LBL_CALCULATE_FIELDS_ACTION_DESC' => 'Calcula automáticamente un resultado en el formulario aplicando una operación (suma, media, producto, mínimo, máximo o recuento) sobre uno o varios campos.',
+  'LBL_CALCULATE_FIELDS_ACTION_SOURCE_FIELDS_TEXT' => 'Campos de origen',
+  'LBL_CALCULATE_FIELDS_ACTION_SOURCE_FIELDS_DESC' => 'Indica los campos del formulario que intervienen en el cálculo (campos numéricos, casillas o campos con opciones puntuadas).',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_TEXT' => 'Operación',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_DESC' => 'Operación que se aplicará sobre los valores o puntuaciones de los campos de origen.',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_OPTION_SUM' => 'Suma',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_OPTION_AVERAGE' => 'Media',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_OPTION_PRODUCT' => 'Producto',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_OPTION_MIN' => 'Mínimo',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_OPTION_MAX' => 'Máximo',
+  'LBL_CALCULATE_FIELDS_ACTION_OPERATION_OPTION_COUNT' => 'Recuento de campos respondidos',
+  'LBL_CALCULATE_FIELDS_ACTION_DECIMALS_TEXT' => 'Decimales',
+  'LBL_CALCULATE_FIELDS_ACTION_DECIMALS_DESC' => 'Número de decimales con los que se redondeará el resultado (por defecto, 2).',
+
+  // ApplyConstantOperationAction
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_TITLE' => 'Operar campo con un valor fijo',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_DESC' => 'Calcula automáticamente un resultado en el formulario aplicando una operación aritmética (suma, resta, multiplicación o división) entre un campo y un valor numérico fijo.',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_SOURCE_FIELD_TEXT' => 'Campo de origen',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_SOURCE_FIELD_DESC' => 'Indica el campo del formulario sobre el que se aplicará la operación (numérico o con opciones puntuadas).',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_SCALAR_TEXT' => 'Valor fijo',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_SCALAR_DESC' => 'Número (entero o decimal) que actúa como segundo operando de la operación.',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_OPERATION_TEXT' => 'Operación',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_OPERATION_DESC' => 'Operación aritmética que se aplicará entre el campo de origen y el valor fijo.',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_OPERATION_OPTION_SUM' => 'Suma (campo + valor fijo)',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_OPERATION_OPTION_SUBTRACT' => 'Resta (campo − valor fijo)',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_OPERATION_OPTION_MULTIPLY' => 'Multiplicación (campo × valor fijo)',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_OPERATION_OPTION_DIVIDE' => 'División (campo ÷ valor fijo)',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_DECIMALS_TEXT' => 'Decimales',
+  'LBL_APPLY_CONSTANT_OPERATION_ACTION_DECIMALS_DESC' => 'Número de decimales con los que se redondeará el resultado (por defecto, 2).',
+
+  // MapRangeToLabelAction
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_TITLE' => 'Clasificar valor por rangos (baremo)',
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_DESC' => ' Evalúa el valor numérico o la puntuación de un campo según una tabla de rangos (baremo) y escribe automáticamente el texto o la etiqueta correspondiente en otro campo del formulario.',
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_SCORE_FIELD_TEXT' => 'Campo a evaluar',
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_SCORE_FIELD_DESC' => 'Indica el campo del formulario cuyo valor o puntuación se evaluará (por ejemplo, el resultado de un cálculo previo).',
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_TARGET_FIELD_DESC' => 'Indica el campo donde se escribirá el texto o etiqueta correspondiente al rango.',
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_RANGES_TEXT' => 'Definición de rangos',
+  'LBL_MAP_RANGE_TO_LABEL_ACTION_RANGES_DESC' => 'Indique un rango por línea (o sepárelos con una barra vertical "|") con el formato "min-max: Etiqueta". Admite valores exactos y rangos abiertos (<, <=, >, >=). Ejemplo: 0-20: Dependencia total | 21-60: Severa | >60: Independiente',
+
+  // CalculateAgeAction
+  'LBL_CALCULATE_AGE_ACTION_TITLE' => 'Calcular la edad',
+  'LBL_CALCULATE_AGE_ACTION_DESC' => 'Calcula automáticamente la edad a partir de un campo de fecha de nacimiento y la escribe en otro campo del formulario.',
+  'LBL_CALCULATE_AGE_ACTION_BIRTH_DATE_FIELD_TEXT' => 'Fecha de nacimiento',
+  'LBL_CALCULATE_AGE_ACTION_BIRTH_DATE_FIELD_DESC' => 'Indica el campo de tipo fecha que contiene la fecha de nacimiento. Si está vacío o es posterior a la fecha de referencia, el campo de resultado quedará vacío.',
+  'LBL_CALCULATE_AGE_ACTION_REFERENCE_DATE_TEXT' => 'Fecha de referencia',
+  'LBL_CALCULATE_AGE_ACTION_REFERENCE_DATE_DESC' => 'Indica si la edad se calculará respecto a la fecha actual o a una fecha específica.',
+  'LBL_CALCULATE_AGE_ACTION_OPT_TODAY_TEXT' => 'Fecha actual (hoy)',
+  'LBL_CALCULATE_AGE_ACTION_OPT_FIXED_DATE_TEXT' => 'Fecha específica',
+  'LBL_CALCULATE_AGE_ACTION_TARGET_FIELD_DESC' => 'Indica el campo del formulario donde se escribirá la edad calculada.',
 );
