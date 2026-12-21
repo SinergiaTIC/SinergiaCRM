@@ -83,7 +83,6 @@ $mod_strings = array (
   'LBL_EXECUTION_ITEM_ERROR' => '❌ [ERROR]',
   'LBL_EXECUTION_DEFERRED' => 'Execució diferida',
 
-
   // General
   'LBL_FIELD' => 'Camp',
   
@@ -100,7 +99,7 @@ $mod_strings = array (
 
   // Internal processing errors
   'LBL_RESPONSE_NO_PUBLIC_STATUS' => 'Resposta rebuda amb el formulari sense publicar.',
-  'LBL_RESPONSE_NO_ACTIVE_DATES' => 'Resposta rebuda fora del període de recepció habilitat.',
+  'LBL_RESPONSE_NO_ACTIVE_DATES' => 'Resposta rebuda fora del període habilitat.',
   'LBL_RESPONSE_HONEYPOT_SPAM' => "Resposta no desitjada: s'ha omplert el camp trampa ocult.",
   'LBL_RESPONSE_TIMETRAP_SPAM' => "Resposta no desitjada: s'ha omplert el formulari massa de pressa.",
   'LBL_RESPONSE_USERAGENT_SPAM' => 'Resposta no desitjada: el formulari ha estat enviat per una aplicació.',
