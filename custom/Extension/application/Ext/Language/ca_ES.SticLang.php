@@ -4211,8 +4211,8 @@ $app_list_strings['stic_search_selects_options']['100'] = 'A partir de 100 opcio
 
 // Administració: Comportament global de l'ordenació dels desplegables
 $app_list_strings['stic_selects_order_options']['alphabetical'] = 'Ordre alfabètic';
-$app_list_strings['stic_selects_order_options']['predefined'] = "Mantenir l'ordre definit";
-$app_list_strings['stic_selects_order_options']['disabled'] = 'Desactivar la funció';
+$app_list_strings['stic_selects_order_options']['predefined'] = "Mantén l'ordre definit";
+$app_list_strings['stic_selects_order_options']['disabled'] = 'Desactivat';
 
 // Modificacions del core de SuiteCRM
 
