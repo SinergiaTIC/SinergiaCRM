@@ -104,11 +104,9 @@ $mod_strings = array(
     'LBL_INSERT_FIELD' => 'Insertar campo',
     'LBL_INVALID_LOGIC' => 'Lógica no válida',
 
-    // STIC-Custom 20261221 ART - Alphabetical dropdowns
-    // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
+    // Alphabetical dropdowns
     'LBL_STIC_DROPDOWN_ORDER' => 'Orden del desplegable',
     'LBL_STIC_DROPDOWN_ORDER_DEFAULT' => 'Por defecto (configuración del sistema)',
     'LBL_STIC_DROPDOWN_ORDER_ALPHABETICAL' => 'Orden alfabético',
     'LBL_STIC_DROPDOWN_ORDER_PREDEFINED' => 'Mantener el orden definido',
-    // END STIC-Custom
 );
