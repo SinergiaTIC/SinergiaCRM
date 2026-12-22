@@ -787,6 +787,8 @@ class stic_AWFUtils {
         $textColor = $theme->text_color ?? '#212529';
         $formBg = $theme->form_bg_color ?? '#ffffff';
         $primaryColor = $theme->primary_color ?? '#0d6efd';
+        // Primary color as text: light colors are unreadable on the light page background, use the darkened variant
+        $primaryAsText = (self::getYiq($primaryColor) >= 140) ? self::darkenColor($primaryColor, 60) : $primaryColor;
         $customCss = $config?->layout?->custom_css ?? '';
         $customJs = $config?->layout?->custom_js ?? '';
         
@@ -800,7 +802,7 @@ class stic_AWFUtils {
         <style>
             body { font-family: {$fontFamily}; background-color: {$bgColor}; color: {$textColor}; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
             .message-card { background-color: {$formBg}; padding: 40px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); max-width: 600px; width: 90%; text-align: center; }
-            h1 { color: {$primaryColor}; margin-bottom: 20px; }
+            h1 { color: {$primaryAsText}; margin-bottom: 20px; }
             .btn-primary { background-color: {$primaryColor}; border-color: {$primaryColor}; color: {$textColor}; }
             {$customCss}
         </style>
@@ -1221,6 +1223,53 @@ class stic_AWFUtils {
 
         // Dark background (< 128) gets white text, light background gets black text
         return ($yiq >= 128) ? '#000000' : '#ffffff';
+    }
+    /**
+     * Calculates the YIQ luminosity of a hexadecimal color.
+     * @param string $hexColor The color in hexadecimal format (e.g., '#ff0000' or '#f00')
+     * @return float The YIQ value (0 = black, 255 = white)
+     */
+    public static function getYiq(string $hexColor): float
+    {
+        $hexColor = str_replace('#', '', $hexColor);
+
+        if (strlen($hexColor) == 3) {
+            $r = hexdec(substr($hexColor, 0, 1) . substr($hexColor, 0, 1));
+            $g = hexdec(substr($hexColor, 1, 1) . substr($hexColor, 1, 1));
+            $b = hexdec(substr($hexColor, 2, 1) . substr($hexColor, 2, 1));
+        } else {
+            $r = hexdec(substr($hexColor, 0, 2));
+            $g = hexdec(substr($hexColor, 2, 2));
+            $b = hexdec(substr($hexColor, 4, 2));
+        }
+
+        // YIQ Luminosity Formula
+        return (($r * 299) + ($g * 587) + ($b * 114)) / 1000;
+    }
+
+    /**
+     * Darkens a hexadecimal color by mixing it with a given percentage of black.
+     * @param string $hex The color in hexadecimal format (e.g., '#FF5733' or '#F57')
+     * @param int $percent Percentage of black to mix in (e.g., 10 to darken by 10%)
+     * @return string The darkened color in hexadecimal format (e.g., '#e64d2e')
+     */
+    public static function darkenColor(string $hex, int $percent): string
+    {
+        $hex = str_replace('#', '', $hex);
+
+        if (strlen($hex) == 3) {
+            $r = hexdec(substr($hex, 0, 1) . substr($hex, 0, 1));
+            $g = hexdec(substr($hex, 1, 1) . substr($hex, 1, 1));
+            $b = hexdec(substr($hex, 2, 1) . substr($hex, 2, 1));
+        } else {
+            $r = hexdec(substr($hex, 0, 2));
+            $g = hexdec(substr($hex, 2, 2));
+            $b = hexdec(substr($hex, 4, 2));
+        }
+
+        $factor = max(0, min(100, $percent)) / 100;
+
+        return sprintf('#%02x%02x%02x', (int) round($r * (1 - $factor)), (int) round($g * (1 - $factor)), (int) round($b * (1 - $factor)));
     }
 
     /** 
