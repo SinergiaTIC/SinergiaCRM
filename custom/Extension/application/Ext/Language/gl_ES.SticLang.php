@@ -152,6 +152,7 @@ $app_list_strings['moduleList']['stic_Sessions'] = 'Sesións';
 $app_list_strings['moduleList']['stic_Assessments'] = 'Valoracións';
 $app_list_strings['moduleList']['stic_Goals'] = 'Obxectivos';
 $app_list_strings['moduleList']['stic_Personal_Environment'] = 'Entorno persoal';
+$app_list_strings['moduleList']['stic_Organizational_Environment'] = 'Contorna organizativa';
 $app_list_strings['moduleList']['stic_FollowUps'] = 'Segumentos';
 $app_list_strings['moduleList']['stic_Families'] = 'Unidades familiares';
 $app_list_strings['moduleList']['stic_Bookings'] = 'Reservas';
@@ -221,6 +222,7 @@ $app_list_strings['moduleListSingular']['stic_Sessions'] = 'Sesión';
 $app_list_strings['moduleListSingular']['stic_Assessments'] = 'Valoración';
 $app_list_strings['moduleListSingular']['stic_Goals'] = 'Obxectivo';
 $app_list_strings['moduleListSingular']['stic_Personal_Environment'] = 'Entorno persoal';
+$app_list_strings['moduleListSingular']['stic_Organizational_Environment'] = 'Contorna organizativa';
 $app_list_strings['moduleListSingular']['stic_FollowUps'] = 'Seguimento';
 $app_list_strings['moduleListSingular']['stic_Families'] = 'Unidade familiar';
 $app_list_strings['moduleListSingular']['stic_Incorpora'] = 'Incorpora';
@@ -289,6 +291,7 @@ $app_list_strings['parent_type_display']['stic_Sessions'] = 'Sesións';
 $app_list_strings['parent_type_display']['stic_Assessments'] = 'Valoracións';
 $app_list_strings['parent_type_display']['stic_Goals'] = 'Obxectivos';
 $app_list_strings['parent_type_display']['stic_Personal_Environment'] = 'Entorno persoal';
+$app_list_strings['parent_type_display']['stic_Organizational_Environment'] = 'Contorna organizativa';
 $app_list_strings['parent_type_display']['stic_FollowUps'] = 'Seguimentos';
 $app_list_strings['parent_type_display']['stic_Families'] = 'Unidades familiares';
 $app_list_strings['parent_type_display']['stic_Job_Applications'] = 'Candidaturas';
@@ -338,6 +341,7 @@ $app_list_strings['record_type_display']['stic_Sessions'] = 'Sesións';
 $app_list_strings['record_type_display']['stic_Assessments'] = 'Valoracións';
 $app_list_strings['record_type_display']['stic_Goals'] = 'Obxectivos';
 $app_list_strings['record_type_display']['stic_Personal_Environment'] = 'Entorno persoal';
+$app_list_strings['record_type_display']['stic_Organizational_Environment'] = 'Contorna organizativa';
 $app_list_strings['record_type_display']['stic_FollowUps'] = 'Seguimentos';
 $app_list_strings['record_type_display']['stic_Families'] = 'Unidades familiares';
 $app_list_strings['record_type_display']['stic_Job_Applications'] = 'Candidaturas';
@@ -389,6 +393,7 @@ $app_list_strings['record_type_display_notes']['stic_Sessions'] = 'Sesións';
 $app_list_strings['record_type_display_notes']['stic_Assessments'] = 'Valoracións';
 $app_list_strings['record_type_display_notes']['stic_Goals'] = 'Obxectivos';
 $app_list_strings['record_type_display_notes']['stic_Personal_Environment'] = 'Entorno persoal';
+$app_list_strings['record_type_display_notes']['stic_Organizational_Environment'] = 'Contorna organizativa';
 $app_list_strings['record_type_display_notes']['stic_FollowUps'] = 'Seguimentos';
 $app_list_strings['record_type_display_notes']['stic_Families'] = 'Unidades familiares';
 $app_list_strings['record_type_display_notes']['stic_Job_Applications'] = 'Candidaturas';
@@ -1200,6 +1205,22 @@ $app_list_strings['stic_personal_environment_coexistence_list'][''] = '';
 $app_list_strings['stic_personal_environment_coexistence_list']['coexistence'] = 'Convive';
 $app_list_strings['stic_personal_environment_coexistence_list']['no_coexistence'] = 'Non convive';
 $app_list_strings['stic_personal_environment_coexistence_list']['deceased'] = 'Falecido/a';
+
+// Contorna organizativa: Tipos de relación
+$app_list_strings['stic_organizational_environment_relationships_list'][''] = '';
+$app_list_strings['stic_organizational_environment_relationships_list']['accounts_belongs_to'] = 'Pertence a';
+$app_list_strings['stic_organizational_environment_relationships_list']['accounts_related_to'] = 'Relacionado con';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_administration_manager'] = 'Responsable de administración';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_area_manager'] = 'Responsable de servizo/programa/área';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_board'] = 'Xunta directiva';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_communication_manager'] = 'Responsable de comunicación';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_director'] = 'Director/a';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_general_manager'] = 'Xerente';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_president'] = 'Presidente/a';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_trustee'] = 'Patrón/a';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_volunteer_coordinator'] = 'Responsable de voluntariado';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_worker'] = 'Traballador/a';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_generic_contact'] = 'Contacto xenérico';
 
 // Seguimientos: Asistentes
 $app_list_strings['stic_followups_attendees_list'][''] = '';
@@ -3736,6 +3757,7 @@ $app_list_strings['stic_custom_views_views_list']['quickcreate'] = 'Vista de cre
 $app_list_strings['stic_custom_views_action_type_list']['field_modification'] = 'Campo';
 $app_list_strings['stic_custom_views_action_type_list']['panel_modification'] = 'Panel';
 $app_list_strings['stic_custom_views_action_type_list']['tab_modification'] = 'Pestana';
+$app_list_strings['stic_custom_views_action_type_list']['subpanel_modification'] = 'Subpanel';
 
 // Vistas personalizadas: Acciones
 $app_list_strings['stic_custom_views_action_list']['visible'] = 'Visible';
@@ -3761,6 +3783,7 @@ $app_list_strings['stic_custom_views_element_list']['panel_content'] = 'Só o co
 $app_list_strings['stic_custom_views_element_list']['tab'] = 'Toda a pestana';
 $app_list_strings['stic_custom_views_element_list']['tab_header'] = 'Só a cabeceira da pestana';
 $app_list_strings['stic_custom_views_element_list']['tab_content'] = 'Só o contido da pestana';
+$app_list_strings['stic_custom_views_element_list']['subpanel'] = 'Todo o subpanel';
 
 // Vistas personalizadas: Estado
 $app_list_strings['stic_custom_views_status_list']['active'] = 'Activo';

@@ -42,9 +42,16 @@
         aElement.style.borderRadius = "4px";
         aElement.style.padding = "2px 6px";
       }
-      el.addEventListener("click", function() {
+      el.addEventListener("click", function(e) {
         var targetId = this.getAttribute("module");
         var targetDiv = document.getElementById(targetId);
+        if (!targetDiv) return;
+        // Clicks inside the already expanded content must not collapse it.
+        if (targetDiv.contains(e.target)) return;
+        // The header is an <a href="#">: without preventDefault the browser
+        // follows the "#" fragment and jumps to the top of the page, losing
+        // the scroll position and focus right after expanding the section.
+        e.preventDefault();
         targetDiv.style.display = targetDiv.style.display === "none" ? "block" : "none";
       });
     }
