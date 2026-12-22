@@ -117,6 +117,7 @@ $app_strings['LBL_NEW_MSG_NOTIFICATION'] = 'New notification by message';
 $app_strings['LBL_SUBPANEL_NEW_MESSAGE_CONVERSATION_LABEL'] = 'Compose message (conversation)';
 
 // Mass emailing
+$app_strings['LBL_PORTAL_INVITATION_LIMIT_ALERT'] = 'The invitation limit has been exceeded.';
 $app_strings['LBL_EMAIL_SENDING_ALERT_CURRENT_PAGE'] = 'Email sending will only apply to records on the current page. For mass emailing it is recommended to use the Campaigns module.';
 
 // Many to Many filter fields
@@ -125,6 +126,18 @@ $app_strings['LBL_SECURITYGROUPS_NAME'] = 'Security Group';
 // SinergiaDA: CRM links
 $app_strings['LBL_STIC_SDA_LINK_DETAIL'] = 'Detail view link';
 $app_strings['LBL_STIC_SDA_LINK_EDIT'] = 'Edit view link';
+
+// Portal actions popup labels (application level: shared by Contacts, Accounts and AOW_Actions)
+$app_strings['LBL_STIC_PORTAL_POPUP_ACTION'] = 'Action';
+$app_strings['LBL_STIC_PORTAL_POPUP_INVITATION'] = 'Send invitation email';
+$app_strings['LBL_STIC_PORTAL_POPUP_RESET'] = 'Send password reset request';
+$app_strings['LBL_STIC_PORTAL_POPUP_TARGET_APP'] = 'Target app for redirect';
+$app_strings['LBL_STIC_PORTAL_POPUP_APP_GENERIC'] = 'Generic (no specific app)';
+$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE'] = 'Email template';
+$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE_HELP'] = 'Defaults to the template selected in Portal Configuration (per action type). Choose another template to override it for this sending.';
+$app_strings['LBL_STIC_PORTAL_POPUP_CANCEL'] = 'Cancel';
+$app_strings['LBL_STIC_PORTAL_POPUP_EXECUTE'] = 'Send';
+$app_strings['LBL_STIC_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] = 'Default (from Portal Configuration)';
 
 // SinergiaCRM own modules and SuiteCRM renamed modules
 $app_list_strings['moduleList']['Accounts'] = 'Accounts';
@@ -149,6 +162,7 @@ $app_list_strings['moduleList']['stic_Sessions'] = 'Sessions';
 $app_list_strings['moduleList']['stic_Assessments'] = 'Assessments';
 $app_list_strings['moduleList']['stic_Goals'] = 'Goals';
 $app_list_strings['moduleList']['stic_Personal_Environment'] = 'Personal Environment';
+$app_list_strings['moduleList']['stic_Organizational_Environment'] = 'Organizational Environment';
 $app_list_strings['moduleList']['stic_FollowUps'] = 'FollowUps';
 $app_list_strings['moduleList']['stic_Families'] = 'Families';
 $app_list_strings['moduleList']['stic_Incorpora_Locations'] = 'Incorpora Locations';
@@ -196,6 +210,7 @@ $app_list_strings['moduleList']['stic_AWF_Forms'] = 'Advanced Web Forms';
 $app_list_strings['moduleList']['stic_AWF_Deferred_Tickets'] = 'Form Deferred Tickets';
 $app_list_strings['moduleList']['stic_AWF_Incoming_Events'] = 'Form External Notifications';
 $app_list_strings['moduleList']['stic_Conversations'] = 'Conversations';
+$app_list_strings['moduleList']['stic_Portal_Login_Audit'] = 'Portal Login Audit';
 $app_list_strings['moduleList']['stic_Recycle_Bin'] = 'Recycle Bin';
 $app_list_strings['moduleList']['stic_Recycle_Bin_Relationships'] = 'Recycle Bin Relationships';
 
@@ -218,6 +233,7 @@ $app_list_strings['moduleListSingular']['stic_Sessions'] = 'Session';
 $app_list_strings['moduleListSingular']['stic_Assessments'] = 'Assessment';
 $app_list_strings['moduleListSingular']['stic_Goals'] = 'Goal';
 $app_list_strings['moduleListSingular']['stic_Personal_Environment'] = 'Personal Environment';
+$app_list_strings['moduleListSingular']['stic_Organizational_Environment'] = 'Organizational Environment';
 $app_list_strings['moduleListSingular']['stic_FollowUps'] = 'FollowUp';
 $app_list_strings['moduleListSingular']['stic_Families'] = 'Family';
 $app_list_strings['moduleListSingular']['stic_Incorpora'] = 'Incorpora';
@@ -263,6 +279,7 @@ $app_list_strings['moduleListSingular']['stic_AWF_Forms'] = 'Advanced Web Form';
 $app_list_strings['moduleListSingular']['stic_AWF_Deferred_Tickets'] = 'Form Deferred Ticket';
 $app_list_strings['moduleListSingular']['stic_AWF_Incoming_Events'] = 'Form External Notification';
 $app_list_strings['moduleListSingular']['stic_Conversations'] = 'Conversation';
+$app_list_strings['moduleListSingular']['stic_Portal_Login_Audit'] = 'Portal Login Audit';
 $app_list_strings['moduleListSingular']['stic_Recycle_Bin'] = 'Recycle Bin';
 $app_list_strings['moduleListSingular']['stic_Recycle_Bin_Relationships'] = 'Recycle Bin Relationship';
 
@@ -286,6 +303,7 @@ $app_list_strings['parent_type_display']['stic_Sessions'] = 'Sessions';
 $app_list_strings['parent_type_display']['stic_Assessments'] = 'Assessments';
 $app_list_strings['parent_type_display']['stic_Goals'] = 'Goals';
 $app_list_strings['parent_type_display']['stic_Personal_Environment'] = 'Personal Environment';
+$app_list_strings['parent_type_display']['stic_Organizational_Environment'] = 'Organizational Environment';
 $app_list_strings['parent_type_display']['stic_FollowUps'] = 'FollowUps';
 $app_list_strings['parent_type_display']['stic_Families'] = 'Families';
 $app_list_strings['parent_type_display']['stic_Job_Applications'] = 'Job applications';
@@ -335,6 +353,7 @@ $app_list_strings['record_type_display']['stic_Sessions'] = 'Sessions';
 $app_list_strings['record_type_display']['stic_Assessments'] = 'Assessments';
 $app_list_strings['record_type_display']['stic_Goals'] = 'Goals';
 $app_list_strings['record_type_display']['stic_Personal_Environment'] = 'Personal Environment';
+$app_list_strings['record_type_display']['stic_Organizational_Environment'] = 'Organizational Environment';
 $app_list_strings['record_type_display']['stic_FollowUps'] = 'FollowUps';
 $app_list_strings['record_type_display']['stic_Families'] = 'Families';
 $app_list_strings['record_type_display']['stic_Job_Applications'] = 'Job applications';
@@ -386,6 +405,7 @@ $app_list_strings['record_type_display_notes']['stic_Sessions'] = 'Sessions';
 $app_list_strings['record_type_display_notes']['stic_Assessments'] = 'Assessments';
 $app_list_strings['record_type_display_notes']['stic_Goals'] = 'Goals';
 $app_list_strings['record_type_display_notes']['stic_Personal_Environment'] = 'Personal Environment';
+$app_list_strings['record_type_display_notes']['stic_Organizational_Environment'] = 'Organizational Environment';
 $app_list_strings['record_type_display_notes']['stic_FollowUps'] = 'FollowUps';
 $app_list_strings['record_type_display_notes']['stic_Families'] = 'Families';
 $app_list_strings['record_type_display_notes']['stic_Job_Applications'] = 'Job applications';
@@ -1197,6 +1217,22 @@ $app_list_strings['stic_personal_environment_coexistence_list'][''] = '';
 $app_list_strings['stic_personal_environment_coexistence_list']['coexistence'] = 'Coexistence';
 $app_list_strings['stic_personal_environment_coexistence_list']['no_coexistence'] = 'No coexistence';
 $app_list_strings['stic_personal_environment_coexistence_list']['deceased'] = 'Deceased';
+
+// Organizational Environment: Relationship types
+$app_list_strings['stic_organizational_environment_relationships_list'][''] = '';
+$app_list_strings['stic_organizational_environment_relationships_list']['accounts_belongs_to'] = 'Belongs to';
+$app_list_strings['stic_organizational_environment_relationships_list']['accounts_related_to'] = 'Related to';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_administration_manager'] = 'Administration manager';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_area_manager'] = 'Service/program/area manager';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_board'] = 'Board';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_communication_manager'] = 'Communication manager';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_director'] = 'Director';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_general_manager'] = 'General manager';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_president'] = 'President';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_trustee'] = 'Trustee';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_volunteer_coordinator'] = 'Volunteer coordinator';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_worker'] = 'Worker';
+$app_list_strings['stic_organizational_environment_relationships_list']['contacts_generic_contact'] = 'General contact';
 
 // FollowUps: Attendees
 $app_list_strings['stic_followups_attendees_list'][''] = '';
@@ -3733,6 +3769,7 @@ $app_list_strings['stic_custom_views_views_list']['quickcreate'] = 'Quickcreate 
 $app_list_strings['stic_custom_views_action_type_list']['field_modification'] = 'Field';
 $app_list_strings['stic_custom_views_action_type_list']['panel_modification'] = 'Panel';
 $app_list_strings['stic_custom_views_action_type_list']['tab_modification'] = 'Tab';
+$app_list_strings['stic_custom_views_action_type_list']['subpanel_modification'] = 'Subpanel';
 
 // Custom Views: Actions
 $app_list_strings['stic_custom_views_action_list']['visible'] = 'Visible';
@@ -3758,6 +3795,7 @@ $app_list_strings['stic_custom_views_element_list']['panel_content'] = 'Panel co
 $app_list_strings['stic_custom_views_element_list']['tab'] = 'Whole tab';
 $app_list_strings['stic_custom_views_element_list']['tab_header'] = 'Tab header';
 $app_list_strings['stic_custom_views_element_list']['tab_content'] = 'Tab content';
+$app_list_strings['stic_custom_views_element_list']['subpanel'] = 'Whole subpanel';
 
 // Custom Views: Status
 $app_list_strings['stic_custom_views_status_list']['active'] = 'Active';
@@ -4129,26 +4167,50 @@ $app_list_strings['stic_recycle_deletion_source_list']['mass'] = 'Mass action';
 $app_list_strings['stic_recycle_deletion_source_list']['merge'] = 'Record merge';
 $app_list_strings['stic_recycle_deletion_source_list']['other'] = 'External action';
 
+// Authentication Portal: Login audit parent_type filter
+$app_list_strings['stic_portal_audit_parent_types']['Contacts'] = 'Contacts';
+$app_list_strings['stic_portal_audit_parent_types']['Accounts'] = 'Accounts';
+
+// Authentication Portal: Authentication actions
+$app_list_strings['stic_portal_auth_actions_list'][''] = '';
+$app_list_strings['stic_portal_auth_actions_list']['invitation_sent'] = 'Invitation sent';
+$app_list_strings['stic_portal_auth_actions_list']['pwd_login'] = 'Password login';
+$app_list_strings['stic_portal_auth_actions_list']['magic_link_login'] = 'Magic link login';
+$app_list_strings['stic_portal_auth_actions_list']['remember_login'] = '«Remember me» login';
+$app_list_strings['stic_portal_auth_actions_list']['crm_pwd_reset_request'] = 'Password reset request (CRM)';
+$app_list_strings['stic_portal_auth_actions_list']['portal_pwd_reset_request'] = 'Password reset request (portal)';
+$app_list_strings['stic_portal_auth_actions_list']['magic_link_request'] = 'Magic link request';
+$app_list_strings['stic_portal_auth_actions_list']['required_pwd_change'] = 'Mandatory password change';
+$app_list_strings['stic_portal_auth_actions_list']['optional_pwd_reset'] = 'Voluntary password change';
+
+// Authentication Portal: Login failure reasons
+$app_list_strings['stic_portal_failure_reason_list'][''] = '';
+$app_list_strings['stic_portal_failure_reason_list']['not_found'] = 'User not found';
+$app_list_strings['stic_portal_failure_reason_list']['invalid_credentials'] = 'Invalid credentials';
+$app_list_strings['stic_portal_failure_reason_list']['locked_account'] = 'Account locked';
+$app_list_strings['stic_portal_failure_reason_list']['locked_ip'] = 'IP locked';
+$app_list_strings['stic_portal_failure_reason_list']['email_failed'] = 'Email failed';
+
 // SuiteCRM Core modifications
 
 // Opportunities: Roles of the contacts in the opportunity context
 $app_list_strings['opportunity_relationship_type_dom'][''] = '';
-$app_list_strings['opportunity_relationship_type_dom']['Primary Decision Maker'] = 'Primary Decision Maker';
-$app_list_strings['opportunity_relationship_type_dom']['Technical Decision Maker'] = 'Technical Decision Maker';
-$app_list_strings['opportunity_relationship_type_dom']['Technical Evaluator'] = 'Technical Evaluator';
+$app_list_strings['opportunity_relationship_type_dom']['Primary Decision Maker'] = 'Primary decision maker';
+$app_list_strings['opportunity_relationship_type_dom']['Technical Decision Maker'] = 'Technical decision maker';
+$app_list_strings['opportunity_relationship_type_dom']['Technical Evaluator'] = 'Technical evaluator';
 $app_list_strings['opportunity_relationship_type_dom']['organization_manager'] = 'Organization manager';
 $app_list_strings['opportunity_relationship_type_dom']['Other'] = 'Other';
 
 // Campaign Log: Activity type
 $app_list_strings['campainglog_activity_type_dom'][''] = '';
-$app_list_strings['campainglog_activity_type_dom']['targeted'] = 'Message Sent/Attempted';
-$app_list_strings['campainglog_activity_type_dom']['send error'] = 'Bounced Messages,Other';
-$app_list_strings['campainglog_activity_type_dom']['invalid email'] = 'Bounced Messages,Invalid Email';
-$app_list_strings['campainglog_activity_type_dom']['link'] = 'Click-thru Link';
-$app_list_strings['campainglog_activity_type_dom']['viewed'] = 'Viewed Message';
-$app_list_strings['campainglog_activity_type_dom']['removed'] = 'Opted Out';
-$app_list_strings['campainglog_activity_type_dom']['lead'] = 'Leads Created';
-$app_list_strings['campainglog_activity_type_dom']['contact'] = 'Contacts Created';
+$app_list_strings['campainglog_activity_type_dom']['targeted'] = 'Message sent/attempted';
+$app_list_strings['campainglog_activity_type_dom']['send error'] = 'Bounced messages (other)';
+$app_list_strings['campainglog_activity_type_dom']['invalid email'] = 'Bounced messages (invalid email)';
+$app_list_strings['campainglog_activity_type_dom']['link'] = 'Click-thru link';
+$app_list_strings['campainglog_activity_type_dom']['viewed'] = 'Viewed message';
+$app_list_strings['campainglog_activity_type_dom']['removed'] = 'Opted out';
+$app_list_strings['campainglog_activity_type_dom']['lead'] = 'Leads created';
+$app_list_strings['campainglog_activity_type_dom']['contact'] = 'Contacts created';
 $app_list_strings['campainglog_activity_type_dom']['blocked'] = 'Suppressed by address or domain';
 $app_list_strings['campainglog_activity_type_dom']['Survey'] = 'Survey answered';
 
@@ -4252,6 +4314,9 @@ $app_list_strings['collection_temp_list']['Calls'] = 'Calls';
 $app_list_strings['collection_temp_list']['Notes'] = 'Notes';
 $app_list_strings['collection_temp_list']['Emails'] = 'Emails';
 $app_list_strings['collection_temp_list']['stic_Messages'] = 'Messages';
+
+// OAuth2 grant type of the portal clients
+$app_list_strings['oauth2_grant_type_dom']['portal_authorization_code'] = 'Portal authorization code';
 
 // Dynamic list
 include 'modules/stic_Message_Marketing/dynamicLPOs.php';

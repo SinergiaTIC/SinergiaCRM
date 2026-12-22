@@ -2513,11 +2513,11 @@ $dictionary["Contact"]["fields"]["stic_skills_contacts"] = array(
 // Volunteering Fields
 $dictionary['Contact']['fields']['stic_confidentiality_agreement_c'] = array(
     'required' => false,
-    'id' => 'Contactsstic_confidentiality_agreement_c',    
+    'id' => 'Contactsstic_confidentiality_agreement_c',
     'name' => 'stic_confidentiality_agreement_c',
     'vname' => 'LBL_STIC_CONFIDENTIALITY_AGREEMENT',
     'custom_module' => 'Contacts',
-    'source' => 'custom_fields',    
+    'source' => 'custom_fields',
     'type' => 'bool',
     'default' => false,
     'no_default' => false,
@@ -2535,11 +2535,11 @@ $dictionary['Contact']['fields']['stic_confidentiality_agreement_c'] = array(
 );
 $dictionary['Contact']['fields']['stic_conduct_code_c'] = array(
     'required' => false,
-    'id' => 'Contactsstic_conduct_code_c',    
+    'id' => 'Contactsstic_conduct_code_c',
     'name' => 'stic_conduct_code_c',
     'vname' => 'LBL_STIC_CONDUCT_CODE',
     'custom_module' => 'Contacts',
-    'source' => 'custom_fields',    
+    'source' => 'custom_fields',
     'type' => 'bool',
     'default' => false,
     'no_default' => false,
@@ -2561,7 +2561,7 @@ $dictionary['Contact']['fields']['stic_occupational_safety_c'] = array(
     'name' => 'stic_occupational_safety_c',
     'vname' => 'LBL_STIC_OCCUPATIONAL_SAFETY',
     'custom_module' => 'Contacts',
-    'source' => 'custom_fields',    
+    'source' => 'custom_fields',
     'type' => 'bool',
     'default' => false,
     'no_default' => false,
@@ -2699,6 +2699,18 @@ $dictionary["Contact"]["fields"]["contacts_stic_conversations"] = array (
     'vname' => 'LBL_STIC_CONVERSATIONS_SUBPANEL_TITLE',
 );
 
+// Organizational Environment Relationships
+$dictionary["Contact"]["fields"]["stic_organizational_environment_contacts"] = array (
+  'name' => 'stic_organizational_environment_contacts',
+  'type' => 'link',
+  'relationship' => 'stic_organizational_environment_contacts',
+  'source' => 'non-db',
+  'module' => 'stic_Organizational_Environment',
+  'bean_name' => 'stic_Organizational_Environment',
+  'side' => 'right',
+  'vname' => 'LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_CONTACTS_FROM_STIC_ORGANIZATIONAL_ENVIRONMENT_TITLE',
+);
+
 // Modified properties in native fields
 $dictionary['Contact']['fields']['first_name']['massupdate'] = 0;
 $dictionary['Contact']['fields']['first_name']['merge_filter'] = 'selected';
@@ -2789,6 +2801,17 @@ $dictionary['Contact']['fields']['sync_contact']['massupdate'] = 0;
 $dictionary['Contact']['fields']['title']['massupdate'] = 0;
 $dictionary['Contact']['fields']['user_sync']['massupdate'] = 0;
 
+$dictionary['Contact']['indices'][] = array(
+    'name' => 'idx_stic_portal_username',
+    'type' => 'index',
+    'fields' => array('stic_portal_username'),
+);
+$dictionary['Contact']['indices'][] = array(
+    'name' => 'idx_stic_portal_remember_token',
+    'type' => 'index',
+    'fields' => array('stic_portal_remember_token'),
+);
+
 // Add custom index for duplicates detection in import process
 $dictionary['Contact']['indices'][] = array(
     'name' => 'SticIdentificationNumberIndex',
@@ -2830,3 +2853,273 @@ $dictionary['Contact']['fields']['am_projecttemplates_resources']['vname'] = 'LB
 // STIC#981
 $dictionary['Contact']['fields']['primary_address_postalcode']['inline_edit'] = true;
 $dictionary['Contact']['fields']['do_not_call']['massupdate'] = '1';
+
+
+$dictionary['Contact']['fields']['stic_portal_username'] = array(
+    'name' => 'stic_portal_username',
+    'popupHelp' => 'LBL_STIC_PORTAL_USERNAME_HELP',
+    'vname' => 'LBL_STIC_PORTAL_USERNAME',
+    'type' => 'varchar',
+    'len' => 100,
+    'required' => false,
+    'audited' => true,
+    'importable' => true,
+    'massupdate' => true,
+    'reportable' => true,
+    'studio' => 'visible',
+    'inline_edit' => false,
+);
+
+$dictionary['Contact']['fields']['stic_portal_hashed'] = array(
+    'name' => 'stic_portal_hashed',
+    'vname' => 'LBL_STIC_PORTAL_HASHED',
+    'type' => 'varchar',
+    'len' => 60,
+    'required' => false,
+    'audited' => false,
+    'importable' => false,
+    'massupdate' => false,
+    'reportable' => false,
+    'studio' => array(
+        'editview' => false,
+        'detailview' => false,
+        'listview' => false,
+        'searchview' => false,
+    ),
+    'inline_edit' => false,
+
+    'api-visible' => false,
+    'sensitive' => true,
+);
+
+$dictionary['Contact']['fields']['stic_portal_enabled'] = array(
+    'name' => 'stic_portal_enabled',
+    'popupHelp' => 'LBL_STIC_PORTAL_ENABLED_HELP',
+    'vname' => 'LBL_STIC_PORTAL_ENABLED',
+    'type' => 'bool',
+    'default' => 0,
+    'required' => false,
+    'audited' => true,
+    'importable' => true,
+    'massupdate' => true,
+    'reportable' => true,
+    'studio' => 'visible',
+    'inline_edit' => false,
+);
+
+$dictionary['Contact']['fields']['stic_portal_force_pw_change'] = array(
+    'name' => 'stic_portal_force_pw_change',
+    'popupHelp' => 'LBL_STIC_PORTAL_FORCE_PW_CHANGE_HELP',
+    'vname' => 'LBL_STIC_PORTAL_FORCE_PW_CHANGE',
+    'type' => 'bool',
+    'default' => 0,
+    'required' => false,
+    'audited' => true,
+    'importable' => true,
+    'massupdate' => true,
+    'reportable' => true,
+    'studio' => 'visible',
+    'inline_edit' => false,
+);
+
+$dictionary['Contact']['fields']['stic_portal_last_login'] = array(
+    'name' => 'stic_portal_last_login',
+    'popupHelp' => 'LBL_STIC_PORTAL_LAST_LOGIN_HELP',
+    'vname' => 'LBL_STIC_PORTAL_LAST_LOGIN',
+    'type' => 'datetime',
+    'required' => false,
+    'audited' => true,
+    'importable' => false,
+    'massupdate' => false,
+    'reportable' => true,
+    'studio' => 'visible',
+    'inline_edit' => false,
+
+    'api-visible' => false,
+);
+
+$dictionary['Contact']['fields']['stic_portal_failed_attempts'] = array(
+    'name' => 'stic_portal_failed_attempts',
+    'popupHelp' => 'LBL_STIC_PORTAL_FAILED_ATTEMPTS_HELP',
+    'vname' => 'LBL_STIC_PORTAL_FAILED_ATTEMPTS',
+    'type' => 'int',
+    'default' => 0,
+    'len' => 11,
+    'required' => false,
+    'audited' => false,
+    'importable' => false,
+    'massupdate' => false,
+    'reportable' => true,
+    'studio' => 'visible',
+    'inline_edit' => false,
+
+    'api-visible' => false,
+);
+
+$dictionary['Contact']['fields']['stic_portal_locked_until'] = array(
+    'name' => 'stic_portal_locked_until',
+    'popupHelp' => 'LBL_STIC_PORTAL_LOCKED_UNTIL_HELP',
+    'vname' => 'LBL_STIC_PORTAL_LOCKED_UNTIL',
+    'type' => 'datetime',
+    'required' => false,
+    'audited' => false,
+    'importable' => false,
+    'massupdate' => false,
+    'reportable' => true,
+    'studio' => 'visible',
+    'inline_edit' => false,
+
+    'api-visible' => false,
+);
+
+$dictionary['Contact']['fields']['stic_portal_password_changed'] = array(
+    'name' => 'stic_portal_password_changed',
+    'popupHelp' => 'LBL_STIC_PORTAL_PASSWORD_CHANGED_HELP',
+    'vname' => 'LBL_STIC_PORTAL_PASSWORD_CHANGED',
+    'type' => 'datetime',
+    'required' => false,
+    'audited' => false,
+    'importable' => false,
+    'massupdate' => false,
+    'reportable' => true,
+    'studio' => 'visible',
+    'inline_edit' => false,
+
+    'api-visible' => false,
+);
+
+$dictionary['Contact']['fields']['stic_portal_password_expires'] = array(
+    'name' => 'stic_portal_password_expires',
+    'popupHelp' => 'LBL_STIC_PORTAL_PASSWORD_EXPIRES_HELP',
+    'vname' => 'LBL_STIC_PORTAL_PASSWORD_EXPIRES',
+    'type' => 'datetime',
+    'required' => false,
+    'audited' => false,
+    'importable' => false,
+    'massupdate' => false,
+    'reportable' => true,
+    'studio' => 'visible',
+    'inline_edit' => false,
+
+    'api-visible' => false,
+);
+
+$dictionary['Contact']['fields']['stic_portal_reset_token'] = array(
+    'name' => 'stic_portal_reset_token',
+    'vname' => 'LBL_STIC_PORTAL_RESET_TOKEN',
+    'type' => 'varchar',
+    'len' => 64,
+    'required' => false,
+    'audited' => false,
+    'importable' => false,
+    'massupdate' => false,
+    'reportable' => false,
+    'studio' => array(
+        'editview' => false,
+        'detailview' => false,
+        'listview' => false,
+        'searchview' => false,
+    ),
+    'inline_edit' => false,
+
+    'api-visible' => false,
+    'sensitive' => true,
+);
+
+$dictionary['Contact']['fields']['stic_portal_reset_expires'] = array(
+    'name' => 'stic_portal_reset_expires',
+    'vname' => 'LBL_STIC_PORTAL_RESET_EXPIRES',
+    'type' => 'datetime',
+    'required' => false,
+    'audited' => false,
+    'importable' => false,
+    'massupdate' => false,
+    'reportable' => true,
+    'studio' => 'visible',
+    'inline_edit' => false,
+
+    'api-visible' => false,
+    'sensitive' => true,
+);
+
+$dictionary['Contact']['fields']['stic_portal_magic_token'] = array(
+    'name' => 'stic_portal_magic_token',
+    'vname' => 'LBL_STIC_PORTAL_MAGIC_TOKEN',
+    'type' => 'varchar',
+    'len' => 64,
+    'required' => false,
+    'audited' => false,
+    'importable' => false,
+    'massupdate' => false,
+    'reportable' => false,
+    'studio' => array(
+        'editview' => false,
+        'detailview' => false,
+        'listview' => false,
+        'searchview' => false,
+    ),
+    'inline_edit' => false,
+
+    'api-visible' => false,
+    'sensitive' => true,
+);
+
+$dictionary['Contact']['fields']['stic_portal_magic_expires'] = array(
+    'name' => 'stic_portal_magic_expires',
+    'vname' => 'LBL_STIC_PORTAL_MAGIC_EXPIRES',
+    'type' => 'datetime',
+    'required' => false,
+    'audited' => false,
+    'importable' => false,
+    'massupdate' => false,
+    'reportable' => true,
+    'studio' => 'visible',
+    'inline_edit' => false,
+
+    'api-visible' => false,
+    'sensitive' => true,
+);
+
+$dictionary['Contact']['fields']['stic_portal_remember_token'] = array(
+    'name' => 'stic_portal_remember_token',
+    'vname' => 'LBL_STIC_PORTAL_REMEMBER_TOKEN',
+    'type' => 'varchar',
+    'len' => 100, // hash(64) + ':' + expiry(10): the old 64 truncated the token silently
+    'required' => false,
+    'audited' => false,
+    'importable' => false,
+    'massupdate' => false,
+    'reportable' => false,
+    'studio' => array(
+        'editview' => false,
+        'detailview' => false,
+        'listview' => false,
+        'searchview' => false,
+    ),
+    'inline_edit' => false,
+
+    'api-visible' => false,
+    'sensitive' => true,
+);
+
+$dictionary['Contact']['fields']['stic_portal_session_id'] = array(
+    'name' => 'stic_portal_session_id',
+    'vname' => 'LBL_STIC_PORTAL_SESSION_ID',
+    'type' => 'varchar',
+    'len' => 64,
+    'required' => false,
+    'audited' => false,
+    'importable' => false,
+    'massupdate' => false,
+    'reportable' => false,
+    'studio' => array(
+        'editview' => false,
+        'detailview' => false,
+        'listview' => false,
+        'searchview' => false,
+    ),
+    'inline_edit' => false,
+
+    'api-visible' => false,
+    'sensitive' => true,
+);
