@@ -120,6 +120,20 @@ class SearchResultsController extends Controller
                 $next = $total - $from > $size;
                 $last = (int)($total / $size) + ($total % $size === 0 ? 0 : 1);
 
+                // STIC-Custom 20261222 ART - Fix global search pagination and results per page
+                // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+                // When the engine paginates each list independently (per-list pagination),
+                // the page count and the next/prev buttons must be based on the largest
+                // list, not on the sum of all totals: pages beyond the largest list would
+                // be empty, and the total of all modules does not fill them.
+                $moduleTotals = $this->results->getModuleTotals();
+                if (!empty($moduleTotals)) {
+                    $maxModuleTotal = max($moduleTotals);
+                    $next = $maxModuleTotal - $from > $size;
+                    $last = (int)($maxModuleTotal / $size) + ($maxModuleTotal % $size === 0 ? 0 : 1);
+                }
+                // END STIC-Custom
+
                 $this->view->getTemplate()->assign('pagination', [
                     'prev' => $prev,
                     'next' => $next,

@@ -86,17 +86,35 @@ class BasicSearchEngine extends SearchEngine
 
         $start = microtime(true);
 
-        $results = $this->searchModules($modulesToSearch, $query->getSearchString());
+        // STIC-Custom 20261204 ART - Fix global search pagination and results per page
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+        // $results = $this->searchModules($modulesToSearch, $query->getSearchString());
+        // $end = microtime(true);
+        // $elapsed = $end - $start;
+        // $totalHits = 0;
+        // foreach ($results['modules'] as $moduleHit) {
+        //     $totalHits += is_countable($moduleHit) ? count($moduleHit) : 0;
+        // return new SearchResults($results['modules'], true, $elapsed, $totalHits);
+        // Pass the whole query object so searchModules() can apply the pagination
+        // parameters (search-query-from / search-query-size) instead of ignoring them.
+        $results = $this->searchModules($modulesToSearch, $query);
+        // END STIC-Custom
 
         $end = microtime(true);
         $elapsed = $end - $start;
         $totalHits = 0;
 
-        foreach ($results['modules'] as $moduleHit) {
-            $totalHits += is_countable($moduleHit) ? count($moduleHit) : 0;
+        // 'hits' now contains the real total per module (not limited), use it to get
+        // the correct total and to make the pagination buttons work properly
+        foreach ($results['hits'] as $moduleTotal) {
+            $totalHits += (int)$moduleTotal;
         }
 
-        return new SearchResults($results['modules'], true, $elapsed, $totalHits);
+        // Pass the per module totals so the results view can compute the page count
+        // from the largest list (the global pager pages through each list)
+        $moduleTotals = $results['hits'];
+        return new SearchResults($results['modules'], true, $elapsed, $totalHits, null, null, $moduleTotals);
+        // END STIC-Custom
     }
 
     /**
@@ -133,18 +151,35 @@ class BasicSearchEngine extends SearchEngine
         return $modulesToSearch;
     }
 
+    // STIC-Custom 20261222 ART - Fix global search pagination and results per page
+    // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+    // /**
+    //  *
+    //  * @param array $modulesToSearch
+    //  * @param string $searchQuery
+    //  * @return array
+    //  * @noinspection DisconnectedForeachInstructionInspection
+    //  * @noinspection PhpIncludeInspection
+    //  */
+    // private function searchModules(array $modulesToSearch, string $searchQuery): array
+    // {
+    //     global $beanFiles;
     /**
      *
      * @param array $modulesToSearch
-     * @param string $searchQuery
+     * @param SearchQuery $query
      * @return array
      * @noinspection DisconnectedForeachInstructionInspection
      * @noinspection PhpIncludeInspection
      */
-    private function searchModules(array $modulesToSearch, string $searchQuery): array
+    private function searchModules(array $modulesToSearch, SearchQuery $query): array
     {
         global $beanFiles;
 
+        // Keep the search string available for the queries and expose the
+        // pagination parameters (from / size) to ListViewData.
+        $searchQuery = $query->getSearchString();
+    // END STIC-Custom
         $unifiedSearchModules = SearchModules::getUnifiedSearchModules();
 
         $moduleResults = [];
@@ -245,9 +280,44 @@ class BasicSearchEngine extends SearchEngine
 
                 $filter_fields = $this->buildFilterFields($seed);
 
-                $listData = $listViewData->getListViewData($seed, $where, 0, -1, $filter_fields, $params);
+                // STIC-Custom 20261222 ART - Fix global search pagination and results per page
+                // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+                // $listData = $listViewData->getListViewData($seed, $where, 0, -1, $filter_fields, $params);
+                // $moduleCounts[$moduleName] = $listData['pageData']['offsets']['total'];
+                // Per-list pagination: the offset and size of the search form are applied to
+                // each module independently, so the global next/prev buttons advance every
+                // list shown in the results page (each list pages through its own records).
+                // Enforce a deterministic ordering (date_entered DESC + unique id tiebreaker):
+                // without a stable ORDER BY, LIMIT/OFFSET returns rows in a different order
+                // on each page when several records share the same date_entered, which makes
+                // rows appear duplicated or shuffled between pages.
+                $params['overrideOrder'] = true;
+                $params['orderBy'] = 'date_entered';
+                $params['sortOrder'] = 'DESC';
+                $params['skipOrderSave'] = true;
+                $params['custom_order_by'] = ', ' . $seed->table_name . '.id ASC';
 
-                $moduleCounts[$moduleName] = $listData['pageData']['offsets']['total'];
+                $from = $query->getFrom();
+                $size = $query->getSize();
+                $listData = $listViewData->getListViewData($seed, $where, $from, $size, $filter_fields, $params);
+
+                if (empty($listData['data'])) {
+                    // When the offset goes beyond the module's total number of records,
+                    // getListViewData() reports the offset itself as the total
+                    // ($totalCount = $count + $offset with no rows). Recompute the real
+                    // total by querying the module from the first page (cheap, limit 1),
+                    // so the global total and the page count stay stable between pages.
+                    $moduleTotal = 0;
+                    if ($from > 0) {
+                        $freshListData = $listViewData->getListViewData($seed, $where, 0, 1, $filter_fields, $params);
+                        $moduleTotal = (int)$freshListData['pageData']['offsets']['total'];
+                    }
+                } else {
+                    $moduleTotal = (int)$listData['pageData']['offsets']['total'];
+                }
+
+                $moduleCounts[$moduleName] = $moduleTotal;
+                // END STIC-Custom
 
                 foreach ($listData['data'] as $hit) {
                     $moduleResults[$moduleName][] = $hit['ID'];

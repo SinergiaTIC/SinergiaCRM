@@ -69,6 +69,11 @@ class SearchResults
     private $total;
     /** @var bool Flag specifying if the (nested) hits are grouped by the modules */
     private $groupedByModule;
+    // STIC-Custom 20261222 ART - Fix global search pagination and results per page
+    // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+    /** @var array|null The total number of hits per module (without pagination), when provided by the engine */
+    private $moduleTotals;
+    // END STIC-Custom
 
     /**
      * SearchResults constructor.
@@ -79,6 +84,10 @@ class SearchResults
      * @param int|null $total The number of total hits (without pagination)
      * @param array|null $scores Contains the scores of each hit. This should match in structure with $hits
      * @param array|null $options Similar to scores, but customisable by the search engine
+     * STIC-Custom 20261222 ART - Fix global search pagination and results per page
+    * https://github.com/SinergiaTIC/SinergiaCRM/pull/
+     * @param array|null $moduleTotals The number of total hits per module (without pagination)
+     * END STIC-Custom
      * @throws InvalidArgumentException
      */
     public function __construct(
@@ -93,7 +102,11 @@ class SearchResults
         ?float $searchTime = null,
         ?int $total = null,
         ?array $scores = null,
-        ?array $options = null
+        ?array $options = null,
+        // STIC-Custom 20261222 ART - Fix global search pagination and results per page
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+        ?array $moduleTotals = null
+        // END STIC-Custom
         // END STIC Custom
     ) {
         $this->hits = $hits;
@@ -102,6 +115,10 @@ class SearchResults
         $this->groupedByModule = $groupedByModule;
         $this->searchTime = $searchTime;
         $this->total = $total;
+        // STIC-Custom 20261222 ART - Fix global search pagination and results per page
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+        $this->moduleTotals = $moduleTotals;
+        // END STIC-Custom
 
         if ($this->scores !== null && count($hits) !== count((array) $scores)) {
             throw new InvalidArgumentException('The sizes of $hits and $scores must match.');
@@ -284,6 +301,20 @@ class SearchResults
     {
         return $this->total;
     }
+
+    // STIC-Custom 20261222 ART - Fix global search pagination and results per page
+    // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+    /**
+     * Returns the total number of hits per module (without pagination), if the
+     * search engine provides them. Null otherwise.
+     *
+     * @return array|null
+     */
+    public function getModuleTotals(): ?array
+    {
+        return $this->moduleTotals;
+    }
+    // END STIC-Custom
 
     /**
      * @return mixed[]|null
