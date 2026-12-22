@@ -99,6 +99,7 @@ $mod_strings = array (
 
   // Internal processing errors
   'LBL_RESPONSE_NO_PUBLIC_STATUS' => 'Response received while the form was unpublished.',
+  'LBL_RESPONSE_NO_ACTIVE_DATES' => 'Response received outside the permitted period.',
   'LBL_RESPONSE_HONEYPOT_SPAM' => 'Spam detected: hidden honeypot field was filled.',
   'LBL_RESPONSE_TIMETRAP_SPAM' => 'Spam detected: form was submitted too quickly.',
   'LBL_RESPONSE_USERAGENT_SPAM' => 'Spam detected: form was submitted by an application.',
