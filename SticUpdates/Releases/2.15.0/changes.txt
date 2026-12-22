@@ -259,10 +259,9 @@ SticUpdates/Languages/eu/20261202_hotfix_PrescriptionsActiveScheduler.sql
 SticUpdates/Languages/gl/20260603_feature_portalAuthentication_EmailTemplates.sql
 SticUpdates/Languages/gl/20261021_feature_stic_Organizational_Environment.sql
 SticUpdates/Languages/gl/20261202_hotfix_PrescriptionsActiveScheduler.sql
-SticUpdates/Releases/bug/prescriptionActiveScheduler/pre_install.txt
-SticUpdates/Releases/feature/organizational-environment/post_install.txt
-SticUpdates/Releases/release/2.15.0/changes.txt
-SticUpdates/Releases/release/2.15.0/pre_install.txt
+SticUpdates/Releases/2.15.0/changes.txt
+SticUpdates/Releases/2.15.0/post_install.txt
+SticUpdates/Releases/2.15.0/pre_install.txt
 themes/SuiteP/css/Dawn/style.css
 themes/SuiteP/css/Day/style.css
 themes/SuiteP/css/Dusk/style.css
