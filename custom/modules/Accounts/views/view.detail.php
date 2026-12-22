@@ -20,6 +20,7 @@
  *
  * You can contact SinergiaTIC Association at email address info@sinergiacrm.org.
  */
+if (!defined('sugarEntry') || !sugarEntry) die('Not A Valid Entry Point');
 
 require_once 'modules/Accounts/views/view.detail.php';
 require_once 'SticInclude/Views.php';
@@ -45,7 +46,14 @@ class CustomAccountsViewDetail extends AccountsViewDetail
         parent::display();
 
         SticViews::display($this);
+
+        // Portal popup must be injected BEFORE SticUtils.js so that
+        // STIC.portalClients is defined when the Portal Actions button is created
+        require_once 'SticInclude/Portal/PortalPopupUtils.php';
+        SticPortalPopupUtils::echoPortalActionsPopup('Accounts');
+
         echo getVersionedScript("custom/modules/Accounts/SticUtils.js");
+
         echo getVersionedScript("modules/stic_Messages/include/ConversationView/ConversationView.js");
         require_once('modules/stic_Messages/Utils.php');
         stic_MessagesUtils::echoIsMessagesModuleActive();
