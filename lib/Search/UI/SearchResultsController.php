@@ -121,7 +121,7 @@ class SearchResultsController extends Controller
                 $last = (int)($total / $size) + ($total % $size === 0 ? 0 : 1);
 
                 // STIC-Custom 20261222 ART - Fix global search pagination and results per page
-                // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+                // https://github.com/SinergiaTIC/SinergiaCRM/pull/1676
                 // When the engine paginates each list independently (per-list pagination),
                 // the page count and the next/prev buttons must be based on the largest
                 // list, not on the sum of all totals: pages beyond the largest list would

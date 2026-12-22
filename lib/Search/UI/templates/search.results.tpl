@@ -83,6 +83,7 @@
                     $('input[name="search-query-from"]').val(from);
                     $('select[name="search-query-size"]').val(size);
                     // STIC-Custom 20261222 ART - Fix global search pagination
+                    // https://github.com/SinergiaTIC/SinergiaCRM/pull/1676
                     // The selector was malformed (missing closing bracket) which could prevent the form submit
                     $('input[name="search-query-string"]').val(string);
                     // END STIC-Custom
@@ -98,7 +99,7 @@
     {* STIC#696 *}
     {* <h3>{$module}</h3> *}
     {* STIC-Custom 20261222 ART - Show shown/total results next to the module name *}
-    {* https://github.com/SinergiaTIC/SinergiaCRM/pull/ *}
+    {* https://github.com/SinergiaTIC/SinergiaCRM/pull/1676 *}
     {* <h3>{sugar_translate label='LBL_MODULE_NAME' module=$module}</h3> *}
     {assign var="moduleTotals" value=$results->getModuleTotals()}
     <h3>{sugar_translate label='LBL_MODULE_NAME' module=$module}{if !empty($moduleTotals[$module])}: {$beans|@count}{$APP.LBL_SEARCH_OF}{$moduleTotals[$module]}{/if}</h3>

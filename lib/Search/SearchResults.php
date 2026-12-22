@@ -70,7 +70,7 @@ class SearchResults
     /** @var bool Flag specifying if the (nested) hits are grouped by the modules */
     private $groupedByModule;
     // STIC-Custom 20261222 ART - Fix global search pagination and results per page
-    // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+    // https://github.com/SinergiaTIC/SinergiaCRM/pull/1676
     /** @var array|null The total number of hits per module (without pagination), when provided by the engine */
     private $moduleTotals;
     // END STIC-Custom
@@ -85,7 +85,7 @@ class SearchResults
      * @param array|null $scores Contains the scores of each hit. This should match in structure with $hits
      * @param array|null $options Similar to scores, but customisable by the search engine
      * STIC-Custom 20261222 ART - Fix global search pagination and results per page
-    * https://github.com/SinergiaTIC/SinergiaCRM/pull/
+    * https://github.com/SinergiaTIC/SinergiaCRM/pull/1676
      * @param array|null $moduleTotals The number of total hits per module (without pagination)
      * END STIC-Custom
      * @throws InvalidArgumentException
@@ -104,7 +104,7 @@ class SearchResults
         ?array $scores = null,
         ?array $options = null,
         // STIC-Custom 20261222 ART - Fix global search pagination and results per page
-        // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/1676
         ?array $moduleTotals = null
         // END STIC-Custom
         // END STIC Custom
@@ -116,7 +116,7 @@ class SearchResults
         $this->searchTime = $searchTime;
         $this->total = $total;
         // STIC-Custom 20261222 ART - Fix global search pagination and results per page
-        // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/1676
         $this->moduleTotals = $moduleTotals;
         // END STIC-Custom
 
@@ -303,7 +303,7 @@ class SearchResults
     }
 
     // STIC-Custom 20261222 ART - Fix global search pagination and results per page
-    // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+    // https://github.com/SinergiaTIC/SinergiaCRM/pull/1676
     /**
      * Returns the total number of hits per module (without pagination), if the
      * search engine provides them. Null otherwise.

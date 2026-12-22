@@ -86,8 +86,8 @@ class BasicSearchEngine extends SearchEngine
 
         $start = microtime(true);
 
-        // STIC-Custom 20261204 ART - Fix global search pagination and results per page
-        // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+        // STIC-Custom 20261222 ART - Fix global search pagination and results per page
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/1676
         // $results = $this->searchModules($modulesToSearch, $query->getSearchString());
         // $end = microtime(true);
         // $elapsed = $end - $start;
@@ -152,7 +152,7 @@ class BasicSearchEngine extends SearchEngine
     }
 
     // STIC-Custom 20261222 ART - Fix global search pagination and results per page
-    // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+    // https://github.com/SinergiaTIC/SinergiaCRM/pull/1676
     // /**
     //  *
     //  * @param array $modulesToSearch
@@ -281,7 +281,7 @@ class BasicSearchEngine extends SearchEngine
                 $filter_fields = $this->buildFilterFields($seed);
 
                 // STIC-Custom 20261222 ART - Fix global search pagination and results per page
-                // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+                // https://github.com/SinergiaTIC/SinergiaCRM/pull/1676
                 // $listData = $listViewData->getListViewData($seed, $where, 0, -1, $filter_fields, $params);
                 // $moduleCounts[$moduleName] = $listData['pageData']['offsets']['total'];
                 // Per-list pagination: the offset and size of the search form are applied to

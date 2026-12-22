@@ -87,7 +87,7 @@ class LuceneSearchEngine extends SearchEngine
         $hits = $this->runLucene($queryString);
 
         // STIC-Custom 20261222 ART - Fix global search pagination and results per page
-        // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/1676
         // $results = $this->parseHits($hits);
         // $end = microtime(true);
         // $elapsed = $end - $start;
