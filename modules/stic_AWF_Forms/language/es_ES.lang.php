@@ -278,6 +278,7 @@ $mod_strings = array (
   'LBL_ACTION_TERMINAL' => 'Acción final',
   'LBL_ACTION_TERMINAL_ADD' => 'Añadir acción final',
   'LBL_ACTION_TERMINAL_NEW' => 'Nueva acción final',
+  'LBL_TERMINAL_UNCONDITIONAL_DUPLICATE' => 'Solo puede haber una acción final sin condición de ejecución y debe ser la última del flujo. Configura una condición para esta acción.',
   'LBL_ACTION_SELECT' => 'Seleccionar acción',
   'LBL_ACTION_TO_VIEW_DETAILS' => 'Seleccione una acción para ver sus detalles.',
   'LBL_ACTION_CONTINUE' => 'Continuar',

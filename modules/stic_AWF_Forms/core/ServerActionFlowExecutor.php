@@ -38,6 +38,12 @@ class ServerActionFlowExecutor {
 
     /**
      * Executes the main flow and manages errors by switching to the error flow if needed.
+     * Terminal actions execute inline like any other action, but the first terminal
+     * action whose execution conditions are met stops the flow: its ActionResult is
+     * returned so the caller can invoke performTerminal() on it. Terminal actions
+     * skipped by their conditions are ignored and execution continues with the next
+     * one (e.g. the unconditional fallback), keeping single-terminal forms working
+     * unchanged.
      * @param FormFlow $flowConfig The flow definition to execute.
      * @param ?FormFlow $errorFlowConfig The error flow definition (null if none).
      * @return ActionResult Returns last ActionResult
@@ -110,6 +116,7 @@ class ServerActionFlowExecutor {
                 
                 // 7. Execution loop
                 $pendingWaitResult = null;
+                $terminalExecutedResult = null;
                 foreach ($instanceDescriptors as $descriptor) {
                     $this->context->setInstanceIndexes($descriptor);
 
@@ -179,6 +186,7 @@ class ServerActionFlowExecutor {
 
                         $GLOBALS['log']->info('Line '.__LINE__.': '.__METHOD__.': '. "Advanced Web Forms: Non-blocking deferred ticket created by action '{$actionConfig->name}'. Reason: " . $lastResult->message);
                         if ($isTerminal) {
+                            $terminalExecutedResult = $lastResult;
                             break;
                         }
                         continue;
@@ -195,6 +203,7 @@ class ServerActionFlowExecutor {
                         $GLOBALS['log']->info('Line '.__LINE__.': '.__METHOD__.': '. "Advanced Web Forms: Flow paused by action '{$actionConfig->name}'. Reason: " . $lastResult->message);
                         $pendingWaitResult = $lastResult;
                         if ($isTerminal) {
+                            $terminalExecutedResult = $lastResult;
                             break;
                         }
                         continue;
@@ -202,6 +211,7 @@ class ServerActionFlowExecutor {
 
                     // Synchronous terminal actions run once, after finding the first valid instance.
                     if ($isTerminal) {
+                        $terminalExecutedResult = $lastResult;
                         break;
                     }
                 }
@@ -209,6 +219,13 @@ class ServerActionFlowExecutor {
                 if ($pendingWaitResult !== null) {
                     $this->context->setInstanceIndexes([]);
                     return $pendingWaitResult;
+                }
+
+                // The first terminal action whose conditions are met ends the flow: 
+                // return its ActionResult so the caller can invoke performTerminal() on it.
+                if ($terminalExecutedResult !== null) {
+                    $this->context->setInstanceIndexes([]);
+                    return $terminalExecutedResult;
                 }
 
                 // Reset the instance indexes after the action execution
