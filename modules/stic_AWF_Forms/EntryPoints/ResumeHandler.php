@@ -27,7 +27,8 @@ if (!defined('sugarEntry') || !sugarEntry) {
 require_once "modules/stic_AWF_Forms/core/includes.php";
 require_once "modules/stic_AWF_Forms/core/actiondefs/includes.php";
 require_once "modules/stic_AWF_Deferred_Tickets/stic_AWF_Deferred_Tickets.php";
-require_once "modules/stic_Web_Forms/Catcher/FormConfig.php";
+// STIC#awfSignerAction Fix: FormConfig was moved to the AWF core formdefs folder
+require_once "modules/stic_AWF_Forms/core/formdefs/FormConfig.php";
 
 /**
  * EntryPoint: stic_AWF_resumeHandler
@@ -83,8 +84,7 @@ class ResumeHandler
                 }
 
                 if ($context->responseBean && $context->responseBean->status === 'awaiting_action') {
-                    $context->responseBean->status = 'error';
-                    $context->responseBean->save();
+                    stic_AWFUtils::syncResponseDeferredStatus($context->responseBean, 'error');
                 }
 
                 if ($errorFlow) {
@@ -131,6 +131,7 @@ class ResumeHandler
 
             if ($ticket->status === 'processed') {
                 $GLOBALS['log']->info('Line ' . __LINE__ . ': ' . __METHOD__ . ": The ticket has already been processed previously. Delegating the terminal action exclusively.");
+                stic_AWFUtils::syncResponseDeferredStatus($context->responseBean, 'processed');
                 if (!$isCli) {
                     $executor->executeTerminalActionOnly($virtualFlow);
                 }
@@ -149,8 +150,7 @@ class ResumeHandler
                     $ticket->save();
 
                     if ($context->responseBean) {
-                        $context->responseBean->status = 'error';
-                        $context->responseBean->save();
+                        stic_AWFUtils::syncResponseDeferredStatus($context->responseBean, 'error');
                     }
                     stic_AWFUtils::renderGenericResponseError($context->formConfig);
                     return;
@@ -161,8 +161,7 @@ class ResumeHandler
             $ticket->save();
 
             if ($context->responseBean && !$lastResult->isError()) {
-                $context->responseBean->status = 'processed';
-                $context->responseBean->save();
+                stic_AWFUtils::syncResponseDeferredStatus($context->responseBean, 'processed');
             }
 
             $lastAction = $lastResult->getAction();

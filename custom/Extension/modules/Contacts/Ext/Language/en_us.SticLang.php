@@ -36,9 +36,9 @@ $mod_strings['LBL_STIC_182_ERROR'] = 'Error in 182 Model';
 $mod_strings['LBL_STIC_182_EXCLUDED'] = 'Exclude from 182 Model';
 $mod_strings['LBL_STIC_ACQUISITION_CHANNEL'] = 'Acquisition channel';
 $mod_strings['LBL_STIC_AGE'] = 'Age';
+$mod_strings['LBL_STIC_ALT_ADDRESS_TYPE'] = 'Alternate Address Type';
 $mod_strings['LBL_STIC_ALT_ADDRESS_COUNTY'] = 'Alternate Address County';
 $mod_strings['LBL_STIC_ALT_ADDRESS_REGION'] = 'Alternate Address Region';
-$mod_strings['LBL_STIC_ALT_ADDRESS_TYPE'] = 'Alternate Address Type';
 $mod_strings['LBL_STIC_DO_NOT_SEND_POSTAL_MAIL'] = 'Do not send postal mail';
 $mod_strings['LBL_STIC_EMPLOYMENT_STATUS'] = 'Employment status';
 $mod_strings['LBL_STIC_GENDER'] = 'Gender';
@@ -48,9 +48,9 @@ $mod_strings['LBL_STIC_LANGUAGE'] = 'Language';
 $mod_strings['LBL_STIC_PHOTO'] = 'Photo';
 $mod_strings['LBL_STIC_POSTAL_MAIL_RETURN_REASON'] = 'Return postal mail reason';
 $mod_strings['LBL_STIC_PREFERRED_CONTACT_CHANNEL'] = 'Preferred contact channel';
+$mod_strings['LBL_STIC_PRIMARY_ADDRESS_TYPE'] = 'Primary Address Type';
 $mod_strings['LBL_STIC_PRIMARY_ADDRESS_COUNTY'] = 'Primary Address County';
 $mod_strings['LBL_STIC_PRIMARY_ADDRESS_REGION'] = 'Primary Address Region';
-$mod_strings['LBL_STIC_PRIMARY_ADDRESS_TYPE'] = 'Primary Address Type';
 $mod_strings['LBL_STIC_PROFESSIONAL_SECTOR'] = 'Professional sector';
 $mod_strings['LBL_STIC_PROFESSIONAL_SECTOR_OTHER'] = 'Other professional sector';
 $mod_strings['LBL_STIC_REFERRAL_AGENT'] = 'Referral agent';
@@ -64,8 +64,16 @@ $mod_strings['LBL_STIC_PANEL_SOCIOECONOMIC_DATA'] = 'Socioeconomic data';
 $mod_strings['LBL_STIC_PANEL_GDPR'] = 'GDPR';
 $mod_strings['LBL_STIC_PANEL_RECORD_DETAILS'] = 'Record details';
 $mod_strings['LBL_STIC_PANEL_GEOLOCATION'] = 'Geolocation';
-$mod_strings['LBL_STIC_PAYMENTS_CONTACTS_FROM_STIC_PAYMENTS_TITLE'] = 'Payments';
+$mod_strings['LBL_STIC_INVALID_IDENTIFICATION_NUMBER_OR_TYPE'] = 'If an identification type is provided, an identification number must be provided too and vice versa. If the type is NIF or NIE the identification number must have the right format.';
+$mod_strings['LBL_ATTACHMENT_DESCRIPTION'] = 'File received from a web form related to the campaign: ';
+$mod_strings['LBL_PROJECTS_RESOURCES'] = 'Project resources';
+$mod_strings['LBL_PROJECTS_TEMPLATES_RESOURCES'] = 'Project templates resources';
+$mod_strings['LBL_MASS_JOB_APPLICATIONS_BUTTON_TITTLE'] = 'Generate Job Applications';
+$mod_strings['LBL_MASS_JOB_APPLICATIONS_INFO_ALERT'] = 'Select a job offer in the popup window';
+
+// Subpanels
 $mod_strings['LBL_STIC_CONTACTS_RELATIONSHIPS_CONTACTS_FROM_STIC_CONTACTS_RELATIONSHIPS_TITLE'] = 'Contacts Relationships';
+$mod_strings['LBL_STIC_PAYMENTS_CONTACTS_FROM_STIC_PAYMENTS_TITLE'] = 'Payments';
 $mod_strings['LBL_STIC_PAYMENT_COMMITMENTS_CONTACTS_FROM_STIC_PAYMENT_COMMITMENTS_TITLE'] = 'Payment Commitments';
 $mod_strings['LBL_STIC_PAYMENT_COMMITMENTS_CONTACTS_1_FROM_STIC_PAYMENT_COMMITMENTS_TITLE'] = 'Payment Commitments in which the contact is the recipient';
 $mod_strings['LBL_STIC_REGISTRATIONS_CONTACTS_FROM_STIC_REGISTRATIONS_TITLE'] = 'Registrations';
@@ -74,18 +82,23 @@ $mod_strings['LBL_STIC_FOLLOWUPS_CONTACTS_FROM_STIC_FOLLOWUPS_TITLE'] = 'FollowU
 $mod_strings['LBL_STIC_GOALS_CONTACTS_FROM_STIC_GOALS_TITLE'] = 'Goals';
 $mod_strings['LBL_STIC_PERSONAL_ENVIRONMENT_CONTACTS_FROM_STIC_PERSONAL_ENVIRONMENT_TITLE'] = 'Personal environment of the contact';
 $mod_strings['LBL_STIC_PERSONAL_ENVIRONMENT_CONTACTS_1_FROM_STIC_PERSONAL_ENVIRONMENT_TITLE'] = 'Personal environment relationships of which the contact is part';
+$mod_strings['LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_CONTACTS_FROM_STIC_ORGANIZATIONAL_ENVIRONMENT_TITLE'] = 'Organizational environment relationships of which the contact is part';
 $mod_strings['LBL_STIC_BOOKINGS_CONTACTS_FROM_STIC_BOOKINGS_TITLE'] = 'Bookings';
 $mod_strings['LBL_STIC_PROSPECT_LISTS_SUBPANEL_TITLE'] = 'Target Lists';
 $mod_strings['LBL_LEADS_SUBPANEL_TITLE'] = 'Leads';
 $mod_strings['LBL_FP_EVENTS_CONTACTS_FROM_FP_EVENTS_TITLE'] = 'Events-FP'; // This module is not used in SinergiaCRM and it's relabelled to avoid confusion with SinergiaCRM Events module
-$mod_strings['LBL_STIC_INVALID_IDENTIFICATION_NUMBER_OR_TYPE'] = 'If an identification type is provided, an identification number must be provided too and vice versa. If the type is NIF or NIE the identification number must have the right format.';
-$mod_strings['LBL_ATTACHMENT_DESCRIPTION'] = 'File received from a web form related to the campaign: ';
-$mod_strings['LBL_PROJECTS_RESOURCES'] = 'Project resources';
-$mod_strings['LBL_PROJECTS_TEMPLATES_RESOURCES'] = 'Project templates resources';
-$mod_strings['LBL_MASS_JOB_APPLICATIONS_BUTTON_TITTLE'] = 'Generate Job Applications';
-$mod_strings['LBL_MASS_JOB_APPLICATIONS_INFO_ALERT'] = 'Select a job offer in the popup window';
 $mod_strings['LBL_STIC_CENTERS_CONTACTS_FROM_STIC_CENTERS_TITLE'] = 'Center';
 $mod_strings['LBL_STIC_ASSETS_CONTACTS_FROM_STIC_ASSETS_TITLE'] = 'Assets';
+$mod_strings['LBL_STIC_SIGNERS_CONTACTS_FROM_STIC_SIGNERS_TITLE'] = 'Signatures';
+$mod_strings['LBL_STIC_CONVERSATIONS_SUBPANEL_TITLE'] = 'Conversations';
+$mod_strings['LBL_STIC_MEDICATION_LOG_CONTACTS_FROM_STIC_MEDICATION_LOG_TITLE'] = 'Medication Log';
+$mod_strings['LBL_STIC_PRESCRIPTION_CONTACTS_FROM_STIC_PRESCRIPTION_TITLE'] = 'Prescriptions';
+$mod_strings['LBL_STIC_GRANTS_CONTACTS_FROM_STIC_GRANTS_TITLE'] = 'Grants';
+$mod_strings['LBL_STIC_JOURNAL_CONTACTS_FROM_STIC_JOURNAL_TITLE'] = 'Journal';
+$mod_strings['LBL_STIC_TRAINING_CONTACTS_FROM_STIC_TRAINING_TITLE'] = 'Training';
+$mod_strings['LBL_STIC_WORK_EXPERIENCE_CONTACTS_FROM_STIC_WORK_EXPERIENCE_TITLE'] = 'Work experience';
+$mod_strings['LBL_STIC_SKILLS_CONTACTS_FROM_STIC_SKILLS_TITLE'] = 'Skills';
+$mod_strings['LBL_STIC_FINANCIAL_PRODUCTS_CONTACTS_FROM_STIC_FINANCIAL_PRODUCTS_TITLE'] = 'Financial products';
 
 // Labour Insertion Strings
 $mod_strings['LBL_STIC_PANEL_INCORPORA'] = 'Incorpora';
@@ -160,34 +173,13 @@ $mod_strings['LBL_STIC_SEPE_INCIDENTS_CONTACTS_FROM_STIC_SEPE_INCIDENTS_TITLE'] 
 $mod_strings['LBL_STIC_PROFESSIONAL_PROFILE_HELP'] = "This field exists in Contacts and Job Offers and is used to match records from both modules. The types of profiles can be managed by editing 'stic_professional_profile_list' in the Dropdown list editor.";
 $mod_strings['LBL_INC_INCORPORA_RECORD_HELP'] = "When this field is enabled, all the fields that are required for a record creation synchronization within Incorpora network, they will be marked with a red hashtag (<span style='color:red;'>#</span>).";
 
+
 // Virtual Field Kreporter
 $mod_strings['LBL_KREPORTER_EMAILS_LIST'] = 'Email addresses list';
-
-// Medication
-$mod_strings['LBL_STIC_MEDICATION_LOG_CONTACTS_FROM_STIC_MEDICATION_LOG_TITLE'] = 'Medication Log';
-$mod_strings['LBL_STIC_PRESCRIPTION_CONTACTS_FROM_STIC_PRESCRIPTION_TITLE'] = 'Prescriptions';
-
-// Grants
-$mod_strings['LBL_STIC_GRANTS_CONTACTS_FROM_STIC_GRANTS_TITLE'] = 'Grants';
-
-// Journal
-$mod_strings['LBL_STIC_JOURNAL_CONTACTS_FROM_STIC_JOURNAL_TITLE'] = 'Journal';
-
-// Training
-$mod_strings['LBL_STIC_TRAINING_CONTACTS_FROM_STIC_TRAINING_TITLE'] = 'Training';
-
-// Work experience
-$mod_strings['LBL_STIC_WORK_EXPERIENCE_CONTACTS_FROM_STIC_WORK_EXPERIENCE_TITLE'] = 'Work experience';
-
-// Skills
-$mod_strings['LBL_STIC_SKILLS_CONTACTS_FROM_STIC_SKILLS_TITLE'] = 'Skills';
 
 // Many to Many filter fields
 $mod_strings['LBL_STIC_PROSPECT_LIST_CONTACTS_NAME'] = 'Prospect List';
 $mod_strings['LBL_STIC_CURRENT_PROJECTS_CONTACTS_NAME'] = 'Current project';
-
-// Financial Products
-$mod_strings['LBL_STIC_FINANCIAL_PRODUCTS_CONTACTS_FROM_STIC_FINANCIAL_PRODUCTS_TITLE'] = 'Financial products';
 
 // Private Area Strings
 $mod_strings['LBL_STIC_PA_USERNAME'] = 'Private area user';
@@ -196,5 +188,27 @@ $mod_strings['LBL_STIC_PA_ENABLE'] = 'Enable private area';
 $mod_strings['LBL_STIC_PA_ENABLE_HELP'] = 'In order for the contact to access the private area, this field must be checked. If not, it will not be possible to access it even if a username and password are available. When checking this field, if the setting <a href="index.php?module=stic_Settings&action=DetailView&record=f8b4a3a2-9f40-4c2e-9f8d-5e76a20f5d11" target="_blank">PRIVATEAREA_SEND_CREDENTIALS_ON_ENABLE</a> is enabled, the access credentials will be automatically sent to the contact. Otherwise, it will have to be done manually.';
 $mod_strings['LBL_STIC_PA_PASSWORD_HELP'] = 'To edit the password, the "Enable private area" field must be checked.';
 
-// Conversations
-$mod_strings['LBL_STIC_CONVERSATIONS_SUBPANEL_TITLE'] = 'Conversations';
+// Portal strings
+$mod_strings['LBL_STIC_PANEL_PORTAL_AUTHENTICATION'] = 'Portal authentication';
+$mod_strings['LBL_STIC_PORTAL_ENABLED'] = 'Enable portal';
+$mod_strings['LBL_STIC_PORTAL_ENABLED_HELP'] = 'Enable portal access for the record.';
+$mod_strings['LBL_STIC_PORTAL_USERNAME'] = 'Portal username';
+$mod_strings['LBL_STIC_PORTAL_USERNAME_HELP'] = 'Portal username used to sign in. It is set automatically from the field configured in the portal settings and can also be edited here. Must be unique across all Contacts and Accounts.';
+$mod_strings['LBL_STIC_PORTAL_LAST_LOGIN'] = 'Last login';
+$mod_strings['LBL_STIC_PORTAL_LAST_LOGIN_HELP'] = 'Date and time of the last successful portal login. Read-only, set automatically by the system.';
+$mod_strings['LBL_STIC_PORTAL_FAILED_ATTEMPTS'] = 'Failed attempts';
+$mod_strings['LBL_STIC_PORTAL_FAILED_ATTEMPTS_HELP'] = 'Number of consecutive failed portal login attempts. Read-only, set automatically by the system.';
+$mod_strings['LBL_STIC_PORTAL_LOCKED_UNTIL'] = 'Locked until';
+$mod_strings['LBL_STIC_PORTAL_LOCKED_UNTIL_HELP'] = 'If the account is locked due to failed attempts, the date and time when it will be automatically unlocked. Read-only.';
+$mod_strings['LBL_STIC_PORTAL_FORCE_PW_CHANGE'] = 'Force password change';
+$mod_strings['LBL_STIC_PORTAL_FORCE_PW_CHANGE_HELP'] = 'Force the user to change their password on the next portal login.';
+$mod_strings['LBL_STIC_PORTAL_PASSWORD_CHANGED'] = 'Last password change';
+$mod_strings['LBL_STIC_PORTAL_PASSWORD_CHANGED_HELP'] = 'Date when the portal password was last changed. Read-only, updated automatically.';
+$mod_strings['LBL_STIC_PORTAL_PASSWORD_EXPIRES'] = 'Password expires';
+$mod_strings['LBL_STIC_PORTAL_PASSWORD_EXPIRES_HELP'] = 'Date when the portal password expires. After this date, the user will be forced to change it on login. Read-only.';
+$mod_strings['LBL_STIC_PORTAL_ACTIONS'] = 'Portal actions';
+$mod_strings['LBL_STIC_PORTAL_ACTIONS_HELP'] = "The portal allows external contacts and accounts to log in securely via OAuth2 to access their data and relationships. Use this popup to send a portal invitation or password reset request email. The recipient will receive a link to set their password for accessing the portal. The account's portal access is automatically enabled when the invitation or the password reset request is sent.";
+$mod_strings['LBL_STIC_PORTAL_ACTION_TYPE_HELP'] = '<b>Send invitation:</b> Sends a welcome email with the portal URL, the username and a password setup link. The email template can be customized in <i>Administration > Portal configuration > Email templates > Portal credentials (Contacts/Accounts)</i>.<br><br><b>Send password reset request:</b> Sends an email with a password setup link. The email template can be customized in <i>Administration > Portal Configuration > Email Templates > Password reset</i>.<br><br>In both cases, the portal username is auto-set from the account\'s email if empty, and the %PORTAL_ENABLED_LABEL% field is automatically enabled.';
+$mod_strings['LBL_STIC_PORTAL_TARGET_APP_HELP'] = 'After setting the password, the account is redirected to the selected external application via OAuth2 authorization code flow.<br><br>To add a new app, go to <i>Administration > OAuth2 clients > New portal client (authorization code)</i> and fill <i>Name</i> and <i>Redirect URL</i> fields. After saving, the app will appear in the dropdown.<br><br>Choose <i>Generic (no specific app)</i> to skip the redirect and show the portal login page instead.';
+$mod_strings['LBL_STIC_PORTAL_INVITATION_SUBJECT'] = 'SinergiaCRM authentication portal access';
+$mod_strings['LBL_STIC_PORTAL_INVITATION_BODY'] = 'Dear $contact_first_name:<br><br>Your SinergiaCRM authentication portal account has been created.<br><br><strong>Before you can access the portal, you must set your password.</strong><br><br><a href="$portal_reset_link">Set password</a><br><br>After setting your password, open the application: <a href="$portal_address">$portal_address</a><br>Portal username: $contact_stic_portal_username<br><br>The password setup link expires in 24 hours. If you did not expect this email, just forget it.';

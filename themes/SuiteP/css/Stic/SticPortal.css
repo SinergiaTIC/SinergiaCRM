@@ -1,0 +1,263 @@
+/**
+ * This file is part of SinergiaCRM.
+ * SinergiaCRM is a work developed by SinergiaTIC Association, based on SuiteCRM.
+ * Copyright (C) 2013 - 2023 SinergiaTIC Association
+ *
+ * This program is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU Affero General Public License version 3 as published by
+ * the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more
+ * details.
+ *
+ * You should have received a copy of the GNU Affero General Public License along
+ * with this program; if not, see http://www.gnu.org/licenses or write to the
+ * Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA
+ * 02110-1301 USA.
+ *
+ * You can contact SinergiaTIC Association at email address info@sinergiacrm.org.
+ *
+ * Shared stylesheet for the standalone SinergiaCRM portal pages
+ * (login, forgot password, reset confirm, change password, magic link
+ * confirmation). Plain CSS on purpose: these pages are standalone documents
+ * that do not load the SuiteP theme, so they cannot use the SCSS pipeline
+ * (SticCustom.scss compiles together with the whole CRM theme and its output
+ * is only linked from CRM pages).
+ * Keep every portal-page style here so future changes apply to all pages at
+ * once; page-specific tweaks belong in the template itself.
+ */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Lato", Lato, Arial, sans-serif;
+  background: #f5f5f5;
+  color: #333;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.card {
+  background: #fff;
+  max-width: 400px;
+  width: 100%;
+  margin: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .1);
+  padding: 30px;
+}
+
+.logo {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.logo img {
+  max-height: 60px;
+  /* max-width comes from the Portal Configuration (PORTAL_LOGO_WIDTH):
+     set inline in the templates */
+}
+
+h1 {
+  text-align: center;
+  font-size: 18px;
+  margin-bottom: 20px;
+  color: #333;
+}
+
+.msg {
+  padding: 10px;
+  border-radius: 4px;
+  margin-bottom: 15px;
+  font-size: 13px;
+  /* Messages may carry a list of reasons separated by newlines (password
+     policy): render them one per line while keeping the output escaped. */
+  white-space: pre-line;
+}
+
+.msg-error {
+  background: #fdecea;
+  color: #c62828;
+  border: 1px solid #f5c6cb;
+}
+
+.msg-success {
+  background: #e8f5e9;
+  color: #2e7d32;
+  border: 1px solid #c8e6c9;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 5px;
+  color: #555;
+}
+
+input[type="text"],
+input[type="password"],
+input.pw-input {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+  margin-bottom: 15px;
+}
+
+input:focus {
+  outline: none;
+  border-color: #b5bc31;
+  box-shadow: 0 0 0 2px rgba(181, 188, 49, .2);
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 15px;
+}
+
+.checkbox-label input {
+  margin-right: 8px;
+}
+
+.btn {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  background: #b5bc31;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+
+.btn:hover {
+  background: #8a8f27;
+}
+
+/* Magic-link confirmation page: the submit button sits alone in its form */
+.stic-btn-mt {
+  margin-top: 10px;
+}
+
+.links {
+  text-align: center;
+  margin-top: 15px;
+  font-size: 13px;
+}
+
+.links a {
+  color: #b5bc31;
+  text-decoration: none;
+}
+
+.tabs {
+  display: flex;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+.tabs button {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #666;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+}
+
+.tabs button.active {
+  color: #b5bc31;
+  border-bottom-color: #b5bc31;
+  font-weight: 600;
+}
+
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+.help {
+  font-size: 12px;
+  color: var(--lt-color-text-default, #555);
+  margin-bottom: 15px;
+  padding: 8px;
+  background: #f5f5f5;
+  border-radius: 4px;
+}
+
+.app-list {
+  margin-top: 20px;
+  padding: 12px;
+  background: #f5f5f5;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #666;
+  text-align: center;
+}
+
+.app-badge {
+  display: inline-block;
+  margin: 4px 8px;
+  padding: 2px 10px;
+  background: #e8e8e8;
+  border-radius: 10px;
+  font-size: 11px;
+}
+
+.honeypot {
+  position: absolute;
+  left: -9999px;
+}
+
+.pw-toggle {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #999;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  line-height: 0;
+}
+
+.pw-toggle:hover {
+  color: #b5bc31;
+}
+
+.pw-toggle svg {
+  display: block;
+}
+
+.redirect-hint {
+  text-align: center;
+  margin-top: 15px;
+  font-size: 13px;
+  color: #888;
+}

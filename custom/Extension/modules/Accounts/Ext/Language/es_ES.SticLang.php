@@ -71,15 +71,24 @@ $mod_strings['LBL_ACCOUNT_INFORMATION'] = 'Datos generales';
 $mod_strings['LBL_STIC_PANEL_ADDRESSES'] = 'Direcciones';
 $mod_strings['LBL_STIC_PANEL_GEOLOCATION'] = 'Geolocalización';
 $mod_strings['LBL_STIC_PANEL_RECORD_DETAILS'] = 'Detalles del registro';
+$mod_strings['LBL_ACCOUNT_IDENTIFICATION_NUMBER_ERROR'] = 'El número de identificación no es correcto. Debe ser un NIF de persona jurídica válido.';
+
+// Subpaneles
+$mod_strings['LBL_STIC_ACCOUNTS_RELATIONSHIPS_ACCOUNTS_FROM_STIC_ACCOUNTS_RELATIONSHIPS_TITLE'] = 'Relaciones con Organizaciones';
 $mod_strings['LBL_STIC_PAYMENTS_ACCOUNTS_FROM_STIC_PAYMENTS_TITLE'] = 'Pagos';
 $mod_strings['LBL_STIC_PAYMENT_COMMITMENTS_ACCOUNTS_FROM_STIC_PAYMENT_COMMITMENTS_TITLE'] = 'Compromisos de pago';
 $mod_strings['LBL_STIC_PAYMENT_COMMITMENTS_ACCOUNTS_1_FROM_STIC_PAYMENT_COMMITMENTS_TITLE'] = 'Compromisos de pago en los que la organización es destinataria';
-$mod_strings['LBL_STIC_ACCOUNTS_RELATIONSHIPS_ACCOUNTS_FROM_STIC_ACCOUNTS_RELATIONSHIPS_TITLE'] = 'Relaciones con Organizaciones';
 $mod_strings['LBL_STIC_REGISTRATIONS_ACCOUNTS_FROM_STIC_REGISTRATIONS_TITLE'] = 'Inscripciones';
 $mod_strings['LBL_STIC_PROSPECT_LISTS_SUBPANEL_TITLE'] = 'Listas de Público Objetivo';
-$mod_strings['LBL_ACCOUNT_IDENTIFICATION_NUMBER_ERROR'] = 'El número de identificación no es correcto. Debe ser un NIF de persona jurídica válido.';
-$mod_strings['LBL_STIC_PERSONAL_ENVIRONMENT_ACCOUNTS_FROM_STIC_PERSONAL_ENVIRONMENT_TITLE']='Relaciones de entorno personal de las que la organización forma parte';
 $mod_strings['LBL_STIC_CENTERS_ACCOUNTS_FROM_STIC_CENTERS_TITLE'] = 'Centros';
+$mod_strings['LBL_STIC_GRANTS_ACCOUNTS_FROM_STIC_GRANTS_TITLE'] = 'Ayudas';
+$mod_strings['LBL_STIC_TRAINING_ACCOUNTS_FROM_STIC_TRAINING_TITLE'] = 'Formación';
+$mod_strings['LBL_STIC_WORK_EXPERIENCE_ACCOUNTS_FROM_STIC_WORK_EXPERIENCE_TITLE'] = 'Experiencia laboral';
+$mod_strings['LBL_STIC_BOOKINGS_ACCOUNTS_FROM_STIC_BOOKINGS_TITLE'] = 'Reservas';
+$mod_strings['LBL_STIC_GROUP_OPPORTUNITIES_ACCOUNTS_FROM_STIC_GROUP_OPPORTUNITIES_TITLE'] = 'Participación en subvenciones';
+$mod_strings['LBL_STIC_PERSONAL_ENVIRONMENT_ACCOUNTS_FROM_STIC_PERSONAL_ENVIRONMENT_TITLE'] = 'Relaciones de entorno personal de las que la organización forma parte';
+$mod_strings['LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_1_FROM_STIC_ORGANIZATIONAL_ENVIRONMENT_TITLE'] = 'Entorno organizacional (relaciones en las que aparece como organización base)';
+$mod_strings['LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_FROM_STIC_ORGANIZATIONAL_ENVIRONMENT_TITLE'] = 'Relaciones de entorno organizacional de las que la organización forma parte (aparece como organización del entorno)';
 
 // Cadenas Inserción Laboral
 $mod_strings['LBL_STIC_PANEL_INCORPORA'] = 'Incorpora';
@@ -139,12 +148,6 @@ $mod_strings['LBL_INC_TYPE'] = 'Tipo (Incorpora)';
 $mod_strings['LBL_STIC_JOB_OFFERS_ACCOUNTS_FROM_STIC_JOB_OFFERS_TITLE'] = 'Ofertas laborales';
 $mod_strings['LBL_INC_INCORPORA_RECORD_HELP'] = "Cuando este campo está activado, todos los campos que son obligatorios para hacer una sincronización del tipo Alta en la intranet de Incorpora, se marcarán con un apóstrofe en rojo (<span style='color:red;'>#</span>).";
 
-// Cadenas Recursos y Reservas
-$mod_strings['LBL_STIC_BOOKINGS_ACCOUNTS_FROM_STIC_BOOKINGS_TITLE'] = 'Reservas';
-
-// Cadenas Organizaciones subvencionadas
-$mod_strings['LBL_STIC_GROUP_OPPORTUNITIES_ACCOUNTS_FROM_STIC_GROUP_OPPORTUNITIES_TITLE'] = 'Participación en subvenciones';
-
 // Virtual Field Kreporter
 $mod_strings['LBL_KREPORTER_EMAILS_LIST'] = "Lista de direcciones de correo";
 
@@ -174,18 +177,34 @@ $mod_strings['MSG_DUPLICATE'] = 'El registro que está a punto de crear podría 
 $mod_strings['MSG_SHOW_DUPLICATES'] = 'El registro que está a punto de crear podría ser un duplicado de otra organización existente. Los registros de organización con nombres similares se listan a continuación. Para confirmar la creación de esta organización haga clic en Guardar. En caso contrario, pulse Cancelar.';
 $mod_strings['LBL_ACCOUNTS_SUBPANEL_TITLE'] = 'Organizaciones';
 
-// Cadenas Ayudas
-$mod_strings['LBL_STIC_GRANTS_ACCOUNTS_FROM_STIC_GRANTS_TITLE'] = 'Ayudas';
-
-// Cadenas Formación
-$mod_strings['LBL_STIC_TRAINING_ACCOUNTS_FROM_STIC_TRAINING_TITLE'] = 'Formación';
-
-// Cadenas Experiencia laboral
-$mod_strings['LBL_STIC_WORK_EXPERIENCE_ACCOUNTS_FROM_STIC_WORK_EXPERIENCE_TITLE'] = 'Experiencia laboral';
-
 // Cadenas Área Privada
 $mod_strings['LBL_STIC_PA_USERNAME'] = 'Usuario área privada';
 $mod_strings['LBL_STIC_PA_PASSWORD'] = 'Contraseña área privada';
 $mod_strings['LBL_STIC_PA_ENABLE'] = 'Activar área privada';
 $mod_strings['LBL_STIC_PA_ENABLE_HELP'] = 'Para que la organización pueda acceder al área privada es necesario que este campo esté marcado. Si no lo está, no se podrá acceder a ella aunque se disponga de nombre de usuario y contraseña. Al marcar este campo, si el parámetro de configuración <a href="index.php?module=stic_Settings&action=DetailView&record=f8b4a3a2-9f40-4c2e-9f8d-5e76a20f5d11" target="_blank">PRIVATEAREA_SEND_CREDENTIALS_ON_ENABLE</a> está activado, se enviarán automáticamente a la organización las credenciales de acceso. En caso contrario, será necesario hacerlo de forma manual.';
 $mod_strings['LBL_STIC_PA_PASSWORD_HELP'] = 'Para editar la contraseña es necesario que el campo "Activar área privada" esté marcado.';
+
+// Cadenas Portal de autenticación
+$mod_strings['LBL_STIC_PANEL_PORTAL_AUTHENTICATION'] = 'Autenticación del portal';
+$mod_strings['LBL_STIC_PORTAL_ENABLED'] = 'Habilitar el portal';
+$mod_strings['LBL_STIC_PORTAL_ENABLED_HELP'] = 'Habilita el acceso al portal para el registro.';
+$mod_strings['LBL_STIC_PORTAL_USERNAME'] = 'Usuario del portal';
+$mod_strings['LBL_STIC_PORTAL_USERNAME_HELP'] = 'Nombre de usuario del portal con el que se inicia sesión. Se rellena automáticamente a partir del campo configurado en los ajustes del portal y también puede editarse aquí. Debe ser único entre todas las Personas y Organizaciones.';
+$mod_strings['LBL_STIC_PORTAL_LAST_LOGIN'] = 'Último acceso';
+$mod_strings['LBL_STIC_PORTAL_LAST_LOGIN_HELP'] = 'Fecha y hora del último acceso correcto al portal. Solo lectura, establecido automáticamente por el sistema.';
+$mod_strings['LBL_STIC_PORTAL_FAILED_ATTEMPTS'] = 'Intentos fallidos';
+$mod_strings['LBL_STIC_PORTAL_FAILED_ATTEMPTS_HELP'] = 'Número de intentos fallidos consecutivos de acceso al portal. Solo lectura, establecido automáticamente por el sistema.';
+$mod_strings['LBL_STIC_PORTAL_LOCKED_UNTIL'] = 'Bloqueado hasta';
+$mod_strings['LBL_STIC_PORTAL_LOCKED_UNTIL_HELP'] = 'Si la cuenta está bloqueada por intentos fallidos, la fecha y hora en que se desbloqueará automáticamente. Solo lectura.';
+$mod_strings['LBL_STIC_PORTAL_FORCE_PW_CHANGE'] = 'Forzar cambio de contraseña';
+$mod_strings['LBL_STIC_PORTAL_FORCE_PW_CHANGE_HELP'] = 'Fuerza al usuario a cambiar su contraseña en el siguiente acceso al portal.';
+$mod_strings['LBL_STIC_PORTAL_PASSWORD_CHANGED'] = 'Último cambio de contraseña';
+$mod_strings['LBL_STIC_PORTAL_PASSWORD_CHANGED_HELP'] = 'Fecha en que se cambió la contraseña del portal por última vez. Solo lectura, actualizada automáticamente.';
+$mod_strings['LBL_STIC_PORTAL_PASSWORD_EXPIRES'] = 'Caducidad de la contraseña';
+$mod_strings['LBL_STIC_PORTAL_PASSWORD_EXPIRES_HELP'] = 'Fecha en que caduca la contraseña del portal. Después de esta fecha, el usuario deberá cambiarla al iniciar sesión. Solo lectura.';
+$mod_strings['LBL_STIC_PORTAL_ACTIONS'] = 'Acciones del portal';
+$mod_strings['LBL_STIC_PORTAL_ACTIONS_HELP'] = 'El portal permite a personas y organizaciones externas iniciar sesión de forma segura mediante OAuth2 para acceder a sus datos y relaciones. Use este popup para enviar una invitación al portal o una solicitud de restablecimiento de contraseña. El destinatario recibirá un enlace para establecer su contraseña de acceso. El acceso al portal de la organización se habilita automáticamente cuando se envía la invitación o la solicitud de restablecimiento de contraseña.';
+$mod_strings['LBL_STIC_PORTAL_ACTION_TYPE_HELP'] = '<i>Enviar invitación:</i> Envía un correo de bienvenida con la URL del portal, el nombre de usuario y un enlace para establecer la contraseña. La plantilla del correo se puede personalizar en <i>Administración > Configuración del portal > Plantillas de correo > Credenciales del portal (Personas/Organizaciones)</i>.<br><br><b>Enviar solicitud de restablecimiento de contraseña:</b> Envía un enlace para establecer la contraseña. La plantilla del correo se puede personalizar en <i>Administración > Configuración del portal > Plantillas de correo > Restablecimiento de contraseña</i>.<br><br>En ambos casos, el nombre de usuario del portal se establece automáticamente, si está vacío, a partir del correo electrónico y el campo %PORTAL_ENABLED_LABEL% se habilita automáticamente.';
+$mod_strings['LBL_STIC_PORTAL_TARGET_APP_HELP'] = 'Después de establecer la contraseña, la cuenta es redirigida a la aplicación externa seleccionada mediante el flujo de código de autorización OAuth2.<br><br>Para añadir una nueva aplicación, vaya a <i>Administración > Clientes OAuth2 > Nuevo cliente del portal (código de autorización)</i> y rellene los campos <i>Nombre</i> y <i>URL de redirección</i>. Tras guardar, la aplicación aparecerá en este desplegable.<br><br>Elija <i>Genérica (sin aplicación específica)</i> para omitir la redirección y mostrar la página de acceso del portal.';
+$mod_strings['LBL_STIC_PORTAL_INVITATION_SUBJECT'] = 'Acceso al portal de autenticación de SinergiaCRM';
+$mod_strings['LBL_STIC_PORTAL_INVITATION_BODY'] = 'Apreciado/a $account_name:<br><br>Se ha creado la cuenta del portal de autenticación de SinergiaCRM para su organización.<br><br><strong>Antes de poder acceder al portal deberá establecer su contraseña.</strong><br><br><a href="$portal_reset_link">Establecer contraseña</a><br><br>Después de establecer su contraseña, abra la aplicación: <a href="$portal_address">$portal_address</a><br>Usuario del portal: $account_stic_portal_username<br><br>El enlace para establecer la contraseña caduca en 24 horas. Si no esperaba este correo, ignórelo.';
