@@ -4212,7 +4212,7 @@ $app_list_strings['stic_search_selects_options']['100'] = 'A partir de 100 opcio
 // Administración: Comportamiento global de la ordenación de los desplegables
 $app_list_strings['stic_selects_order_options']['alphabetical'] = 'Orden alfabético';
 $app_list_strings['stic_selects_order_options']['predefined'] = 'Mantener orden predefinido';
-$app_list_strings['stic_selects_order_options']['disabled'] = 'Desactivar función';
+$app_list_strings['stic_selects_order_options']['disabled'] = 'Desactivado';
 
 // Modificaciones del core de SuiteCRM
 
