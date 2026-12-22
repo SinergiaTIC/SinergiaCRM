@@ -85,11 +85,25 @@ class LuceneSearchEngine extends SearchEngine
 
         $start = microtime(true);
         $hits = $this->runLucene($queryString);
-        $results = $this->parseHits($hits);
+
+        // STIC-Custom 20261222 ART - Fix global search pagination and results per page
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+        // $results = $this->parseHits($hits);
+        // $end = microtime(true);
+        // $elapsed = $end - $start;
+        // return new SearchResults($results['modules'], true, $elapsed, is_countable($results['hits']) ? count($results['hits']) : 0);
+        // Apply the search pagination parameters (search-query-from / search-query-size),
+        // which were previously ignored, and keep the real total number of hits
+        $totalHits = is_countable($hits) ? count($hits) : 0;
+        $pagedHits = array_slice($hits, $query->getFrom(), $query->getSize());
+        $results = $this->parseHits($pagedHits);
+
         $end = microtime(true);
         $elapsed = $end - $start;
-
-        return new SearchResults($results['modules'], true, $elapsed, is_countable($results['hits']) ? count($results['hits']) : 0);
+        
+        // Use the total number of hits instead of the number of returned results
+        return new SearchResults($results['modules'], true, $elapsed, $totalHits);
+        // END STIC-Custom
     }
 
     /**
