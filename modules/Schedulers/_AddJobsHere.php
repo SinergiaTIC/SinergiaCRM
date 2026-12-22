@@ -418,14 +418,19 @@ function pollMonitoredInboxesForBouncedCampaignEmails()
     $ie = BeanFactory::newBean('InboundEmail');
     $r = $ie->db->query('SELECT id FROM inbound_email WHERE deleted=0 AND status=\'Active\' AND mailbox_type=\'bounce\'');
 
-    // STIC Custom 20261222 AST - Reflect the connection errors of the bounce mailboxes in the job result
+    // STIC Custom 20261222 AAM - Reflect the connection errors of the bounce mailboxes in the job result
     // https://github.com/SinergiaTIC/SinergiaCRM/pull/1673
     // Keep track of the bounce mailboxes that cannot be connected so that the
     // job result reflects the actual outcome instead of always reporting success
     $failedMailboxes = [];
+    // END STIC-Custom
     while ($a = $ie->db->fetchByAssoc($r)) {
         $ieX = BeanFactory::newBean('InboundEmail');
         $ieX->retrieve($a['id']);
+        // STIC Custom 20261222 AAM - Reflect the connection errors of the bounce mailboxes in the job result
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/1673
+        // Keep track of the bounce mailboxes that cannot be connected so that the
+        // job result reflects the actual outcome instead of always reporting success
         // $ieX->connectMailserver();
         if ($ieX->connectMailserver() !== 'true') {
             // The connection error details are already logged by InboundEmail
@@ -433,9 +438,13 @@ function pollMonitoredInboxesForBouncedCampaignEmails()
             $failedMailboxes[] = $ieX->name . ' (id: ' . $a['id'] . ')';
             continue;
         }
+        // END STIC-Custom
         $ieX->importMessages();
     }
-
+    // STIC Custom 20261222 AAM - Reflect the connection errors of the bounce mailboxes in the job result
+    // https://github.com/SinergiaTIC/SinergiaCRM/pull/1673
+    // Keep track of the bounce mailboxes that cannot be connected so that the
+    // job result reflects the actual outcome instead of always reporting success
     if (!empty($failedMailboxes)) {
         $GLOBALS['log']->fatal('pollMonitoredInboxesForBouncedCampaignEmails: ' . count($failedMailboxes) . ' bounce mailbox(es) could not be processed: ' . implode(', ', $failedMailboxes));
     }
