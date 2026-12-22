@@ -71,15 +71,24 @@ $mod_strings['LBL_ACCOUNT_INFORMATION'] = 'Datos xerais';
 $mod_strings['LBL_STIC_PANEL_ADDRESSES'] = 'Enderezos';
 $mod_strings['LBL_STIC_PANEL_GEOLOCATION'] = 'Xeolocalización';
 $mod_strings['LBL_STIC_PANEL_RECORD_DETAILS'] = 'Detalles do rexistro';
+$mod_strings['LBL_ACCOUNT_IDENTIFICATION_NUMBER_ERROR'] = 'O número de identificación non é correcto. Debe ser un NIF de persoa xurídica válido.';
+
+// Subpaneis
+$mod_strings['LBL_STIC_ACCOUNTS_RELATIONSHIPS_ACCOUNTS_FROM_STIC_ACCOUNTS_RELATIONSHIPS_TITLE'] = 'Relacións con Organizacións';
 $mod_strings['LBL_STIC_PAYMENTS_ACCOUNTS_FROM_STIC_PAYMENTS_TITLE'] = 'Pagos';
 $mod_strings['LBL_STIC_PAYMENT_COMMITMENTS_ACCOUNTS_FROM_STIC_PAYMENT_COMMITMENTS_TITLE'] = 'Compromisos de pago';
 $mod_strings['LBL_STIC_PAYMENT_COMMITMENTS_ACCOUNTS_1_FROM_STIC_PAYMENT_COMMITMENTS_TITLE'] = 'Compromisos de pago nos que a organización é destinataria';
-$mod_strings['LBL_STIC_ACCOUNTS_RELATIONSHIPS_ACCOUNTS_FROM_STIC_ACCOUNTS_RELATIONSHIPS_TITLE'] = 'Relacións con Organizacións';
 $mod_strings['LBL_STIC_REGISTRATIONS_ACCOUNTS_FROM_STIC_REGISTRATIONS_TITLE'] = 'Inscricións';
 $mod_strings['LBL_STIC_PROSPECT_LISTS_SUBPANEL_TITLE'] = 'Listas de Público Obxectivo';
-$mod_strings['LBL_ACCOUNT_IDENTIFICATION_NUMBER_ERROR'] = 'O número de identificación non é correcto. Debe ser un NIF de persoa xurídica válido.';
-$mod_strings['LBL_STIC_PERSONAL_ENVIRONMENT_ACCOUNTS_FROM_STIC_PERSONAL_ENVIRONMENT_TITLE']='Relacións da contorna persoal das que a organización forma parte';
 $mod_strings['LBL_STIC_CENTERS_ACCOUNTS_FROM_STIC_CENTERS_TITLE'] = 'Centros';
+$mod_strings['LBL_STIC_GRANTS_ACCOUNTS_FROM_STIC_GRANTS_TITLE'] = 'Axudas';
+$mod_strings['LBL_STIC_TRAINING_ACCOUNTS_FROM_STIC_TRAINING_TITLE'] = 'Formación';
+$mod_strings['LBL_STIC_WORK_EXPERIENCE_ACCOUNTS_FROM_STIC_WORK_EXPERIENCE_TITLE'] = 'Experiencia laboral';
+$mod_strings['LBL_STIC_BOOKINGS_ACCOUNTS_FROM_STIC_BOOKINGS_TITLE'] = 'Reservas';
+$mod_strings['LBL_STIC_GROUP_OPPORTUNITIES_ACCOUNTS_FROM_STIC_GROUP_OPPORTUNITIES_TITLE'] = 'Participación en subvencións';
+$mod_strings['LBL_STIC_PERSONAL_ENVIRONMENT_ACCOUNTS_FROM_STIC_PERSONAL_ENVIRONMENT_TITLE']='Relacións da contorna persoal das que a organización forma parte';
+$mod_strings['LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_1_FROM_STIC_ORGANIZATIONAL_ENVIRONMENT_TITLE'] = 'Contorna organizativa (relacións nas que aparece como organización base)';
+$mod_strings['LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_FROM_STIC_ORGANIZATIONAL_ENVIRONMENT_TITLE'] = 'Relacións da contorna organizativa das que a organización forma parte (aparece como organización da contorna)';
 
 // Cadenas Inserción Laboral
 $mod_strings['LBL_STIC_PANEL_INCORPORA'] = 'Incorpora';
@@ -139,12 +148,6 @@ $mod_strings['LBL_INC_TYPE'] = 'Tipo (Incorpora)';
 $mod_strings['LBL_STIC_JOB_OFFERS_ACCOUNTS_FROM_STIC_JOB_OFFERS_TITLE'] = 'Ofertas laborais';
 $mod_strings['LBL_INC_INCORPORA_RECORD_HELP'] = "Cando este campo está activado, todos os campos que son obrigatorios para facer unha sincronización do tipo Alta na intranet de Incorpora, marcaranse cun apóstrofe en vermello (<span style='color:red;'>#</span>).";
 
-// Cadenas Recursos y Reservas
-$mod_strings['LBL_STIC_BOOKINGS_ACCOUNTS_FROM_STIC_BOOKINGS_TITLE'] = 'Reservas';
-
-// Cadenas Organizaciones subvencionadas
-$mod_strings['LBL_STIC_GROUP_OPPORTUNITIES_ACCOUNTS_FROM_STIC_GROUP_OPPORTUNITIES_TITLE'] = 'Participación en subvencións';
-
 // Virtual Field Kreporter
 $mod_strings['LBL_KREPORTER_EMAILS_LIST'] = "Lista de direccións de correo";
 
@@ -173,15 +176,6 @@ $mod_strings['LNK_IMPORT_ACCOUNTS'] = 'Importar Organizacións';
 $mod_strings['MSG_DUPLICATE'] = 'O rexistro que está a punto de crear podería ser un duplicado doutra organización existente. Os rexistros de organización con nomes similares lístanse a continuación. Para confirmar a creación desta organización faga clic en Gardar. En caso contrario, pulse Cancelar.';
 $mod_strings['MSG_SHOW_DUPLICATES'] = 'O rexistro que está a punto de crear podería ser un duplicado doutra organización existente. Os rexistros de organización con nomes similares lístanse a continuación. Para confirmar a creación desta organización faga clic en Gardar. En caso contrario, pulse Cancelar.';
 $mod_strings['LBL_ACCOUNTS_SUBPANEL_TITLE'] = 'Organizacións';
-
-// Cadenas Ayudas
-$mod_strings['LBL_STIC_GRANTS_ACCOUNTS_FROM_STIC_GRANTS_TITLE'] = 'Axudas';
-
-// Cadenas Formación
-$mod_strings['LBL_STIC_TRAINING_ACCOUNTS_FROM_STIC_TRAINING_TITLE'] = 'Formación';
-
-// Cadenas Experiencia laboral
-$mod_strings['LBL_STIC_WORK_EXPERIENCE_ACCOUNTS_FROM_STIC_WORK_EXPERIENCE_TITLE'] = 'Experiencia laboral';
 
 // Cadenas Área Privada
 $mod_strings['LBL_STIC_PA_USERNAME'] = 'Usuario Área Privada';
