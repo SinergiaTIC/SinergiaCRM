@@ -62,6 +62,29 @@
            <input type="text" id="parentenum"  name="parentenum" value="{$vardef.parentenum}" />
     </td>
 </tr>
+{* STIC-Custom 20261221 ART - Alphabetical dropdowns *}
+{* https://github.com/SinergiaTIC/SinergiaCRM/pull/1551 *}
+{* Per-field dropdown sort behavior ("stic_dropdown_order" vardef property,
+   editable in Studio. It reaches SticAlphabeticalSelects.js through the
+   {stic_dropdown_sort} plugin registered in Sugar_Smarty) *}
+<tr>
+	<td class='mbLBL'>{sugar_translate module="DynamicFields" label="LBL_STIC_DROPDOWN_ORDER"}:</td>
+	<td>
+		{assign var="sticDropdownOrder" value=$vardef.stic_dropdown_order|default:''}
+	{if $hideLevel < 5}
+		<!-- data-stic-sort="false": the options have a semantic order
+		     (default first), not an alphabetical one -->
+		<select name="stic_dropdown_order" id="stic_dropdown_order" data-stic-sort="false">
+			<option value="" {if $sticDropdownOrder == ''}selected{/if}>{sugar_translate module="DynamicFields" label="LBL_STIC_DROPDOWN_ORDER_DEFAULT"}</option>
+			<option value="alphabetical" {if $sticDropdownOrder == 'alphabetical'}selected{/if}>{sugar_translate module="DynamicFields" label="LBL_STIC_DROPDOWN_ORDER_ALPHABETICAL"}</option>
+			<option value="predefined" {if $sticDropdownOrder == 'predefined'}selected{/if}>{sugar_translate module="DynamicFields" label="LBL_STIC_DROPDOWN_ORDER_PREDEFINED"}</option>
+		</select>
+	{else}
+		<input type='hidden' name='stic_dropdown_order' value='{$sticDropdownOrder}'>{$sticDropdownOrder}
+	{/if}
+	</td>
+</tr>
+{* END STIC-Custom *}
 {* 
 STIC-Custom AAM 20221212 - Making Massupdate parameter available to all types
 STIC#937

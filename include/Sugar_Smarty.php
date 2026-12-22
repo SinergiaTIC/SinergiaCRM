@@ -85,6 +85,10 @@ class Sugar_Smarty extends Smarty
         $this->registerPlugin("modifier", "html_entity_decode", "html_entity_decode");
         $this->registerPlugin("modifier", "file_exists", "file_exists");
         // End STIC Custom
+        // STIC-Custom 20261117 ART - Alphabetical dropdowns
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
+        $this->registerPlugin("function", "stic_dropdown_sort", ['Sugar_Smarty', 'sticDropdownSortCheck']);
+        // END STIC-Custom
 
 
         if (!file_exists(SUGAR_SMARTY_DIR)) {
@@ -358,4 +362,57 @@ class Sugar_Smarty extends Smarty
 
         return get_custom_file_if_exists($template);
     }
+
+    // STIC-Custom 20261117 ART - Alphabetical dropdowns
+    // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
+
+    /**
+     * Smarty function plugin (registered in the constructor above):
+     * resolves the sort behavior of a dropdown field from its vardef property
+     * "stic_dropdown_order" ('' = default, 'alphabetical', 'predefined') and
+     * returns the attribute consumed by SticAlphabeticalSelects.js:
+     * - data-stic-sort="false": the field keeps the order defined in its list
+     * - data-stic-sort="true": the field is sorted alphabetically
+     * - '' : no attribute (the JS applies the global behavior configured in
+     *   Administration / System Settings, sugar_config key "stic_selects_order")
+     *
+     * Usage (enum field templates): {stic_dropdown_sort value={{sugarvar key='stic_dropdown_order' string=true}}}
+     *
+     * @param array $params 'value' => the field's "stic_dropdown_order" vardef value
+     *
+     * @return string The attribute or an empty string
+     */
+    public static function sticDropdownSortCheck($params)
+    {
+        if (!isset($params['value']) || !is_string($params['value'])) {
+            return '';
+        }
+
+        return self::sticSelectsSortAttribute($params['value']);
+    }
+
+    /**
+     * Returns the data-stic-sort attribute matching the sort behavior
+     * configured for a dropdown field through its vardef property
+     * "stic_dropdown_order". Used by the Smarty plugin above and by the
+     * views that build their HTML directly (e.g. MassUpdate).
+     *
+     * @param string $value The field's "stic_dropdown_order" vardef value
+     *
+     * @return string The attribute or an empty string
+     */
+    public static function sticSelectsSortAttribute($value)
+    {
+        $value = is_string($value) ? trim($value) : '';
+
+        if ($value === 'predefined') {
+            return ' data-stic-sort="false"';
+        }
+        if ($value === 'alphabetical') {
+            return ' data-stic-sort="true"';
+        }
+
+        return '';
+    }
+    // END STIC-Custom
 }

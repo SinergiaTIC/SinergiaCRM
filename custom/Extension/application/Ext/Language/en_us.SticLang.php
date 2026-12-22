@@ -139,6 +139,12 @@ $app_strings['LBL_STIC_PORTAL_POPUP_CANCEL'] = 'Cancel';
 $app_strings['LBL_STIC_PORTAL_POPUP_EXECUTE'] = 'Send';
 $app_strings['LBL_STIC_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] = 'Default (from Portal Configuration)';
 
+// Search in dropdowns
+$app_strings['LBL_STIC_SEARCH_SELECT_PLACEHOLDER'] = 'Type to search...';
+$app_strings['LBL_STIC_SEARCH_SELECT_INPUT_LABEL'] = 'Search';
+$app_strings['LBL_STIC_SEARCH_SELECT_NO_RESULTS'] = 'No results found';
+$app_strings['LBL_STIC_SEARCH_SELECT_MASSUPDATE_CLEAR'] = 'Clear';
+
 // SinergiaCRM own modules and SuiteCRM renamed modules
 $app_list_strings['moduleList']['Accounts'] = 'Accounts';
 $app_list_strings['moduleList']['Contacts'] = 'Contacts';
@@ -4190,6 +4196,20 @@ $app_list_strings['stic_portal_failure_reason_list']['invalid_credentials'] = 'I
 $app_list_strings['stic_portal_failure_reason_list']['locked_account'] = 'Account locked';
 $app_list_strings['stic_portal_failure_reason_list']['locked_ip'] = 'IP locked';
 $app_list_strings['stic_portal_failure_reason_list']['email_failed'] = 'Email failed';
+
+// Administration: Search options in dropdown fields
+$app_list_strings['stic_search_selects_options']['-1'] = 'Never';
+$app_list_strings['stic_search_selects_options']['0'] = 'Always';
+$app_list_strings['stic_search_selects_options']['10'] = 'From 10 options';
+$app_list_strings['stic_search_selects_options']['20'] = 'From 20 options';
+$app_list_strings['stic_search_selects_options']['30'] = 'From 30 options';
+$app_list_strings['stic_search_selects_options']['50'] = 'From 50 options';
+$app_list_strings['stic_search_selects_options']['100'] = 'From 100 options';
+
+// Administration: Global behavior of the dropdowns ordering
+$app_list_strings['stic_selects_order_options']['alphabetical'] = 'Alphabetical order';
+$app_list_strings['stic_selects_order_options']['predefined'] = 'Keep predefined order';
+$app_list_strings['stic_selects_order_options']['disabled'] = 'Disabled';
 
 // SuiteCRM Core modifications
 

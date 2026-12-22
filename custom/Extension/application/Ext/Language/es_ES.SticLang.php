@@ -142,6 +142,12 @@ $app_strings['LBL_STIC_PORTAL_POPUP_CANCEL'] = 'Cancelar';
 $app_strings['LBL_STIC_PORTAL_POPUP_EXECUTE'] = 'Enviar';
 $app_strings['LBL_STIC_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] = 'Predeterminada (de la Configuración del portal)';
 
+// Buscar en campos desplegables
+$app_strings['LBL_STIC_SEARCH_SELECT_PLACEHOLDER'] = 'Escriba para buscar...';
+$app_strings['LBL_STIC_SEARCH_SELECT_INPUT_LABEL'] = 'Buscar';
+$app_strings['LBL_STIC_SEARCH_SELECT_NO_RESULTS'] = 'No se encontró nada';
+$app_strings['LBL_STIC_SEARCH_SELECT_MASSUPDATE_CLEAR'] = 'Vaciar';
+
 // Módulos propios de SinergiaCRM y módulos de SuiteCRM renombrados
 $app_list_strings['moduleList']['Accounts'] = 'Organizaciones';
 $app_list_strings['moduleList']['Contacts'] = 'Personas';
@@ -4193,6 +4199,20 @@ $app_list_strings['stic_portal_failure_reason_list']['invalid_credentials'] = 'C
 $app_list_strings['stic_portal_failure_reason_list']['locked_account'] = 'Cuenta bloqueada';
 $app_list_strings['stic_portal_failure_reason_list']['locked_ip'] = 'IP bloqueada';
 $app_list_strings['stic_portal_failure_reason_list']['email_failed'] = 'Error al enviar correo';
+
+// Administración: Opciones de búsqueda en campos desplegables
+$app_list_strings['stic_search_selects_options']['-1']  = 'Nunca';
+$app_list_strings['stic_search_selects_options']['0']   = 'Siempre';
+$app_list_strings['stic_search_selects_options']['10']  = 'A partir de 10 opciones';
+$app_list_strings['stic_search_selects_options']['20']  = 'A partir de 20 opciones';
+$app_list_strings['stic_search_selects_options']['30']  = 'A partir de 30 opciones';
+$app_list_strings['stic_search_selects_options']['50']  = 'A partir de 50 opciones';
+$app_list_strings['stic_search_selects_options']['100'] = 'A partir de 100 opciones';
+
+// Administración: Comportamiento global de la ordenación de los desplegables
+$app_list_strings['stic_selects_order_options']['alphabetical'] = 'Orden alfabético';
+$app_list_strings['stic_selects_order_options']['predefined'] = 'Mantener orden predefinido';
+$app_list_strings['stic_selects_order_options']['disabled'] = 'Desactivado';
 
 // Modificaciones del core de SuiteCRM
 

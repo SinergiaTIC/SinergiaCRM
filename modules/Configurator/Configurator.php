@@ -64,7 +64,15 @@ class Configurator
         'enable_line_editing_list',
         'enable_line_editing_detail',
         'hide_subpanels',
-        'stackTrace'
+        // STIC-Custom 20261117 ART - Alphabetical dropdowns
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
+        // 'stackTrace'
+        // Accept the searchable-selects threshold and the dropdowns order
+        // mode in installations whose config.php predates these settings
+        'stackTrace',
+        'stic_search_selects_threshold',
+        'stic_selects_order',
+        // END STIC-Custom
     ];
     public $errors = array('main' => '');
     public $logger = null;
@@ -103,6 +111,27 @@ class Configurator
                     continue;
                 }
             }
+
+            // STIC-Custom 20261117 ART - Alphabetical dropdowns
+            // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
+            // Keep the searchable-selects threshold as a clean integer. An
+            // empty input keeps the current value (0 would mean "every
+            // dropdown" and must be an explicit choice)
+            if ($key === 'stic_search_selects_threshold') {
+                if (trim((string) $value) === '') {
+                    continue;
+                }
+                $value = (int) $value;
+            }
+            // The dropdowns order mode only accepts its three known values; an
+            // unknown or empty value keeps the current one
+            if ($key === 'stic_selects_order') {
+                $value = in_array($value, ['alphabetical', 'predefined', 'disabled'], true) ? $value : '';
+                if ($value === '') {
+                    continue;
+                }
+            }
+            // END STIC-Custom
 
             if (isset($this->config[$key]) || in_array($key, $this->allow_undefined)) {
                 if (strcmp((string)$value, 'true') == 0) {

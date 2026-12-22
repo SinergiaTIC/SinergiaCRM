@@ -227,4 +227,12 @@ $mod_strings = array(
     'LBL_WELCOME' => 'Welcome' /*for 508 compliance fix*/,
     'LBL_LOGO' => 'Logo' /*for 508 compliance fix*/,
     'LBL_ENABLE_HISTORY_CONTACTS_EMAILS' => 'Show related contacts\' emails in History subpanel for modules',
+
+    // STIC-Custom 20261117 ART - Alphabetical dropdowns
+    // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
+    'LBL_STIC_SEARCH_SELECTS_THRESHOLD' => 'Search in dropdown fields',
+    'LBL_STIC_SEARCH_SELECTS_THRESHOLD_DESC' => 'Sets for which dropdown fields a search box will appear when they are opened. The options are "Never", "Always" or based on a specific number of items.',
+    'LBL_STIC_SELECTS_ORDER' => 'Order of dropdowns',
+    'LBL_STIC_SELECTS_ORDER_DESC' => 'Sets the global sorting for dropdown lists: "Alphabetical order", "Keep predefined order" leaves them as defined in Studio, and "Disabled" turns the alphabetical ordering off (ignoring the per-field Studio settings).',
+    // END STIC-Custom
 );

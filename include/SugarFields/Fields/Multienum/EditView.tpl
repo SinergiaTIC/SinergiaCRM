@@ -47,6 +47,15 @@ value="{{if !empty($displayParams.isWorkFlowCall)}}{{""}}{{else}}{{"true"}}{{/if
 name="{{if empty($displayParams.idName)}}{{sugarvar key='name'}}{{else}}{{$displayParams.idName}}{{/if}}[]"
 multiple="true" size='{{$displayParams.size|default:6}}' style="width:150" title='{{$vardef.help}}' tabindex="{{$tabindex}}" {{$displayParams.field}}
 {{if !empty($displayParams.accesskey)}} accesskey='{{$displayParams.accesskey}}' {{/if}}
+{* STIC-Custom 20261117 ART - Alphabetical dropdowns *}
+{* https://github.com/SinergiaTIC/SinergiaCRM/pull/1551 *}
+{* Sort behavior configured in the field's vardef ("stic_dropdown_order",
+   editable in Studio). The sugarvar call emits the "$fields.<field>.stic_dropdown_order"
+   expression, which is evaluated in the second pass; the {stic_dropdown_sort}
+   plugin (registered in Sugar_Smarty) turns it into the data-stic-sort
+   attribute consumed by SticAlphabeticalSelects.js *}
+{stic_dropdown_sort value={{sugarvar key='stic_dropdown_order' string=true}}}
+{* END STIC-Custom *}
 {{if isset($displayParams.javascript)}}{{$displayParams.javascript}}{{/if}}>
 {html_options options={{sugarvar key='options' string=true}} selected=$values}
 </select>

@@ -349,5 +349,10 @@ $mod_strings = array(
     'LBL_GOOGLE_AUTH_TITLE' => 'Autenticació de Google',
     'LBL_GOOGLE_AUTH_JSON' => 'Fitxer JSON',
     'LBL_GOOGLE_AUTH_JSON_HELP' => 'Carrega el fitxer JSON que heu descarregat de la consola de desenvolupadors de Google.',
-
+    
+    // Alphabetical dropdowns
+    'LBL_STIC_SEARCH_SELECTS_THRESHOLD' => 'Cerca als camps desplegables',
+    'LBL_STIC_SEARCH_SELECTS_THRESHOLD_DESC' => "Aquesta opció estableix en quins camps de tipus desplegable es mostrarà un quadre de cerca en obrir-los. Les opcions són 'Mai', 'Sempre' o a partir d'un determinat nombre d'elements.",
+    'LBL_STIC_SELECTS_ORDER' => 'Ordre dels desplegables',
+    'LBL_STIC_SELECTS_ORDER_DESC' => "Aquesta opció estableix l'ordenament global de les llistes desplegables: 'Ordre alfabètic', 'Mantén l'ordre definit' per conservar l'ordenació particular de cada llista establerta a l'Estudi i 'Desactivat' desactiva l'ordre alfabètic (ignorant la configuració per camp de l'Estudi).",
 );

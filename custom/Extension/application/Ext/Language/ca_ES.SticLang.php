@@ -142,6 +142,12 @@ $app_strings['LBL_STIC_PORTAL_POPUP_CANCEL'] = 'Cancel·la';
 $app_strings['LBL_STIC_PORTAL_POPUP_EXECUTE'] = 'Envia';
 $app_strings['LBL_STIC_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] = 'Predeterminada (de la Configuració del portal)';
 
+// Cerca als camps desplegables
+$app_strings['LBL_STIC_SEARCH_SELECT_PLACEHOLDER'] = 'Escriviu per cercar...';
+$app_strings['LBL_STIC_SEARCH_SELECT_INPUT_LABEL'] = 'Cerca';
+$app_strings['LBL_STIC_SEARCH_SELECT_NO_RESULTS'] = "No s'ha trobat res";
+$app_strings['LBL_STIC_SEARCH_SELECT_MASSUPDATE_CLEAR'] = 'Buida';
+
 // Mòduls propis de SinergiaCRM i mòduls de SuiteCRM reanomenats
 $app_list_strings['moduleList']['Accounts'] = 'Organitzacions';
 $app_list_strings['moduleList']['Contacts'] = 'Persones';
@@ -4193,6 +4199,20 @@ $app_list_strings['stic_portal_failure_reason_list']['invalid_credentials'] = 'C
 $app_list_strings['stic_portal_failure_reason_list']['locked_account'] = 'Compte bloquejat';
 $app_list_strings['stic_portal_failure_reason_list']['locked_ip'] = 'IP bloquejada';
 $app_list_strings['stic_portal_failure_reason_list']['email_failed'] = 'Error en enviar el correu';
+
+// Administració: Opcions de cerca als camps desplegables
+$app_list_strings['stic_search_selects_options']['-1'] = 'Mai';
+$app_list_strings['stic_search_selects_options']['0'] = 'Sempre';
+$app_list_strings['stic_search_selects_options']['10'] = 'A partir de 10 opcions';
+$app_list_strings['stic_search_selects_options']['20'] = 'A partir de 20 opcions';
+$app_list_strings['stic_search_selects_options']['30'] = 'A partir de 30 opcions';
+$app_list_strings['stic_search_selects_options']['50'] = 'A partir de 50 opcions';
+$app_list_strings['stic_search_selects_options']['100'] = 'A partir de 100 opcions';
+
+// Administració: Comportament global de l'ordenació dels desplegables
+$app_list_strings['stic_selects_order_options']['alphabetical'] = 'Ordre alfabètic';
+$app_list_strings['stic_selects_order_options']['predefined'] = "Mantén l'ordre definit";
+$app_list_strings['stic_selects_order_options']['disabled'] = 'Desactivat';
 
 // Modificacions del core de SuiteCRM
 
