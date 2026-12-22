@@ -71,21 +71,30 @@ $mod_strings['LBL_ACCOUNT_INFORMATION'] = 'Dades generals';
 $mod_strings['LBL_STIC_PANEL_ADDRESSES'] = 'Adreces';
 $mod_strings['LBL_STIC_PANEL_GEOLOCATION'] = 'Geolocalització';
 $mod_strings['LBL_STIC_PANEL_RECORD_DETAILS'] = 'Detalls del registre';
+$mod_strings['LBL_ACCOUNT_IDENTIFICATION_NUMBER_ERROR'] = "El número d'identificació no és correcte. Cal que sigui un NIF de persona jurídica vàlid.";
+
+// Subpanells
+$mod_strings['LBL_STIC_ACCOUNTS_RELATIONSHIPS_ACCOUNTS_FROM_STIC_ACCOUNTS_RELATIONSHIPS_TITLE'] = 'Relacions amb Organitzacions';
 $mod_strings['LBL_STIC_PAYMENTS_ACCOUNTS_FROM_STIC_PAYMENTS_TITLE'] = 'Pagaments';
 $mod_strings['LBL_STIC_PAYMENT_COMMITMENTS_ACCOUNTS_FROM_STIC_PAYMENT_COMMITMENTS_TITLE'] = 'Compromisos de Pagament';
 $mod_strings['LBL_STIC_PAYMENT_COMMITMENTS_ACCOUNTS_1_FROM_STIC_PAYMENT_COMMITMENTS_TITLE'] = "Compromisos de Pagament en què l'organització és la destinatària";
-$mod_strings['LBL_STIC_ACCOUNTS_RELATIONSHIPS_ACCOUNTS_FROM_STIC_ACCOUNTS_RELATIONSHIPS_TITLE'] = 'Relacions amb Organitzacions';
 $mod_strings['LBL_STIC_REGISTRATIONS_ACCOUNTS_FROM_STIC_REGISTRATIONS_TITLE'] = 'Inscripcions';
 $mod_strings['LBL_STIC_PROSPECT_LISTS_SUBPANEL_TITLE'] = 'Llistes de Públic Objectiu';
-$mod_strings['LBL_ACCOUNT_IDENTIFICATION_NUMBER_ERROR'] = "El número d'identificació no és correcte. Cal que sigui un NIF de persona jurídica vàlid.";
-$mod_strings['LBL_STIC_PERSONAL_ENVIRONMENT_ACCOUNTS_FROM_STIC_PERSONAL_ENVIRONMENT_TITLE'] = "Relacions d'entorn personal de les quals l'organització forma part";
 $mod_strings['LBL_STIC_CENTERS_ACCOUNTS_FROM_STIC_CENTERS_TITLE'] = 'Centres';
+$mod_strings['LBL_STIC_GRANTS_ACCOUNTS_FROM_STIC_GRANTS_TITLE'] = 'Ajuts';
+$mod_strings['LBL_STIC_TRAINING_ACCOUNTS_FROM_STIC_TRAINING_TITLE'] = 'Formació';
+$mod_strings['LBL_STIC_WORK_EXPERIENCE_ACCOUNTS_FROM_STIC_WORK_EXPERIENCE_TITLE'] = 'Experiència laboral';
+$mod_strings['LBL_STIC_BOOKINGS_ACCOUNTS_FROM_STIC_BOOKINGS_TITLE'] = 'Reserves';
+$mod_strings['LBL_STIC_GROUP_OPPORTUNITIES_ACCOUNTS_FROM_STIC_GROUP_OPPORTUNITIES_TITLE'] = 'Participació en subvencions';
+$mod_strings['LBL_STIC_PERSONAL_ENVIRONMENT_ACCOUNTS_FROM_STIC_PERSONAL_ENVIRONMENT_TITLE'] = "Relacions d'entorn personal de les quals l'organització forma part";
+$mod_strings['LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_1_FROM_STIC_ORGANIZATIONAL_ENVIRONMENT_TITLE'] = 'Entorn organitzacional (relacions en què hi apareix com a organització base)';
+$mod_strings['LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_FROM_STIC_ORGANIZATIONAL_ENVIRONMENT_TITLE'] = "Relacions d'entorn organitzacional de les quals l'organització forma part (hi apareix com a organització de l'entorn)";
 
 // Cadenes Inserció Laboral
 $mod_strings['LBL_STIC_PANEL_INCORPORA'] = 'Incorpora';
+$mod_strings['LBL_STIC_PANEL_INCORPORA_AGREEMENTS'] = 'Convenis Incorpora';
 $mod_strings['LBL_STIC_PANEL_INCORPORA_ADDRESS'] = 'Ubicació / Adreça Incorpora';
 $mod_strings['LBL_STIC_PANEL_INCORPORA_SYNC'] = 'Detalls connexió Incorpora';
-$mod_strings['LBL_STIC_PANEL_INCORPORA_AGREEMENTS'] = 'Convenis Incorpora';
 $mod_strings['LBL_INC_ACTIVITY_SECTOR'] = "Sector d'activitat (Incorpora)";
 $mod_strings['LBL_INC_ADDRESS_BLOCK'] = 'Escala (Incorpora)';
 $mod_strings['LBL_INC_ADDRESS_DISTRICT'] = 'Barri (Incorpora)';
@@ -139,12 +148,6 @@ $mod_strings['LBL_INC_TYPE'] = 'Tipus (Incorpora)';
 $mod_strings['LBL_STIC_JOB_OFFERS_ACCOUNTS_FROM_STIC_JOB_OFFERS_TITLE'] = 'Ofertes laborals';
 $mod_strings['LBL_INC_INCORPORA_RECORD_HELP'] = "Quan aquest camp és activat, tots el camps que son obligatoris per fer una sincronització del tipus Alta a la intranet d'Incopora, es marcarán amb un apòstrof en vermell (<span style='color:red;'>#</span>).";
 
-// Cadenes Recursos i Reserves
-$mod_strings['LBL_STIC_BOOKINGS_ACCOUNTS_FROM_STIC_BOOKINGS_TITLE'] = 'Reserves';
-
-// Cadenes Organitzacions subvencionades
-$mod_strings['LBL_STIC_GROUP_OPPORTUNITIES_ACCOUNTS_FROM_STIC_GROUP_OPPORTUNITIES_TITLE'] = 'Participació en subvencions';
-
 // Virtual Field Kreporter
 $mod_strings['LBL_KREPORTER_EMAILS_LIST'] = "Llista d'adreces de correu";
 
@@ -174,18 +177,34 @@ $mod_strings['MSG_DUPLICATE'] = "El registre que esteu a punt de crear podria se
 $mod_strings['MSG_SHOW_DUPLICATES'] = "El registre que esteu a punt de crear podria ser un duplicat d'una altra organització existent. Els registres d'organització amb noms similars es llisten a continuació. Per confirmar la creació d'aquesta organització feu clic a Desa. En cas contrari, cliqueu Cancel·la.";
 $mod_strings['LBL_ACCOUNTS_SUBPANEL_TITLE'] = 'Organitzacions';
 
-// Cadenes Ajuts
-$mod_strings['LBL_STIC_GRANTS_ACCOUNTS_FROM_STIC_GRANTS_TITLE'] = 'Ajuts';
-
-// Cadenes Formació
-$mod_strings['LBL_STIC_TRAINING_ACCOUNTS_FROM_STIC_TRAINING_TITLE'] = 'Formació';
-
-// Cadenes Experiència laboral
-$mod_strings['LBL_STIC_WORK_EXPERIENCE_ACCOUNTS_FROM_STIC_WORK_EXPERIENCE_TITLE'] = 'Experiència laboral';
-
 // Cadenes Àrea Privada
 $mod_strings['LBL_STIC_PA_USERNAME'] = "Usuari de l'àrea privada";
 $mod_strings['LBL_STIC_PA_PASSWORD'] = "Contrasenya de l'àrea privada";
 $mod_strings['LBL_STIC_PA_ENABLE'] = "Activa l'àrea privada";
 $mod_strings['LBL_STIC_PA_ENABLE_HELP'] = "Per tal que l'organització pugui accedir a l'àrea privada cal que aquest camp estigui marcat. Si no ho està, no s'hi podrà accedir encara que es disposi de nom d'usuari i contrasenya. En marcar aquest camp, si el paràmetre de configuració <a href='index.php?module=stic_Settings&action=DetailView&record=f8b4a3a2-9f40-4c2e-9f8d-5e76a20f5d11' target='_blank'>PRIVATEAREA_SEND_CREDENTIALS_ON_ENABLE</a> està activat, s'enviaran automàticament a l'organització les credencials d'accés. En cas contrari, caldrà fer-ho de forma manual.";
 $mod_strings['LBL_STIC_PA_PASSWORD_HELP'] = "Per tal de poder editar la contrasenya cal que el camp 'Activa l'àrea privada' estigui marcat.";
+
+// Cadenes del portal d'autenticació
+$mod_strings['LBL_STIC_PANEL_PORTAL_AUTHENTICATION'] = 'Autenticació del portal';
+$mod_strings['LBL_STIC_PORTAL_ENABLED'] = 'Habilita el portal';
+$mod_strings['LBL_STIC_PORTAL_ENABLED_HELP'] = "Habilita l'accés al portal per al registre.";
+$mod_strings['LBL_STIC_PORTAL_USERNAME'] = 'Usuari del portal';
+$mod_strings['LBL_STIC_PORTAL_USERNAME_HELP'] = "Nom d'usuari del portal amb el qual s'inicia la sessió. S'omple automàticament a partir del camp configurat als ajustaments del portal i també es pot editar aquí. Ha de ser únic entre totes les Persones i Organitzacions.";
+$mod_strings['LBL_STIC_PORTAL_LAST_LOGIN'] = 'Últim accés';
+$mod_strings['LBL_STIC_PORTAL_LAST_LOGIN_HELP'] = "Data i hora de l'últim accés correcte al portal. Només lectura, establert automàticament pel sistema.";
+$mod_strings['LBL_STIC_PORTAL_FAILED_ATTEMPTS'] = 'Intents fallits';
+$mod_strings['LBL_STIC_PORTAL_FAILED_ATTEMPTS_HELP'] = "Nombre d'intents fallits consecutius d'accés al portal. Només lectura, establert automàticament pel sistema.";
+$mod_strings['LBL_STIC_PORTAL_LOCKED_UNTIL'] = 'Bloquejat fins';
+$mod_strings['LBL_STIC_PORTAL_LOCKED_UNTIL_HELP'] = 'Si el compte està bloquejat per intents fallits, la data i hora en què es desbloquejarà automàticament. Només lectura.';
+$mod_strings['LBL_STIC_PORTAL_FORCE_PW_CHANGE'] = 'Força el canvi de contrasenya';
+$mod_strings['LBL_STIC_PORTAL_FORCE_PW_CHANGE_HELP'] = "Força l'usuari a canviar la contrasenya en el següent accés al portal.";
+$mod_strings['LBL_STIC_PORTAL_PASSWORD_CHANGED'] = 'Últim canvi de contrasenya';
+$mod_strings['LBL_STIC_PORTAL_PASSWORD_CHANGED_HELP'] = 'Data en què es va canviar per última vegada la contrasenya del portal. Només lectura, actualitzada automàticament.';
+$mod_strings['LBL_STIC_PORTAL_PASSWORD_EXPIRES'] = 'Caducitat de la contrasenya';
+$mod_strings['LBL_STIC_PORTAL_PASSWORD_EXPIRES_HELP'] = "Data en què caduca la contrasenya del portal. Després d'aquesta data, l'usuari haurà de canviar-la en iniciar la sessió. Només lectura.";
+$mod_strings['LBL_STIC_PORTAL_ACTIONS'] = 'Accions del portal';
+$mod_strings['LBL_STIC_PORTAL_ACTIONS_HELP'] = "El portal permet a persones i organitzacions externes iniciar la sessió de manera segura mitjançant OAuth2 per accedir a les seves dades i relacions. Feu servir aquesta finestra emergent per enviar una invitació al portal o una sol·licitud de restabliment de contrasenya. El destinatari rebrà un enllaç per establir la seva contrasenya d'accés. L'accés al portal de l'organització s'habilita automàticament quan s'envia la invitació o la sol·licitud de restabliment de contrasenya.";
+$mod_strings['LBL_STIC_PORTAL_ACTION_TYPE_HELP'] = "<i>Envia una invitació:</i> Envia un correu de benvinguda amb la URL del portal, el nom d'usuari i un enllaç per establir la contrasenya. La plantilla del correu es pot personalitzar a <i>Administració > Configuració del portal > Plantilles de correu > Credencials del portal (Persones/Organitzacions)</i>.<br><br><b>Envia una sol·licitud de restabliment de contrasenya:</b> Envia un enllaç per establir la contrasenya. La plantilla del correu es pot personalitzar a <i>Administració > Configuració del portal > Plantilles de correu > Restabliment de contrasenya</i>.<br><br>En tots dos casos, el nom d'usuari del portal s'estableix automàticament, si és buit, a partir del correu electrònic i el camp %PORTAL_ENABLED_LABEL% s'habilita automàticament.";
+$mod_strings['LBL_STIC_PORTAL_TARGET_APP_HELP'] = "Després d'establir la contrasenya, el compte és redirigit a l'aplicació externa seleccionada mitjançant el flux de codi d'autorització OAuth2.<br><br>Per afegir una aplicació nova, aneu a <i>Administració > Clients OAuth2 > Nou client del portal (codi d'autorització)</i> i ompliu els camps <i>Nom</i> i <i>URL de redirecció</i>. En desar, l'aplicació apareixerà en aquest desplegable.<br><br>Trieu <i>Genèrica (sense aplicació específica)</i> per ometre la redirecció i mostrar la pàgina d'accés del portal.";
+$mod_strings['LBL_STIC_PORTAL_INVITATION_SUBJECT'] = "Accés al portal d'autenticació de SinergiaCRM";
+$mod_strings['LBL_STIC_PORTAL_INVITATION_BODY'] = "Benvolgut/da \$account_name:<br><br>S'ha creat el compte del portal d'autenticació de SinergiaCRM per a la vostra organització.<br><br><strong>Abans de poder accedir al portal haureu d'establir-ne la contrasenya.</strong><br><br><a href=\"\$portal_reset_link\">Establir la contrasenya</a><br><br>Després d'establir la contrasenya, obriu l'aplicació: <a href=\"\$portal_address\">\$portal_address</a><br>Usuari del portal: \$account_stic_portal_username<br><br>L'enllaç per establir la contrasenya caduca en 24 hores. Si no esperàveu aquest correu, ignoreu-lo.";
