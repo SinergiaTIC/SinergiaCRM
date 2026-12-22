@@ -212,3 +212,7 @@ $mod_strings['LBL_STIC_PORTAL_ACTION_TYPE_HELP'] = '<b>Send invitation:</b> Send
 $mod_strings['LBL_STIC_PORTAL_TARGET_APP_HELP'] = 'After setting the password, the account is redirected to the selected external application via OAuth2 authorization code flow.<br><br>To add a new app, go to <i>Administration > OAuth2 clients > New portal client (authorization code)</i> and fill <i>Name</i> and <i>Redirect URL</i> fields. After saving, the app will appear in the dropdown.<br><br>Choose <i>Generic (no specific app)</i> to skip the redirect and show the portal login page instead.';
 $mod_strings['LBL_STIC_PORTAL_INVITATION_SUBJECT'] = 'SinergiaCRM authentication portal access';
 $mod_strings['LBL_STIC_PORTAL_INVITATION_BODY'] = 'Dear $contact_first_name:<br><br>Your SinergiaCRM authentication portal account has been created.<br><br><strong>Before you can access the portal, you must set your password.</strong><br><br><a href="$portal_reset_link">Set password</a><br><br>After setting your password, open the application: <a href="$portal_address">$portal_address</a><br>Portal username: $contact_stic_portal_username<br><br>The password setup link expires in 24 hours. If you did not expect this email, just forget it.';
+
+// Caducidad de los enlaces del portal (campos del sistema, no visibles en edición)
+$mod_strings['LBL_STIC_PORTAL_RESET_EXPIRES'] = 'Password reset link expiry';
+$mod_strings['LBL_STIC_PORTAL_MAGIC_EXPIRES'] = 'Magic link expiry';

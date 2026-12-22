@@ -2932,7 +2932,9 @@ $dictionary['Contact']['fields']['stic_portal_last_login'] = array(
     'importable' => false,
     'massupdate' => false,
     'reportable' => true,
-    'studio' => 'visible',
+    'studio' => array(
+        'editview' => false,
+    ),
     'inline_edit' => false,
 
     'api-visible' => false,
@@ -2982,7 +2984,9 @@ $dictionary['Contact']['fields']['stic_portal_password_changed'] = array(
     'importable' => false,
     'massupdate' => false,
     'reportable' => true,
-    'studio' => 'visible',
+    'studio' => array(
+        'editview' => false,
+    ),
     'inline_edit' => false,
 
     'api-visible' => false,
@@ -3035,7 +3039,9 @@ $dictionary['Contact']['fields']['stic_portal_reset_expires'] = array(
     'importable' => false,
     'massupdate' => false,
     'reportable' => true,
-    'studio' => 'visible',
+    'studio' => array(
+        'editview' => false,
+    ),
     'inline_edit' => false,
 
     'api-visible' => false,
@@ -3073,7 +3079,9 @@ $dictionary['Contact']['fields']['stic_portal_magic_expires'] = array(
     'importable' => false,
     'massupdate' => false,
     'reportable' => true,
-    'studio' => 'visible',
+    'studio' => array(
+        'editview' => false,
+    ),
     'inline_edit' => false,
 
     'api-visible' => false,
