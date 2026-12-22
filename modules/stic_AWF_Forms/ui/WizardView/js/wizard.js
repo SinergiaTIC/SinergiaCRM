@@ -2168,12 +2168,12 @@ class WizardStep2 {
 
       get selectedFieldsText() {
         return this.duplicateDef.fields.length > 0 
-               ? this.duplicateDef.fields.map(d => this.dataBlock.fields.find(f => f.name == d)?.text_original).join(', ')
+               ? this.duplicateDef.fields.map(d => this.dataBlock.fields.find(f => f.name == d)?.text_original ?? d).join(', ')
                : utils.translate('LBL_DUPLICATE_FIELDS_SEL_FIELDS');
       },
 
       get fieldsToDuplicate() {
-        return this.dataBlock.fields.filter(f => f.type_field!='unlinked' && f.type!='relate');
+        return this.dataBlock.fields.filter(f => f.type_field!='unlinked');
       },
 
     }

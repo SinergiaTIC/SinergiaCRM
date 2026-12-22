@@ -188,10 +188,21 @@ El sistema permite definir reglas precisas para detectar si el registro (persona
 
 * **Salvaguarda de campos vacíos**: Para evitar falsos positivos (por ejemplo, que el sistema asuma que dos personas son la misma solo porque ambas dejaron el campo *Email* en blanco), el sistema ignorará automáticamente cualquier regla si el visitante no ha rellenado todos los campos implicados en ella durante el envío del formulario.
 
+* **Campos relacionados**: En la lista "Campos a verificar" también se pueden marcar los **campos de tipo relación añadidos al propio bloque** (p. ej. la *Persona* o el *Evento* de una *Inscripción*, incorporados al bloque como campo de servidor o seleccionable). Esto permite detectar duplicados por el registro relacionado: si el formulario capta la persona y el evento en bloques propios enlazados al bloque de la inscripción, el sistema buscará inscripciones existentes para **esa misma persona y ese mismo evento**, sin necesidad de capturar el identificador en el formulario. Ten en cuenta:
+  * El valor del campo relacionado se resuelve automáticamente: a partir del valor del formulario (campo fijo o seleccionable del bloque) o, si el bloque se relaciona con otro bloque de datos del formulario, a partir del registro que esa misma remisión ha creado o encontrado para dicho bloque.
+  * Si el registro relacionado lo acaba de crear el formulario (no existía previamente), no puede haber ninguna inscripción anterior que lo referencie: la regla no encontrará duplicados y se creará un registro nuevo, que es el comportamiento correcto.
+  * Si algún campo de la regla no puede resolverse (por ejemplo, el bloque relacionado es opcional y no se ha activado, o la relación se establece después de guardar), la regla se ignora automáticamente (misma salvaguarda que con campos vacíos).
+  * Limitación: las relaciones de muchos a muchos (que se guardan en tablas de enlace después de guardar todos los registros) y las relaciones rompedoras de ciclos no pueden usarse en la búsqueda de duplicados.
+
+* **Filtrar por el valor del registro existente** (p. ej. solo considerar *inscripciones activas*): no es necesario ningún mecanismo adicional. Añade el campo como **campo de servidor** con el valor deseado (por ejemplo, `Estado = Confirmado`) e inclúyelo en la regla de detección: el sistema solo considerará duplicadas las inscripciones existentes cuyo estado coincida, y el registro creado recibirá ese mismo valor.
+
 *Casos de uso y estrategia*: Esta flexibilidad permite crear búsquedas en cascada muy robustas, pero deben diseñarse cuidadosamente para evitar fusiones indeseadas. Un ejemplo seguro para un bloque de "Persona" sería:
 1. **Regla 1 (Email + DNI)** -> Acción: *Actualizar*. (Si el visitante indica ambos datos y coinciden con la base de datos, es indudablemente la misma persona: se sobrescribe su ficha con los datos más recientes).
 
 2. **Regla 2 (Email)** -> Acción: *Ampliar* o *Ignorar*. (Si la regla 1 ha fallado, por ejemplo, porque el usuario no indicó su DNI, el sistema buscará solo por Email. Al encontrarlo, la acción 'Ampliar' asegura que solo se rellenarán los datos que estuvieran vacíos en el CRM, evitando sobrescribir información crítica en caso de que dos familiares compartan el mismo correo electrónico).
+
+Y para un bloque de "Inscripción" (con la persona y el evento captados en bloques propios enlazados):
+* **Regla 1 (Persona (relacionada) + Evento (relacionado) + Estado)** -> Acción: *Actualizar*. (Solo se detecta como duplicada una inscripción existente para la misma persona y el mismo evento cuyo estado sea el del campo de servidor; las inscripciones dadas de baja o canceladas no bloquean una nueva inscripción).
 
 Por cada regla definida, se debe elegir entre 4 comportamientos si se detecta que el registro ya existe:
 

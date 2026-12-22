@@ -350,7 +350,9 @@ class stic_AwfDataBlock {
   checkDuplicateDetectionFields(){
     this.duplicate_detections[0].fields.forEach(d => {
       if (!this.fields.find(f => f.name === d)) {
-        let field = this.addFieldFromModuleField(this.getModuleInformation().fields[d]);
+        const moduleField = this.getModuleInformation().fields[d];
+        if (moduleField?.type === 'relate') return;
+        let field = this.addFieldFromModuleField(moduleField);
         field.required_in_form = true;
       }
     });
