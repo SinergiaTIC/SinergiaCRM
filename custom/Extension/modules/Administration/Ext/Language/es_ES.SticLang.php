@@ -330,3 +330,17 @@ $mod_strings['LBL_PORTAL_ERR_EMAIL_FAILED'] = 'fallo al enviar el correo';
 $mod_strings['LBL_PORTAL_MSG_PASSWORD_REUSED'] = 'Esta contraseña se ha utilizado recientemente. Elija otra diferente.';
 $mod_strings['LBL_PORTAL_MSG_SAVE_ERROR'] = 'No se pudo guardar el cambio. Inténtelo de nuevo.';
 $mod_strings['LBL_PORTAL_ERR_TEMPLATE_NOACCESS'] = 'no tiene acceso a la plantilla seleccionada';
+
+// User lockout settings
+$mod_strings['LBL_USER_LOCKOUT'] = 'Bloqueo de usuarios';
+$mod_strings['LBL_ENABLE_USER_LOCKOUT'] = 'Habilitar el bloqueo de usuarios';
+$mod_strings['LBL_ENABLE_USER_LOCKOUT_HELP'] = 'Si se activa esta opción, el sistema bloqueará las cuentas de los usuarios cuando alcancen un cierto número de intentos consecutivos de autenticación fallidos. Las cuentas bloqueadas se podrán desbloquear tanto automáticamente, pasado un cierto tiempo, como manualmente, por parte de un administrador.';
+$mod_strings['LBL_MAX_FAILED_LOGINS'] = 'Número máximo de intentos fallidos';
+$mod_strings['LBL_MAX_FAILED_LOGINS_HELP'] = 'Al usuario se le bloqueará la cuenta si alcanza este número de intentos consecutivos de autenticación fallidos.';
+$mod_strings['ERR_MAX_FAILED_LOGINS'] = 'Especifique un valor válido para el número máximo de intentos fallidos.';
+$mod_strings['LBL_AUTO_UNLOCK'] = 'Desbloquear automáticamente los usuarios bloqueados';
+$mod_strings['LBL_AUTO_UNLOCK_HELP'] = 'Si se activa esta opción, el sistema desbloqueará automáticamente las cuentas de los usuarios bloqueados una vez transcurrido el tiempo indicado desde el bloqueo.';
+$mod_strings['LBL_AUTO_UNLOCK_TIME'] = 'Tiempo de desbloqueo automático';
+$mod_strings['LBL_AUTO_UNLOCK_TIME_HELP'] = 'Número de minutos que tarda una cuenta de usuario en desbloquearse automáticamente.';
+$mod_strings['LBL_AUTO_UNLOCK_TIME_UNITS'] = 'minutos';
+$mod_strings['ERR_AUTOMATIC_UNLOCK_TIME'] = 'Especifique un valor válido para el tiempo de desbloqueo automático.';

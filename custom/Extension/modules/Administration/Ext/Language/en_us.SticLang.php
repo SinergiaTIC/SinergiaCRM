@@ -328,3 +328,17 @@ $mod_strings['LBL_PORTAL_ERR_EMAIL_FAILED'] = 'email failed';
 $mod_strings['LBL_PORTAL_MSG_PASSWORD_REUSED'] = 'This password was used recently. Please choose a different one.';
 $mod_strings['LBL_PORTAL_MSG_SAVE_ERROR'] = 'The change could not be saved. Please try again.';
 $mod_strings['LBL_PORTAL_ERR_TEMPLATE_NOACCESS'] = 'no access to the selected email template';
+
+// User lockout settings
+$mod_strings['LBL_USER_LOCKOUT'] = 'User lockout';
+$mod_strings['LBL_ENABLE_USER_LOCKOUT'] = 'Enable user lockout';
+$mod_strings['LBL_ENABLE_USER_LOCKOUT_HELP'] = 'On enabling this option, the system will lock user accounts after a certain number of consecutive failed authentication attempts. Locked accounts can be unlocked either automatically after a set period of time or manually by an administrator.';
+$mod_strings['LBL_MAX_FAILED_LOGINS'] = 'Maximum number of failed attempts';
+$mod_strings['LBL_MAX_FAILED_LOGINS_HELP'] = "A user's account will be locked when reaching this number of consecutive failed authentication attempts.";
+$mod_strings['ERR_MAX_FAILED_LOGINS'] = 'Please set a valid value for the maximum number of failed attempts.';
+$mod_strings['LBL_AUTO_UNLOCK'] = 'Automatically unlock locked users';
+$mod_strings['LBL_AUTO_UNLOCK_HELP'] = 'On enabling this option, the system will automatically unlock locked user accounts once the specified time has elapsed since the accounts were locked.';
+$mod_strings['LBL_AUTO_UNLOCK_TIME'] = 'Automatic unlock time';
+$mod_strings['LBL_AUTO_UNLOCK_TIME_HELP'] = 'The number of minutes it takes for a user account to be automatically unlocked.';
+$mod_strings['LBL_AUTO_UNLOCK_TIME_UNITS'] = 'minutes';
+$mod_strings['ERR_AUTOMATIC_UNLOCK_TIME'] = 'Please set a valid value for the automatic unlock time.';

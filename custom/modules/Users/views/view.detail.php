@@ -23,6 +23,7 @@
 
 require_once 'modules/Users/views/view.detail.php';
 require_once 'SticInclude/Views.php';
+require_once 'custom/modules/Users/SticUserLockoutUtils.php';
 
 class CustomUsersViewDetail extends UsersViewDetail
 {
@@ -44,7 +45,66 @@ class CustomUsersViewDetail extends UsersViewDetail
 
     public function display()
     {
-        echo '<script> editACL = '. ACLController::checkAccess('stic_Work_Calendar', 'edit', true) .' </script>';            
+        global $current_user, $sugar_config;
+
+        echo '<script> editACL = '. ACLController::checkAccess('stic_Work_Calendar', 'edit', true) .' </script>';
+
+        // One-shot confirmation message after unlocking the user manually
+        if (!empty($_SESSION['stic_user_unlocked_flash'])) {
+            unset($_SESSION['stic_user_unlocked_flash']);
+            echo '<p class="success">' . translate('LBL_USER_UNLOCKED_MSG', 'Users') . '</p>';
+        }
+
+        // Show lockout status with countdown timer or unlock message for admins.
+        // The lockout/unlock system only applies to active users and to the enabled feature
+        if (is_admin($current_user) && $this->bean->status === 'Active' && !empty($sugar_config['userlockout']['enabled'])) {
+            // Check if user is locked out and calculate remaining time
+            $isLockedOut = !empty($this->bean->user_locked_out_c);
+
+            $lockoutTime = (int) $this->bean->user_locked_out_time_c;
+            $unlockMinutes = (int) ($sugar_config['userlockout']['automaticunlocktime'] ?? 0);
+            $autoUnlockEnabled = $unlockMinutes > 0;
+            $timeRemaining = 0;
+
+            if ($isLockedOut && $autoUnlockEnabled && $lockoutTime > 0) {
+                $timeRemaining = (($lockoutTime + ($unlockMinutes * 60)) - time());
+
+                // Automatic unlock: once the period has expired, clear the lockout state
+                // It is cleared directly in the database (see SticUserLockoutUtils) to avoid
+                // triggering the logic hooks and other side effects of saving the user bean
+                if ($timeRemaining <= 0) {
+                    SticUserLockoutUtils::unlockUser($this->bean->id);
+                    $isLockedOut = false;
+                }
+            }
+
+            // Render lockout message with countdown timer
+            if ($isLockedOut) {
+                $showUnlockButton = 1;
+
+                if ($autoUnlockEnabled && $timeRemaining > 0) {
+                    $timeRemaining = (int) $timeRemaining;
+                    $minutes = floor($timeRemaining / 60);
+                    $seconds = $timeRemaining % 60;
+                    $countdownTpl = translate('LBL_USER_LOCKOUT_COUNTDOWN', 'Users');
+                    $countdownText = str_replace(
+                        ['{minutes}', '{seconds}'],
+                        [(string) $minutes, str_pad((string) $seconds, 2, '0', STR_PAD_LEFT)],
+                        $countdownTpl
+                    );
+                    echo '<p class="error">' .
+                        '<span id="stic-user-lockout-countdown">' . $countdownText . '</span>' .
+                        '<span id="stic-user-lockout-state" data-show-unlock-button="' . $showUnlockButton . '" data-remaining-seconds="' . $timeRemaining . '" style="display:none"></span>' .
+                        '</p>';
+                } else {
+                    echo '<p class="error">' .
+                        translate('ERR_USER_IS_LOCKED_OUT_DETAILVIEW', 'Users') .
+                        '<span id="stic-user-lockout-state" data-show-unlock-button="' . $showUnlockButton . '" data-remaining-seconds="0" style="display:none"></span>' .
+                        '</p>';
+                }
+            }
+        }
+
         parent::display();
 
         SticViews::display($this);
