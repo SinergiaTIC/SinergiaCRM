@@ -4209,8 +4209,7 @@ $app_list_strings['stic_search_selects_options']['100'] = 'From 100 options';
 // Administration: Global behavior of the dropdowns ordering
 $app_list_strings['stic_selects_order_options']['alphabetical'] = 'Alphabetical order';
 $app_list_strings['stic_selects_order_options']['predefined'] = 'Keep predefined order';
-$app_list_strings['stic_selects_order_options']['disabled'] = 'Deactivate function';
-
+$app_list_strings['stic_selects_order_options']['disabled'] = 'Disabled';
 
 // SuiteCRM Core modifications
 
