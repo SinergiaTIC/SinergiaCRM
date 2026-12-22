@@ -73,21 +73,21 @@ class CheckSessionAction extends HookActionDefinition implements IFrontendAction
         $formBean = BeanFactory::getBean('stic_AWF_Forms', $context->formId);
         if (!$formBean || empty($formBean->id)) {
             $GLOBALS['log']->fatal('Line ' . __LINE__ . ': ' . __METHOD__ . ": Form not found with ID '{$context->formId}'. Aborting session check.");
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Form not found");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('FORM_NOT_FOUND'));
         }
 
         if(empty($context->visitorUserId)) {
             $GLOBALS['log']->fatal('Line ' . __LINE__ . ': ' . __METHOD__ . ": No user session found in context for form '{$formBean->name}' (ID: {$formBean->id}). Aborting session check.");
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "No user session found");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('NO_SESSION'));
         }
         
         $authenticated_user = BeanFactory::getBean('Users', $context->visitorUserId);
         if (!$authenticated_user) {
             $GLOBALS['log']->fatal('Line ' . __LINE__ . ': ' . __METHOD__ . ": Authenticated user not found in session for form '{$formBean->name}' (ID: {$formBean->id}). Aborting session check.");
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Authenticated user not found");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('USER_NOT_FOUND'));
         }
 
-        return new ActionResult(ResultStatus::OK, $actionConfig, "User validated: " . $authenticated_user->user_name);
+        return new ActionResult(ResultStatus::OK, $actionConfig, $this->translateMsg('USER_VALIDATED', $authenticated_user->user_name));
     }
 
     /**

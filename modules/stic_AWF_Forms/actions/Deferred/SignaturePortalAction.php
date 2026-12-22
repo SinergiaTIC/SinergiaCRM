@@ -78,7 +78,7 @@ class SignaturePortalAction extends AbstractSignatureAction implements ITerminal
 
         // Notification of the result
         $targetLabel = trim((string)($targetBean->get_summary_text() ?: $targetBean->name ?: $emailAddress));
-        $result = new ActionResult(ResultStatus::WAIT, $actionConfig, "Redirecting to signature portal for '{$signatureBean->name}' ({$targetLabel}).");
+        $result = new ActionResult(ResultStatus::WAIT, $actionConfig, $this->translateMsg('REDIRECTING', $signatureBean->name, $targetLabel));
         $result->setData(['redirect_url' => $redirectUrl]);
         $dataToLog = [
             ['key' => 'signature_portal_redirect', 'label' => $this->translate('SIGNATURE_PROCESS_TEXT'), 'value' => "{$signatureBean->name} ({$emailAddress})"],

@@ -66,7 +66,7 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
 
         $module = $block->dataBlock->module;
         if (!isset($beanList[$module])) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "The configured module '{$module}' is not available on the system.");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('MODULE_NOT_AVAILABLE', $module));
         }
 
         $bean = null;
@@ -133,7 +133,7 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
                 $foundBean = null;
                 $tempBean = BeanFactory::newBean($module);
                 if (!$tempBean) {
-                    return new ActionResult(ResultStatus::ERROR, $actionConfig, "Failed to create a new instance of the module '{$module}'.");
+                    return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('CREATE_FAILED', $module));
                 }
 
                 // Build the search fields for this rule
@@ -256,7 +256,7 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
             // No duplicate, create a new one
             $bean = BeanFactory::newBean($module);
             if (!$bean) {
-                return new ActionResult(ResultStatus::ERROR, $actionConfig, "Failed to create a new instance of the module '{$module}'.");
+                return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('CREATE_FAILED', $module));
             }
             
             // Assign user if a default one is set
@@ -287,7 +287,7 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
             switch ($onDuplicateAction) {
                 case OnDuplicateAction::ERROR:
                     // Generate an error and stop the flow
-                    return new ActionResult(ResultStatus::ERROR, $actionConfig, "Duplicate record found for module {$module}.");
+                    return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('DUPLICATE_FOUND', $module));
 
                 case OnDuplicateAction::UPDATE:
                     // Overwrite all fields of the existing bean

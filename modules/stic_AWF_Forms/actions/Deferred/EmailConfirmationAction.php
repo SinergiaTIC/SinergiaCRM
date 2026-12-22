@@ -106,14 +106,14 @@ class EmailConfirmationAction extends DeferredBeanActionDefinition implements IW
         /** @var ?BeanReference $templateRef */
         $templateRef = $actionConfig->getResolvedParameter('email_template');
         if (empty($templateRef) || empty($templateRef->beanId)) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Email template parameter is missing.");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('TEMPLATE_MISSING'));
         }
 
         // Get email from Bean (with fallback to block's email1 if bean was skipped on duplicate)
         $emailAddress = trim((string)($bean->email1 ?? $block->getFieldValue('email1')?->value ?? ''));
         // Validate that the email is correct
         if (empty($emailAddress) || !filter_var($emailAddress, FILTER_VALIDATE_EMAIL)) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "DataBlock '{$block->dataBlock->name}' does not have a valid 'email1' field ('{$emailAddress}').");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('BLOCK_NO_EMAIL', $block->dataBlock->name, $emailAddress));
         }
 
         // 1. Prepare deferred ticket in memory (createDeferredTicket already assigns GUID + token_hash)
@@ -144,7 +144,7 @@ class EmailConfirmationAction extends DeferredBeanActionDefinition implements IW
         $ticket->save();
 
         // 5. Return OK_DEFERRED: downstream actions in Flow 0 continue, response stays 'awaiting_action'
-        $actionResult = new ActionResult(ResultStatus::OK_DEFERRED, $actionConfig, "Confirmation email sent to {$emailAddress}. Awaiting confirmation.");
+        $actionResult = new ActionResult(ResultStatus::OK_DEFERRED, $actionConfig, $this->translateMsg('CONFIRMATION_SENT', $emailAddress));
 
         $actionResult->registerActionMetadata($bean, [
             ['key' => 'email_confirmation', 'label' => $this->translate('RECIPIENT_BLOCK_TEXT'), 'value' => $emailAddress],
@@ -167,17 +167,17 @@ class EmailConfirmationAction extends DeferredBeanActionDefinition implements IW
         $emailAddress = trim((string)($context->deferredContext?->getCustom('email') ?? ''));
         if (empty($emailAddress)) {
             $GLOBALS['log']->error('Line ' . __LINE__ . ': ' . __METHOD__ . ": AWF EmailConfirmationAction: Email address missing in Webhook request");
-            return new ActionResult(ResultStatus::ERROR, null, "No valid email address found in the context data.");
+            return new ActionResult(ResultStatus::ERROR, null, $this->translateMsg('NO_VALID_EMAIL'));
         }
 
         try {
             $this->updateEmailOptInStatus($emailAddress, 'confirmed');
         } catch (\Exception $e) {
             $GLOBALS['log']->error('Line ' . __LINE__ . ': ' . __METHOD__ . ": Error trying to set Opt-in as confirmed: " . $e->getMessage());
-            return new ActionResult(ResultStatus::ERROR, null, "Error confirming email: " . $e->getMessage());
+            return new ActionResult(ResultStatus::ERROR, null, $this->translateMsg('CONFIRM_ERROR', $e->getMessage()));
         }
 
-        return new ActionResult(ResultStatus::OK, null, "Email confirmed: {$emailAddress}");
+        return new ActionResult(ResultStatus::OK, null, $this->translateMsg('CONFIRMED', $emailAddress));
     }
 
     /**
@@ -259,6 +259,6 @@ class EmailConfirmationAction extends DeferredBeanActionDefinition implements IW
     public function processOrphanWebhook(ExecutionContext $context, string $source, array $rawData): ActionResult
     {
         $GLOBALS['log']->warn('Line ' . __LINE__ . ': ' . __METHOD__ . ": Orphan or invalid email confirmation callback received.");
-        return new ActionResult(ResultStatus::ERROR, null, "Invalid or unknown email confirmation token.");
+        return new ActionResult(ResultStatus::ERROR, null, $this->translateMsg('INVALID_TOKEN'));
     }
 }

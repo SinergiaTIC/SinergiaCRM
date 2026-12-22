@@ -131,12 +131,12 @@ class RelateRecordsAction extends HookBeanActionDefinition {
 
         // Validation of selector parameter
         if (!$targetObjectSelector || !($targetObjectSelector instanceof OptionSelectorResolved)) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Invalid target_object parameter type.");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('INVALID_TARGET_TYPE'));
         }
 
         // Validation of relationship name
         if (empty($linkName)) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Relationship name is not specified.");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('RELATIONSHIP_MISSING'));
         }        
 
         // Getting the ID of the destination Bean
@@ -147,17 +147,17 @@ class RelateRecordsAction extends HookBeanActionDefinition {
             /** @var DataBlockResolved $targetDataBlock */
             $targetDataBlock = $targetObjectSelector->resolvedValue;
             if (!$targetDataBlock || !($targetDataBlock instanceof DataBlockResolved)) {
-                return new ActionResult(ResultStatus::ERROR, $actionConfig, "Invalid value in target_object parameter as datablock: is not a valid DataBlockResolved.");
+                return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('INVALID_TARGET_DATABLOCK'));
             }
             $targetBeanRef = $targetDataBlock->getInstanceBeanReference();
             if ($targetBeanRef === null || empty($targetBeanRef->beanId)) {
                 // If the target data block is optional and was not activated/saved, skip relationship cleanly
                 if ($targetDataBlock->dataBlock->isOptional() || (isset($targetDataBlock->dataBlock->min_instances) && (int)$targetDataBlock->dataBlock->min_instances === 0)) {
                     $GLOBALS['log']->info("RelateRecordsAction: Skipped relationship '{$linkName}' because optional destination DataBlock '{$targetDataBlock->dataBlock->name}' was not created.");
-                    return new ActionResult(ResultStatus::SKIPPED, $actionConfig, "Destination DataBlock '{$targetDataBlock->dataBlock->name}' is optional and was not created.");
+                    return new ActionResult(ResultStatus::SKIPPED, $actionConfig, $this->translateMsg('TARGET_NOT_CREATED', $targetDataBlock->dataBlock->name));
                 }
 
-                return new ActionResult(ResultStatus::ERROR, $actionConfig, "Destination data block '{$targetDataBlock->dataBlock->name}' has no ID. Check Action Order.");
+                return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('TARGET_NO_ID', $targetDataBlock->dataBlock->name));
             }
             $targetBeanId = $targetBeanRef->beanId;
             $targetInstanceIndex = $targetDataBlock->getInstanceIndexKey();
@@ -165,15 +165,15 @@ class RelateRecordsAction extends HookBeanActionDefinition {
             /** @var string $targetValue */
             $targetValue = $targetObjectSelector->resolvedValue;
             if (!is_string($targetValue) || empty($targetValue)) {
-                return new ActionResult(ResultStatus::ERROR, $actionConfig, "Invalid value in target_object parameter as value: must be a non-empty string.");
+                return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('INVALID_TARGET_VALUE'));
             }
             $targetBeanId = $targetValue;
         } else {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Invalid option selected in target_object parameter.");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('INVALID_OPTION'));
         }
         
         if (empty($targetBeanId)) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Relationship '{$linkName}' failed: No target ID found.");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('NO_TARGET_ID', $linkName));
         }
 
         // Determine whether this is a FK-based (1-N) or link-based (N-M) relationship
@@ -197,7 +197,7 @@ class RelateRecordsAction extends HookBeanActionDefinition {
             // Recalculate name (if necessary)
             stic_AWF_FormsUtils::recalculateNameIfNeeded($bean, $block, $context);
 
-            $actionResult = new ActionResult(ResultStatus::OK, $actionConfig, "Linked via FK '{$relationIdName}' to ID {$targetBeanId}");
+            $actionResult = new ActionResult(ResultStatus::OK, $actionConfig, $this->translateMsg('LINKED_FK', $relationIdName, $targetBeanId));
             $dataToLog = [
                 ['key' => "relationship_name_{$targetBeanId}", 'label' => $this->translate('RELATIONSHIP_TEXT'), 'value' => $linkName],
                 ['key' => "target_object_{$targetBeanId}", 'label' => $this->translate('TARGET_OBJECT_TEXT'), 'value' => $targetBeanId],
@@ -210,24 +210,24 @@ class RelateRecordsAction extends HookBeanActionDefinition {
 
         // N-M relationship (or canonical 1-N without explicit id_name): use link-based relationship
         if (!$bean->load_relationship($linkName)) {
-            return new ActionResult(ResultStatus::SKIPPED, $actionConfig, "Could not load relationship '{$linkName}' in module '{$bean->module_name}'. Check vardefs link name.");
+            return new ActionResult(ResultStatus::SKIPPED, $actionConfig, $this->translateMsg('RELATIONSHIP_NOT_LOADED', $linkName, $bean->module_name));
         }
         if (!($bean->$linkName instanceof Link2)) {
             $type = gettype($bean->$linkName);
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Error: '{$linkName}' acts as a '{$type}', not a Relationship Link. Please check if you are using the Field Name instead of the Link Name in the configuration.");
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('NOT_A_RELATIONSHIP_LINK', $linkName, $type));
         }
 
         try {
             $bean->$linkName->add($targetBeanId);
             $targetModule = $bean->$linkName->getRelatedModuleName();
         } catch (\Exception $e) {
-            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Error linking records: " . $e->getMessage());
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, $this->translateMsg('LINK_ERROR', $e->getMessage()));
         }
 
         // Recalculate name (if necessary)
         stic_AWF_FormsUtils::recalculateNameIfNeeded($bean, $block, $context);
 
-        $actionResult = new ActionResult(ResultStatus::OK, $actionConfig, "Linked via '{$linkName}' to ID {$targetBeanId}");
+        $actionResult = new ActionResult(ResultStatus::OK, $actionConfig, $this->translateMsg('LINKED', $linkName, $targetBeanId));
         $dataToLog = [
             ['key' => "relationship_name_{$targetBeanId}", 'label' => $this->translate('RELATIONSHIP_TEXT'), 'value' => $linkName],
             ['key' => "target_object_{$targetBeanId}", 'label' => $this->translate('TARGET_OBJECT_TEXT'), 'value' => $targetBeanId],

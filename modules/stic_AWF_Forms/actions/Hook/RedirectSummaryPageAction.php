@@ -71,7 +71,7 @@ class RedirectSummaryPageAction extends HookActionDefinition implements ITermina
 
         $summaryHtml = stic_AWFUtils::generateSummaryHtml($context, ['title' => $title]);
         
-        $result = new ActionResult(ResultStatus::OK, $actionConfig, "Redirecting to Summary Page");
+        $result = new ActionResult(ResultStatus::OK, $actionConfig, $this->translateMsg('REDIRECTING'));
         $result->setData(array (
             'summaryHtml' => $summaryHtml
         ));
