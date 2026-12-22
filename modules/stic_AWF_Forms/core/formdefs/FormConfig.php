@@ -44,24 +44,36 @@ class FormConfig {
         $dto = new self();
 
         $dto->data_blocks = [];
-        if (isset($data['data_blocks'])) {
+        if (isset($data['data_blocks']) && is_array($data['data_blocks'])) {
             foreach ($data['data_blocks'] as $dataBlockData) {
+                if (!is_array($dataBlockData)) {
+                    $GLOBALS['log']->warn('Line ' . __LINE__ . ': ' . __METHOD__ . ": Skipping corrupted data block (not an array).");
+                    continue;
+                }
                 $formDataBlock = FormDataBlock::fromJsonArray($dto, $dataBlockData);
                 $dto->data_blocks[$formDataBlock->id] = $formDataBlock;
             }
         }
 
         $dto->flows = [];
-        if (isset($data['flows'])) {
+        if (isset($data['flows']) && is_array($data['flows'])) {
             foreach ($data['flows'] as $flowData) {
+                if (!is_array($flowData)) {
+                    $GLOBALS['log']->warn('Line ' . __LINE__ . ': ' . __METHOD__ . ": Skipping corrupted flow (not an array).");
+                    continue;
+                }
                 $formFlow = FormFlow::fromJsonArray($dto, $flowData);
                 $dto->flows[$formFlow->id] = $formFlow;
             }
         }
 
-        if (isset($data['layout'])) {
+        // Defensive parsing: the configuration JSON may be corrupted by external factors -> don't crash.
+        if (isset($data['layout']) && is_array($data['layout'])) {
             $dto->layout = FormLayout::fromJsonArray($dto, $data['layout']);
         } else {
+            if (isset($data['layout'])) {
+                $GLOBALS['log']->warn('Line ' . __LINE__ . ': ' . __METHOD__ . ": Corrupted layout (not an array). Using default layout.");
+            }
             $dto->layout = new FormLayout();     // Default layout
             $dto->layout->theme = new FormTheme();
         }
