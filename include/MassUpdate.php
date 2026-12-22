@@ -660,9 +660,11 @@ eoq;
                                     // STIC-Custom 20261117 ART - Alphabetical dropdowns
                                     // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
                                     // translate($field["options"])
-                                    // Administrator-customized dropdowns keep their defined order
+                                    // The sort behavior of the field comes from its
+                                    // "stic_dropdown_order" vardef property (data-stic-sort
+                                    // attribute consumed by SticAlphabeticalSelects.js)
                                     translate($field["options"]),
-                                    \Sugar_Smarty::sticIsCustomDropdown($field["options"] ?? '')
+                                    \Sugar_Smarty::sticSelectsSortAttribute($field["stic_dropdown_order"] ?? '')
                                     // END STIC-Custom
                                 );
                                 break;
@@ -681,8 +683,10 @@ eoq;
                                     // END STIC-Custom
                                     // STIC-Custom 20261117 ART - Alphabetical dropdowns
                                     // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
-                                    // Administrator-customized dropdowns keep their defined order
-                                    \Sugar_Smarty::sticIsCustomDropdown($field["options"] ?? '')
+                                    // The sort behavior of the field comes from its
+                                    // "stic_dropdown_order" vardef property (data-stic-sort
+                                    // attribute consumed by SticAlphabeticalSelects.js)
+                                    \Sugar_Smarty::sticSelectsSortAttribute($field["stic_dropdown_order"] ?? '')
                                     // END STIC-Custom
                                 );
                                 break;
@@ -690,7 +694,21 @@ eoq;
                             if (!empty($field['function'])) {
                                 $functionValue = $this->getFunctionValue($this->sugarbean, $field);
                                 $even = !$even;
-                                $newhtml .= $this->addStatus($displayname, $field["name"], $functionValue);
+                                // STIC-Custom 20261117 ART - Alphabetical dropdowns
+                                // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
+                                // $newhtml .= $this->addStatus($displayname, $field["name"], $functionValue);
+                                $newhtml .= $this->addStatus(
+                                    $displayname,
+                                    $field["name"],
+                                    $functionValue,
+                                    null,
+                                    // The sort behavior of the field comes from its
+                                    // "stic_dropdown_order" vardef property (data-stic-sort
+                                    // attribute consumed by SticAlphabeticalSelects.js)
+                                    \Sugar_Smarty::sticSelectsSortAttribute($field["stic_dropdown_order"] ?? '')
+                                    
+                                );
+                                // END STIC-Custom
                                 break;
                             }
 
@@ -1296,16 +1314,18 @@ EOQ;
     // STIC-Custom 20261117 ART - Alphabetical dropdowns
     // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
     // public function addStatus($displayname, $varname, $options, $parentname=Null)
-    public function addStatus($displayname, $varname, $options, $parentname=Null, $customOrder = false)
+    public function addStatus($displayname, $varname, $options, $parentname=Null, $sortAttr = '')
     // END STIC-Custom
     {
         global $app_strings, $app_list_strings;
 
         // STIC-Custom 20261117 ART - Alphabetical dropdowns
         // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
-        // Administrator-customized dropdowns keep their defined order in the
-        // mass update panel too (SticAlphabeticalSelects.js skips them)
-        $customOrderAttr = $customOrder ? ' data-stic-sort="false"' : '';
+        // The sort behavior of the field comes from its "stic_dropdown_order"
+        // vardef property: the callers pass the data-stic-sort attribute
+        // resolved by Sugar_Smarty::sticSelectsSortAttribute() (consumed by
+        // SticAlphabeticalSelects.js)
+        $customOrderAttr = $sortAttr;
         // END STIC-Custom
         
         // cn: added "mass_" to the id tag to differentiate from the status id in StoreQuery
@@ -1395,27 +1415,24 @@ EOQ;
     {
         global $app_strings, $app_list_strings;
 
-        // STIC-Custom 20261117 ART - Alphabetical dropdowns
-        // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
-        // return $this->addStatus($displayname, $varname, $app_list_strings['checkbox_dom']);
-        // checkbox_dom can also be administrator-customized
-        return $this->addStatus($displayname, $varname, $app_list_strings['checkbox_dom'], null, \Sugar_Smarty::sticIsCustomDropdown('checkbox_dom'));
-        // END STIC-Custom
+        return $this->addStatus($displayname, $varname, $app_list_strings['checkbox_dom']);
     }
 
     // STIC-Custom 20261117 ART - Alphabetical dropdowns
     // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
     // public function addStatusMulti($displayname, $varname, $options)
-    public function addStatusMulti($displayname, $varname, $options, $customOrder = false)
+    public function addStatusMulti($displayname, $varname, $options, $sortAttr = '')
     // END STIC-Custom
     {
         global $app_strings, $app_list_strings;
 
         // STIC-Custom 20261117 ART - Alphabetical dropdowns
         // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
-        // Administrator-customized dropdowns keep their defined order in the
-        // mass update panel too (SticAlphabeticalSelects.js skips them)
-        $customOrderAttr = $customOrder ? ' data-stic-sort="false"' : '';
+        // The sort behavior of the field comes from its "stic_dropdown_order"
+        // vardef property: the callers pass the data-stic-sort attribute
+        // resolved by Sugar_Smarty::sticSelectsSortAttribute() (consumed by
+        // SticAlphabeticalSelects.js)
+        $customOrderAttr = $sortAttr;
         // END STIC-Custom
 
         if (!isset($options['']) && !isset($options['0'])) {
