@@ -108,16 +108,21 @@ if ($status) {
     }
 }
 
-// Generation of a TimeTrap token for downloaded forms
-global $sugar_config;
+// Generation of a TimeTrap context for downloaded forms (fresh signed token on every load)
+// so static HTML snippets never carry an expired security context
+require_once 'modules/stic_AWF_Forms/core/AntiSpamService.php';
 
-$secretKey = $sugar_config['unique_key'] ?? 'default_fallback_key';
-$serverTs = (string)microtime(true);
-$signature = hash_hmac('sha256', $serverTs, $secretKey);
+$timetrapContext = [];
+$id = trim((string)($_REQUEST['id'] ?? ''));
+if ($id !== '') {
+    $timetrapContext = AntiSpamService::mintTimeTrapContext($id);
+}
 
-echo json_encode([
-    'active' => $isActive,
-    'ts'     => $serverTs,
-    'token'  => $signature
-]);
+$response = ['active' => $isActive];
+if (!empty($timetrapContext)) {
+    $response['ts'] = $timetrapContext['ts'];
+    $response['token'] = $timetrapContext['token'];
+}
+
+echo json_encode($response);
 exit;
