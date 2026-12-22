@@ -617,6 +617,7 @@ $sugar_config = array(
         // STIC-Custom 20261117 ART - Alphabetical dropdowns
         // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
         3 => 'stic_search_selects_threshold',
+        4 => 'stic_selects_order',
         // END STIC-Custom
     ),
     // END STIC
@@ -624,6 +625,7 @@ $sugar_config = array(
     // STIC-Custom 20261117 ART - Alphabetical dropdowns
     // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
     'stic_search_selects_threshold' => 20,
+    'stic_selects_order' => 'alphabetical',
     // END STIC-Custom
     
     // STIC Custom 20231124 JBL - SemVer in SinergiaCRM

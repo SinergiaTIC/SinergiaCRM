@@ -143,6 +143,13 @@ class ConfiguratorViewEdit extends ViewEdit
             $app_list_strings['stic_search_selects_options'],
             $configurator->config['stic_search_selects_threshold']
         ));
+        // Options of the dropdowns order mode select (alphabetical / predefined
+        // / disabled); alphabetical is the fallback for installations whose
+        // config.php predates this setting
+        $this->ss->assign('STIC_SELECTS_ORDER_OPTIONS', get_select_options_with_id(
+            $app_list_strings['stic_selects_order_options'],
+            $configurator->config['stic_selects_order'] ?? 'alphabetical'
+        ));
         // END STIC-Custom
         $this->ss->assign('config', $configurator->config);
         $this->ss->assign('error', $configurator->errors);

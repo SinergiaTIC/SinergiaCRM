@@ -67,10 +67,11 @@ class Configurator
         // STIC-Custom 20261117 ART - Alphabetical dropdowns
         // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
         // 'stackTrace'
-        // Accept the searchable-selects threshold in installations whose
-        // config.php predates this setting
+        // Accept the searchable-selects threshold and the dropdowns order
+        // mode in installations whose config.php predates these settings
         'stackTrace',
         'stic_search_selects_threshold',
+        'stic_selects_order',
         // END STIC-Custom
     ];
     public $errors = array('main' => '');
@@ -121,6 +122,14 @@ class Configurator
                     continue;
                 }
                 $value = (int) $value;
+            }
+            // The dropdowns order mode only accepts its three known values; an
+            // unknown or empty value keeps the current one
+            if ($key === 'stic_selects_order') {
+                $value = in_array($value, ['alphabetical', 'predefined', 'disabled'], true) ? $value : '';
+                if ($value === '') {
+                    continue;
+                }
             }
             // END STIC-Custom
 

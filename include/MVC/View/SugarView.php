@@ -1814,12 +1814,17 @@ EOHTML;
         }
         // STIC-Custom 20261117 ART - Alphabetical dropdowns
         // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
-        // Expose the searchable-selects threshold so SticAlphabeticalSelects.js
-        // honors the value set in Administration / System Settings, even in
-        // installations whose config.php predates this setting
+        // Expose the searchable-selects threshold and the dropdowns order mode
+        // so SticAlphabeticalSelects.js honors the values set in Administration
+        // / System Settings, even in installations whose config.php predates
+        // these settings
         if (isset($sugar_config['stic_search_selects_threshold'])) {
             $config_js[] =
                 $this->prepareConfigVarForJs('stic_search_selects_threshold', $sugar_config['stic_search_selects_threshold']);
+        }
+        if (isset($sugar_config['stic_selects_order'])) {
+            $config_js[] =
+                $this->prepareConfigVarForJs('stic_selects_order', $sugar_config['stic_selects_order']);
         }
         // END STIC-Custom
         if (empty($sugar_config['disableAjaxUI'])) {

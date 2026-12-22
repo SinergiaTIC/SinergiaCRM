@@ -4209,6 +4209,11 @@ $app_list_strings['stic_search_selects_options']['30']  = 'A partir de 30 opcion
 $app_list_strings['stic_search_selects_options']['50']  = 'A partir de 50 opciones';
 $app_list_strings['stic_search_selects_options']['100'] = 'A partir de 100 opciones';
 
+// Administración: Comportamiento global de la ordenación de los desplegables
+$app_list_strings['stic_selects_order_options']['alphabetical'] = 'Orden alfabético';
+$app_list_strings['stic_selects_order_options']['predefined'] = 'Mantener orden predefinido';
+$app_list_strings['stic_selects_order_options']['disabled'] = 'Desactivar función';
+
 // Modificaciones del core de SuiteCRM
 
 // Cadenas generales (procedentes de include)

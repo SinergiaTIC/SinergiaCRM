@@ -232,5 +232,7 @@ $mod_strings = array(
     // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
     'LBL_STIC_SEARCH_SELECTS_THRESHOLD' => 'Search in dropdown fields',
     'LBL_STIC_SEARCH_SELECTS_THRESHOLD_DESC' => 'This option allows you to specify for which dropdown fields a search box will appear when they are opened. The options are "Never", "Always" or based on a specific number of items.',
+    'LBL_STIC_SELECTS_ORDER' => 'Order of dropdowns',
+    'LBL_STIC_SELECTS_ORDER_DESC' => 'This option sets the global behavior of the dropdown lists: "Alphabetical order" sorts every dropdown alphabetically, "Keep predefined order" leaves them as defined, and "Deactivate function" turns the alphabetical ordering off (ignoring the per-field Studio settings). The search box keeps working according to the "Search in dropdown fields" option.',
     // END STIC-Custom
 );
