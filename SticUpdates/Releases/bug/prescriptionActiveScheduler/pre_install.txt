@@ -1,0 +1,5 @@
+SticUpdates/Languages/ca/20261202_hotfix_PrescriptionsActiveScheduler.sql
+SticUpdates/Languages/en/20261202_hotfix_PrescriptionsActiveScheduler.sql
+SticUpdates/Languages/es/20261202_hotfix_PrescriptionsActiveScheduler.sql
+SticUpdates/Languages/gl/20261202_hotfix_PrescriptionsActiveScheduler.sql
+SticUpdates/Languages/eu/20261202_hotfix_PrescriptionsActiveScheduler.sql

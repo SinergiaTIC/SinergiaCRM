@@ -1,0 +1,4 @@
+REPLACE INTO stic_validation_actions (id, name, date_entered, date_modified, modified_user_id, created_by, description, deleted, assigned_user_id, last_execution, `function`, report_always, priority) VALUES
+('1d647a73-e52c-11f1-adb5-a676dc6fb252', 'Prescripciones médicas - Cálculo de registro activo/inactivo', NOW(), NOW(), '1', '1', NULL, 0, '1', NULL, '1d647a73-e52c-11f1-adb5-a676dc6fb252', 0, 30);
+REPLACE INTO stic_validation_actions_schedulers_c (id, date_modified, deleted, stic_validation_actions_schedulersstic_validation_actions_ida, stic_validation_actions_schedulersschedulers_idb) VALUES
+('7b49c761-e532-11f1-adb5-a676dc6fb252', NOW(), 0, '1d647a73-e52c-11f1-adb5-a676dc6fb252', 'b05bde8a-1309-4789-993b-bf85be389f07');
