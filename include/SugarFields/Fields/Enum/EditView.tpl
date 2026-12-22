@@ -49,10 +49,12 @@
             title='{{$vardef.help}}' {{if !empty($tabindex)}} tabindex="{{$tabindex}}" {{/if}}
             {* STIC-Custom 20261117 ART - Alphabetical dropdowns *}
             {* https://github.com/SinergiaTIC/SinergiaCRM/pull/1551 *}
-            {* Custom dropdowns (defined in custom/include/language) keep the order defined by the administrator.
-               The sugarvar call emits the "$fields.<field>.stic_dropdown_name" expression (set by EditView2),
-               which is evaluated in the second pass, where the vardef name is still available as stic_dropdown_name *}
-            {stic_custom_dropdown dropdown={{sugarvar key='stic_dropdown_name' string=true}}}
+            {* Sort behavior configured in the field's vardef ("stic_dropdown_order",
+               editable in Studio). The sugarvar call emits the "$fields.<field>.stic_dropdown_order"
+               expression, which is evaluated in the second pass; the {stic_dropdown_sort}
+               plugin (registered in Sugar_Smarty) turns it into the data-stic-sort
+               attribute consumed by SticAlphabeticalSelects.js *}
+            {stic_dropdown_sort value={{sugarvar key='stic_dropdown_order' string=true}}}
             {* END STIC-Custom *}
             {{if !empty($displayParams.accesskey)}}
             accesskey='{{$displayParams.accesskey}}' {{/if}} {{$displayParams.field}}

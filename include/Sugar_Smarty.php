@@ -87,7 +87,7 @@ class Sugar_Smarty extends Smarty
         // End STIC Custom
         // STIC-Custom 20261117 ART - Alphabetical dropdowns
         // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
-        $this->registerPlugin("function", "stic_custom_dropdown", ['Sugar_Smarty', 'sticCustomDropdownCheck']);
+        $this->registerPlugin("function", "stic_dropdown_sort", ['Sugar_Smarty', 'sticDropdownSortCheck']);
         // END STIC-Custom
 
 
@@ -368,120 +368,51 @@ class Sugar_Smarty extends Smarty
 
     /**
      * Smarty function plugin (registered in the constructor above):
-     * checks whether a dropdown list is defined in the custom language files
-     * ("custom/include/language/<language>.lang.php", the ones written by the
-     * Dropdown Editor of Studio). Customized dropdowns keep the order defined
-     * by the administrator, so the plugin returns the attribute
-     * 'data-stic-sort="false"' used by SticAlphabeticalSelects.js to skip them.
+     * resolves the sort behavior of a dropdown field from its vardef property
+     * "stic_dropdown_order" ('' = default, 'alphabetical', 'predefined') and
+     * returns the attribute consumed by SticAlphabeticalSelects.js:
+     * - data-stic-sort="false": the field keeps the order defined in its list
+     * - data-stic-sort="true": the field is sorted alphabetically
+     * - '' : no attribute (the JS applies the global behavior configured in
+     *   Administration / System Settings, sugar_config key "stic_selects_order")
      *
-     * Usage (enum field templates): {stic_custom_dropdown dropdown=$vardef.options}
+     * Usage (enum field templates): {stic_dropdown_sort value={{sugarvar key='stic_dropdown_order' string=true}}}
      *
-     * @param array $params 'dropdown' => name of the dropdown list
+     * @param array $params 'value' => the field's "stic_dropdown_order" vardef value
      *
      * @return string The attribute or an empty string
      */
-    public static function sticCustomDropdownCheck($params)
+    public static function sticDropdownSortCheck($params)
     {
-        static $customDropdowns = null;
-        static $loadedLanguage = '';
-
-        // The plugin expects the dropdown list name (string). Any other type
-        // (e.g. an undefined template variable) means "not applicable".
-        if (!isset($params['dropdown']) || !is_string($params['dropdown']) || $params['dropdown'] === '') {
+        if (!isset($params['value']) || !is_string($params['value'])) {
             return '';
         }
-        $dropdown = $params['dropdown'];
 
-        $language = (string) ($GLOBALS['current_language'] ?? 'en_us');
-        if ($language === '') {
-            $language = 'en_us';
-        }
+        return self::sticSelectsSortAttribute($params['value']);
+    }
 
-        if ($customDropdowns === null || $loadedLanguage !== $language) {
-            $customDropdowns = self::sticGetCustomDropdownNames($language);
-            $loadedLanguage = $language;
-        }
+    /**
+     * Returns the data-stic-sort attribute matching the sort behavior
+     * configured for a dropdown field through its vardef property
+     * "stic_dropdown_order". Used by the Smarty plugin above and by the
+     * views that build their HTML directly (e.g. MassUpdate).
+     *
+     * @param string $value The field's "stic_dropdown_order" vardef value
+     *
+     * @return string The attribute or an empty string
+     */
+    public static function sticSelectsSortAttribute($value)
+    {
+        $value = is_string($value) ? trim($value) : '';
 
-        if (isset($customDropdowns[$dropdown])) {
+        if ($value === 'predefined') {
             return ' data-stic-sort="false"';
+        }
+        if ($value === 'alphabetical') {
+            return ' data-stic-sort="true"';
         }
 
         return '';
-    }
-
-    /**
-     * Returns the names of the dropdown lists defined in the custom language
-     * files of the given language. The result is cached for the current
-     * request.
-     *
-     * @param string $language Current session language (e.g. 'es_ES')
-     *
-     * @return array Keys are the dropdown names; values are irrelevant (set to true)
-     */
-    public static function sticGetCustomDropdownNames($language)
-    {
-        $names = [];
-
-        // Defense in depth: the language comes from the session language,
-        // which the core can initialize from the "login_language" request
-        // (see include/utils.php), so its format is validated before building
-        // the include paths below: a language code is never anything else
-        // than "xx_XX" (e.g. "es_ES", "en_us").
-        $language = (string) $language;
-        if (!preg_match('/^[A-Za-z]{2,3}_[A-Za-z]{2,3}$/', $language)) {
-            return $names;
-        }
-
-        // Files written by the Dropdown Editor of Studio. The include runs
-        // inside this method scope, so its variables never touch the globals.
-        $files = [
-            'custom/include/language/' . $language . '.lang.php',
-            'custom/include/language/' . $language . '.php',
-        ];
-
-        foreach ($files as $file) {
-            if (!is_file($file)) {
-                continue;
-            }
-            $app_list_strings = [];
-            include $file;
-            if (is_array($app_list_strings)) {
-                foreach ($app_list_strings as $name => $value) {
-                    if (is_array($value)) {
-                        $names[$name] = true;
-                    }
-                }
-            }
-            $app_list_strings = [];
-        }
-
-        return $names;
-    }
-
-    /**
-     * Returns whether a dropdown list is defined in the custom language files
-     * of the current session language (administrator-customized via the
-     * Dropdown Editor of Studio / ModuleBuilder, which write to
-     * custom/include/language).
-     *
-     * @param string $dropdown Name of the dropdown list
-     *
-     * @return bool
-     */
-    public static function sticIsCustomDropdown($dropdown)
-    {
-        static $checked = [];
-
-        if (!is_string($dropdown) || $dropdown === '') {
-            return false;
-        }
-        if (!array_key_exists($dropdown, $checked)) {
-            $language = (string) ($GLOBALS['current_language'] ?? 'en_us');
-            $customDropdowns = self::sticGetCustomDropdownNames($language !== '' ? $language : 'en_us');
-            $checked[$dropdown] = isset($customDropdowns[$dropdown]);
-        }
-
-        return $checked[$dropdown];
     }
     // END STIC-Custom
 }
