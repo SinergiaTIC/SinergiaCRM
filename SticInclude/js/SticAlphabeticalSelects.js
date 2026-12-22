@@ -51,14 +51,17 @@
  *   <option> nodes preserves the selected values.
  * - date and time combos
  * - selectize, select2, chosen and other widget-enhanced controls
- * - dropdown lists defined by the administrator in custom/include/language
- *   (created or edited through the Dropdown Editor of Studio / ModuleBuilder,
- *   including its "sort ascending / descending" buttons): these keep the
- *   order defined by the administrator. The server marks them with
- *   data-stic-sort="false" in the edit, search and mass update views
- *   (see EditView2, SearchForm2, MassUpdate and the stic_custom_dropdown
- *   Smarty plugin registered in Sugar_Smarty). Core dropdown lists are
- *   always sorted alphabetically
+ * - fields whose vardef property "stic_dropdown_order" (editable in Studio
+ *   for the enum fields) requests it: the server marks them with
+ *   data-stic-sort="false" (keep the defined order) or "true" (sort) in the
+ *   edit, search and mass update views (see MassUpdate and the
+ *   stic_dropdown_sort Smarty plugin registered in Sugar_Smarty)
+ * - the global behavior configured in Administration / System Settings
+ *   (sugar_config key "stic_selects_order", exposed to JS as
+ *   SUGAR.config.stic_selects_order): "alphabetical" (default) sorts every
+ *   dropdown, "predefined" keeps the order defined in every list, and
+ *   "disabled" turns the alphabetical ordering off everywhere (the vardef
+ *   settings are ignored); the search box keeps working in every case
  * - explicit opt-outs: <select data-stic-sort="false"> or an ancestor with
  *   the same attribute / the class "stic-no-sort", and
  *   <select data-stic-search="false"> for the search box
@@ -97,6 +100,51 @@
         } catch (e) { }
         var number = parseInt(value, 10);
         return isNaN(number) ? 20 : number;
+    }
+
+    /**
+     * Global behavior of the alphabetical ordering of the dropdowns.
+     * Configurable in Administration / System Settings (sugar_config key
+     * "stic_selects_order", exposed to JS as SUGAR.config.stic_selects_order):
+     * - "alphabetical" (default / unknown value): every dropdown is sorted
+     * - "predefined": every dropdown keeps the order defined in its list
+     * - "disabled": the alphabetical ordering is deactivated everywhere (the
+     *   vardef settings are ignored); the search box keeps working
+     */
+    var orderMode = 'alphabetical';
+
+    function resolveOrderMode() {
+        var value = '';
+        try {
+            if (window.SUGAR && window.SUGAR.config) {
+                value = norm(window.SUGAR.config.stic_selects_order);
+            }
+        } catch (e) { }
+        return (value === 'predefined' || value === 'disabled') ? value : 'alphabetical';
+    }
+
+    /**
+     * Whether the options of a select (in the control and in its search list)
+     * must be sorted alphabetically. Applied in order:
+     * - the global behavior ("stic_selects_order"): "disabled" never sorts
+     * - the explicit data-stic-sort attribute emitted by the server from the
+     *   field's "stic_dropdown_order" vardef property ("false" = keep the
+     *   defined order, "true" = sort)
+     * - without an attribute, the global behavior decides ("predefined"
+     *   keeps the order, "alphabetical" sorts)
+     */
+    function shouldSortOptions(select) {
+        if (orderMode === 'disabled') {
+            return false;
+        }
+        var attr = norm(select.getAttribute ? select.getAttribute('data-stic-sort') : '');
+        if (attr === 'false') {
+            return false;
+        }
+        if (attr === 'true') {
+            return true;
+        }
+        return orderMode !== 'predefined';
     }
 
     // Options with this value are a SuiteCRM action, not data: the mass update
@@ -259,7 +307,10 @@
         if (document.activeElement === select) {
             return true;
         }
-        if (select.getAttribute('data-stic-sort') === 'false') {
+        // The data-stic-sort attribute (from the field's "stic_dropdown_order"
+        // vardef) and the global order mode ("stic_selects_order") decide
+        // whether the control is sorted
+        if (!shouldSortOptions(select)) {
             return true;
         }
 
@@ -621,9 +672,11 @@
             activeIndex = -1;
 
             var entries = optionEntries();
-            // Respect the defined order of custom/semantic dropdowns
-            // (data-stic-sort="false"): keep the source order in the search list.
-            if (select.getAttribute('data-stic-sort') !== 'false') {
+            // Respect the sort behavior of the field (data-stic-sort attribute,
+            // from its "stic_dropdown_order" vardef) and the global order mode
+            // ("stic_selects_order"): keep the source order when the options
+            // must not be sorted alphabetically
+            if (shouldSortOptions(select)) {
                 entries.sort(function (a, b) {
                     return cmpOptions({ value: a.value, text: a.sortText }, { value: b.value, text: b.sortText });
                 });
@@ -1091,6 +1144,7 @@
     function init() {
         CURRENT_LANG = resolveLanguage();
         searchThreshold = resolveSearchThreshold();
+        orderMode = resolveOrderMode();
         ensureCss();
         sortAll(document);
         searchableAll(document);
