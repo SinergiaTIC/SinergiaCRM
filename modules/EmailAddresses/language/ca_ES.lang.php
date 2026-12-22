@@ -52,4 +52,9 @@ $mod_strings = array(
     'LBL_DATE_CREATE' => 'Data de Creació',
     'LBL_DATE_MODIFIED' => 'Última Modificació',
     'LBL_DELETED' => 'Esborrar',
+    'LBL_VALIDATION_STATUS' => 'Estat de validació',
+    'LBL_LAST_VALIDATED_DATE' => 'Última validació',
+    'LBL_VALIDATION_SOURCE' => 'Origen de la validació',
+    'LBL_VALIDATION_LOG' => 'Registre de validació',
+
 );

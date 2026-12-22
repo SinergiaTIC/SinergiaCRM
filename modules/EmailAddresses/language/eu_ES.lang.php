@@ -52,4 +52,9 @@ $mod_strings = array(
     'LBL_DATE_CREATE' => 'Fecha de Creación',
     'LBL_DATE_MODIFIED' => 'Fecha de Modificación',
     'LBL_DELETED' => 'Eliminar',
+    'LBL_VALIDATION_STATUS' => 'Balidazio-egoera',
+    'LBL_LAST_VALIDATED_DATE' => 'Azken balidazioa',
+    'LBL_VALIDATION_SOURCE' => 'Balidazio-jatorria',
+    'LBL_VALIDATION_LOG' => 'Balidazio-erregistroa',
+
 );
