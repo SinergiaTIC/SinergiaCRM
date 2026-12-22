@@ -81,10 +81,29 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
         $duplicateRules = $block->dataBlock->duplicate_detections ?? [];
         $priorBeanCache = [];
 
+        // Reference bean used for field_defs lookups
+        $tempBean = BeanFactory::newBean($module);
+        if (!$tempBean) {
+            return new ActionResult(ResultStatus::ERROR, $actionConfig, "Failed to create a new instance of the module '{$module}'.");
+        }
+        $relationConfigs = [];
+        $relationConfigsJson = $actionConfig->getResolvedParameter('relation_configs', '');
+        if (!empty($relationConfigsJson)) {
+            $decodedRelationConfigs = json_decode($relationConfigsJson, true);
+            if (is_array($decodedRelationConfigs)) {
+                $relationConfigs = $decodedRelationConfigs;
+            }
+        }
+
         if ($bean === null) {
             foreach ($duplicateRules as $rule) {
                 // A rule with NO fields cannot identify a duplicate: ignore it
                 if (empty($rule->fields)) continue;
+
+                // Resolves each rule field to a DB column + value
+                $matcher = $this->buildRuleMatcher($block, $context, $relationConfigs, $tempBean, $module, $rule);
+                if ($matcher === null) continue;
+                $ruleLabels = self::buildRuleFieldsLabels($rule->fields, $block->dataBlock, $tempBean, $module);
 
                 // Preserve configured rule priority across beans created earlier in this request.
                 if ($block->instanceIndex !== null) {
@@ -100,23 +119,12 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
                         $otherBean = $priorBeanCache[$otherIndex];
                         if (!$otherBean) continue;
 
-                        $matchedRule = self::matchDuplicateRule($block, $otherBean, [$rule]);
-                        if ($matchedRule === null) continue;
+                        if (!self::matchDuplicateRule($otherBean, $matcher)) continue;
+                        if (!self::beanMatchesLinkCriteria($otherBean, $matcher['linkCriteria'])) continue;
 
                         $bean = $otherBean;
-                        $onDuplicateAction = $matchedRule->on_duplicate;
-
-                        $fieldLabels = [];
-                        foreach ($matchedRule->fields as $fName) {
-                            $fieldDef = $block->dataBlock->fields[$fName] ?? null;
-                            if ($fieldDef) {
-                                $label = !empty($fieldDef->label) ? $fieldDef->label : (!empty($fieldDef->text_original) ? $fieldDef->text_original : $fName);
-                                $fieldLabels[] = rtrim($label, ': ');
-                            } else {
-                                $fieldLabels[] = $fName;
-                            }
-                        }
-                        $matchedRuleFields = implode(', ', $fieldLabels);
+                        $onDuplicateAction = $rule->on_duplicate;
+                        $matchedRuleFields = implode(', ', $ruleLabels);
                         break;
                     }
 
@@ -125,36 +133,11 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
                     }
                 }
 
-                $scalarFields = [];
-                $emailValues = [];
-                $skipRule = false;
+                $scalarFields = $matcher['columns'];
+                $emailValues = $matcher['emails'];
                 $candidateIds = null;
 
                 $foundBean = null;
-                $tempBean = BeanFactory::newBean($module);
-                if (!$tempBean) {
-                    return new ActionResult(ResultStatus::ERROR, $actionConfig, "Failed to create a new instance of the module '{$module}'.");
-                }
-
-                // Build the search fields for this rule
-                foreach ($rule->fields as $fieldName) {
-                    $fieldValue = $block->getFieldValue($fieldName)?->value;
-
-                    // If a field in the duplicate rule is empty, do not apply the rule
-                    // (Two persons cannot be the same if both have an empty email field)
-                    if ($fieldValue === null || $fieldValue === '') {
-                        $skipRule = true;
-                        break; // Move to the next rule
-                    }
-                    if (stic_AWF_FormsUtils::isEmailField($tempBean->field_defs[$fieldName] ?? null, $fieldName)) {
-                        $emailValues[] = $fieldValue;
-                    } else {
-                        $scalarFields[$fieldName] = $fieldValue;
-                    }
-                }
-                if ($skipRule) {
-                    continue; // Move to the next rule
-                }
 
                 // Email duplicate check
                 if (!empty($emailValues)) {
@@ -193,11 +176,36 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
                     }
                 }
 
+                // Link-table criteria: relate fields whose relationship is stored in a join table. 
+                // Existing records of the module linked to the resolved related bean.
+                if (!empty($matcher['linkCriteria'])) {
+                    foreach ($matcher['linkCriteria'] as $criterion) {
+                        $sql = "SELECT DISTINCT {$criterion['candidateKey']}
+                                FROM {$criterion['table']}
+                                WHERE {$criterion['key']} = '" . $db->quote($criterion['value']) . "'
+                                    AND deleted = 0";
+                        $result = $db->query($sql);
+                        $idsFoundForThisLink = [];
+                        while ($row = $db->fetchByAssoc($result)) {
+                            $idsFoundForThisLink[] = $row[$criterion['candidateKey']];
+                        }
+                        $candidateIds = ($candidateIds === null) ? $idsFoundForThisLink : array_intersect($candidateIds, $idsFoundForThisLink);
+                        // If no candidates: break loop
+                        if (empty($candidateIds)) {
+                            break;
+                        }
+                    }
+                    // If after the link checks we have no candidates, this rule has failed
+                    if (empty($candidateIds)) {
+                        continue;
+                    }
+                }
+
                 // Scalar duplicate check
                 $foundBean = null;
 
                 if ($candidateIds !== null) {
-                    // Found candidates via Email.
+                    // Found candidates via Email or via the related records (join table).
                     // Verify if these candidates satisfy the rest of the scalar fields.
                     foreach ($candidateIds as $id) {
                         $beanToCheck = BeanFactory::getBean($module, $id);
@@ -216,9 +224,8 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
                         }
                     }
                 } else {
-                    // The rule did NOT have emails. Only scalar fields.
+                    // The rule did NOT have emails or related records. Only scalar fields.
                     if (!empty($scalarFields)) {
-                        $tempBean = BeanFactory::newBean($module);
                         $foundBean = $tempBean->retrieve_by_string_fields($scalarFields);
                     }
                 }
@@ -230,17 +237,7 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
                     $bean = $foundBean; // Duplicate found
                     $onDuplicateAction = $rule->on_duplicate;
 
-                    $fieldLabels = [];
-                    foreach ($rule->fields as $fName) {
-                        $fieldDef = $block->dataBlock->fields[$fName] ?? null;
-                        if ($fieldDef) {
-                            $label = !empty($fieldDef->label) ? $fieldDef->label : (!empty($fieldDef->text_original) ? $fieldDef->text_original : $fName);
-                            $fieldLabels[] = rtrim($label, ': ');
-                        } else {
-                            $fieldLabels[] = $fName;
-                        }
-                    }
-                    $matchedRuleFields = implode(', ', $fieldLabels);
+                    $matchedRuleFields = implode(', ', $ruleLabels);
 
                     break; // Stop searching, we found one
                 }
@@ -494,36 +491,294 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
     }
 
     /**
-     * Returns the first matching duplicate rule, ignoring empty rules.
-     * @param DataBlockResolved $block
-     * @param object $otherBean
-     * @param array $rules
-     * @return ?object
+     * Builds the matcher for one duplicate rule. For each rule field it resolves:
+     * - the DB column to match: the field name itself, or the FK column (id_name) for
+     *   db-backed relate fields. Non-db or unknown fields make the rule unexecutable
+     *   (the rule is skipped, logged, and never evaluated partially to avoid false positives).
+     * - the value to match: (1) the value resolved from the form data (fixed or
+     *   user-selected relate fields post the FK id), or (2) for relate fields, the id of
+     *   the bean that this submission produced for the related data block (already saved:
+     *   a newly created bean, or an existing one found by the related block's own duplicate
+     *   rule). Unresolvable values skip the rule (same "empty field" safeguard as before).
+     *
+     * When several relation configs share the same id_name, the LAST resolvable one wins,
+     * mirroring the exact overwrite behavior of injectRelationFks.
+     *
+     * @param DataBlockResolved $block The resolved data block
+     * @param ExecutionContext $context The execution context
+     * @param array $relationConfigs Decoded 'relation_configs' of this save action
+     * @param SugarBean $tempBean Reference bean of the module (for field_defs lookups)
+     * @param string $module The target module name
+     * @param FormDuplicateRule $rule The duplicate rule
+     * @return ?array ['columns' => [dbColumn => value], 'emailProps' => [field => value], 'emails' => [value], 'linkCriteria' => [criterion]] or null to skip the rule
      */
-    private static function matchDuplicateRule(DataBlockResolved $block, $otherBean, array $rules) {
-        foreach ($rules as $rule) {
-            if (empty($rule->fields)) continue; // empty rule cannot identify duplicates
-            $match = true;
-            foreach ($rule->fields as $fieldName) {
-                $fieldValue = $block->getFieldValue($fieldName)?->value;
-                if ($fieldValue === null || $fieldValue === '') {
-                    $match = false;
-                    break;
+    private function buildRuleMatcher(DataBlockResolved $block, ExecutionContext $context, array $relationConfigs, SugarBean $tempBean, string $module, FormDuplicateRule $rule): ?array
+    {
+        $matcher = ['columns' => [], 'emailProps' => [], 'emails' => [], 'linkCriteria' => []];
+
+        foreach ($rule->fields as $fieldName) {
+            $fieldDef = $tempBean->field_defs[$fieldName] ?? null;
+            if ($fieldDef === null) {
+                $GLOBALS['log']->warning("Line " . __LINE__ . ': ' . __METHOD__ . ": Advanced Web Forms: Duplicate rule field '{$fieldName}' not found in module '{$module}'. Rule skipped.");
+                return null;
+            }
+
+            $fieldType = $fieldDef['type'] ?? '';
+            if ($fieldType === 'link') {
+                // Link fields are never offered by the wizard; defensive skip
+                $GLOBALS['log']->warning("Line " . __LINE__ . ': ' . __METHOD__ . ": Advanced Web Forms: Duplicate rule field '{$fieldName}' is a link field and cannot be matched. Rule skipped.");
+                return null;
+            }
+
+            $isRelate = ($fieldType === 'relate' && !empty($fieldDef['id_name']));
+
+            // Resolve the value: form data first, then the FK of the related data block
+            $fieldValue = $block->getFieldValue($fieldName)?->value;
+            if (($fieldValue === null || $fieldValue === '') && $isRelate) {
+                $fieldValue = self::resolveFkValueFromRelationConfigs($relationConfigs, $fieldDef['id_name'], $context);
+            }
+
+            // If a field in the duplicate rule is empty, do not apply the rule
+            // (Two persons cannot be the same if both have an empty email field)
+            if ($fieldValue === null || $fieldValue === '') {
+                return null; // Skip rule: unresolvable value
+            }
+
+            if (stic_AWF_FormsUtils::isEmailField($fieldDef, $fieldName)) {
+                $matcher['emails'][] = $fieldValue;
+                // Instance matching reads the bean property by the field name (as before)
+                $matcher['emailProps'][$fieldName] = $fieldValue;
+                continue;
+            }
+
+            if ($isRelate) {
+                $idFieldDef = $tempBean->field_defs[$fieldDef['id_name']] ?? null;
+                if ($idFieldDef !== null && (($idFieldDef['source'] ?? 'db') !== 'non-db')) {
+                    // The real matchable column is the FK (id_name); a physical column
+                    $matcher['columns'][$fieldDef['id_name']] = $fieldValue;
+                    continue;
                 }
-                // Case-insensitive comparison (matching the DB collation)
-                // Numeric values keep numeric equality (1 == 1.0).
-                $otherValue = $otherBean->$fieldName ?? null;
-                $a = is_string($otherValue) ? trim($otherValue) : (string)($otherValue ?? '');
-                $b = is_string($fieldValue) ? trim($fieldValue) : (string)($fieldValue ?? '');
-                $same = (is_numeric($a) && is_numeric($b)) ? ((float)$a == (float)$b) : (strcasecmp($a, $b) === 0);
-                if (!$same) {
-                    $match = false;
-                    break;
+
+                // The relationship is stored in a join table (e.g. the semantically
+                // one-to-many Inscriptions <-> Contacts/Events relationships): the
+                // existing records are matched through the join table
+                $criterion = $this->buildLinkCriterion($fieldDef, $tempBean, $module, $fieldValue, $context, $relationConfigs);
+                if ($criterion === null) {
+                    return null; // Skip rule
+                }
+                $matcher['linkCriteria'][] = $criterion;
+                continue;
+            }
+
+            $matcher['columns'][$fieldName] = $fieldValue;
+        }
+
+        return $matcher;
+    }
+
+    /**
+     * Builds a join-table criterion for a relate field whose id_name is not a physical
+     * column (the relationship is stored in a link table). The criterion selects the
+     * existing records of $module that are linked to the resolved related bean.
+     * Relationship metadata is read from the canonical 'relationships' table (the same
+     * source used by Link2/RelationshipFactory).
+     *
+     * @param array $fieldDef The relate field definition
+     * @param SugarBean $tempBean Reference bean of the module (for field_defs lookups)
+     * @param string $module The target module name
+     * @param string $resolvedValue The resolved id of the related bean
+     * @param ExecutionContext $context The execution context
+     * @param array $relationConfigs Decoded 'relation_configs' of this save action
+     * @return ?array ['table' => joinTable, 'key' => resolvedSideKey, 'value' => resolvedValue, 'candidateKey' => moduleSideKey] or null when the criterion cannot be built
+     */
+    private function buildLinkCriterion(array $fieldDef, SugarBean $tempBean, string $module, string $resolvedValue, ExecutionContext $context, array $relationConfigs): ?array
+    {
+        global $db;
+
+        // Resolve the link field of the relationship (same resolution as persistNonDbRelations)
+        $linkFieldName = $this->resolveLinkFieldForNonDbRelate($tempBean, $fieldDef['id_name'] ?? '', $fieldDef['link'] ?? '');
+        if ($linkFieldName === '') {
+            $GLOBALS['log']->warning("Line " . __LINE__ . ': ' . __METHOD__ . ": Advanced Web Forms: Duplicate rule field '{$fieldDef['name']}' has no resolvable link field. Rule skipped.");
+            return null;
+        }
+        $relationshipName = $tempBean->field_defs[$linkFieldName]['relationship'] ?? '';
+        if ($relationshipName === '') {
+            $GLOBALS['log']->warning("Line " . __LINE__ . ': ' . __METHOD__ . ": Advanced Web Forms: Link field '{$linkFieldName}' has no relationship name. Rule skipped.");
+            return null;
+        }
+
+        // Relationship metadata from the canonical 'relationships' table
+        $relRow = $db->fetchOne(
+            "SELECT lhs_module, rhs_module, join_table, join_key_lhs, join_key_rhs
+             FROM relationships
+             WHERE relationship_name = '" . $db->quote($relationshipName) . "' AND deleted = 0"
+        );
+        if (empty($relRow) || empty($relRow['join_table']) || empty($relRow['join_key_lhs']) || empty($relRow['join_key_rhs'])) {
+            $GLOBALS['log']->warning("Line " . __LINE__ . ': ' . __METHOD__ . ": Advanced Web Forms: Relationship '{$relationshipName}' has no join table metadata. Rule skipped.");
+            return null;
+        }
+
+        // The module of the resolved value: the related data block's module when the
+        // relationship is configured block-to-block, otherwise the relate field's module
+        $targetModule = null;
+        foreach ($relationConfigs as $config) {
+            if (($config['id_name'] ?? '') === ($fieldDef['id_name'] ?? '')) {
+                $targetBlock = $context->formConfig->data_blocks[$config['target_block_id'] ?? ''] ?? null;
+                if ($targetBlock && !empty($targetBlock->module)) {
+                    $targetModule = $targetBlock->module;
                 }
             }
-            if ($match) return $rule;
         }
-        return null;
+        if ($targetModule === null) {
+            $targetModule = $fieldDef['module'] ?? null;
+        }
+        if ($targetModule === null || $targetModule === '') {
+            $GLOBALS['log']->warning("Line " . __LINE__ . ': ' . __METHOD__ . ": Advanced Web Forms: Cannot determine the related module of duplicate rule field '{$fieldDef['name']}'. Rule skipped.");
+            return null;
+        }
+
+        // Map the join keys: the resolved bean id matches the side of its module; the
+        // candidates are the ids of the $module side. Self-referencing relationships
+        // (both sides in the same module) are ambiguous: skipped.
+        if (($relRow['lhs_module'] ?? '') === $targetModule && ($relRow['rhs_module'] ?? '') === $module) {
+            $resolvedKey = $relRow['join_key_lhs'];
+            $candidateKey = $relRow['join_key_rhs'];
+        } elseif (($relRow['rhs_module'] ?? '') === $targetModule && ($relRow['lhs_module'] ?? '') === $module) {
+            $resolvedKey = $relRow['join_key_rhs'];
+            $candidateKey = $relRow['join_key_lhs'];
+        } else {
+            $GLOBALS['log']->warning("Line " . __LINE__ . ': ' . __METHOD__ . ": Advanced Web Forms: Relationship '{$relationshipName}' does not clearly link '{$targetModule}' and '{$module}' (self-referencing?). Rule skipped.");
+            return null;
+        }
+
+        // Sanitize the identifiers coming from the metadata before building the SQL
+        return [
+            'table' => $db->getValidDBName($relRow['join_table'], false, 'table'),
+            'key' => $db->getValidDBName($resolvedKey),
+            'value' => $resolvedValue,
+            'candidateKey' => $db->getValidDBName($candidateKey),
+        ];
+    }
+
+    /**
+     * Checks whether a bean of $module is linked to every resolved value of the join
+     * table criteria (used for the same-request instance matching).
+     * @param object $otherBean The bean to check
+     * @param array $linkCriteria The join-table criteria built by buildLinkCriterion()
+     * @return bool True when the bean satisfies every criterion
+     */
+    private static function beanMatchesLinkCriteria($otherBean, array $linkCriteria): bool
+    {
+        global $db;
+        foreach ($linkCriteria as $criterion) {
+            $sql = "SELECT COUNT(*) AS matched
+                    FROM {$criterion['table']}
+                    WHERE {$criterion['key']} = '" . $db->quote($criterion['value']) . "'
+                        AND {$criterion['candidateKey']} = '" . $db->quote($otherBean->id ?? '') . "'
+                        AND deleted = 0";
+            $result = $db->query($sql);
+            $row = $result ? $db->fetchByAssoc($result) : null;
+            if (empty($row['matched'])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Resolves the FK value for a relate field from the relation configurations of the
+     * save action. The related data block's bean already exists when detection runs for
+     * FK-injectable 1-N relationships (the wizard adds a requisite so the 1-side saves
+     * first): it is either a bean just created by the form (no existing record can
+     * reference it yet, so the search will find nothing) or an existing bean found by
+     * the related block's own duplicate rule (the search then matches as intended).
+     * Cycle-broken edges and M-N relationships are not part of relation_configs: they
+     * are written after all saves and cannot be used in the search.
+     *
+     * @param array $relationConfigs Decoded 'relation_configs' of this save action
+     * @param string $idName The FK column of the relate field
+     * @param ExecutionContext $context The execution context
+     * @return ?string The resolved bean id, or null when not resolvable
+     */
+    private static function resolveFkValueFromRelationConfigs(array $relationConfigs, string $idName, ExecutionContext $context): ?string
+    {
+        $resolved = null;
+        foreach ($relationConfigs as $config) {
+            if (($config['id_name'] ?? '') !== $idName) continue;
+            $targetBlockId = $config['target_block_id'] ?? '';
+            if ($targetBlockId === '') continue;
+            $targetBlock = $context->formConfig->data_blocks[$targetBlockId] ?? null;
+            if (!$targetBlock) continue;
+            $targetBeanRef = $targetBlock->getReferenceForContext($context);
+            if ($targetBeanRef && !empty($targetBeanRef->beanId)) {
+                // Keep iterating: the last resolvable config wins, mirroring injectRelationFks
+                $resolved = $targetBeanRef->beanId;
+            }
+        }
+        return $resolved;
+    }
+
+    /**
+     * Case-insensitive / numeric-aware comparison of a bean value against a rule value
+     * (matching the DB collation; numeric values keep numeric equality).
+     * @param mixed $beanValue Value from the existing record
+     * @param mixed $ruleValue Value from the rule (form data or resolved FK)
+     * @return bool True when both values match
+     */
+    private static function valuesMatch($beanValue, $ruleValue): bool
+    {
+        $a = is_string($beanValue) ? trim($beanValue) : (string)($beanValue ?? '');
+        $b = is_string($ruleValue) ? trim($ruleValue) : (string)($ruleValue ?? '');
+        return (is_numeric($a) && is_numeric($b)) ? ((float)$a == (float)$b) : (strcasecmp($a, $b) === 0);
+    }
+
+    /**
+     * Builds the display labels of a rule's fields for the action metadata.
+     * Block field labels take precedence; fields not present in the block (e.g. relate
+     * FK fields) fall back to the module field label, then to the raw field name.
+     * @param array $fields The rule field names
+     * @param FormDataBlock $dataBlock The data block configuration
+     * @param SugarBean $tempBean Reference bean of the module (for field_defs lookups)
+     * @param string $module The target module name
+     * @return string[] The field labels
+     */
+    private static function buildRuleFieldsLabels(array $fields, FormDataBlock $dataBlock, SugarBean $tempBean, string $module): array
+    {
+        $fieldLabels = [];
+        foreach ($fields as $fName) {
+            $fieldDef = $dataBlock->fields[$fName] ?? null;
+            if ($fieldDef) {
+                $label = !empty($fieldDef->label) ? $fieldDef->label : (!empty($fieldDef->text_original) ? $fieldDef->text_original : $fName);
+                $fieldLabels[] = rtrim($label, ': ');
+            } else {
+                $vname = $tempBean->field_defs[$fName]['vname'] ?? '';
+                $fieldLabels[] = ($vname !== '') ? rtrim((string)translate($vname, $module), ': ') : $fName;
+            }
+        }
+        return $fieldLabels;
+    }
+
+    /**
+     * Checks whether an existing bean satisfies a duplicate rule matcher: all resolved
+     * columns (including relate FK columns) and the email fields (read as bean
+     * properties, as before).
+     * @param object $otherBean The existing bean to check
+     * @param array $matcher The matcher built by buildRuleMatcher()
+     * @return bool True when the bean matches the rule
+     */
+    private static function matchDuplicateRule($otherBean, array $matcher): bool
+    {
+        foreach ($matcher['columns'] as $column => $value) {
+            if (!self::valuesMatch($otherBean->$column ?? null, $value)) {
+                return false;
+            }
+        }
+        foreach ($matcher['emailProps'] as $fieldName => $value) {
+            if (!self::valuesMatch($otherBean->$fieldName ?? null, $value)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
