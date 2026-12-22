@@ -352,7 +352,7 @@ $mod_strings = array(
     
     // Alphabetical dropdowns
     'LBL_STIC_SEARCH_SELECTS_THRESHOLD' => 'Cerca als camps desplegables',
-    'LBL_STIC_SEARCH_SELECTS_THRESHOLD_DESC' => "Aquesta opció permet establir en quins camps de tipus desplegable es mostrarà un quadre de cerca en obrir-los. Les opcions són 'Mai', 'Sempre' o a partir d'un determinat nombre d'elements.",
+    'LBL_STIC_SEARCH_SELECTS_THRESHOLD_DESC' => "Aquesta opció estableix en quins camps de tipus desplegable es mostrarà un quadre de cerca en obrir-los. Les opcions són 'Mai', 'Sempre' o a partir d'un determinat nombre d'elements.",
     'LBL_STIC_SELECTS_ORDER' => 'Ordre dels desplegables',
-    'LBL_STIC_SELECTS_ORDER_DESC' => "Aquesta opció estableix el comportament global de les llistes desplegables: 'Ordre alfabètic' ordena alfabèticament tots els desplegables, 'Mantén l'ordre definit' els deixa tal com estan definits i 'Desactivat' desactiva l'ordre alfabètic (ignorant la configuració per camp de l'Estudi). El cercador continua funcionant segons l'opció 'Cerca als camps desplegables'.",
+    'LBL_STIC_SELECTS_ORDER_DESC' => "Aquesta opció estableix l'ordenament global de les llistes desplegables: 'Ordre alfabètic', 'Mantén l'ordre definit' per conservar l'ordenació particular de cada llista establerta a l'Estudi i 'Desactivat' desactiva l'ordre alfabètic (ignorant la configuració per camp de l'Estudi).",
 );
