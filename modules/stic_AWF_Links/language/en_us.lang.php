@@ -82,6 +82,7 @@ $mod_strings = array (
   'LBL_FIELD_METADATA' => 'Metadata',
   'LBL_FIELD_CHANGE_APPLIED' => 'Updated',
   'LBL_FIELD_CHANGE_IGNORED_ENRICH' => 'Ignored for not being empty',
+  'LBL_FIELD_CHANGE_IGNORED_UPDATE_FILLED' => 'Ignored for being empty in the form',
   'LBL_FIELD_CHANGE_SKIPPED_DUPLICATE' => 'Skipped as duplicate',
   'LBL_FIELD_CHANGE_UNCHANGED' => 'No changes',
   'LBL_ADDITIONAL_INFO' => 'Additional information',

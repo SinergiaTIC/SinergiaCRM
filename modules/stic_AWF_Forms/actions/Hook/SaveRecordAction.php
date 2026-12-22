@@ -311,6 +311,30 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
                     $autoLinkMetadata = $this->applyAutoLinkLinks($context, $bean, $autoLinkState);
                     break;
 
+                case OnDuplicateAction::UPDATE_FILLED:
+                    // Overwrite only the informed fields, preserving the values already stored in the DB
+                    $modifications = stic_AWF_FormsUtils::updateFilledBeanFromBlock($bean, $block);
+                    $modificationType = BeanModificationType::UPDATED_FILLED;
+
+                    if (property_exists($bean, 'fromAWF')) {
+                        $bean->fromAWF = true;
+                    }
+                    // Inject FK values for outgoing 1-N relationships before save. Standard mode: the FK is
+                    // overwritten only when the target block was processed with a valid record, otherwise
+                    // the existing FK on the record is kept (issue #1423 note on injectRelationFks).
+                    $injectedFks = $this->injectRelationFks($context, $actionConfig, $bean, $block);
+
+                    // Auto-link the record with the current response/form when the module defines relationships towards them
+                    $autoLinkState = $this->applyAutoLinkFks($context, $bean, false, $modifications);
+
+                    // Save without running logic hooks to avoid unwanted side effects in the creation of the record.
+                    $bean->save(false); 
+                    $this->persistNonDbRelations($context, $actionConfig, $bean, $block, $modifications);
+
+                    // Add link-based auto relationships after the main save
+                    $autoLinkMetadata = $this->applyAutoLinkLinks($context, $bean, $autoLinkState);
+                    break;
+
                 case OnDuplicateAction::ENRICH:
                     // Fill only empty fields of the existing bean
                     $modifications = stic_AWF_FormsUtils::enrichBeanFromBlock($bean, $block); 
@@ -352,7 +376,7 @@ class SaveRecordAction extends HookDataBlockActionDefinition {
                 break;
             }
         }
-        if (!$hasPhysicalChanges && in_array($modificationType, [BeanModificationType::UPDATED, BeanModificationType::ENRICHED])) {
+        if (!$hasPhysicalChanges && in_array($modificationType, [BeanModificationType::UPDATED, BeanModificationType::UPDATED_FILLED, BeanModificationType::ENRICHED])) {
             $modificationType = BeanModificationType::UNCHANGED;
         }
 

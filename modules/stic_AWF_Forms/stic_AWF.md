@@ -25,7 +25,7 @@ El sistema de Formularios Web Avanzados permite configurar la captación de dato
 
 ### Crecimiento orgánico de la base de datos ###
 * **El escenario:** Recibir nueva información desde la web supone el reto de mantener el histórico de los contactos intacto, especialmente cuando las personas comparten datos (como familiares con un mismo correo electrónico) o dejan campos clave en blanco.
-* **La aportación del sistema:** Incorpora un sistema de **detección de duplicados en cascada**. Permite definir reglas de coincidencia de forma independiente para cada tipo de registro (ej. buscar a la persona por DNI, y si no lo ha introducido, buscarla por Email). La acción **"Ampliar"** rellena solo los campos vacíos del CRM respetando los datos existentes.
+* **La aportación del sistema:** Incorpora un sistema de **detección de duplicados en cascada**. Permite definir reglas de coincidencia de forma independiente para cada tipo de registro (ej. buscar a la persona por DNI, y si no lo ha introducido, buscarla por Email). La acción **"Ampliar"** rellena solo los campos vacíos del CRM respetando los datos existentes, y la acción **"Actualizar (solo campos informados)"** actualiza solo los campos informados en el formulario sin borrar el resto de información del registro.
 
 ### Mejora de la participación en campañas ###
 * **El escenario:** Al enviar comunicaciones masivas por correo (ej. boletines para captar firmas, apoyo o actualización de datos), si la persona llega a un formulario completamente vacío, existe el riesgo de que abandone el proceso por tener que rellenar información que la entidad ya posee.
@@ -193,9 +193,11 @@ El sistema permite definir reglas precisas para detectar si el registro (persona
 
 2. **Regla 2 (Email)** -> Acción: *Ampliar* o *Ignorar*. (Si la regla 1 ha fallado, por ejemplo, porque el usuario no indicó su DNI, el sistema buscará solo por Email. Al encontrarlo, la acción 'Ampliar' asegura que solo se rellenarán los datos que estuvieran vacíos en el CRM, evitando sobrescribir información crítica en caso de que dos familiares compartan el mismo correo electrónico).
 
-Por cada regla definida, se debe elegir entre 4 comportamientos si se detecta que el registro ya existe:
+Por cada regla definida, se debe elegir entre 5 comportamientos si se detecta que el registro ya existe:
 
 * **Actualizar (Sobrescribir)**: Reemplaza los datos existentes en el CRM por los nuevos datos introducidos en el formulario.
+
+* **Actualizar (solo campos informados)**: Actualiza el registro solo con los campos que el visitante ha informado en el formulario. Los campos que llegan vacíos no modifican el registro y conservan la información ya existente en el CRM. Los campos tipo casilla/switch desmarcados se entienden desmarcados de forma explícita y sí se actualizan a "no". Es la opción adecuada para formularios de actualización de datos parciales (por ejemplo, el visitante solo confirma su teléfono), en los que no interesa borrar del CRM la información que no se haya vuelto a pedir. En los campos de correo electrónico, la dirección recibida pasa a ser la principal, la anterior pasa a secundaria y el resto de direcciones del registro se conservan.
 
 * **Ampliar**: Añade la información nueva del formulario solo en aquellos campos que en el CRM estuvieran vacíos, respetando los datos que ya existían.
 

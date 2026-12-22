@@ -4025,6 +4025,7 @@ $app_list_strings['stic_awf_forms_types_list']['crm'] = 'Formulario del CRM';
 // Advanced Web Forms: configuration->data_block->duplicate_detection->on_duplicate
 $app_list_strings['stic_awf_forms_datablock_duplicate_action_list']['enrich'] = 'Ampliar';
 $app_list_strings['stic_awf_forms_datablock_duplicate_action_list']['update'] = 'Actualizar';
+$app_list_strings['stic_awf_forms_datablock_duplicate_action_list']['update_filled'] = 'Actualizar (solo campos informados)';
 $app_list_strings['stic_awf_forms_datablock_duplicate_action_list']['skip'] = 'Ignorar';
 $app_list_strings['stic_awf_forms_datablock_duplicate_action_list']['error'] = 'Error';
 
@@ -4138,6 +4139,7 @@ $app_list_strings['stic_awf_responses_status_list']['error'] = 'Error';
 // Advanced Web Forms Links: record_action
 $app_list_strings['stic_awf_links_record_action_list']['created'] = 'Creado';
 $app_list_strings['stic_awf_links_record_action_list']['updated'] = 'Actualizado';
+$app_list_strings['stic_awf_links_record_action_list']['updated_filled'] = 'Actualizado (solo campos informados)';
 $app_list_strings['stic_awf_links_record_action_list']['enriched'] = 'Ampliado';
 $app_list_strings['stic_awf_links_record_action_list']['skipped'] = 'Ignorado';
 $app_list_strings['stic_awf_links_record_action_list']['metadata'] = 'Tratado';

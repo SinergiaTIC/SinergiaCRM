@@ -514,7 +514,10 @@ class ResponseHandler
                     // It already exists, we merge
                     $currentEntry = &$consolidatedBeans[$key];
 
-                    // Merge of action type performed. Priority: CREATED > UPDATED > ENRICHED > SKIPPED > METADATA
+                    // Merge of action type performed: the same record can be touched by several actions/blocks in the same submission.
+                    // stic_AWF_Links stores ONE record_action per record+instance. The consolidation keeps the MOST
+                    // significant type by priority: CREATED > UPDATED > UPDATED_FILLED > ENRICHED > SKIPPED > METADATA
+                    // (UNCHANGED only marks "saved with no physical change": physical types and METADATA-first cases never lose against it)
                     $oldType = $currentEntry['type'];
                     $newType = $modBean->modificationType;
 
@@ -526,8 +529,12 @@ class ResponseHandler
                         // UPDATED wins over all except CREATED
                         $currentEntry['type'] = BeanModificationType::UPDATED;
                     } 
-                    elseif ($newType === BeanModificationType::ENRICHED && !in_array($oldType, [BeanModificationType::CREATED, BeanModificationType::UPDATED])) {
-                        // ENRICHED wins over all except CREATED and UPDATED
+                    elseif ($newType === BeanModificationType::UPDATED_FILLED && !in_array($oldType, [BeanModificationType::CREATED, BeanModificationType::UPDATED])) {
+                        // UPDATED_FILLED wins over all except CREATED and UPDATED
+                        $currentEntry['type'] = BeanModificationType::UPDATED_FILLED;
+                    }
+                    elseif ($newType === BeanModificationType::ENRICHED && !in_array($oldType, [BeanModificationType::CREATED, BeanModificationType::UPDATED, BeanModificationType::UPDATED_FILLED])) {
+                        // ENRICHED wins over all except CREATED, UPDATED and UPDATED_FILLED
                         $currentEntry['type'] = BeanModificationType::ENRICHED;
                     }
                     elseif ($oldType === BeanModificationType::METADATA && $newType !== BeanModificationType::METADATA) {
@@ -550,8 +557,9 @@ class ResponseHandler
                                 if ($fieldMod->status === FieldModificationStatus::APPLIED) {
                                     $currentEntry['data'][$fieldName] = $fieldMod;
                                 } 
-                                // If the new state is IGNORED_ENRICH, it only wins if the old state was UNCHANGED
-                                elseif ($fieldMod->status === FieldModificationStatus::IGNORED_ENRICH && $existingMod->status === FieldModificationStatus::UNCHANGED) {
+                                // If the new state is IGNORED_ENRICH or IGNORED_EMPTY, it only wins if the old state was UNCHANGED
+                                elseif (($fieldMod->status === FieldModificationStatus::IGNORED_ENRICH || $fieldMod->status === FieldModificationStatus::IGNORED_EMPTY) && 
+                                        $existingMod->status === FieldModificationStatus::UNCHANGED) {
                                     $currentEntry['data'][$fieldName] = $fieldMod;
                                 }
                                 // In any other case (eg: the old one was APPLIED and the new one is UNCHANGED), do nothing and keep the old one

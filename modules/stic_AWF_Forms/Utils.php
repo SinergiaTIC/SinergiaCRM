@@ -917,4 +917,228 @@ class stic_AWF_FormsUtils {
 
         return $modifications;
     }
+
+    /**
+     * Merge/coalesce semantics per field:
+     *  - Informed in the form  -> written to the bean (like populateBeanFromBlock does).
+     *  - Left empty            -> the existing DB value is preserved (never erased).
+     *  - Unchecked bool/checkbox/switch -> treated as an explicit uncheck, written as false.
+     *  - Empty numeric fields  -> preserved (the raw posted value distinguishes '' from an explicit '0').
+     *
+     * email1 gets an extra treatment (buildLegacyEmailSlots): the full desired address list is
+     * redistributed over the legacy email1..email10 slots (with per-address flags), so the
+     * standard SugarEmailAddress re-parse at save time produces exactly that state and no
+     * previously stored address is unlinked: the received address becomes primary and the
+     * previous primary is degraded to secondary.
+     *
+     * @param SugarBean $bean The bean to update
+     * @param DataBlockResolved $block The resolved data block
+     * @return array<string, FieldModification> List of modifications indexed by field name
+     */
+    public static function updateFilledBeanFromBlock(SugarBean $bean, DataBlockResolved $block): array
+    {
+        require_once 'modules/stic_AWF_Forms/core/FieldModification.php';
+
+        /** @var FieldModification[] $modifications */
+        $modifications = [];
+
+        $hasEmailAddressSupport = isset($bean->emailAddress) && ($bean->emailAddress instanceof SugarEmailAddress);
+
+        // email1 is handled after the loop so the slot redistribution never clobbers
+        // values written for other email slots (email2..email10) mapped in the same block
+        $pendingEmail = null;               // ['informed' => bool, 'value' => mixed, 'old' => mixed] or null
+        $otherInformedEmailSlots = false;
+
+        foreach ($block->formData as $fieldName => $fieldResolved) {
+            if ($fieldResolved === null) {
+                continue;
+            }
+
+            $newValue = $fieldResolved->value;
+            $fieldDef = $bean->field_defs[$fieldName] ?? null;
+
+            // If it is a related field, the real field that changes in the database is the id_name
+            $isRelate = ($fieldDef && isset($fieldDef['type']) && $fieldDef['type'] === 'relate' && !empty($fieldDef['id_name']));
+            $targetField = $isRelate ? $fieldDef['id_name'] : $fieldName;
+
+            $isEmail = isset($bean->field_defs[$targetField]) && self::isEmailField($bean->field_defs[$targetField], $targetField);
+            if ($isEmail && $targetField === 'email') {
+                $targetField = 'email1';
+            }
+
+            $oldValue = isset($bean->$targetField) ? $bean->$targetField : null;
+
+            $fieldType = $fieldDef['type'] ?? ($fieldResolved->dataBlockField?->type ?? '');
+            $isBool = in_array($fieldType, ['bool', 'boolean', 'checkbox'], true);
+            $isNumeric = in_array($fieldType, ['int', 'float', 'double', 'decimal', 'currency'], true);
+            $isFixedValue = ($fieldResolved->dataBlockField !== null
+                && ($fieldResolved->dataBlockField->value_type === DataBlockFieldValueType::FIXED
+                    || $fieldResolved->dataBlockField->type_field === DataBlockFieldType::FIXED));
+
+            // Determine whether the field carries an informed value
+            if ($isBool) {
+                // Unchecked checkboxes/switches arrive as 0 (or casted to false): an explicit uncheck
+                $isInformed = true;
+            } elseif ($isFixedValue) {
+                // Fixed/hidden values come from the form configuration: always informed
+                $isInformed = true;
+            } else {
+                $isInformed = !($newValue === null || $newValue === '' || $newValue === '^^');
+                if ($isInformed && $isNumeric && $fieldResolved->rawValue !== null && trim((string)$fieldResolved->rawValue) === '') {
+                    // A blank numeric input is casted to 0: keep the DB value instead of overwriting it
+                    $isInformed = false;
+                }
+            }
+
+            // Defer the email1 treatment (slot redistribution) until every other field is written
+            if ($isEmail && $hasEmailAddressSupport && $targetField === 'email1') {
+                $pendingEmail = ['informed' => $isInformed, 'value' => $newValue, 'old' => $oldValue];
+                continue;
+            }
+            if ($isEmail && $hasEmailAddressSupport && $isInformed && preg_match('/^email(?:[2-9]|10)$/', $targetField) === 1) {
+                $otherInformedEmailSlots = true;
+            }
+
+            if ($isInformed) {
+                if ($isBool) {
+                    // Normalize the new value to a boolean, like enrichBeanFromBlock does
+                    $newValue = ($newValue === true || $newValue === 1 || $newValue === '1');
+                }
+                if ($oldValue != $newValue) {
+                    $bean->$targetField = $newValue;
+                    $modifications[$targetField] = new FieldModification($targetField, FieldModificationStatus::APPLIED, $newValue, $oldValue);
+                } else {
+                    $modifications[$targetField] = new FieldModification($targetField, FieldModificationStatus::UNCHANGED, $newValue, $oldValue);
+                }
+            } else {
+                $oldIsEmpty = ($oldValue === null || $oldValue === '' || $oldValue === '^^');
+                if ($oldIsEmpty) {
+                    // Both the form and the DB are empty
+                    $modifications[$targetField] = new FieldModification($targetField, FieldModificationStatus::UNCHANGED, $newValue, $oldValue);
+                } else {
+                    // The form arrived empty while the DB already has a value: preserve it
+                    $modifications[$targetField] = new FieldModification($targetField, FieldModificationStatus::IGNORED_EMPTY, $newValue, $oldValue);
+                }
+            }
+        }
+
+        // email1 surgery: distribute the full desired address state over the legacy slots
+        if ($pendingEmail !== null && ($pendingEmail['informed'] || self::beanHasExistingAddresses($bean)) && !$otherInformedEmailSlots) {
+            self::buildLegacyEmailSlots($bean, $pendingEmail['informed'] ? $pendingEmail['value'] : null, $modifications);
+        } elseif ($pendingEmail !== null) {
+            // Standard legacy handling (no extra addresses to protect, or other email slots informed)
+            $oldValue = $pendingEmail['old'];
+            $newValue = $pendingEmail['value'];
+            if ($oldValue != $newValue) {
+                $bean->email1 = $newValue;
+                $modifications['email1'] = new FieldModification('email1', FieldModificationStatus::APPLIED, $newValue, $oldValue);
+            } else {
+                $modifications['email1'] = new FieldModification('email1', FieldModificationStatus::UNCHANGED, $newValue, $oldValue);
+            }
+        }
+
+        return $modifications;
+    }
+
+    /**
+     * Tells whether the bean already has email addresses linked in DB.
+     */
+    private static function beanHasExistingAddresses(SugarBean $bean): bool
+    {
+        return isset($bean->emailAddress)
+            && ($bean->emailAddress instanceof SugarEmailAddress)
+            && !empty($bean->emailAddress->addresses);
+    }
+
+    /**
+     * SugarEmailAddress re-parse (needsToParseLegacyAddresses) rebuilds the full desired address
+     * state at save time and saveEmail() reconciles the links without unlinking any address.
+     *
+     * Desired state:
+     *  - The received address first, as primary (when informed; inserted if new, promoted if it
+     *    already existed as secondary, preserving its own flags).
+     *  - Every previously stored address kept as secondary, preserving its own opt-out/invalid
+     *    flags, the previous primary being degraded to secondary.
+     *
+     * Known limitation (accepted in the plan): reply_to flags are not propagated through the
+     * legacy slots (the re-parse sets them to 0), and lists longer than 10 addresses are
+     * truncated with a warning.
+     *
+     * @param SugarBean $bean The bean to prepare for save
+     * @param ?string $receivedPrimary The address received from the form (null when the field arrived empty)
+     * @param array<string, FieldModification> $modifications Modifications list (email1 entry is added/overwritten here)
+     */
+    private static function buildLegacyEmailSlots(SugarBean $bean, ?string $receivedPrimary, array &$modifications): void
+    {
+        $emailAddress = $bean->emailAddress;
+        $currentAddresses = is_array($emailAddress->addresses) ? array_values($emailAddress->addresses) : [];
+        $oldValue = isset($bean->email1) ? $bean->email1 : null;
+
+        // Build the desired address list
+        $desired = [];
+        $receivedTrimmed = ($receivedPrimary !== null) ? trim($receivedPrimary) : null;
+        if ($receivedTrimmed !== null && $receivedTrimmed !== '') {
+            $desired[] = ['email_address' => $receivedTrimmed, 'opt_out' => 0, 'invalid_email' => 0];
+        }
+        foreach ($currentAddresses as $address) {
+            $currentAddress = trim((string)($address['email_address'] ?? ''));
+            if ($currentAddress === '') {
+                continue;
+            }
+            if ($receivedTrimmed !== null && strcasecmp($receivedTrimmed, $currentAddress) === 0) {
+                // The received address already exists: keep its own flags for the primary slot
+                $desired[0]['opt_out'] = (int)($address['opt_out'] ?? 0);
+                $desired[0]['invalid_email'] = (int)($address['invalid_email'] ?? 0);
+                continue;
+            }
+            $desired[] = [
+                'email_address' => $currentAddress,
+                'opt_out' => (int)($address['opt_out'] ?? 0),
+                'invalid_email' => (int)($address['invalid_email'] ?? 0),
+            ];
+        }
+
+        if (count($desired) > 10) {
+            $GLOBALS['log']->warn("Line ".__LINE__.": ".__METHOD__.": The record has more than 10 email addresses; the list will be truncated to the first 10.");
+            $desired = array_slice($desired, 0, 10);
+        }
+
+        // Write the legacy slots (emailN + emailN_opt_out + emailN_invalid)
+        $slotIndex = 0;
+        foreach ($desired as $address) {
+            $slotIndex++;
+            $bean->{'email' . $slotIndex} = $address['email_address'];
+            $bean->{'email' . $slotIndex . '_opt_out'} = (int)$address['opt_out'];
+            $bean->{'email' . $slotIndex . '_invalid'} = (int)$address['invalid_email'];
+        }
+        // Clear the remaining slots so the re-parse ignores them
+        for ($i = $slotIndex + 1; $i <= 10; $i++) {
+            $bean->{'email' . $i} = '';
+            unset($bean->{'email' . $i . '_opt_out'});
+            unset($bean->{'email' . $i . '_invalid'});
+        }
+
+        // Keep the bean-level flags consistent with the (new) primary address
+        if ($receivedTrimmed !== null && $receivedTrimmed !== '') {
+            $bean->email1 = $receivedTrimmed;
+            if (isset($bean->email_opt_out)) {
+                $bean->email_opt_out = (string)(int)($desired[0]['opt_out'] ?? 0);
+            }
+            if (isset($bean->invalid_email)) {
+                $bean->invalid_email = (string)(int)($desired[0]['invalid_email'] ?? 0);
+            }
+        }
+
+        // Register the modification of the primary address
+        if ($receivedTrimmed !== null && $receivedTrimmed !== '') {
+            if ($oldValue != $receivedTrimmed) {
+                $modifications['email1'] = new FieldModification('email1', FieldModificationStatus::APPLIED, $receivedTrimmed, $oldValue);
+            } else {
+                $modifications['email1'] = new FieldModification('email1', FieldModificationStatus::UNCHANGED, $receivedTrimmed, $oldValue);
+            }
+        } else {
+            // The field arrived empty and the existing primary address is preserved
+            $modifications['email1'] = new FieldModification('email1', FieldModificationStatus::IGNORED_EMPTY, '', $oldValue);
+        }
+    }
 }

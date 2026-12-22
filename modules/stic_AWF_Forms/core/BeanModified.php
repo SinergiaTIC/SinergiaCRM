@@ -28,6 +28,7 @@ if (!defined('sugarEntry') || !sugarEntry) {
 enum BeanModificationType: string {
     case CREATED  = 'created';
     case UPDATED  = 'updated';
+    case UPDATED_FILLED = 'updated_filled';
     case ENRICHED = 'enriched';
     case SKIPPED  = 'skipped';
     case METADATA = 'metadata';
