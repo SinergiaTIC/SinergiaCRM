@@ -346,7 +346,7 @@ $mod_strings = array(
 
     // Alphabetical dropdowns
     'LBL_STIC_SEARCH_SELECTS_THRESHOLD' => 'Buscar en campos desplegables',
-    'LBL_STIC_SEARCH_SELECTS_THRESHOLD_DESC' => 'Esta opción permite establecer en qué campos de tipo desplegable se mostrará un cuadro de búsqueda al abrirlos. Las opciones son "Nunca", "Siempre" o a partir de un determinado número de elementos.',
+    'LBL_STIC_SEARCH_SELECTS_THRESHOLD_DESC' => 'Esta opción establece en qué campos de tipo desplegable se mostrará un cuadro de búsqueda al abrirlos. Las opciones son "Nunca", "Siempre" o a partir de un determinado número de elementos.',
     'LBL_STIC_SELECTS_ORDER' => 'Orden de los desplegables',
-    'LBL_STIC_SELECTS_ORDER_DESC' => 'Esta opción establece el comportamiento global de las listas desplegables: "Orden alfabético" ordena alfabéticamente todos los desplegables, "Mantener orden predefinido" los deja tal y como están definidos y "Desactivar función" desactiva el orden alfabético (ignorando la configuración por campo de Estudio). El buscador sigue funcionando según la opción "Buscar en campos desplegables".',
+    'LBL_STIC_SELECTS_ORDER_DESC' => 'Esta opción establece la ordenación global de las listas desplegables: "Orden alfabético", "Mantener orden definido" para conservair la ordenación particular de cada lista establecida en Estudio y "Desactivado" desactiva el orden alfabético (ignorando la configuración por campo de Estudio).',
 );
