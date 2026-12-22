@@ -43,6 +43,7 @@ include_once __DIR__."/IFrontendAction.php";
 include_once __DIR__."/IWebhookDecodable.php";
 
 include_once __DIR__."/UI/UIActionDefinition.php";
+include_once __DIR__."/UI/UITargetFieldActionDefinition.php";
 
 include_once __DIR__."/Validator/ValidatorActionDefinition.php";
 
