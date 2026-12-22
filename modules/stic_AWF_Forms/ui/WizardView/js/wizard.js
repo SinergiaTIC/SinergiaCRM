@@ -251,6 +251,40 @@ function wizardForm() {
           }
         });
       }
+
+      // Store for the Legal Link Modal (field descriptions in Step 2 and
+      // section subtitles in Step 4): the target object and the property name
+      // where the Markdown link must be appended are passed on open()
+      if (!Alpine.store('legalLinkModal')) {
+        Alpine.store('legalLinkModal', {
+          isOpen: false,
+          linkText: '',
+          linkUrl: '',
+          target: null,
+          targetProperty: 'description',
+
+          open(target, property = 'description') {
+            this.target = target;
+            this.targetProperty = property;
+            this.linkText = '';
+            this.linkUrl = '';
+            this.isOpen = true;
+          },
+
+          close() {
+            this.isOpen = false;
+          },
+
+          insert() {
+            if (!this.linkText || !this.linkUrl || !this.target) return;
+
+            const md = ` [${this.linkText}](${this.linkUrl})`;
+            this.target[this.targetProperty] = (this.target[this.targetProperty] || '') + md;
+
+            this.close();
+          }
+        });
+      }
     },
 
     async initWizard() {
@@ -1059,36 +1093,6 @@ class WizardStep2 {
           });
         }
 
-        // Store for the Legal Link Modal
-        if (!Alpine.store('legalLinkModal')) {
-          Alpine.store('legalLinkModal', {
-            isOpen: false,
-            linkText: '',
-            linkUrl: '',
-            targetField: null, 
-
-            open(field) {
-              this.targetField = field;
-              this.linkText = '';
-              this.linkUrl = '';
-              this.isOpen = true;
-            },
-
-            close() {
-              this.isOpen = false;
-            },
-
-            insert() {
-              if (!this.linkText || !this.linkUrl || !this.targetField) return;
-              
-              const md = ` [${this.linkText}](${this.linkUrl})`;
-              this.targetField.description = (this.targetField.description || '') + md;
-              
-              this.close();
-            }
-          });
-        }
-        
         // Store for the Relationship Creator management
         if (!Alpine.store('relCreator')) {
           Alpine.store('relCreator', {

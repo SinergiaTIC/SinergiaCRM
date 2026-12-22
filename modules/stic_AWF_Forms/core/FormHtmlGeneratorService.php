@@ -722,7 +722,7 @@ class FormHtmlGeneratorService {
                                 $html .= "<h4 class='awf-section-title-panel mb-0 border-0 pb-0'>".htmlspecialchars($section->title, ENT_QUOTES, 'UTF-8')."</h4>" .$this->newLine();
                             }
                             if (!empty($section->subtitle)) {
-                                $parsedSubtitle = htmlspecialchars($section->subtitle, ENT_QUOTES, 'UTF-8');
+                                $parsedSubtitle = stic_AWFUtils::parseSubtitleMarkdown($section->subtitle);
                                 $marginTop = !empty($section->title) ? "mt-1" : "";
                                 $html .= "<div class='awf-section-subtitle text-muted {$marginTop}' style='font-size: 0.9em; font-weight: normal; line-height: 1.4;'>{$parsedSubtitle}</div>" .$this->newLine();
                             }
@@ -744,7 +744,7 @@ class FormHtmlGeneratorService {
                                 $html .= "<span>".htmlspecialchars($section->title, ENT_QUOTES, 'UTF-8')."</span>" .$this->newLine();
                             }
                             if (!empty($section->subtitle)) {
-                                $parsedSubtitle = htmlspecialchars($section->subtitle, ENT_QUOTES, 'UTF-8');
+                                $parsedSubtitle = stic_AWFUtils::parseSubtitleMarkdown($section->subtitle);
                                 $marginTop = !empty($section->title) ? "mt-1" : "";
                                 $html .= "<span class='awf-section-subtitle text-muted d-block {$marginTop}' style='font-size: 0.85em; font-weight: normal; line-height: 1.4;'>{$parsedSubtitle}</span>" .$this->newLine();
                             }
@@ -780,7 +780,7 @@ class FormHtmlGeneratorService {
      */
     private function renderContainerSections(FormLayoutSection $section, FormConfig $config, FormTheme $theme, ?string $instanceIndexVar, ?string $currentGroupRootId, array $outerIndexVars, bool $bordered): string {
         $sectionTitle = htmlspecialchars($section->title ?? '', ENT_QUOTES, 'UTF-8');
-        $sectionSubtitle = htmlspecialchars($section->subtitle ?? '', ENT_QUOTES, 'UTF-8');
+        $sectionSubtitle = stic_AWFUtils::parseSubtitleMarkdown($section->subtitle ?? '');
 
         // Collect renderable nested sections (panes) + direct elements
         $panes = [];
@@ -837,7 +837,7 @@ class FormHtmlGeneratorService {
                     // meets the tab bar cleanly.
                     $tabsHtml .= "<div class='card awf-section-card rounded-top-0 p-3'>" . $this->newLine('+');
                     {
-                        $paneSubtitle = htmlspecialchars($pane->subtitle ?? '', ENT_QUOTES, 'UTF-8');
+                        $paneSubtitle = stic_AWFUtils::parseSubtitleMarkdown($pane->subtitle ?? '');
                         if ($paneSubtitle !== '') $tabsHtml .= "<div class='awf-section-subtitle text-muted mb-2' style='font-size: 0.9em; font-weight: normal; line-height: 1.4;'>{$paneSubtitle}</div>" . $this->newLine();
                         $tabsHtml .= $this->renderSectionNode($pane, $config, $theme, $instanceIndexVar, $currentGroupRootId, $outerIndexVars, false);
                     }
@@ -941,7 +941,7 @@ class FormHtmlGeneratorService {
      */
     private function renderAccordionSections(FormLayoutSection $section, FormConfig $config, FormTheme $theme, ?string $instanceIndexVar, ?string $currentGroupRootId, array $outerIndexVars, bool $bordered): string {
         $sectionTitle = htmlspecialchars($section->title ?? '', ENT_QUOTES, 'UTF-8');
-        $sectionSubtitle = htmlspecialchars($section->subtitle ?? '', ENT_QUOTES, 'UTF-8');
+        $sectionSubtitle = stic_AWFUtils::parseSubtitleMarkdown($section->subtitle ?? '');
 
         // Collect renderable nested sections (items) + direct elements
         $items = [];
@@ -974,7 +974,7 @@ class FormHtmlGeneratorService {
         {
             foreach ($items as $item) {
                 $itemLabel = htmlspecialchars($item->title !== '' ? $item->title : translate('LBL_SECTION_NO_TITLE', 'stic_AWF_Forms'), ENT_QUOTES, 'UTF-8');
-                $itemSubtitle = htmlspecialchars($item->subtitle ?? '', ENT_QUOTES, 'UTF-8');
+                $itemSubtitle = stic_AWFUtils::parseSubtitleMarkdown($item->subtitle ?? '');
                 $accHtml .= "<div class='awf-accordion-item' data-awf-item='{$item->id}'>" . $this->newLine('+');
                 {
                     $accHtml .= "<button type='button' class='awf-accordion-header' :class=\"openItem === '{$item->id}' ? 'is-open' : ''\" @click=\"openItem = (openItem === '{$item->id}' ? null : '{$item->id}')\" :aria-expanded=\"(openItem === '{$item->id}').toString()\">" . $this->newLine('+');
@@ -1792,7 +1792,7 @@ class FormHtmlGeneratorService {
                 if ($isTabsGroup) {
                     $instanceTitle = $isRepeatable ? "{$instanceTitleExpression} + ' #' + (index + 1)" : $instanceTitleExpression;
                     // The element template's subtitle shows in gray inside each tab
-                    $tabsSubtitle = ($templateSection !== null && $templateSection->subtitle !== '') ? htmlspecialchars($templateSection->subtitle, ENT_QUOTES, 'UTF-8') : '';
+                    $tabsSubtitle = ($templateSection !== null && $templateSection->subtitle !== '') ? stic_AWFUtils::parseSubtitleMarkdown($templateSection->subtitle) : '';
                     $tabsHtml = "<div class='awf-tabs-container' style='grid-column: 1 / -1;'>" . $this->newLine('+');
                     $tabsHtml .= "<div class='nav nav-tabs'>" . $this->newLine('+');
                     {
@@ -1903,7 +1903,7 @@ class FormHtmlGeneratorService {
                                     $html .= "<div class='awf-section-title-wrapper'>" . $this->newLine('+');
                                     {
                                         if ($section->title !== '') $html .= "<span>" . htmlspecialchars($section->title, ENT_QUOTES, 'UTF-8') . "</span>" . $this->newLine();
-                                        if ($section->subtitle !== '') $html .= "<span class='awf-section-subtitle text-muted d-block mt-1' style='font-size: 0.85em; font-weight: normal; line-height: 1.4;'>" . htmlspecialchars($section->subtitle, ENT_QUOTES, 'UTF-8') . "</span>" . $this->newLine();
+                                        if ($section->subtitle !== '') $html .= "<span class='awf-section-subtitle text-muted d-block mt-1' style='font-size: 0.85em; font-weight: normal; line-height: 1.4;'>" . stic_AWFUtils::parseSubtitleMarkdown($section->subtitle) . "</span>" . $this->newLine();
                                     }
                                     $html .= "</div>" . $this->newLine('-');
                                     $html .= $tabsGroupToggleBtn . $this->newLine();
@@ -1915,7 +1915,7 @@ class FormHtmlGeneratorService {
                                     $html .= "<div class='awf-section-title-wrapper'>" . $this->newLine('+');
                                     {
                                         if ($section->title !== '') $html .= "<h4 class='awf-section-title-panel mb-0 border-0 pb-0'>" . htmlspecialchars($section->title, ENT_QUOTES, 'UTF-8') . "</h4>" . $this->newLine();
-                                        if ($section->subtitle !== '') $html .= "<div class='awf-section-subtitle text-muted mt-1' style='font-size: 0.9em; font-weight: normal; line-height: 1.4;'>" . htmlspecialchars($section->subtitle, ENT_QUOTES, 'UTF-8') . "</div>" . $this->newLine();
+                                        if ($section->subtitle !== '') $html .= "<div class='awf-section-subtitle text-muted mt-1' style='font-size: 0.9em; font-weight: normal; line-height: 1.4;'>" . stic_AWFUtils::parseSubtitleMarkdown($section->subtitle) . "</div>" . $this->newLine();
                                     }
                                     $html .= "</div>" . $this->newLine('-');
                                     $html .= $tabsGroupToggleBtn . $this->newLine();
@@ -1938,7 +1938,7 @@ class FormHtmlGeneratorService {
                     //     one open at a time (`openItem`). Mirrors the tabs group:
                     //     same chrome, same add/remove controls ---
                     $instanceTitle = $isRepeatable ? "{$instanceTitleExpression} + ' #' + (index + 1)" : $instanceTitleExpression;
-                    $accSubtitle = ($templateSection !== null && $templateSection->subtitle !== '') ? htmlspecialchars($templateSection->subtitle, ENT_QUOTES, 'UTF-8') : '';
+                    $accSubtitle = ($templateSection !== null && $templateSection->subtitle !== '') ? stic_AWFUtils::parseSubtitleMarkdown($templateSection->subtitle) : '';
                     $accHtml = "<div class='awf-accordion' style='grid-column: 1 / -1;'>" . $this->newLine('+');
                     {
                         $accHtml .= "<template x-for='(instance, index) in instances' :key='instance.id'>" . $this->newLine('+');
@@ -2017,7 +2017,7 @@ class FormHtmlGeneratorService {
                                     $html .= "<div class='awf-section-title-wrapper'>" . $this->newLine('+');
                                     {
                                         if ($section->title !== '') $html .= "<span>" . htmlspecialchars($section->title, ENT_QUOTES, 'UTF-8') . "</span>" . $this->newLine();
-                                        if ($section->subtitle !== '') $html .= "<span class='awf-section-subtitle text-muted d-block mt-1' style='font-size: 0.85em; font-weight: normal; line-height: 1.4;'>" . htmlspecialchars($section->subtitle, ENT_QUOTES, 'UTF-8') . "</span>" . $this->newLine();
+                                        if ($section->subtitle !== '') $html .= "<span class='awf-section-subtitle text-muted d-block mt-1' style='font-size: 0.85em; font-weight: normal; line-height: 1.4;'>" . stic_AWFUtils::parseSubtitleMarkdown($section->subtitle) . "</span>" . $this->newLine();
                                     }
                                     $html .= "</div>" . $this->newLine('-');
                                     $html .= $accGroupToggleBtn . $this->newLine();
@@ -2029,7 +2029,7 @@ class FormHtmlGeneratorService {
                                     $html .= "<div class='awf-section-title-wrapper'>" . $this->newLine('+');
                                     {
                                         if ($section->title !== '') $html .= "<h4 class='awf-section-title-panel mb-0 border-0 pb-0'>" . htmlspecialchars($section->title, ENT_QUOTES, 'UTF-8') . "</h4>" . $this->newLine();
-                                        if ($section->subtitle !== '') $html .= "<div class='awf-section-subtitle text-muted mt-1' style='font-size: 0.9em; font-weight: normal; line-height: 1.4;'>" . htmlspecialchars($section->subtitle, ENT_QUOTES, 'UTF-8') . "</div>" . $this->newLine();
+                                        if ($section->subtitle !== '') $html .= "<div class='awf-section-subtitle text-muted mt-1' style='font-size: 0.9em; font-weight: normal; line-height: 1.4;'>" . stic_AWFUtils::parseSubtitleMarkdown($section->subtitle) . "</div>" . $this->newLine();
                                     }
                                     $html .= "</div>" . $this->newLine('-');
                                     $html .= $accGroupToggleBtn . $this->newLine();
@@ -2080,7 +2080,7 @@ class FormHtmlGeneratorService {
                                 {
                                     if ($section->title !== '') $html .= "<span>" . htmlspecialchars($section->title, ENT_QUOTES, 'UTF-8') . "</span>" . $this->newLine();
                                     if ($section->subtitle !== '') {
-                                        $parsedSubtitle = htmlspecialchars($section->subtitle, ENT_QUOTES, 'UTF-8');
+                                        $parsedSubtitle = stic_AWFUtils::parseSubtitleMarkdown($section->subtitle);
                                         $marginTop = ($section->title !== '') ? 'mt-1' : '';
                                         $html .= "<span class='awf-section-subtitle text-muted d-block {$marginTop}' style='font-size: 0.85em; font-weight: normal; line-height: 1.4;'>{$parsedSubtitle}</span>" . $this->newLine();
                                     }
@@ -2096,7 +2096,7 @@ class FormHtmlGeneratorService {
                                 {
                                     if ($section->title !== '') $html .= "<h4 class='awf-section-title-panel mb-0 border-0 pb-0'>" . htmlspecialchars($section->title, ENT_QUOTES, 'UTF-8') . "</h4>" . $this->newLine();
                                     if ($section->subtitle !== '') {
-                                        $parsedSubtitle = htmlspecialchars($section->subtitle, ENT_QUOTES, 'UTF-8');
+                                        $parsedSubtitle = stic_AWFUtils::parseSubtitleMarkdown($section->subtitle);
                                         $marginTop = ($section->title !== '') ? 'mt-1' : '';
                                         $html .= "<div class='awf-section-subtitle text-muted {$marginTop}' style='font-size: 0.9em; font-weight: normal; line-height: 1.4;'>{$parsedSubtitle}</div>" . $this->newLine();
                                     }
@@ -2179,7 +2179,7 @@ class FormHtmlGeneratorService {
                     $tIsCard = $templateSection !== null && $templateSection->containerType === 'card';
                     $tCollapsible = $templateSection !== null && !empty($templateSection->isCollapsible);
                     $tStartOpen = ($templateSection !== null && empty($templateSection->isCollapsed)) ? 'true' : 'false';
-                    $tSubtitle = ($templateSection !== null && $templateSection->subtitle !== '') ? htmlspecialchars($templateSection->subtitle, ENT_QUOTES, 'UTF-8') : '';
+                    $tSubtitle = ($templateSection !== null && $templateSection->subtitle !== '') ? stic_AWFUtils::parseSubtitleMarkdown($templateSection->subtitle) : '';
                     $instanceXData = $tCollapsible
                         ? "x-data=\"{ {$instanceVar}: index, open: {$tStartOpen} }\" @invalid.capture=\"open = true\""
                         : "x-data=\"{ {$instanceVar}: index }\"";

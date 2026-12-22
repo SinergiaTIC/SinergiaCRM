@@ -1233,14 +1233,42 @@ class stic_AWFUtils {
     public static function parseAnchorMarkdown(string $text): string {
         if (empty($text)) return '';
 
+        return nl2br(self::replaceAnchorMarkdown($text));
+    }
+
+    /**
+     * Parse a section subtitle into safe HTML: the plain text is fully escaped
+     * and then links in Markdown format [text](url) are converted to HTML anchor
+     * tags with the same whitelist of URL schemes as parseAnchorMarkdown().
+     * Unlike parseAnchorMarkdown() no <br> tags are added: subtitles rely on the
+     * CSS 'white-space: pre-line' of .awf-section-subtitle to preserve line breaks.
+     * @param string $text The plain text subtitle to parse
+     * @return string The parsed subtitle (escaped html with safe anchor tags)
+     */
+    public static function parseSubtitleMarkdown(string $text): string {
+        if ($text === '' || $text === null) return '';
+
+        return self::replaceAnchorMarkdown(htmlspecialchars($text, ENT_QUOTES, 'UTF-8'));
+    }
+
+    /**
+     * Replace links in Markdown format [text](url) with HTML anchor tags.
+     * Whitelist of URL schemes: http, https, mailto, tel, sms, plus relative
+     * links or anchors starting with /, ? or #. All links get target="_blank"
+     * and rel="noopener noreferrer" to prevent tabnabbing.
+     * NOTE: this method does NOT escape the input text: the caller is
+     * responsible for HTML-escaping everything that must not become markup
+     * (see parseSubtitleMarkdown()).
+     * @param string $html The text to process
+     * @return string The text with Markdown links converted to anchor tags
+     */
+    private static function replaceAnchorMarkdown(string $html): string {
         // Whitelist: we allow http://, https://, mailto:, tel:, sms:
         // We also allow relative links or anchors that start with /, ? or #.
         $pattern = '/\[([^\]]+)\]\(((?:https?:\/\/|mailto:|tel:|sms:|[#\/\?])[^\)]+)\)/i';
         $replacement = '<a href="$2" target="_blank" rel="noopener noreferrer" class="awf-link" title="$1">$1</a>';
-        
-        $html = preg_replace($pattern, $replacement, $text);
 
-        return nl2br($html);
+        return preg_replace($pattern, $replacement, $html);
     }
 
     /**
