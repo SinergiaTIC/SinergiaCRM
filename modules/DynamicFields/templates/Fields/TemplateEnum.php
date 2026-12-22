@@ -53,6 +53,13 @@ class TemplateEnum extends TemplateText
     public $default_value = '';
     public $dependency ; // any dependency information
     public $supports_unified_search = true;
+    // STIC-Custom 20261221 ART - Alphabetical dropdowns
+    // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
+    // Sort behavior of the field's dropdown ('' = default, 'alphabetical',
+    // 'predefined'), configurable in Studio. See the vardef_map entry below
+    // and the "stic_dropdown_order" handling in get_field_def()
+    public $stic_dropdown_order = '';
+    // END STIC-Custom
 
     public function __construct()
     {
@@ -62,6 +69,14 @@ class TemplateEnum extends TemplateText
             'action' => 'action' ,
             'visibility_grid' => 'visibility_grid',
         ) ;
+        // STIC-Custom 20261221 ART - Alphabetical dropdowns
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
+        // Per-field dropdown sort behavior (editable in Studio): populateFromPost()
+        // reads it from the request and get_field_def() exposes it in the vardefs,
+        // so it is persisted in the _override_ files like other extended properties
+        // (same pattern as "disable_num_format", STIC#589)
+        $this->localVardefMap['stic_dropdown_order'] = 'stic_dropdown_order';
+        // END STIC-Custom
         $this->vardef_map = array_merge($this->vardef_map, $this->localVardefMap) ;
     }
 
@@ -151,6 +166,14 @@ class TemplateEnum extends TemplateText
         $def['default'] = !empty($this->default) ? $this->default : $this->default_value;
         $def['len'] = $this->max_size;
         $def['studio'] = 'visible';
+        // STIC-Custom 20261221 ART - Alphabetical dropdowns
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
+        // Per-field dropdown sort behavior ('' = default, 'alphabetical',
+        // 'predefined'). Always exposed (same pattern as "disable_num_format",
+        // STIC#589) so that resetting the value back to the default in Studio
+        // overwrites the value previously saved in the _override_ files
+        $def['stic_dropdown_order'] = $this->stic_dropdown_order ?? '';
+        // END STIC-Custom
         // this class may be extended, so only do the unserialize for genuine TemplateEnums
         if (get_class($this) == 'TemplateEnum' && empty($def['dependency'])) {
             $def['dependency'] = $this->ext4 !== null? unserialize(html_entity_decode((string) $this->ext4)) : null ;

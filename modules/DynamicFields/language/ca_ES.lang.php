@@ -103,4 +103,12 @@ $mod_strings = array(
     'COLUMN_TITLE_PARENT_ENUM' => 'Camp de la llista desplegable principal',
     'LBL_INSERT_FIELD' => 'Insereix camp',
     'LBL_INVALID_LOGIC' => 'La lògica no és vàlida',
+
+    // STIC-Custom 20261221 ART - Alphabetical dropdowns
+    // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
+    'LBL_STIC_DROPDOWN_ORDER' => 'Ordre del desplegable',
+    'LBL_STIC_DROPDOWN_ORDER_DEFAULT' => 'Per defecte (configuració del sistema)',
+    'LBL_STIC_DROPDOWN_ORDER_ALPHABETICAL' => 'Ordre alfabètic',
+    'LBL_STIC_DROPDOWN_ORDER_PREDEFINED' => "Mantenir l'ordre definit",
+    // END STIC-Custom
 );

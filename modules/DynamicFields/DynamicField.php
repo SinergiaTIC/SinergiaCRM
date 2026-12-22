@@ -732,6 +732,11 @@ class DynamicField
             // 3) The properties are massupdate, disable_num_format, enable_range_search or audit. These properties are added as exceptions to force their 
             // inclusion in the _override file, otherwise their default empty value defined in SticVardefs won't be overwritten. 
             // STIC#589
+            // STIC-Custom 20261221 ART - Alphabetical dropdowns
+            // https://github.com/SinergiaTIC/SinergiaCRM/pull/1551
+            // 3b) stic_dropdown_order is forced too, so that
+            // resetting it back to the default value in Studio overwrites the value previously saved in the
+            // _override_ file. It is not a fields_meta_data column either.
             // 4) When the required, duplicate_merge, default and/or display_default properties of a field are defined as non-empty in fields_meta_data, and an empty value 
             // is set afterwards, the action won't be considered a change and the new default empty value won't be written in the _override_ file, so these properties 
             // are added as exceptions too.
@@ -741,6 +746,7 @@ class DynamicField
             if ( ($field->$property ?? null) != ($fmd->$property ?? null)
                 || $property == 'inline_edit' || $property == 'labelValue'
                 || $property == 'massupdate'  || $property == 'disable_num_format' || $property == 'enable_range_search' || $property == 'audit'
+                || $property == 'stic_dropdown_order'
                 || $property == 'default' || $property == 'display_default' || $property == 'duplicate_merge' || $property == 'required'
 
             ) {
