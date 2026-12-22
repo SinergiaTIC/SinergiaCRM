@@ -297,7 +297,7 @@ $listViewDefs['Accounts'] = array (
   'STIC_IDENTIFICATION_NUMBER_C' => 
   array (
     'type' => 'varchar',
-    'default' => false,
+    'default' => true,
     'studio' => 'visible',
     'label' => 'LBL_STIC_IDENTIFICATION_NUMBER',
     'width' => '10%',
