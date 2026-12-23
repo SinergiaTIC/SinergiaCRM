@@ -103,8 +103,8 @@ function clearAll() {
 {{/if}}
 <div id='addform' style='display:none;position:relative;z-index:2;left:0px;top:0px;'>
 {{* STIC-Custom 20261223 ART - Adds enctype="multipart/form-data" to the QuickCreate popup form, so file fields are properly submitted in $_FILES and saved
-// https://github.com/SinergiaTIC/SinergiaCRM/pull/ *}}
-{{* <form name="form_QuickCreate_{$module}" id="form_QuickCreate_{$module}" {*onsubmit="return check_form('form_popupQuickCreate{$module}');"*} method="post" action="index.php"> *}}
+https://github.com/SinergiaTIC/SinergiaCRM/pull/1679 *}}
+{{* <form name="form_QuickCreate_{$module}" id="form_QuickCreate_{$module}" {*onsubmit="return check_form('form_popupQuickCreate{$module}');* } method="post" action="index.php"> *}}
 <form name="form_QuickCreate_{$module}" id="form_QuickCreate_{$module}" {*onsubmit="return check_form('form_popupQuickCreate{$module}');"*} method="post" action="index.php" enctype="multipart/form-data">
 {{* END STIC-Custom *}}
 {$ADDFORMHEADER}

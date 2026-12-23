@@ -27,7 +27,7 @@ if (!defined('sugarEntry') || !sugarEntry) {
 require_once 'include/SugarObjects/forms/FormBase.php';
 
 // STIC-Custom 20261223 ART - Create record from popup
-// https://github.com/SinergiaTIC/SinergiaCRM/pull/
+// https://github.com/SinergiaTIC/SinergiaCRM/pull/1679
 // FormBase class for the Notes module, used to handle the creation of new records from the popup view.
 #[\AllowDynamicProperties]
 class NotesFormBase extends FormBase
