@@ -27,38 +27,15 @@ if (!defined('sugarEntry') || !sugarEntry) {
 require_once 'include/SugarObjects/forms/FormBase.php';
 
 // FormBase class for the stic_Training module, used to handle the creation of new records from the popup view.
-#[\AllowDynamicProperties]
 class stic_TrainingFormBase extends FormBase
 {
     public $moduleName = 'stic_Training';
     public $objectName = 'stic_Training';
-
-    /**
-     * Saves a new record created from a popup form
-     *
-     * @param string $prefix
-     * @param bool $redirect
-     * @param bool $useRequired
-     * @return SugarBean|null The saved bean or null when the save is not performed
-     */
     public function handleSave($prefix, $redirect = true, $useRequired = false)
     {
         require_once 'include/formbase.php';
-
-        if (!ACLController::checkAccess('stic_Training', 'edit', true)) {
-            ACLController::displayNoAccess();
-            return null;
-        }
-
-        $focus = BeanFactory::newBean('stic_Training');
-
-        if ($useRequired && !checkRequired($prefix, array_keys($focus->required_fields))) {
-            return null;
-        }
-
+        $focus = new stic_Training();
         $focus = populateFromPost($prefix, $focus);
         $focus->save();
-
-        return $focus;
     }
 }

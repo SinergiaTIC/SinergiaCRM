@@ -29,39 +29,16 @@ require_once 'include/SugarObjects/forms/FormBase.php';
 // STIC-Custom 20261223 ART - Create record from popup
 // https://github.com/SinergiaTIC/SinergiaCRM/pull/1679
 // FormBase class for the Tasks module, used to handle the creation of new records from the popup view.
-#[\AllowDynamicProperties]
 class TasksFormBase extends FormBase
 {
     public $moduleName = 'Tasks';
     public $objectName = 'Task';
-
-    /**
-     * Saves a new record created from a popup form
-     *
-     * @param string $prefix
-     * @param bool $redirect
-     * @param bool $useRequired
-     * @return SugarBean|null The saved bean or null when the save is not performed
-     */
     public function handleSave($prefix, $redirect = true, $useRequired = false)
     {
         require_once 'include/formbase.php';
-
-        if (!ACLController::checkAccess('Tasks', 'edit', true)) {
-            ACLController::displayNoAccess();
-            return null;
-        }
-
-        $focus = BeanFactory::newBean('Tasks');
-
-        if ($useRequired && !checkRequired($prefix, array_keys($focus->required_fields))) {
-            return null;
-        }
-
+        $focus = new Task();
         $focus = populateFromPost($prefix, $focus);
         $focus->save();
-
-        return $focus;
     }
 }
 // END STIC-Custom

@@ -27,38 +27,15 @@ if (!defined('sugarEntry') || !sugarEntry) {
 require_once 'include/SugarObjects/forms/FormBase.php';
 
 // FormBase class for the stic_Time_Tracker module, used to handle the creation of new records from the popup view.
-#[\AllowDynamicProperties]
 class stic_Time_TrackerFormBase extends FormBase
 {
     public $moduleName = 'stic_Time_Tracker';
     public $objectName = 'stic_Time_Tracker';
-
-    /**
-     * Saves a new record created from a popup form
-     *
-     * @param string $prefix
-     * @param bool $redirect
-     * @param bool $useRequired
-     * @return SugarBean|null The saved bean or null when the save is not performed
-     */
     public function handleSave($prefix, $redirect = true, $useRequired = false)
     {
         require_once 'include/formbase.php';
-
-        if (!ACLController::checkAccess('stic_Time_Tracker', 'edit', true)) {
-            ACLController::displayNoAccess();
-            return null;
-        }
-
-        $focus = BeanFactory::newBean('stic_Time_Tracker');
-
-        if ($useRequired && !checkRequired($prefix, array_keys($focus->required_fields))) {
-            return null;
-        }
-
+        $focus = new stic_Time_Tracker();
         $focus = populateFromPost($prefix, $focus);
         $focus->save();
-
-        return $focus;
     }
 }

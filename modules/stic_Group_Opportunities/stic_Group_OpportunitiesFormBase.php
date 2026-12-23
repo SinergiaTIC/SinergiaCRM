@@ -27,38 +27,15 @@ if (!defined('sugarEntry') || !sugarEntry) {
 require_once 'include/SugarObjects/forms/FormBase.php';
 
 // FormBase class for the stic_Group_Opportunities module, used to handle the creation of new records from the popup view.
-#[\AllowDynamicProperties]
 class stic_Group_OpportunitiesFormBase extends FormBase
 {
     public $moduleName = 'stic_Group_Opportunities';
     public $objectName = 'stic_Group_Opportunities';
-
-    /**
-     * Saves a new record created from a popup form
-     *
-     * @param string $prefix
-     * @param bool $redirect
-     * @param bool $useRequired
-     * @return SugarBean|null The saved bean or null when the save is not performed
-     */
     public function handleSave($prefix, $redirect = true, $useRequired = false)
     {
         require_once 'include/formbase.php';
-
-        if (!ACLController::checkAccess('stic_Group_Opportunities', 'edit', true)) {
-            ACLController::displayNoAccess();
-            return null;
-        }
-
-        $focus = BeanFactory::newBean('stic_Group_Opportunities');
-
-        if ($useRequired && !checkRequired($prefix, array_keys($focus->required_fields))) {
-            return null;
-        }
-
+        $focus = new stic_Group_Opportunities();
         $focus = populateFromPost($prefix, $focus);
         $focus->save();
-
-        return $focus;
     }
 }
