@@ -547,11 +547,11 @@ $mod_strings = array (
 
   // ShowMessageAction
   'LBL_SHOW_MESSAGE_ACTION_TITLE' => 'Mostrar mensaje personalizado',
-  'LBL_SHOW_MESSAGE_ACTION_DESC' => 'Redirecciona el navegador del usuario final a una página con un mensaje personalizado, con el estilo configurado en el formulario.',
+  'LBL_SHOW_MESSAGE_ACTION_DESC' => 'Redirecciona el navegador del usuario final a una página que muestra un mensaje personalizado, con el estilo configurado en el formulario.',
   'LBL_SHOW_MESSAGE_ACTION_TITLE_TEXT' => 'Título del mensaje',
-  'LBL_SHOW_MESSAGE_ACTION_TITLE_DESC' => 'Indica el texto breve de cabecera del mensaje. Si se deja vacío, se utilizará el título por defecto del mensaje de procesamiento de los datos de un formulario.',
+  'LBL_SHOW_MESSAGE_ACTION_TITLE_DESC' => 'Si se deja vacío, se utilizará el título por defecto del mensaje de procesamiento de los datos de un formulario.',
   'LBL_SHOW_MESSAGE_ACTION_BODY_TEXT' => 'Cuerpo del mensaje',
-  'LBL_SHOW_MESSAGE_ACTION_BODY_DESC' => 'Indica el contenido del mensaje. Admite texto enriquecido (HTML controlado), que se limpia antes de mostrarse; el texto sin etiquetas HTML conserva los saltos de línea.',
+  'LBL_SHOW_MESSAGE_ACTION_BODY_DESC' => 'Admite contenido HTML. El texto sin etiquetas HTML conserva los saltos de línea.',
 
   // CheckSessionAction
   'LBL_CHECK_SESSION_ACTION_TITLE' => 'Verificar sesión activa y permisos',
