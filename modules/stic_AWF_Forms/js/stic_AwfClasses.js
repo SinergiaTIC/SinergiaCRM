@@ -2003,7 +2003,8 @@ class stic_AwfLayout {
     // marker — not the container type — is the structural identity.
     const findGroupTemplate = (groupSection) => {
       let template = groupSection.elements.find(el => el.type === 'section' && el.groupTemplate === true);
-      if (!template) {
+      // Only repair missing template markers on group sections, never plain containers (e.g. tabs).
+      if (!template && groupSection.isGroupSection) {
         template = groupSection.elements.find(el => el.type === 'section' && el.containerType === 'tab_item');
         if (template) template.groupTemplate = true;
       }
@@ -2096,6 +2097,13 @@ class stic_AwfLayout {
       return section;
     };
     const blockHostSection = (groupSection, block, seen = new Set()) => {
+      // Redirect group-head blocks out of non-group containers (e.g. tabs) before
+      // updating seen/bookkeeping, so the redirect starts with a clean visited set.
+      if (!groupSection.isGroupSection) {
+        const designated = findDesignated(block.id);
+        if (designated) return blockHostSection(designated, block, new Set());
+        return groupSection; // No group home yet: host content directly (defensive)
+      }
       if (seen.has(block.id)) return null;
       seen.add(block.id);
       // Group content lives inside the instance-template child.
@@ -2299,25 +2307,81 @@ class stic_AwfLayout {
     // { section, afterSection, rootId } — pass 6 inserts/orders them.
     const newSectionsForRoots = [];
     // Designate (legacy heuristic) or create
-    const firstReferencedBlockOf = (section) => {
-      for (const el of section.elements) {
-        if (el.type === 'section') {
-          const nested = firstReferencedBlockOf(el);
-          if (nested) return nested;
-        } else if (el.ref_id) {
-          const block = dataBlocks.find(b => b.id === el.ref_id);
-          if (block) return block;
-        }
-      }
-      return null;
+    // All data blocks referenced anywhere inside a section's subtree (datablock
+    // elements AND unbundled field fragments)
+    const allReferencedBlocksOf = (section) => {
+      const refs = [];
+      const walk = (s) => {
+        (s.elements || []).forEach(el => {
+          if (el.type === 'section') walk(el);
+          else if (el.ref_id) {
+            const block = dataBlocks.find(b => b.id === el.ref_id);
+            if (block) refs.push(block);
+          }
+        });
+      };
+      walk(section);
+      return refs;
     };
+    const isContainerSection = (s) =>
+      s.containerType === 'panel_tabs' || s.containerType === 'card_tabs'
+      || s.containerType === 'panel_accordion' || s.containerType === 'card_accordion';
     dataBlocks.forEach(block => {
       if (!block.is_root || !isGroupHead(block)) return;
       if (seenGroupRoots.has(block.id)) return; // Already designated (top-level or nested)
+
+      // PREFERRED: when the group head's element already lives in an
+      // auto-generated section (wherever it is — e.g. a tab inside a tabs
+      // container), KEEP that section as-is and add the new group section as
+      // its ONLY child: the section keeps its own chrome (tab header,
+      // accordion header, card...) and the group renders inside it exactly
+      // like any group nested in a plain section. Converting the hosting
+      // section in place instead made the group inherit the pane role while
+      // still drawing its own card chrome (a duplicated header inside the
+      // pane), and the old top-level heuristic hijacked user containers
+      // outright (a tabs container converted into the group, its other tabs
+      // expelled to the top level) when adoptRelatedOrphans() turned another
+      // root into a member of the group.
+      let hostSection = null;
+      const walkForHeadHost = (section, insideGroupTemplate) => {
+        if (hostSection) return;
+        if (insideGroupTemplate) return;            // Never nest a root group inside another group's template
+        if (section.kind !== 'group'
+          && section.groupTemplate !== true
+          && (section.elements || []).some(el => el.type === 'datablock' && el.ref_id === block.id)
+          && allReferencedBlocksOf(section).every(r => topRootIdOf(r) === block.id)) {
+          hostSection = section;
+          return;
+        }
+        (section.elements || []).forEach(el => {
+          if (hostSection) return;
+          if (el.type === 'section') walkForHeadHost(el, insideGroupTemplate || el.groupTemplate === true);
+        });
+      };
+      this.structure.forEach(s => walkForHeadHost(s, false));
+      if (hostSection) {
+        const group = new stic_AwfLayoutGroupSection({ title: groupSectionTitle(block), groupRootBlockId: block.id });
+        // New group section: optional groups hide their title by default
+        group.showTitle = !block.is_optional;
+        // The hosting section hands its content over to the group (all of it
+        // belongs to this group's root: exclusivity was checked above) and
+        // keeps the group as its only child.
+        group.elements = hostSection.elements;
+        hostSection.elements = [group];
+        seenGroupRoots.add(block.id);
+        return;
+      }
       const candidate = this.structure.find(s => {
         if (s.kind === 'group') return false;
-        const first = firstReferencedBlockOf(s);
-        return first && topRootIdOf(first) === block.id;
+        // Never hijack a user-built container (tabs/accordion): converting it in
+        // place destroyed the surrounding layout (its other sections expelled
+        // to the top level)
+        if (isContainerSection(s)) return false;
+        // Adopt only sections whose content resolves EXCLUSIVELY to this group
+        // root: a section mixing this block with unrelated roots' content is
+        // user structure, not a group representation
+        const refs = allReferencedBlocksOf(s);
+        return refs.length > 0 && refs.every(r => topRootIdOf(r) === block.id);
       });
       if (candidate) {
         // Convert IN PLACE: the object identity is kept (Alpine bindings keep working)
@@ -2633,7 +2697,7 @@ class stic_AwfLayout {
         });
         const kept = new Set(survivors);
         const pushed = pushedInto.get(section) || new Set();
-        section.elements = section.elements.filter((el) => kept.has(el) || pushed.has(el));
+        section.elements = section.elements.filter((el) => kept.has(el) || pushed.has(el) || (el.type === 'section' && pushedInto.has(el)));
       };
       processSection(topSection);
     };
@@ -2796,16 +2860,15 @@ class stic_AwfLayout {
       }
     });
 
-    // ---- 5b. Remove EMPTY top-level auto-sections: untitled ones or ones titled
-    //          with the text of a data block whose block is no longer inside
-    //          (e.g. the block joined a group). Group sections and user-renamed
-    //          sections always stay.
-    const allBlockTexts = new Set(dataBlocks.map(b => b.text));
-    this.structure = this.structure.filter(s => {
-      if (s.elements.length > 0) return true;
-      if (s.isGroupSection) return true;
-      return !(allBlockTexts.has(s.title) && !s.is_custom_title);
-    });
+    // ---- 5b. Remove EMPTY auto-sections ("junk") from the WHOLE tree (see
+    //          pruneJunkSections): untitled ones or ones titled with the text
+    //          (or group title) of a data block whose block is no longer inside
+    //          (e.g. the block joined a group). Group sections, group templates
+    //          and user-renamed sections always stay. The recursive walk also
+    //          reaches junk accumulated NESTED inside containers (e.g. empty
+    //          auto-hosts created under a tabs container by an inferred group
+    //          home), which a top-level-only cleanup never reached.
+    this.pruneJunkSections(dataBlocks);
 
     // ---- 6. Insert new homes after their source section or append them. ----
     const structureIndexOfId = (id) => this.structure.findIndex(s => s && s.id === id);
@@ -2993,6 +3056,57 @@ class stic_AwfLayout {
       if (seenRefs.has(section)) return false;
       visit(section);
       return true;
+    });
+  }
+
+  /**
+   * Removes empty auto-generated ("junk") sections from the WHOLE layout tree.
+   *
+   * A section is junk when ALL of these hold:
+   *  - it has no elements left (children are pruned recursively first);
+   *  - it is not a group section (kind 'group' / isGroupSection);
+   *  - it is not a group instance-template child (groupTemplate);
+   *  - its title was not customized by the user (is_custom_title);
+   *  - its title matches a data block's text or group title (the titles the
+   *    sync itself uses when creating auto hosts/homes).
+   *
+   * Runs inside syncWithDataBlocks (pass 5b) and on configuration load, so
+   * forms saved with accumulated junk self-heal when they are opened.
+   *
+   * @param {stic_AwfDataBlock[]} dataBlocks Current list of data blocks
+   */
+  pruneJunkSections(dataBlocks) {
+    const junkTitles = new Set(
+      (dataBlocks || [])
+        .flatMap(b => [b.text, b.group_title])
+        .filter(t => typeof t === 'string' && t !== '')
+    );
+    const isJunk = (section) => !section.isGroupSection
+      && section.groupTemplate !== true
+      && !section.is_custom_title
+      && junkTitles.has(section.title);
+    const prune = (elements, parentIsGroup) => {
+      for (let i = elements.length - 1; i >= 0; i--) {
+        const el = elements[i];
+        if (el.type !== 'section') continue;
+        // Stale template marker self-heal: only the direct template child of a
+        // real group section may carry groupTemplate (older syncs wrongly
+        // marked tab_item children of plain containers, e.g. tabs sections)
+        if (el.groupTemplate === true && !parentIsGroup) delete el.groupTemplate;
+        prune(el.elements || [], el.isGroupSection);
+        if ((el.elements || []).length === 0 && isJunk(el)) elements.splice(i, 1);
+      }
+    };
+    (this.structure || []).forEach(s => {
+      // Top-level sections are never template children
+      if (s.groupTemplate === true) delete s.groupTemplate;
+      prune(s.elements || [], s.isGroupSection);
+    });
+    // Top level: the historical rule of the previous top-level-only cleanup
+    this.structure = this.structure.filter(s => {
+      if (s.elements.length > 0) return true;
+      if (s.isGroupSection) return true;
+      return !(junkTitles.has(s.title) && !s.is_custom_title);
     });
   }
 
@@ -3213,6 +3327,11 @@ class stic_AwfConfiguration {
     // format (relate fields with value_type = 'dataBlock') into the new
     // data_blocks[].relationships array.
     this._migrateLegacyRelationships();
+
+    // 6. Self-heal on load: drop empty auto-generated sections ("junk")
+    //    accumulated by older syncs, so a bloated layout loads clean in the
+    //    wizard (the next save persists the cleaned structure).
+    this.layout.pruneJunkSections(this.data_blocks);
   }
   static fromJSON(jsonString){
     const config = new stic_AwfConfiguration(JSON.parse(jsonString));
