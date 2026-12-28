@@ -251,6 +251,12 @@ function display_shipping_vat($focus, $field, $value, $view)
 
         return $html;
     }
+    // STIC-Custom 20261228 ART - Avoid default '0,00' value for shipping tax in search forms (advanced filter)
+    // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+    if (strpos((string)$view, 'Search') !== false) {
+        return '';
+    }
+    // END STIC-Custom
     return format_number($value);
 }
 
