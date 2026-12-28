@@ -64,6 +64,18 @@ studiotabs.reset();
 
 <table id="editor-content" class="list-editor">
 <tr><td colspan=3>{$buttons}</td></tr>
+{* STIC-Custom 20261228 ART - Customization for popup create button
+https://github.com/SinergiaTIC/SinergiaCRM/pull/ *}
+{if !empty($popupCreate.showToggle)}
+<tr>
+    <td colspan=3>
+    <span class='mbLBL'>{sugar_translate label='LBL_POPUP_CREATE' module='ModuleBuilder'}:</span>
+    <input type='hidden' name='popup_create_present' value='1'>
+    <input type='checkbox' name='popup_create_show' value='1' {if empty($popupCreate.disabled)}checked{/if}>
+    </td>
+</tr>
+{/if}
+{* END STIC-Custom *}
 {if isset($subpanel) && isset($subpanel_label)}
 <tr>
     <td colspan=3>

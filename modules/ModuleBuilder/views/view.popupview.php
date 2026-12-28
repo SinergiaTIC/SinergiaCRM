@@ -209,6 +209,32 @@ class ViewPopupview extends ViewListView
             $smarty->assign('description', $GLOBALS [ 'mod_strings' ] [ 'LBL_LISTVIEW_DESCRIPTION' ]) ;
         }
 
+        // STIC-Custom 20261228 ART - Customization for popup create button
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+        // Shows the "Create New Record" button toggle in the popup list layout editor. Only displayed
+        // in Studio (deployed modules) when the module has its own <moduleMain>FormBase.php file,
+        // which is required by the popup view (STIC#585) to show the button. Enabled by default;
+        // disabling it only hides the button, the FormBase file is never removed.
+        $popupCreate = array('showToggle' => false, 'disabled' => false);
+        if (!$this->fromModuleBuilder && $this->editLayout == MB_POPUPLIST) {
+            $popupMetaToggle = array();
+            $popupDefsFile = 'modules/' . $this->editModule . '/metadata/popupdefs.php';
+            if (file_exists('custom/modules/' . $this->editModule . '/metadata/popupdefs.php')) {
+                $popupDefsFile = 'custom/modules/' . $this->editModule . '/metadata/popupdefs.php';
+            }
+            if (file_exists($popupDefsFile)) {
+                $popupMeta = array();
+                require $popupDefsFile;
+                $popupMetaToggle = $popupMeta;
+            }
+            $moduleMain = !empty($popupMetaToggle['moduleMain']) ? $popupMetaToggle['moduleMain'] : '';
+            $popupCreate['showToggle'] = !empty($moduleMain)
+                && file_exists('modules/' . $this->editModule . '/' . $moduleMain . 'FormBase.php');
+            $popupCreate['disabled'] = !empty($popupMetaToggle['createDisabled']);
+        }
+        $smarty->assign('popupCreate', $popupCreate);
+        // END STIC-Custom
+
         return $smarty ;
     }
 
