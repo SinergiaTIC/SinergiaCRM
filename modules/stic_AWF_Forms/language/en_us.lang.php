@@ -545,6 +545,14 @@ $mod_strings = array (
   'LBL_REDIRECT_SUMMARY_PAGE_ACTION_TITLE_TEXT' => 'Page title',
   'LBL_REDIRECT_SUMMARY_PAGE_ACTION_TITLE_DEFAULT' => 'Summary of provided data',
 
+  // ShowMessageAction
+  'LBL_SHOW_MESSAGE_ACTION_TITLE' => 'Show custom message',
+  'LBL_SHOW_MESSAGE_ACTION_DESC' => "Redirects the end user's browser to a page that displays a custom message, with the style configured in the form.",
+  'LBL_SHOW_MESSAGE_ACTION_TITLE_TEXT' => 'Message title',
+  'LBL_SHOW_MESSAGE_ACTION_TITLE_DESC' => 'If left empty, the default title for the form data processing message will be used.',
+  'LBL_SHOW_MESSAGE_ACTION_BODY_TEXT' => 'Message body',
+  'LBL_SHOW_MESSAGE_ACTION_BODY_DESC' => 'Supports HTML content. Text without HTML tags preserves line breaks.',
+  
   // CheckSessionAction
   'LBL_CHECK_SESSION_ACTION_TITLE' => 'Verify active session and permissions',
   'LBL_CHECK_SESSION_ACTION_DESC' => 'Blocks form processing if there is no active user session or if the user lacks permissions to create records associated with the form.',

@@ -545,6 +545,14 @@ $mod_strings = array (
   'LBL_REDIRECT_SUMMARY_PAGE_ACTION_TITLE_TEXT' => 'Títol de la pàgina',
   'LBL_REDIRECT_SUMMARY_PAGE_ACTION_TITLE_DEFAULT' => 'Resum de les dades facilitades',
 
+  // ShowMessageAction
+  'LBL_SHOW_MESSAGE_ACTION_TITLE' => 'Mostrar missatge personalitzat',
+  'LBL_SHOW_MESSAGE_ACTION_DESC' => "Redirecciona el navegador de l'usuari final a una pàgina que mostra un missatge personalitzat, amb l'estil configurat al formulari.",
+  'LBL_SHOW_MESSAGE_ACTION_TITLE_TEXT' => 'Títol del missatge',
+  'LBL_SHOW_MESSAGE_ACTION_TITLE_DESC' => "Si es deixa buit, s'utilitzarà el títol per defecte del missatge de processament de les dades d'un formulari.",
+  'LBL_SHOW_MESSAGE_ACTION_BODY_TEXT' => 'Cos del missatge',
+  'LBL_SHOW_MESSAGE_ACTION_BODY_DESC' => 'Admet contingut HTML. El text sense etiquetes HTML conserva els salts de línia.',
+  
   // CheckSessionAction
   'LBL_CHECK_SESSION_ACTION_TITLE' => 'Verifica la sessió i els permisos',
   'LBL_CHECK_SESSION_ACTION_DESC' => "Bloqueja el processament del formulari si no hi ha una sessió d'usuari activa o si l'usuari no té els permisos per crear els registres associats al formulari.",
