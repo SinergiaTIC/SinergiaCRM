@@ -531,6 +531,7 @@ $mod_strings = array(
     'LBL_RSUB' => 'Aquest és el subpanell que es mostrarà al mòdul',
     'LBL_MSUB' => 'Aquest és el subpanell que el mòdul proporciona per tal que sigui mostrat pels mòduls relacionats',
     'LBL_MB_IMPORTABLE' => 'Importable', 
+    'LBL_POPUP_CREATE' => 'Botó de crear a la finestra emergent',
 
 // VISIBILITY EDITOR
     'LBL_PACKAGE_WAS_DELETED' => '[[package]] ha estat eliminat',

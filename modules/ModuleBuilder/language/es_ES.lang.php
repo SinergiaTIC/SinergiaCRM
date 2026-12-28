@@ -547,6 +547,7 @@ $mod_strings = array(
     'LBL_RSUB' => 'Este es el subpanel que se mostrará en su módulo',
     'LBL_MSUB' => 'Este es el subpanel que su módulo proporciona para que sea mostrado por el módulo relacionado',
     'LBL_MB_IMPORTABLE' => 'Importable',
+    'LBL_POPUP_CREATE' => 'Botón de crear en ventana emergente',
 
 // VISIBILITY EDITOR
     'LBL_PACKAGE_WAS_DELETED' => '[[package]] ha sido eliminado',
