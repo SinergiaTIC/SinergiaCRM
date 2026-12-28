@@ -67,6 +67,13 @@
 	   <td class='mbLBL' width='5%' nowrap>{sugar_translate label='LBL_MB_IMPORTABLE' module='ModuleBuilder'}:</td>
        <td>&nbsp;<input type='checkbox' name='importable' value=1 {if !empty($module->config.importable)}checked{/if}></td>
     </tr>
+	{* STIC-Custom 20261228 ART - Customization for popup create button
+    https://github.com/SinergiaTIC/SinergiaCRM/pull/ *}
+	<tr>
+	   <td class='mbLBL' width='5%' nowrap>{sugar_translate label='LBL_POPUP_CREATE' module='ModuleBuilder'}:</td>
+       <td>&nbsp;<input type='checkbox' name='popup_create' value=1 {if empty($module->name) || !empty($module->config.popup_create)}checked{/if}></td>
+    </tr>
+	{* END STIC-Custom *}
 	{counter name='items' assign='items' start=0}
 	{foreach from=$module->implementable key='name' item='label'}
 	</tr><tr>
