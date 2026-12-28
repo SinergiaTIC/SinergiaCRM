@@ -545,6 +545,14 @@ $mod_strings = array (
   'LBL_REDIRECT_SUMMARY_PAGE_ACTION_TITLE_TEXT' => 'Título de la página',
   'LBL_REDIRECT_SUMMARY_PAGE_ACTION_TITLE_DEFAULT' => 'Resumen de los datos facilitados',
 
+  // ShowMessageAction
+  'LBL_SHOW_MESSAGE_ACTION_TITLE' => 'Mostrar mensaje personalizado',
+  'LBL_SHOW_MESSAGE_ACTION_DESC' => 'Redirecciona el navegador del usuario final a una página que muestra un mensaje personalizado, con el estilo configurado en el formulario.',
+  'LBL_SHOW_MESSAGE_ACTION_TITLE_TEXT' => 'Título del mensaje',
+  'LBL_SHOW_MESSAGE_ACTION_TITLE_DESC' => 'Si se deja vacío, se utilizará el título por defecto del mensaje de procesamiento de los datos de un formulario.',
+  'LBL_SHOW_MESSAGE_ACTION_BODY_TEXT' => 'Cuerpo del mensaje',
+  'LBL_SHOW_MESSAGE_ACTION_BODY_DESC' => 'Admite contenido HTML. El texto sin etiquetas HTML conserva los saltos de línea.',
+
   // CheckSessionAction
   'LBL_CHECK_SESSION_ACTION_TITLE' => 'Verificar sesión activa y permisos',
   'LBL_CHECK_SESSION_ACTION_DESC' => 'Bloquea el procesamiento del formulario si no hay una sesión de usuario activa o si el usuario no tiene los permisos para crear los registros asociados al formulario.',
