@@ -275,7 +275,7 @@ $popupMeta = array(
           'name' => 'price',
       ),
       // STIC-Custom 20261228 ART - Load product description when selecting it in quotes/invoices line items
-      // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+      // https://github.com/SinergiaTIC/SinergiaCRM/pull/1688
       'DESCRIPTION' => array(
           'width' => '10%',
           'label' => 'LBL_DESCRIPTION',
