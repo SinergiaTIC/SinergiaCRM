@@ -21,7 +21,7 @@
  * You can contact SinergiaTIC Association at email address info@sinergiacrm.org.
  */
 $func_strings = array (
-    'NAME' => 'Prescripciones médicas - Cálculo de registro activo/inactivo',		// Esta etiqueta es obligatoria. Indica el nombre de la función
-    'NO_ROWS' => 'Todas las prescripciones tienen el estado activo/inactivo correcto.',
-    'UPDATED' => 'Se ha actualizado el campo Activo.',
+    'NAME' => 'Prescricións médicas - Cálculo de rexistro activo/inactivo',		// Esta etiqueta es obligatoria. Indica el nombre de la función
+    'NO_ROWS' => 'Todas as prescricións teñen o estado activo/inactivo correcto.',
+    'UPDATED' => 'Actualizouse o campo Activo.',
 );

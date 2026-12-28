@@ -73,7 +73,7 @@ $mod_strings['LBL_STIC_PANEL_GEOLOCATION'] = 'Xeolocalización';
 $mod_strings['LBL_STIC_PANEL_RECORD_DETAILS'] = 'Detalles do rexistro';
 $mod_strings['LBL_ACCOUNT_IDENTIFICATION_NUMBER_ERROR'] = 'O número de identificación non é correcto. Debe ser un NIF de persoa xurídica válido.';
 
-// Subpaneis
+// Subpaneles
 $mod_strings['LBL_STIC_ACCOUNTS_RELATIONSHIPS_ACCOUNTS_FROM_STIC_ACCOUNTS_RELATIONSHIPS_TITLE'] = 'Relacións con Organizacións';
 $mod_strings['LBL_STIC_PAYMENTS_ACCOUNTS_FROM_STIC_PAYMENTS_TITLE'] = 'Pagos';
 $mod_strings['LBL_STIC_PAYMENT_COMMITMENTS_ACCOUNTS_FROM_STIC_PAYMENT_COMMITMENTS_TITLE'] = 'Compromisos de pago';
@@ -86,7 +86,7 @@ $mod_strings['LBL_STIC_TRAINING_ACCOUNTS_FROM_STIC_TRAINING_TITLE'] = 'Formació
 $mod_strings['LBL_STIC_WORK_EXPERIENCE_ACCOUNTS_FROM_STIC_WORK_EXPERIENCE_TITLE'] = 'Experiencia laboral';
 $mod_strings['LBL_STIC_BOOKINGS_ACCOUNTS_FROM_STIC_BOOKINGS_TITLE'] = 'Reservas';
 $mod_strings['LBL_STIC_GROUP_OPPORTUNITIES_ACCOUNTS_FROM_STIC_GROUP_OPPORTUNITIES_TITLE'] = 'Participación en subvencións';
-$mod_strings['LBL_STIC_PERSONAL_ENVIRONMENT_ACCOUNTS_FROM_STIC_PERSONAL_ENVIRONMENT_TITLE']='Relacións da contorna persoal das que a organización forma parte';
+$mod_strings['LBL_STIC_PERSONAL_ENVIRONMENT_ACCOUNTS_FROM_STIC_PERSONAL_ENVIRONMENT_TITLE'] = 'Relacións da contorna persoal das que a organización forma parte';
 $mod_strings['LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_1_FROM_STIC_ORGANIZATIONAL_ENVIRONMENT_TITLE'] = 'Contorna organizativa (relacións nas que aparece como organización base)';
 $mod_strings['LBL_STIC_ORGANIZATIONAL_ENVIRONMENT_ACCOUNTS_FROM_STIC_ORGANIZATIONAL_ENVIRONMENT_TITLE'] = 'Relacións da contorna organizativa das que a organización forma parte (aparece como organización da contorna)';
 
@@ -185,26 +185,26 @@ $mod_strings['LBL_STIC_PA_ENABLE_HELP'] = 'Al activar esta opción, se habilitar
 $mod_strings['LBL_STIC_PA_PASSWORD_HELP'] = 'Se podrá introducir/cambiar la contraseña del Área Privada solo si la opción de "Activar Área Privada" está habilitada.';
 
 // Cadenas Portal de autenticación
-$mod_strings['LBL_STIC_PANEL_PORTAL_AUTHENTICATION'] = 'Autenticación del portal';
-$mod_strings['LBL_STIC_PORTAL_ENABLED'] = 'Habilitar el portal';
-$mod_strings['LBL_STIC_PORTAL_ENABLED_HELP'] = 'Habilita el acceso al portal para el registro.';
-$mod_strings['LBL_STIC_PORTAL_USERNAME'] = 'Usuario del portal';
-$mod_strings['LBL_STIC_PORTAL_USERNAME_HELP'] = 'Nombre de usuario del portal con el que se inicia sesión. Se rellena automáticamente a partir del campo configurado en los ajustes del portal y también puede editarse aquí. Debe ser único entre todas las Personas y Organizaciones.';
+$mod_strings['LBL_STIC_PANEL_PORTAL_AUTHENTICATION'] = 'Autenticación do portal';
+$mod_strings['LBL_STIC_PORTAL_ENABLED'] = 'Habilitar o Portal';
+$mod_strings['LBL_STIC_PORTAL_ENABLED_HELP'] = 'Habilita o acceso ao portal para o rexistro.';
+$mod_strings['LBL_STIC_PORTAL_USERNAME'] = 'Usuario do Portal';
+$mod_strings['LBL_STIC_PORTAL_USERNAME_HELP'] = 'Nome de usuario do portal co que se inicia sesión. Énchese automaticamente a partir do campo configurado nos axustes do portal e tamén pode editarse aquí. Debe ser único entre todas as Persoas e Organizacións.';
 $mod_strings['LBL_STIC_PORTAL_LAST_LOGIN'] = 'Último acceso';
-$mod_strings['LBL_STIC_PORTAL_LAST_LOGIN_HELP'] = 'Fecha y hora del último acceso correcto al portal. Solo lectura, establecido automáticamente por el sistema.';
-$mod_strings['LBL_STIC_PORTAL_FAILED_ATTEMPTS'] = 'Intentos fallidos';
-$mod_strings['LBL_STIC_PORTAL_FAILED_ATTEMPTS_HELP'] = 'Número de intentos fallidos consecutivos de acceso al portal. Solo lectura, establecido automáticamente por el sistema.';
-$mod_strings['LBL_STIC_PORTAL_LOCKED_UNTIL'] = 'Bloqueado hasta';
-$mod_strings['LBL_STIC_PORTAL_LOCKED_UNTIL_HELP'] = 'Si la cuenta está bloqueada por intentos fallidos, la fecha y hora en que se desbloqueará automáticamente. Solo lectura.';
-$mod_strings['LBL_STIC_PORTAL_FORCE_PW_CHANGE'] = 'Forzar cambio de contraseña';
-$mod_strings['LBL_STIC_PORTAL_FORCE_PW_CHANGE_HELP'] = 'Fuerza al usuario a cambiar su contraseña en el siguiente acceso al portal.';
-$mod_strings['LBL_STIC_PORTAL_PASSWORD_CHANGED'] = 'Último cambio de contraseña';
-$mod_strings['LBL_STIC_PORTAL_PASSWORD_CHANGED_HELP'] = 'Fecha en que se cambió la contraseña del portal por última vez. Solo lectura, actualizada automáticamente.';
-$mod_strings['LBL_STIC_PORTAL_PASSWORD_EXPIRES'] = 'Caducidad de la contraseña';
-$mod_strings['LBL_STIC_PORTAL_PASSWORD_EXPIRES_HELP'] = 'Fecha en que caduca la contraseña del portal. Después de esta fecha, el usuario deberá cambiarla al iniciar sesión. Solo lectura.';
-$mod_strings['LBL_STIC_PORTAL_ACTIONS'] = 'Acciones del portal';
-$mod_strings['LBL_STIC_PORTAL_ACTIONS_HELP'] = 'El portal permite a personas y organizaciones externas iniciar sesión de forma segura mediante OAuth2 para acceder a sus datos y relaciones. Use este popup para enviar una invitación al portal o una solicitud de restablecimiento de contraseña. El destinatario recibirá un enlace para establecer su contraseña de acceso. El acceso al portal de la organización se habilita automáticamente cuando se envía la invitación o la solicitud de restablecimiento de contraseña.';
-$mod_strings['LBL_STIC_PORTAL_ACTION_TYPE_HELP'] = '<i>Enviar invitación:</i> Envía un correo de bienvenida con la URL del portal, el nombre de usuario y un enlace para establecer la contraseña. La plantilla del correo se puede personalizar en <i>Administración > Configuración del portal > Plantillas de correo > Credenciales del portal (Personas/Organizaciones)</i>.<br><br><b>Enviar solicitud de restablecimiento de contraseña:</b> Envía un enlace para establecer la contraseña. La plantilla del correo se puede personalizar en <i>Administración > Configuración del portal > Plantillas de correo > Restablecimiento de contraseña</i>.<br><br>En ambos casos, el nombre de usuario del portal se establece automáticamente, si está vacío, a partir del correo electrónico y el campo %PORTAL_ENABLED_LABEL% se habilita automáticamente.';
-$mod_strings['LBL_STIC_PORTAL_TARGET_APP_HELP'] = 'Después de establecer la contraseña, la cuenta es redirigida a la aplicación externa seleccionada mediante el flujo de código de autorización OAuth2.<br><br>Para añadir una nueva aplicación, vaya a <i>Administración > Clientes OAuth2 > Nuevo cliente del portal (código de autorización)</i> y rellene los campos <i>Nombre</i> y <i>URL de redirección</i>. Tras guardar, la aplicación aparecerá en este desplegable.<br><br>Elija <i>Genérica (sin aplicación específica)</i> para omitir la redirección y mostrar la página de acceso del portal.';
-$mod_strings['LBL_STIC_PORTAL_INVITATION_SUBJECT'] = 'Acceso al portal de autenticación de SinergiaCRM';
-$mod_strings['LBL_STIC_PORTAL_INVITATION_BODY'] = 'Apreciado/a $account_name:<br><br>Se ha creado la cuenta del portal de autenticación de SinergiaCRM para su organización.<br><br><strong>Antes de poder acceder al portal deberá establecer su contraseña.</strong><br><br><a href="$portal_reset_link">Establecer contraseña</a><br><br>Después de establecer su contraseña, abra la aplicación: <a href="$portal_address">$portal_address</a><br>Usuario del portal: $account_stic_portal_username<br><br>El enlace para establecer la contraseña caduca en 24 horas. Si no esperaba este correo, ignórelo.';
+$mod_strings['LBL_STIC_PORTAL_LAST_LOGIN_HELP'] = 'Data e hora do último acceso correcto ao portal. Só lectura, establecido automaticamente polo sistema.';
+$mod_strings['LBL_STIC_PORTAL_FAILED_ATTEMPTS'] = 'Intentos errados';
+$mod_strings['LBL_STIC_PORTAL_FAILED_ATTEMPTS_HELP'] = 'Número de intentos errados consecutivos de acceso ao portal. Só lectura, establecido automaticamente polo sistema.';
+$mod_strings['LBL_STIC_PORTAL_LOCKED_UNTIL'] = 'Bloqueado ata';
+$mod_strings['LBL_STIC_PORTAL_LOCKED_UNTIL_HELP'] = 'Se a conta está bloqueada por intentos errados, a data e hora en que se desbloqueará automaticamente. Só lectura.';
+$mod_strings['LBL_STIC_PORTAL_FORCE_PW_CHANGE'] = 'Forzar cambio de contrasinal';
+$mod_strings['LBL_STIC_PORTAL_FORCE_PW_CHANGE_HELP'] = 'Forza ao usuario a cambiar o seu contrasinal no seguinte acceso ao portal.';
+$mod_strings['LBL_STIC_PORTAL_PASSWORD_CHANGED'] = 'Último cambio de contrasinal';
+$mod_strings['LBL_STIC_PORTAL_PASSWORD_CHANGED_HELP'] = 'Data na que se cambiou o contrasinal do portal por última vez. Só lectura, actualizada automaticamente.';
+$mod_strings['LBL_STIC_PORTAL_PASSWORD_EXPIRES'] = 'Caducidade do contrasinal';
+$mod_strings['LBL_STIC_PORTAL_PASSWORD_EXPIRES_HELP'] = 'Data na que caduca o contrasinal do portal. Despois desta data, o usuario deberá cambiala ao iniciar sesión. Só lectura.';
+$mod_strings['LBL_STIC_PORTAL_ACTIONS'] = 'Accións do portal';
+$mod_strings['LBL_STIC_PORTAL_ACTIONS_HELP'] = 'O portal permite a persoas e organizacións externas iniciar sesión de forma segura mediante OAuth2 para acceder aos seus datos e relacións. Use este popup para enviar unha invitación ao portal ou unha solicitude de restablecemento de contrasinal. O destinatario recibirá unha ligazón para establecer o seu contrasinal de acceso. O acceso ao portal da organización habilítase automaticamente cando se envía a invitación ou a solicitude de restablecemento de contrasinal.';
+$mod_strings['LBL_STIC_PORTAL_ACTION_TYPE_HELP'] = '<i>Enviar invitación:</i> Envía un correo de benvida coa URL do portal, o nome de usuario e unha ligazón para establecer o contrasinal. O persoal do correo pódese personalizar en <i>Administración > Configuración do portal > Plantillas de correo > Credenciais do portal (Persoas/Organizacións)</i>.<br><br><b>Enviar solicitude de restablecemento de contrasinal:</b> Envía unha ligazón para establecer o contrasinal. A plantilla do correo pódese personalizar en <i>Administración > Configuración do portal > Plantillas de correo > Restablecemento de contrasinal</i>.<br><br>En ambos os casos, o nome de usuario do portal establécese automaticamente, se está baleiro, a partir do correo electrónico e o campo %PORTAL_ENABLED_LABEL% habilítase automaticamente.';
+$mod_strings['LBL_STIC_PORTAL_TARGET_APP_HELP'] = 'Despois de establecer o contrasinal, a conta é redirixida á aplicación externa seleccionada mediante o fluxo de código de autorización OAuth2.<br><br>Para engadir unha nova aplicación, vaia a  <i>Administración > Clientes OAuth2 > Novo cliente do portal (código de autorización) </i> e encha os campos  <i>Nome </i> e  <i>URL de redirección </i>. Tras gardar, a aplicación aparecerá neste despregable.<br><br>Elixa  <i>Xenérica (sen aplicación específica) </i> para omitir a redirección e mostrar a páxina de acceso do portal.';
+$mod_strings['LBL_STIC_PORTAL_INVITATION_SUBJECT'] = 'Acceso ao portal de autenticación de SinergiaCRM';
+$mod_strings['LBL_STIC_PORTAL_INVITATION_BODY'] = 'Apreciado/a $account_name:<br><br>Creouse a súa conta do portal de autenticación de SinergiaCRM para a súa organización.<br><br><strong>Antes de poder acceder ao portal deberá establecer o seu contrasinal.</strong><br><br><a href="$portal_reset_link">Establecer contrasinal<br><br>Despois de establecer o seu contrasinal, abra a aplicación: <a href="$portal_address">$portal_address</a><br>Usuario do portal: $account_stic_portal_username<br><br>A ligazón para establecer o contrasinal caduca en 24 horas. Se non esperaba este correo, ignóreo.';

@@ -34,11 +34,11 @@ $app_strings['LBL_EMAIL_PDF_ACTION_BUTTON'] = 'Enviar PDF por correo';
 $app_strings['LBL_WHATSAPP_CONVERSATION_BUTTON'] = 'Ver conversación de WhatsApp';
 $app_strings['LBL_ADD_TO_SIGNATURE_PROCESS'] = 'Engadir ao proceso de sinatura';
 $app_strings['LBL_SELECT_SIGNATURE'] = 'Seleccione un proceso de sinatura';
-$app_strings['LBL_SIGNATURE_RECORDS_COUNT'] = 'Registros a añadir';
+$app_strings['LBL_SIGNATURE_RECORDS_COUNT'] = 'Rexistros a engadir';
 $app_strings['LBL_SIGNATURE_ACTION'] = 'Acción';
-$app_strings['LBL_SIGNATURE_ACTION_ADD_ONLY'] = 'Solo añadir';
-$app_strings['LBL_SIGNATURE_ACTION_REDIRECT_PORTAL'] = 'Añadir y abrir en el portal';
-$app_strings['LBL_SIGNATURE_ACTION_SEND_EMAIL'] = 'Añadir y enviar por email';
+$app_strings['LBL_SIGNATURE_ACTION_ADD_ONLY'] = 'Só engadir';
+$app_strings['LBL_SIGNATURE_ACTION_REDIRECT_PORTAL'] = 'Engadir e abrir no portal';
+$app_strings['LBL_SIGNATURE_ACTION_SEND_EMAIL'] = 'Engadir e enviar por email';
 $app_strings['LBL_SHOW_RELATED_SIGNATURES'] = 'Ver sinaturas relacionadas';
 $app_strings['LBL_SHOW_RELATED_SIGNATURES_TITLE'] = 'Sinaturas relacionadas';
 $app_strings['LBL_SHOW_RELATED_SIGNATURES_INFO'] = 'Móstranse as sinaturas relacionadas con este rexistro do módulo';
@@ -120,14 +120,27 @@ $app_strings['LBL_NEW_MSG_NOTIFICATION'] = 'Nova notificación por mensaxe elect
 $app_strings['LBL_SUBPANEL_NEW_MESSAGE_CONVERSATION_LABEL'] = 'Enviar mensaxe (conversación)';
 
 // Envío masivo de correos
+$app_strings['LBL_PORTAL_INVITATION_LIMIT_ALERT'] = 'Superouse o limite de invitacións.';
 $app_strings['LBL_EMAIL_SENDING_ALERT_CURRENT_PAGE'] = 'O envío só se aplicará aos rexistros da páxina actual. Para envíos masivos recoméndase utilizar o módulo Campañas.';
 
 // Campos de filtro en relaciones muchos a muchos
 $app_strings['LBL_SECURITYGROUPS_NAME'] = 'Grupos de seguridade';
 
 // SinergiaDA: Enlaces CRM
-$app_strings['LBL_STIC_SDA_LINK_DETAIL'] = 'Enlace a la vista de detalle';
-$app_strings['LBL_STIC_SDA_LINK_EDIT'] = 'Enlace a la vista de edición';
+$app_strings['LBL_STIC_SDA_LINK_DETAIL'] = 'Enlace á vista de detalle';
+$app_strings['LBL_STIC_SDA_LINK_EDIT'] = 'Enlace á vista de edición';
+
+// Portal Actions popup labels (application level: shared by Contacts, Accounts and AOW_Actions)
+$app_strings['LBL_STIC_PORTAL_POPUP_ACTION'] = 'Acción';
+$app_strings['LBL_STIC_PORTAL_POPUP_INVITATION'] = 'Enviar Invitación';
+$app_strings['LBL_STIC_PORTAL_POPUP_RESET'] = 'Enviar solicitude de restablecemento de contrasinal';
+$app_strings['LBL_STIC_PORTAL_POPUP_TARGET_APP'] = 'Aplicación de destino para a redireción';
+$app_strings['LBL_STIC_PORTAL_POPUP_APP_GENERIC'] = 'Xenérica (sen aplicación específica)';
+$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE'] = 'Plantilla de correo';
+$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE_HELP'] = 'Por defecto úsase a plantilla seleccionada na Configuración do portal (segundo o tipo de acción). Elixa outra plantilla para sobrescribila neste envío.';
+$app_strings['LBL_STIC_PORTAL_POPUP_CANCEL'] = 'Cancelar';
+$app_strings['LBL_STIC_PORTAL_POPUP_EXECUTE'] = 'Enviar';
+$app_strings['LBL_STIC_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] = 'Predeterminada (da Configuración do portal)';
 
 // Módulos propios de SinergiaCRM y módulos de SuiteCRM renombrados
 $app_list_strings['moduleList']['Accounts'] = 'Organizacións';
@@ -200,8 +213,9 @@ $app_list_strings['moduleList']['stic_AWF_Forms'] = 'Formularios Web Avanzados';
 $app_list_strings['moduleList']['stic_AWF_Deferred_Tickets'] = 'Procesos en espera de formularios';
 $app_list_strings['moduleList']['stic_AWF_Incoming_Events'] = 'Notificacións externas de formularios';
 $app_list_strings['moduleList']['stic_Conversations'] = 'Conversacións';
-$app_list_strings['moduleList']['stic_Recycle_Bin'] = 'Papelera de reciclaje';
-$app_list_strings['moduleList']['stic_Recycle_Bin_Relationships'] = 'Relaciones de la papelera';
+$app_list_strings['moduleList']['stic_Portal_Login_Audit'] = 'Rexistro de accesos ao portal';
+$app_list_strings['moduleList']['stic_Recycle_Bin'] = 'Papeleira de reciclaxe';
+$app_list_strings['moduleList']['stic_Recycle_Bin_Relationships'] = 'Relacións da papeleira';
 
 $app_list_strings['moduleListSingular']['Accounts'] = 'Organización';
 $app_list_strings['moduleListSingular']['Contacts'] = 'Persoa';
@@ -268,8 +282,9 @@ $app_list_strings['moduleListSingular']['stic_AWF_Forms'] = 'Formulario Web Avan
 $app_list_strings['moduleListSingular']['stic_AWF_Deferred_Tickets'] = 'Procesos en espera de formularios';
 $app_list_strings['moduleListSingular']['stic_AWF_Incoming_Events'] = 'Notificación externas de formularios';
 $app_list_strings['moduleListSingular']['stic_Conversations'] = 'Conversación';
-$app_list_strings['moduleListSingular']['stic_Recycle_Bin'] = 'Papelera de reciclaje';
-$app_list_strings['moduleListSingular']['stic_Recycle_Bin_Relationships'] = 'Relación de la papelera';
+$app_list_strings['moduleListSingular']['stic_Portal_Login_Audit'] = 'Rexistro de accesos ao portal';
+$app_list_strings['moduleListSingular']['stic_Recycle_Bin'] = 'Papeleira de reciclaxe';
+$app_list_strings['moduleListSingular']['stic_Recycle_Bin_Relationships'] = 'Relación da papeleira';
 
 $app_list_strings['parent_type_display']['Accounts'] = 'Organizacións';
 $app_list_strings['parent_type_display']['Contacts'] = 'Persoas';
@@ -318,8 +333,8 @@ $app_list_strings['parent_type_display']['stic_Transactions'] = 'Transaccións';
 $app_list_strings['parent_type_display']['stic_Financial_Products'] = 'Produtos financeiros';
 $app_list_strings['parent_type_display']['stic_Assets'] = 'Activos';
 $app_list_strings['parent_type_display']['stic_Conversations'] = 'Conversacións';
-$app_list_strings['parent_type_display']['stic_Recycle_Bin'] = 'Papelera de reciclaje';
-$app_list_strings['parent_type_display']['stic_Recycle_Bin_Relationships'] = 'Relación de la papelera';
+$app_list_strings['parent_type_display']['stic_Recycle_Bin'] = 'Papeleira de reciclaxe';
+$app_list_strings['parent_type_display']['stic_Recycle_Bin_Relationships'] = 'Relación da papeleira';
 
 $app_list_strings['record_type_display']['Accounts'] = 'Organizacións';
 $app_list_strings['record_type_display']['Contacts'] = 'Persoas';
@@ -370,8 +385,8 @@ $app_list_strings['record_type_display']['stic_Transactions'] = 'Transaccións';
 $app_list_strings['record_type_display']['stic_Financial_Products'] = 'Produtos financeiros';
 $app_list_strings['record_type_display']['stic_Assets'] = 'Activos';
 $app_list_strings['record_type_display']['stic_Conversations'] = 'Conversacións';
-$app_list_strings['record_type_display']['stic_Recycle_Bin'] = 'Papelera de reciclaje';
-$app_list_strings['record_type_display']['stic_Recycle_Bin_Relationships'] = 'Relación de la papelera';
+$app_list_strings['record_type_display']['stic_Recycle_Bin'] = 'Papeleira de reciclaxe';
+$app_list_strings['record_type_display']['stic_Recycle_Bin_Relationships'] = 'Relación da papeleira';
 
 $app_list_strings['record_type_display_notes']['Accounts'] = 'Organizacións';
 $app_list_strings['record_type_display_notes']['Contacts'] = 'Persoas';
@@ -422,8 +437,8 @@ $app_list_strings['record_type_display_notes']['stic_Transactions'] = 'Transacci
 $app_list_strings['record_type_display_notes']['stic_Financial_Products'] = 'Produtos financeiros';
 $app_list_strings['record_type_display_notes']['stic_Assets'] = 'Activos';
 $app_list_strings['record_type_display_notes']['stic_Conversations'] = 'Conversacións';
-$app_list_strings['record_type_display_notes']['stic_Recycle_Bin'] = 'Papelera de reciclaje';
-$app_list_strings['record_type_display_notes']['stic_Recycle_Bin_Relationships'] = 'Relación de la papelera';
+$app_list_strings['record_type_display_notes']['stic_Recycle_Bin'] = 'Papeleira de reciclaxe';
+$app_list_strings['record_type_display_notes']['stic_Recycle_Bin_Relationships'] = 'Relación da papeleira';
 
 $app_list_strings['parent_type_display_notifications']['Opportunities'] = 'Subvencións';
 $app_list_strings['parent_type_display_notifications']['stic_Events'] = 'Eventos';
@@ -1206,7 +1221,7 @@ $app_list_strings['stic_personal_environment_coexistence_list']['coexistence'] =
 $app_list_strings['stic_personal_environment_coexistence_list']['no_coexistence'] = 'Non convive';
 $app_list_strings['stic_personal_environment_coexistence_list']['deceased'] = 'Falecido/a';
 
-// Contorna organizativa: Tipos de relación
+// Entorno organizacional: Tipos de relaciones
 $app_list_strings['stic_organizational_environment_relationships_list'][''] = '';
 $app_list_strings['stic_organizational_environment_relationships_list']['accounts_belongs_to'] = 'Pertence a';
 $app_list_strings['stic_organizational_environment_relationships_list']['accounts_related_to'] = 'Relacionado con';
@@ -4050,7 +4065,7 @@ $app_list_strings['stic_awf_forms_field_subtype_in_form_list']['rating_stars'] =
 $app_list_strings['stic_awf_forms_field_subtype_in_form_list']['rating_emoji'] = '🙂 Caras';
 $app_list_strings['stic_awf_forms_field_subtype_in_form_list']['rating_lights'] = '🚦 Semáforo';
 $app_list_strings['stic_awf_forms_field_subtype_in_form_list']['rating_thumbs'] = '👍 Polgares';
-$app_list_strings['stic_awf_forms_field_subtype_in_form_list']['rating_nps']   = '🔟 Escala 0-10';
+$app_list_strings['stic_awf_forms_field_subtype_in_form_list']['rating_nps']   = '🔟 Escala 0-10 (NPS)';
 $app_list_strings['stic_awf_forms_field_subtype_in_form_list']['file_upload'] = '📎 Ficheiros adxunto';
 
 // Advanced Web Forms: configuration->data_block->field->value_type
@@ -4062,8 +4077,12 @@ $app_list_strings['stic_awf_forms_field_value_type_list']['dataBlock'] = 'Bloque
 // Advanced Web Forms: configuration->layout->structure->containerType
 $app_list_strings['stic_awf_forms_layout_structure_container_type_list']['panel'] = 'Panel (simple)';
 $app_list_strings['stic_awf_forms_layout_structure_container_type_list']['card'] = 'Tarxeta (con borde)';
-$app_list_strings['stic_awf_forms_layout_structure_container_type_list']['tabs'] = 'Pestanas';
-$app_list_strings['stic_awf_forms_layout_structure_container_type_list']['accordion'] = 'Acordeón';
+$app_list_strings['stic_awf_forms_layout_structure_container_type_list']['panel_tabs'] = 'Panel con pestanas';
+$app_list_strings['stic_awf_forms_layout_structure_container_type_list']['card_tabs'] = 'Tarxeta con pestanas';
+$app_list_strings['stic_awf_forms_layout_structure_container_type_list']['tab_item'] = 'Pestana';
+$app_list_strings['stic_awf_forms_layout_structure_container_type_list']['panel_accordion'] = 'Panel con acordeón';
+$app_list_strings['stic_awf_forms_layout_structure_container_type_list']['card_accordion'] = 'Tarxeta con acordeón';
+$app_list_strings['stic_awf_forms_layout_structure_container_type_list']['accordion_item'] = 'Elemento de acordeón';
 
 // Advanced Web Forms: configuration->layout->theme->shadow_intensity
 $app_list_strings['stic_awf_forms_layout_theme_shadow_intensity_list']['none'] = 'Sen sombreado (plano)';
@@ -4139,17 +4158,41 @@ $app_list_strings['stic_awf_incoming_events_status']['processed'] = 'Procesado';
 $app_list_strings['stic_awf_incoming_events_status']['error'] = 'Errado';
 $app_list_strings['stic_awf_incoming_events_status']['ignored'] = 'Ignorado';
 
-// Motivos de no restauración de relaciones de la papelera
+// Papelera de reciclaje: Motivos de no restauración de relaciones
 $app_list_strings['stic_recycle_skip_reason_list'][''] = '';
-$app_list_strings['stic_recycle_skip_reason_list']['related_deleted'] = 'Registro relacionado eliminado';
-$app_list_strings['stic_recycle_skip_reason_list']['reassigned'] = 'Registro relacionado reasignado';
+$app_list_strings['stic_recycle_skip_reason_list']['related_deleted'] = 'Rexistro relacionado eliminado';
+$app_list_strings['stic_recycle_skip_reason_list']['reassigned'] = 'Rexistro relacionado reasignado';
 
-// Procedencia de la eliminación en la papelera
+// Papelera de reciclaje: Origen de la eliminación
 $app_list_strings['stic_recycle_deletion_source_list'][''] = '';
 $app_list_strings['stic_recycle_deletion_source_list']['detail'] = 'Vista de detalle';
 $app_list_strings['stic_recycle_deletion_source_list']['mass'] = 'Acción masiva';
-$app_list_strings['stic_recycle_deletion_source_list']['merge'] = 'Combinación de registros';
+$app_list_strings['stic_recycle_deletion_source_list']['merge'] = 'Combinación de rexistros';
 $app_list_strings['stic_recycle_deletion_source_list']['other'] = 'Acción externa';
+
+// Authentication Portal: Login audit parent_type filter
+$app_list_strings['stic_portal_audit_parent_types']['Contacts'] = 'Persoas (Contacts)';
+$app_list_strings['stic_portal_audit_parent_types']['Accounts'] = 'Organizacións (Accounts)';
+
+// Authentication Portal: Authentication actions
+$app_list_strings['stic_portal_auth_actions_list'][''] = '';
+$app_list_strings['stic_portal_auth_actions_list']['invitation_sent'] = 'Envío de Invitación';
+$app_list_strings['stic_portal_auth_actions_list']['pwd_login'] = 'Login vía contrasinal';
+$app_list_strings['stic_portal_auth_actions_list']['magic_link_login'] = 'Login vía enlace máxico';
+$app_list_strings['stic_portal_auth_actions_list']['remember_login'] = 'Login vía «Lembrarme»';
+$app_list_strings['stic_portal_auth_actions_list']['crm_pwd_reset_request'] = 'Solicitude de restablecemento de contrasinal (desde o CRM)';
+$app_list_strings['stic_portal_auth_actions_list']['portal_pwd_reset_request'] = 'Solicitude de restablecemento de contrasinal (desde o portal)';
+$app_list_strings['stic_portal_auth_actions_list']['magic_link_request'] = 'Solicitude de enlace máxico';
+$app_list_strings['stic_portal_auth_actions_list']['required_pwd_change'] = 'Contrasinal cambiado obrigatoriamente';
+$app_list_strings['stic_portal_auth_actions_list']['optional_pwd_reset'] = 'Contrasinal cambiado voluntariamente';
+
+// Authentication Portal: Login failure reasons
+$app_list_strings['stic_portal_failure_reason_list'][''] = '';
+$app_list_strings['stic_portal_failure_reason_list']['not_found'] = 'Usuario non encontrado';
+$app_list_strings['stic_portal_failure_reason_list']['invalid_credentials'] = 'Credenciais incorrectas';
+$app_list_strings['stic_portal_failure_reason_list']['locked_account'] = 'Conta bloqueada';
+$app_list_strings['stic_portal_failure_reason_list']['locked_ip'] = 'IP bloqueada';
+$app_list_strings['stic_portal_failure_reason_list']['email_failed'] = 'Erro ao enviar correo';
 
 // Modificaciones del core de SuiteCRM
 
@@ -4289,52 +4332,6 @@ $app_list_strings['collection_temp_list']['Calls'] = 'Chamadas';
 $app_list_strings['collection_temp_list']['Notes'] = 'Notas';
 $app_list_strings['collection_temp_list']['Emails'] = 'Correos';
 $app_list_strings['collection_temp_list']['stic_Messages'] = 'Mensaxes';
-
-
-// Portal de SinergiaCRM: Autenticación de usuarios de portal
-
-// Envío masivo de correos
-$app_strings['LBL_PORTAL_INVITATION_LIMIT_ALERT'] = 'Se ha superado el limite de invitaciones.';
-
-// Portal actions popup labels (application level: shared by Contacts, Accounts and AOW_Actions)
-$app_strings['LBL_STIC_PORTAL_POPUP_ACTION'] = 'Acción';
-$app_strings['LBL_STIC_PORTAL_POPUP_INVITATION'] = 'Enviar invitación';
-$app_strings['LBL_STIC_PORTAL_POPUP_RESET'] = 'Enviar solicitud de restablecimiento de contraseña';
-$app_strings['LBL_STIC_PORTAL_POPUP_TARGET_APP'] = 'Aplicación de destino para la redirección';
-$app_strings['LBL_STIC_PORTAL_POPUP_APP_GENERIC'] = 'Genérica (sin aplicación específica)';
-$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE'] = 'Plantilla de correo';
-$app_strings['LBL_STIC_PORTAL_POPUP_TEMPLATE_HELP'] = 'Por defecto se usa la plantilla seleccionada en Configuración del portal (según el tipo de acción). Elija otra plantilla para sobrescribirla en este envío.';
-$app_strings['LBL_STIC_PORTAL_POPUP_CANCEL'] = 'Cancelar';
-$app_strings['LBL_STIC_PORTAL_POPUP_EXECUTE'] = 'Enviar';
-$app_strings['LBL_STIC_PORTAL_ACTIONS_TEMPLATE_DEFAULT'] = 'Predeterminada (de la Configuración del portal)';
-
-// Módulos propios de SinergiaCRM y módulos de SuiteCRM renombrados
-$app_list_strings['moduleList']['stic_Portal_Login_Audit'] = 'Registro de accesos al portal';
-$app_list_strings['moduleListSingular']['stic_Portal_Login_Audit'] = 'Registro de accesos al portal';
-
-// Authentication Portal: Login audit parent_type filter
-$app_list_strings['stic_portal_audit_parent_types']['Contacts'] = 'Personas (Contacts)';
-$app_list_strings['stic_portal_audit_parent_types']['Accounts'] = 'Organizaciones (Accounts)';
-
-// Authentication Portal: Authentication actions
-$app_list_strings['stic_portal_auth_actions_list'][''] = '';
-$app_list_strings['stic_portal_auth_actions_list']['invitation_sent'] = 'Envío de invitación';
-$app_list_strings['stic_portal_auth_actions_list']['pwd_login'] = 'Login vía contraseña';
-$app_list_strings['stic_portal_auth_actions_list']['magic_link_login'] = 'Login vía enlace mágico';
-$app_list_strings['stic_portal_auth_actions_list']['remember_login'] = 'Login vía «Recordarme»';
-$app_list_strings['stic_portal_auth_actions_list']['crm_pwd_reset_request'] = 'Solicitud de restablecimiento de contraseña (desde el CRM)';
-$app_list_strings['stic_portal_auth_actions_list']['portal_pwd_reset_request'] = 'Solicitud de restablecimiento de contraseña (desde el portal)';
-$app_list_strings['stic_portal_auth_actions_list']['magic_link_request'] = 'Solicitud de enlace mágico';
-$app_list_strings['stic_portal_auth_actions_list']['required_pwd_change'] = 'Contraseña cambiada obligatoriamente';
-$app_list_strings['stic_portal_auth_actions_list']['optional_pwd_reset'] = 'Contraseña cambiada voluntariamente';
-
-// Authentication Portal: Login failure reasons
-$app_list_strings['stic_portal_failure_reason_list'][''] = '';
-$app_list_strings['stic_portal_failure_reason_list']['not_found'] = 'Usuario no encontrado';
-$app_list_strings['stic_portal_failure_reason_list']['invalid_credentials'] = 'Credenciales incorrectas';
-$app_list_strings['stic_portal_failure_reason_list']['locked_account'] = 'Cuenta bloqueada';
-$app_list_strings['stic_portal_failure_reason_list']['locked_ip'] = 'IP bloqueada';
-$app_list_strings['stic_portal_failure_reason_list']['email_failed'] = 'Error al enviar correo';
 
 // OAuth2 grant type of the portal clients
 $app_list_strings['oauth2_grant_type_dom']['portal_authorization_code'] = 'Código de autorización de portal';
