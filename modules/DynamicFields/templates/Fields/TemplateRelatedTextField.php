@@ -316,10 +316,17 @@ class TemplateRelatedTextField extends TemplateText
         }
         $viewPackage = isset($df->package)?$df->package:null;
 
+        // STIC-Custom 20261228 ART - Fallback when the related module is not registered in moduleListSingular (e.g. Module Builder modules)
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/1687
+        // $idLabelValue = string_format(
+        //     $GLOBALS['mod_strings']['LBL_RELATED_FIELD_ID_NAME_LABEL'],
+        //     array($this->label_value, $GLOBALS['app_list_strings']['moduleListSingular'][$this->ext2])
+        // );
         $idLabelValue = string_format(
             $GLOBALS['mod_strings']['LBL_RELATED_FIELD_ID_NAME_LABEL'],
-            array($this->label_value, $GLOBALS['app_list_strings']['moduleListSingular'][$this->ext2])
+            array($this->label_value, $GLOBALS['app_list_strings']['moduleListSingular'][$this->ext2] ?? $this->ext2)
         );
+        // END STIC-Custom
 
         $idFieldLabelArr = array(
             "label_{$idLabelName}" => $idLabelValue
