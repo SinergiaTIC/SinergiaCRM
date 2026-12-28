@@ -1,0 +1,94 @@
+name: SticDevelop - Add Language Validator to PR
+# When a PR has already received at least one validation (an APPROVED review) and it modifies
+# language files, the person in charge of language validation is added as an additional
+# reviewer. The username is taken from the repository variable LANGUAGE_VALIDATOR
+# (Settings > Secrets and variables > Actions > Variables), so it is never hardcoded here.
+
+on:
+    pull_request:
+        types: [opened, reopened, synchronize]
+        branches: # https://docs.github.com/en/actions/reference/workflow-syntax-for-github-actions#onpushpull_requestbranchestags
+            - '**' # matches every branch
+    pull_request_review:
+        types: [submitted]
+
+permissions:
+    contents: read
+    pull-requests: write
+
+concurrency:
+    group: language-validator-${{ github.event.pull_request.number || github.run_id }}
+    cancel-in-progress: false
+
+jobs:
+    add_language_validator:
+        name: Add Language Validator to PR with Language Files
+        # Este workflow se replica a los repositorios de instancia, pero solo debe ejecutarse
+        # en el repositorio público de SinergiaCRM.
+        if: github.repository == 'SinergiaTIC/SinergiaCRM'
+        runs-on: ubuntu-latest
+        steps:
+            - name: Add language validator when needed
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  LANGUAGE_VALIDATOR: ${{ vars.LANGUAGE_VALIDATOR }}
+                  PR_NUMBER: ${{ github.event.pull_request.number }}
+              run: |
+                  set -euo pipefail
+
+                  # No PR context (unexpected event), nothing to do.
+                  if [ -z "$PR_NUMBER" ]; then
+                      echo "::notice::No pull request in context; skipping."
+                      exit 0
+                  fi
+
+                  # The language validator must be configured as a repository variable.
+                  if [ -z "$LANGUAGE_VALIDATOR" ]; then
+                      echo "::notice::Repository variable LANGUAGE_VALIDATOR is not set; skipping language validator assignment."
+                      exit 0
+                  fi
+
+                  # The PR must modify at least one language file:
+                  # - any '*/language/*.lang.php' (include, modules, custom, install, ...)
+                  # - any translation extension '*/Ext/Language/...' (custom/Extension/**):
+                  #   'Ext/Language/<locale>.php', 'Ext/Language/<locale>.<file>.php' or
+                  #   'Ext/Language/<locale>/<file>.php'
+                  LANG_FILES="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" \
+                      --jq '.[].filename')"
+                  if ! grep -Eiq '(^|/)language/[^/]+\.lang\.php$|(^|/)ext/language/([^/]+/)?[^/]+\.php$' <<<"$LANG_FILES"; then
+                      echo "::notice::PR #$PR_NUMBER does not modify language files; nothing to do."
+                      exit 0
+                  fi
+
+                  # The PR must already have at least one validation (APPROVED review).
+                  FIRST_APPROVAL="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews" \
+                      --jq '.[] | select(.state == "APPROVED") | .id' | head -n1)"
+                  if [ -z "$FIRST_APPROVAL" ]; then
+                      echo "::notice::PR #$PR_NUMBER has no approved reviews yet; the language validator will be added after the first validation."
+                      exit 0
+                  fi
+
+                  # Do not duplicate: skip when the validator is the PR author, is already a
+                  # requested reviewer, or has already submitted a review in this PR.
+                  PR_AUTHOR="$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json author --jq '.author.login')"
+                  if [ "$PR_AUTHOR" = "$LANGUAGE_VALIDATOR" ]; then
+                      echo "::notice::The language validator is the PR author; skipping."
+                      exit 0
+                  fi
+                  REQUESTED="$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json reviewRequests --jq '.reviewRequests[].login')"
+                  if grep -Fxq -- "$LANGUAGE_VALIDATOR" <<<"$REQUESTED"; then
+                      echo "::notice::@$LANGUAGE_VALIDATOR is already a requested reviewer; skipping."
+                      exit 0
+                  fi
+                  REVIEWERS="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews" --jq '.[].user.login')"
+                  if grep -Fxq -- "$LANGUAGE_VALIDATOR" <<<"$REVIEWERS"; then
+                      echo "::notice::@$LANGUAGE_VALIDATOR has already reviewed this PR; skipping."
+                      exit 0
+                  fi
+
+                  # All conditions met: request the language validation.
+                  if ! gh pr edit "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --add-reviewer "$LANGUAGE_VALIDATOR"; then
+                      echo "::error::Could not request review from @$LANGUAGE_VALIDATOR. Check that the LANGUAGE_VALIDATOR repository variable contains a valid username."
+                      exit 1
+                  fi
+                  echo "::notice::Added @$LANGUAGE_VALIDATOR as additional reviewer (language validation) to PR #$PR_NUMBER."
