@@ -495,6 +495,23 @@ class MBModule
                 $smarty->fetch('modules/ModuleBuilder/tpls/MBModule/Class.tpl')
             );
         }
+
+        // STIC-Custom 20261228 ART - Customization for popup create button
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/1685
+        // Generates the <module>FormBase.php file, used by the popup view (STIC#585) to show the
+        // Create New Record button in the relate popup, when the module option is enabled.
+        // The file is regenerated on each deploy while the option is enabled: the build folder is
+        // wiped on every build (STIC#1000), so unchecking this option and re-deploying removes it
+        // from the deployed module. To hide the button without re-deploying, use the Studio toggle
+        // (createDisabled key in popupdefs.php).
+        if (!empty($this->config [ 'popup_create' ])
+            && !file_exists($path . '/' . $class [ 'name' ] . 'FormBase.php')) {
+            sugar_file_put_contents(
+                $path . '/' . $class ['name'] . 'FormBase.php',
+                $smarty->fetch('modules/ModuleBuilder/tpls/MBModule/FormBase.tpl')
+            );
+        }
+        // END STIC-Custom
         //write vardefs
         sugar_file_put_contents(
             $path . '/vardefs.php',
@@ -753,6 +770,13 @@ class MBModule
         }
 
         $this->config [ 'importable' ] = ! empty($_REQUEST[ 'importable' ]) ;
+
+        // STIC-Custom 20261228 ART - Customization for popup create button
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/1685
+        // Option to generate the <module>FormBase.php file when deploying the module, used by the
+        // popup view (STIC#585) to show the Create New Record button in the relate popup.
+        $this->config [ 'popup_create' ] = ! empty($_REQUEST[ 'popup_create' ]) ;
+        // END STIC-Custom
     }
 
     public function getAvailibleSubpanelDef($panelName)
