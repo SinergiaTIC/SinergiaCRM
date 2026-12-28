@@ -565,7 +565,7 @@ $mod_strings = array(
     'LBL_MSUB' => 'This is the subpanel that your module provides to the related module for display',
     'LBL_MB_IMPORTABLE' => 'Importing',
     // STIC-Custom 20261228 ART - Customization for popup create button
-    // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+    // https://github.com/SinergiaTIC/SinergiaCRM/pull/1685
     'LBL_POPUP_CREATE' => 'Create button in popup',
     // END STIC-Custom
 

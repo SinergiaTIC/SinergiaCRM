@@ -497,7 +497,7 @@ class MBModule
         }
 
         // STIC-Custom 20261228 ART - Customization for popup create button
-        // https://github.com/SinergiaTIC/SinergiaCRM/issues/1680
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/1685
         // Generates the <module>FormBase.php file, used by the popup view (STIC#585) to show the
         // Create New Record button in the relate popup, when the module option is enabled.
         // The file is regenerated on each deploy while the option is enabled: the build folder is
@@ -772,7 +772,7 @@ class MBModule
         $this->config [ 'importable' ] = ! empty($_REQUEST[ 'importable' ]) ;
 
         // STIC-Custom 20261228 ART - Customization for popup create button
-        // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/1685
         // Option to generate the <module>FormBase.php file when deploying the module, used by the
         // popup view (STIC#585) to show the Create New Record button in the relate popup.
         $this->config [ 'popup_create' ] = ! empty($_REQUEST[ 'popup_create' ]) ;

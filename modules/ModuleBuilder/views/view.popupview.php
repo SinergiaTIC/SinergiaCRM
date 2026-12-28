@@ -210,7 +210,7 @@ class ViewPopupview extends ViewListView
         }
 
         // STIC-Custom 20261228 ART - Customization for popup create button
-        // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/1685
         // Shows the "Create New Record" button toggle in the popup list layout editor. Only displayed
         // in Studio (deployed modules) when the module has its own <moduleMain>FormBase.php file,
         // which is required by the popup view (STIC#585) to show the button. Enabled by default;

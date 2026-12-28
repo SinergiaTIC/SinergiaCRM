@@ -65,7 +65,7 @@ studiotabs.reset();
 <table id="editor-content" class="list-editor">
 <tr><td colspan=3>{$buttons}</td></tr>
 {* STIC-Custom 20261228 ART - Customization for popup create button
-https://github.com/SinergiaTIC/SinergiaCRM/pull/ *}
+https://github.com/SinergiaTIC/SinergiaCRM/pull/1685 *}
 {if !empty($popupCreate.showToggle)}
 <tr>
     <td colspan=3>

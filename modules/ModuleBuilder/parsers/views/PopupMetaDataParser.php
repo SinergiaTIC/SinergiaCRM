@@ -240,7 +240,7 @@ class PopupMetaDataParser extends ListLayoutMetaDataParser
         }
 
         // STIC-Custom 20261228 ART - Customization for popup create button
-        // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/1685
         // Stores the Create New Record button visibility toggled from Studio in the popup list
         // layout. The FormBase file is never modified or removed, the button is only hidden.
         if ($this->_view == MB_POPUPLIST && isset($_REQUEST['popup_create_present'])) {
@@ -254,7 +254,7 @@ class PopupMetaDataParser extends ListLayoutMetaDataParser
             $totalReserveProps = array_merge(self::$reserveProperties, $popupMeta['addToReserve']);
         }
         // STIC-Custom 20261228 ART - Customization for popup create button
-        // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/1685
         // createDisabled is preserved when the popup layout is saved from Studio or Module Builder.
         // $allProperties = array_merge($totalReserveProps, array('searchdefs', 'listviewdefs'));
         $allProperties = array_merge($totalReserveProps, array('searchdefs', 'listviewdefs', 'createDisabled'));

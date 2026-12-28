@@ -94,7 +94,7 @@ class ViewPopup extends SugarView
         }
 
         // STIC-Custom 20261228 ART - Customization for popup create button
-        // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/1685
         // Hide the Create New Record button in the popup when it is disabled for the module from Studio (createDisabled key in popupdefs.php). The FormBase file is never removed.
         if (!empty($popupMeta['createDisabled'])) {
             unset($popupMeta['create']);
@@ -107,7 +107,7 @@ class ViewPopup extends SugarView
         $path = 'modules/' . $this->module . '/';
         $classAndFileName = ($popupMeta['moduleMain'] ?? ''). 'FormBase';
         // STIC-Custom 20261228 ART - Customization for popup create button
-        // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/1685
         //The button is not added when it is disabled for the module from Studio (createDisabled)
         if (file_exists($path . $classAndFileName . '.php')
             && empty($popupMeta['createDisabled'])
