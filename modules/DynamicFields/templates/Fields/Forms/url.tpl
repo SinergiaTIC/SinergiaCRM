@@ -84,7 +84,7 @@
 	<td>
 	{if $hideLevel < 5}
 		{* STIC-Custom EPS - 20261228 - Allow URL fields max size up to 2000 in the Studio field editor
-		   https://github.com/SinergiaTIC/SinergiaCRM/issues/1682 *}
+		   https://github.com/SinergiaTIC/SinergiaCRM/pull/1683 *}
 		{* <input type='text' name='len' value='{$vardef.len|default:255}' onchange="forceRange(this,1,255);changeMaxLength(document.getElementById('default'),this.value);"> *}
 		<input type='text' name='len' value='{$vardef.len|default:255}' onchange="forceRange(this,1,2000);changeMaxLength(document.getElementById('default'),this.value);">
 		{* END STIC-Custom EPS *}
