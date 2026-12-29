@@ -709,7 +709,12 @@ function calculateLine(ln, key){
     productTotalPrice=productTotalPrice + totalvat;
   }
 
+  // STIC-Custom 20261229 ART - Quotes, Invoices and Contracts: store the exact (unrounded) line VAT so that
+  // calculateTotal does not carry over per-line rounding
+  // https://github.com/SinergiaTIC/SinergiaCRM/pull/
   document.getElementById(key + 'vat_amt' + ln).value = format2Number(totalvat);
+  document.getElementById(key + 'vat_amt' + ln).setAttribute('data-stic-raw-vat', totalvat);
+  // END STIC-Custom
 
   document.getElementById(key + 'product_unit_price' + ln).value = format2Number(productUnitPrice);
   document.getElementById(key + 'product_total_price' + ln).value = format2Number(productTotalPrice);
@@ -780,7 +785,14 @@ function calculateTotal(key)
       }
       if (input[j].id.indexOf('vat_amt') != -1)
       {
-        product_vat_amt = unformat2Number(input[j].value);
+        // STIC-Custom 20261229 ART - Quotes, Invoices and Contracts: use the exact (unrounded) line VAT to
+        // calculate group and total VAT, rounding only once at the end
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+        // product_vat_amt = unformat2Number(input[j].value);
+        product_vat_amt = input[j].hasAttribute('data-stic-raw-vat')
+          ? parseFloat(input[j].getAttribute('data-stic-raw-vat'))
+          : unformat2Number(input[j].value);
+        // END STIC-Custom
       }
       if (input[j].id.indexOf('deleted') != -1) {
         deleted = input[j].value;
