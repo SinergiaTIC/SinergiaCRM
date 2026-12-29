@@ -1070,7 +1070,9 @@ class stic_AwfField {
     this.label = utils.toFieldLabelText(fieldInfo.text);
     this.type_field = typeField;
     this.required = fieldInfo.required;
-    this.required_in_form = typeField == 'form' && fieldInfo.required;
+    // ID type fields (relationship foreign keys) are never required in the form:
+    // they are hidden technical fields whose value usually arrives via URL prefill.
+    this.required_in_form = typeField == 'form' && fieldInfo.required && fieldInfo.type != 'id';
     this.type = fieldInfo.type;
     this.merge_filter = fieldInfo.merge_filter;
 
@@ -1136,7 +1138,7 @@ class stic_AwfField {
       if ((this.type_in_form ?? "").trim() == '') {
         errors.push(utils.translate('LBL_ERROR_FIELD_TYPE'));
       }
-      if (this.value_type == 'selectable') {
+      if (this.value_type == 'selectable' && this.type_in_form != 'hidden') {
         if (this.value_options.length == 0 || this.value_options.every(o => !o.is_visible)) {
           errors.push(utils.translate('LBL_ERROR_FIELD_OPTIONS'));
         }
@@ -1177,6 +1179,12 @@ class stic_AwfField {
     }
 
     // Form or unlinked
+    // Hidden fields carry their value from the URL prefill or a default value:
+    // no selectable options are needed, so they behave as editable values.
+    // This also unblocks hidden relate/enum fields, which cannot configure options.
+    if (this.type_in_form == 'hidden') {
+      return stic_AwfField.value_typeList().filter(t => t.id == 'editable');
+    }
     if (this.type == 'relate' || this.type == 'enum' || this.type == 'multienum') {
       return stic_AwfField.value_typeList().filter(t => t.id == 'selectable');
     }
@@ -1197,6 +1205,13 @@ class stic_AwfField {
     }
 
     let availableTypes = [];
+
+    // ID type fields (relationship foreign keys) are technical fields: they are only
+    // allowed as hidden inputs, typically prefilled from the URL. The required flag
+    // is ignored for them (an empty hidden field must never block the submission).
+    if (this.type == "id") {
+      return stic_AwfField.type_in_formList().filter(t => t.id == "hidden");
+    }
 
     // text, textarea, number, date, select, hidden
     if (this.type == "enum" || this.type == "radioenum" || this.type == "multienum" || this.type == "bool" || this.type == "checkbox") {
@@ -1432,6 +1447,9 @@ class stic_AwfField {
   syncAutomaticValidators() {
     const definedActions = utils.getDefinedActions();
     if (!definedActions) return;
+    // ID type fields (relationship foreign keys) are technical hidden fields:
+    // automatic validators (matched by name patterns, etc.) must not apply to them.
+    if (this.type == 'id') return;
 
     const validatorActions = definedActions.filter(a => a.type === 'Validator');
 

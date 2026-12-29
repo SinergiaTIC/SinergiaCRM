@@ -179,6 +179,12 @@ El sistema adapta el tipo de control visual en el formulario en función del tip
 
 * **🕵️ Oculto**: El campo no se muestra gráficamente en el formulario, pero su valor se almacena y acompaña silenciosamente a la respuesta enviada.
 
+  * **Campos relacionados ocultos**: Los campos de tipo Relacionado (y, con la opción *"Mostrar todos los campos"* activada, también los campos ID de las claves externas, como `account_id` o `parent_id`) pueden configurarse como ocultos. Como no se muestran al visitante ni requieren opciones configuradas, su valor puede inyectarse dinámicamente mediante el **pre-rellenado por URL** (ver más abajo), lo que permite vincular automáticamente el registro creado con un registro ya existente del CRM.
+
+  * **Pre-rellenado mediante URL**: Al invocar la URL pública del formulario se pueden añadir parámetros GET cuyo nombre coincida con el nombre interno de un campo del formulario (por ejemplo `last_name`) o con su clave completa (`NombreBloque_campo`, por ejemplo `Contacts0_account_id`). El valor recibido se inyecta en el campo antes de mostrar el formulario — incluidos los campos ocultos — y se enviará con la respuesta. Caso de uso típico: un enlace "Rellenar evaluación" en la ficha de una valoración que abre el formulario con `...&SticAssessmentsScores0_stic_assessments_stic_assessments_scoresstic_assessments_ida=<ID>` para que la puntuación quede automáticamente vinculada a esa valoración.
+
+  * **Nota de seguridad**: Los valores inyectados por URL son visibles y modificables por cualquier persona que edite el enlace. En formularios de uso interno se recomienda proteger el acceso con la acción *"Verificar sesión activa y permisos"*.
+
 ##### Detección de duplicados ##### 
 *(Esta sección solo aparece en los bloques enlazados)*
 

@@ -94,8 +94,12 @@ class stic_AWF_FormsUtils {
                 if ($arr['studio'] === false || $arr['studio'] === 'false') continue;
             }
 
-            // Exclude ID type fields
-            if ($arr['type'] == 'id' || (isset($arr['dbType']) && strtolower($arr['dbType']) == 'id')) continue;
+            // Exclude the primary key and the assigned user field: both are always managed by the CRM itself.
+            // The remaining ID type fields (relationship foreign keys, e.g. "..._ida" or "parent_id") are
+            // exposed so they can be added to forms as hidden fields and prefilled from the URL
+            // (see FormRenderService::prefillFieldsFromRequest). They never belong to edit/detail views,
+            // so they only show up in the wizard when "Show all fields" is enabled.
+            if ($fieldName == 'id' || $fieldName == 'assigned_user_id') continue;
 
             // Exclude system fields
             $excludedFields = ['currency_name', 'currency_symbol', 'date_entered', 'date_modified',
