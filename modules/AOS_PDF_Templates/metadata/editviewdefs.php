@@ -326,34 +326,50 @@ array (
             'label' => 'LBL_ORIENTATION',
           ),
         ),
-        3 => 
+        3 =>
+        // STIC-Custom 20261229 ART - New field for the PDF page background image
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/1691
         array (
-          0 => 
+          0 =>
+          array (
+            'name' => 'stic_pdf_background_image_c',
+            'label' => 'LBL_STIC_PDF_BACKGROUND_IMAGE',
+            'displayParams' =>
+            array (
+              'size' => 90,
+            ),
+          ),
+          1 => '',
+        ),
+        // END STIC-Custom
+        4 =>
+        array (
+          0 =>
           array (
             'name' => 'insert_fields',
             'label' => 'LBL_INSERT_FIELDS',
             'customCode' => '{$INSERT_FIELDS}',
           ),
         ),
-        4 => 
+        5 =>
         array (
-          0 => 
+          0 =>
           array (
             'name' => 'description',
             'label' => 'LBL_DESCRIPTION',
           ),
         ),
-        5 => 
+        6 =>
         array (
-          0 => 
+          0 =>
           array (
             'name' => 'pdfheader',
             'label' => 'LBL_HEADER',
           ),
         ),
-        6 => 
+        7 =>
         array (
-          0 => 
+          0 =>
           array (
             'name' => 'pdffooter',
             'label' => 'LBL_FOOTER',

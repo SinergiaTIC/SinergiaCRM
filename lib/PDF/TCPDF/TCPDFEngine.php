@@ -206,4 +206,22 @@ class TCPDFEngine extends PDFEngine
         $this->pdf->setFooterFont([$configOptions['default_font'], '', $configOptions['default_font_size']]);
 
     }
+
+    // STIC-Custom 20261229 ART - New field for the PDF page background image
+    // https://github.com/SinergiaTIC/SinergiaCRM/pull/1691
+    /**
+     * Sets the image drawn as background of every page of the generated PDF.
+     * The image is drawn in SuiteTCPDF::Header() (at the beginning of every page),
+     * so it stays behind the header, the body content and the footer. TCPDF does
+     * not support CSS background-image, so the background is provided through
+     * this explicit method (from the template background image field) instead of
+     * the template HTML.
+     * @param string|null $pageBackgroundImage Image URL or path
+     * @return void
+     */
+    public function setPageBackgroundImage(?string $pageBackgroundImage): void
+    {
+        $this->pdf->setPageBackgroundImage($pageBackgroundImage);
+    }
+    // END STIC-Custom
 }

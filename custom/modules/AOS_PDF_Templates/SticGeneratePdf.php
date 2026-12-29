@@ -37,6 +37,7 @@ if (!isset($_REQUEST['uid']) || empty($_REQUEST['uid']) || !isset($_REQUEST['tem
 
 require_once 'modules/AOS_PDF_Templates/templateParser.php';
 require_once 'custom/modules/AOS_PDF_Templates/SticGeneratePdfFunctions.php';
+require_once 'custom/modules/AOS_PDF_Templates/SticPdfBackgroundImageFunctions.php';
 
 global $mod_strings, $sugar_config, $timedate;
 
@@ -161,6 +162,9 @@ try {
         'margin_footer' => $templateBean->margin_footer,
         'orientation' => $templateBean->orientation,
     ]);
+
+    // New field for the PDF page background image
+    stic_apply_template_background_image($pdf, $templateBean);
 
     $pdf->writeHeader($header);
     $pdf->writeFooter($footer);

@@ -63,6 +63,8 @@ class sticGenerateSignedPdf
         
         // Required utility and function files
         require_once 'custom/modules/AOS_PDF_Templates/SticGeneratePdfFunctions.php';
+        // New field for the PDF page background image
+        require_once 'custom/modules/AOS_PDF_Templates/SticPdfBackgroundImageFunctions.php';
         require_once 'modules/stic_Signatures/Utils.php';
         require_once 'modules/stic_Signers/Utils.php';
 
@@ -124,6 +126,9 @@ class sticGenerateSignedPdf
         try {
             $pdf = PDFWrapper::getPDFEngine();
             $pdf->configurePDF($pdfConfig);
+
+            // New field for the PDF page background image
+            stic_apply_template_background_image($pdf, $templateBean);
         } catch (PDFException $e) {
             LoggerManager::getLogger()->warn('PDFException: ' . $e->getMessage());
         }

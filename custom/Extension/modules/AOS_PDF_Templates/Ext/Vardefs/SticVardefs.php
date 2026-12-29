@@ -23,3 +23,31 @@
 $dictionary['AOS_PDF_Templates']['fields']['sample']['studio'] = false;
 
 $dictionary['AOS_PDF_Templates']['unified_search_default_enabled'] = false;
+
+// New field for the PDF page background image
+$dictionary['AOS_PDF_Templates']['fields']['stic_pdf_background_image_c'] = array(
+    'id' => 'AOS_PDF_Templatesstic_pdf_background_image_c',
+    'name' => 'stic_pdf_background_image_c',
+    'vname' => 'LBL_STIC_PDF_BACKGROUND_IMAGE',
+    'custom_module' => 'AOS_PDF_Templates',
+    'source' => 'custom_fields',
+    'comments' => '',
+    'help' => '',
+    'type' => 'varchar',
+    'len' => '255',
+    'size' => '20',
+    'required' => 0,
+    'audited' => 0,
+    'unified_search' => 0,
+    'default' => null,
+    'no_default' => 0,
+    'inline_edit' => 1,
+    'importable' => 1,
+    'massupdate' => 0,
+    'reportable' => 1,
+    'duplicate_merge' => 'enabled',
+    'duplicate_merge_dom_value' => 1,
+    'merge_filter' => 'selected',
+    'studio' => 'visible',
+    'popupHelp' => 'LBL_STIC_PDF_BACKGROUND_IMAGE_HELP',
+);
