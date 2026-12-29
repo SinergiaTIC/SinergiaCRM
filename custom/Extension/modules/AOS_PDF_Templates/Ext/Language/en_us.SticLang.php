@@ -24,3 +24,7 @@
 $mod_strings['LBL_BODY_DESCRIPTION_PDF_URL'] = 'Use this link to download the PDF file:<br>';
 $mod_strings['LBL_AUTHORIZED_SIGNER'] = 'Authorized Signer';
 $mod_strings['LBL_AUTHORIZED_SIGNERS'] = 'Authorized Signers';
+
+// New field for the PDF page background image
+$mod_strings['LBL_STIC_PDF_BACKGROUND_IMAGE'] = 'PDF background image';
+$mod_strings['LBL_STIC_PDF_BACKGROUND_IMAGE_HELP'] = 'URL of the image applied as background of every page of the PDF generated from this template. The image must be reachable from the server.';

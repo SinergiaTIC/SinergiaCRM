@@ -27,3 +27,7 @@ $mod_strings['LBL_LEAD_SAMPLE'] = "Exemple d'interessat";
 $mod_strings['LBL_BODY_DESCRIPTION_PDF_URL'] = 'Feu servir aquest enllaç per descarregar el fitxer PDF:<br>';
 $mod_strings['LBL_AUTHORIZED_SIGNER'] = 'Firmant autoritzat';
 $mod_strings['LBL_AUTHORIZED_SIGNERS'] = 'Firmants autoritzats';
+
+// New field for the PDF page background image
+$mod_strings['LBL_STIC_PDF_BACKGROUND_IMAGE'] = 'Imatge de fons del PDF';
+$mod_strings['LBL_STIC_PDF_BACKGROUND_IMAGE_HELP'] = 'URL de la imatge que s\'aplicarà com a fons de totes les pàgines del PDF generat a partir d\'aquesta plantilla. La imatge ha de ser accessible des del servidor.';

@@ -85,6 +85,18 @@ $viewdefs [$module_name] =
                         ),
                     ),
                     3 =>
+                    // STIC-Custom 20261229 ART - New field for the PDF page background image
+                    // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+                    array(
+                        0 =>
+                        array(
+                            'name' => 'stic_pdf_background_image_c',
+                            'label' => 'LBL_STIC_PDF_BACKGROUND_IMAGE',
+                            'customCode' => '{$fields.stic_pdf_background_image_c.value}',
+                        ),
+                    ),
+                    // END STIC-Custom
+                    4 =>
                     array(
                         0 =>
                         array(
@@ -93,7 +105,7 @@ $viewdefs [$module_name] =
                             'customCode' => '{$fields.pdfheader.value}',
                         ),
                     ),
-                    4 =>
+                    5 =>
                     array(
                         0 =>
                         array(
@@ -102,7 +114,7 @@ $viewdefs [$module_name] =
                             'customCode' => '{$fields.description.value}',
                         ),
                     ),
-                    5 =>
+                    6 =>
                     array(
                         0 =>
                         array(
