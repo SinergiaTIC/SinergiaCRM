@@ -36,6 +36,34 @@ class SuiteTCPDF extends TCPDF
 
     protected $htmlFooter;
 
+    // STIC-Custom 20261229 ART - Draw the template background image behind the page content
+    // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+    /**
+     * @var string|null URL or path of the image used as page background (emulates
+     * the CSS background-image of the PDF template with background-size: cover)
+     */
+    protected $pageBackgroundImage = null;
+
+    /**
+     * Sets the image drawn as background of every page of the document
+     * @param string|null $pageBackgroundImage Image URL or path
+     * @return void
+     */
+    public function setPageBackgroundImage(?string $pageBackgroundImage): void
+    {
+        $this->pageBackgroundImage = $pageBackgroundImage;
+    }
+
+    /**
+     * Gets the image drawn as background of every page of the document
+     * @return string|null
+     */
+    public function getPageBackgroundImage(): ?string
+    {
+        return $this->pageBackgroundImage;
+    }
+    // END STIC-Custom
+
     /**
      * @return string
      */
@@ -93,6 +121,12 @@ class SuiteTCPDF extends TCPDF
 
     public function Header(): void
     {
+        // STIC-Custom 20261229 ART - Draw the template background image behind the page content
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+        // The image is drawn inside Header(), which is executed at the beginning
+        // of every page, so it stays behind the header and the body content
+        $this->drawPageBackgroundImage();
+        // END STIC-Custom
         $this->writeHTMLCell(0, 0, '', '', $this->getHtmlHeader());
     }
 
@@ -100,5 +134,82 @@ class SuiteTCPDF extends TCPDF
     {
         $this->writeHTMLCell(0, 0, '', '', $this->getHtmlFooter());
     }
+
+    // STIC-Custom 20261229 ART - Draw the template background image behind the page content
+    // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+
+    /**
+     * Draws the page background image behind all the content of the page.
+     * Emulates the CSS background-size: cover keeping the image aspect ratio and
+     * cropping (clipping) the excess. Skipped safely if the image can not be loaded.
+     * @return void
+     */
+    protected function drawPageBackgroundImage(): void
+    {
+        if (empty($this->pageBackgroundImage)) {
+            return;
+        }
+
+        $pageWidth = $this->getPageWidth();
+        $pageHeight = $this->getPageHeight();
+
+        // Default: stretch the image to the whole page
+        $imageX = 0;
+        $imageY = 0;
+        $imageWidth = $pageWidth;
+        $imageHeight = $pageHeight;
+
+        // Keep the aspect ratio and center the image inside the page, emulating
+        // background-size: cover (the excess is clipped by the page boundaries)
+        $dimensions = @getimagesize($this->pageBackgroundImage);
+        if (is_array($dimensions) && $dimensions[0] > 0 && $dimensions[1] > 0) {
+            $scale = max($pageWidth / $dimensions[0], $pageHeight / $dimensions[1]);
+            $imageWidth = $dimensions[0] * $scale;
+            $imageHeight = $dimensions[1] * $scale;
+            $imageX = ($pageWidth - $imageWidth) / 2;
+            $imageY = ($pageHeight - $imageHeight) / 2;
+        }
+
+        // Drawn at the beginning of the page content, so it stays behind everything.
+        // The automatic page break is temporarily disabled: TCPDF (fitBlock())
+        // shrinks any image taller than the printable area to fit it, which
+        // turns the cover crop into a contain fit leaving white margins. With
+        // the page break disabled the image keeps its cover size and the excess
+        // is clipped by the page boundaries. The break state is restored after
+        // drawing, and checkPageBreak() can not add pages from the header anyway.
+        $autoPageBreak = $this->getAutoPageBreak();
+        $breakMargin = $this->getBreakMargin();
+        $this->SetAutoPageBreak(false);
+        try {
+            $this->Image(
+                $this->pageBackgroundImage,
+                $imageX,
+                $imageY,
+                $imageWidth,
+                $imageHeight,
+                '',
+                '',
+                '',
+                false,
+                300,
+                '',
+                false,
+                false,
+                0,
+                false,
+                false,
+                false
+            );
+        } catch (\Throwable $e) {
+            // The PDF is generated without the background if the image can not
+            // be loaded (unreachable URL, unsupported format, etc.)
+            \LoggerManager::getLogger()->warn(
+                'SuiteTCPDF - unable to draw the page background image: ' . $e->getMessage()
+            );
+        } finally {
+            $this->SetAutoPageBreak($autoPageBreak, $breakMargin);
+        }
+    }
+    // END STIC-Custom
 
 }

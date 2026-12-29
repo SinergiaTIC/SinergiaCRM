@@ -97,4 +97,18 @@ abstract class PDFEngine
      * @return void
      */
     abstract public function configurePDF(array $options): void;
+
+    // STIC-Custom 20261229 ART - New field for the PDF page background image
+    // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+    /**
+     * Sets the image drawn as background of every page of the generated PDF.
+     * Base engines do not support page backgrounds, so this is a no-op; engines
+     * with background support override it.
+     * @param string|null $pageBackgroundImage Image URL or path
+     * @return void
+     */
+    public function setPageBackgroundImage(?string $pageBackgroundImage): void
+    {
+    }
+    // END STIC-Custom
 }
