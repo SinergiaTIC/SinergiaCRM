@@ -208,7 +208,7 @@ class TCPDFEngine extends PDFEngine
     }
 
     // STIC-Custom 20261229 ART - New field for the PDF page background image
-    // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+    // https://github.com/SinergiaTIC/SinergiaCRM/pull/1691
     /**
      * Sets the image drawn as background of every page of the generated PDF.
      * The image is drawn in SuiteTCPDF::Header() (at the beginning of every page),

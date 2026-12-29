@@ -86,7 +86,7 @@ $viewdefs [$module_name] =
                     ),
                     3 =>
                     // STIC-Custom 20261229 ART - New field for the PDF page background image
-                    // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+                    // https://github.com/SinergiaTIC/SinergiaCRM/pull/1691
                     array(
                         0 =>
                         array(

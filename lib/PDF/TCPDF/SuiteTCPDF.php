@@ -37,7 +37,7 @@ class SuiteTCPDF extends TCPDF
     protected $htmlFooter;
 
     // STIC-Custom 20261229 ART - Draw the template background image behind the page content
-    // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+    // https://github.com/SinergiaTIC/SinergiaCRM/pull/1691
     /**
      * @var string|null URL or path of the image used as page background (emulates
      * the CSS background-image of the PDF template with background-size: cover)
@@ -122,7 +122,7 @@ class SuiteTCPDF extends TCPDF
     public function Header(): void
     {
         // STIC-Custom 20261229 ART - Draw the template background image behind the page content
-        // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/1691
         // The image is drawn inside Header(), which is executed at the beginning
         // of every page, so it stays behind the header and the body content
         $this->drawPageBackgroundImage();
@@ -136,7 +136,7 @@ class SuiteTCPDF extends TCPDF
     }
 
     // STIC-Custom 20261229 ART - Draw the template background image behind the page content
-    // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+    // https://github.com/SinergiaTIC/SinergiaCRM/pull/1691
 
     /**
      * Draws the page background image behind all the content of the page.

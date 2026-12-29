@@ -49,7 +49,7 @@ require_once('modules/AOS_PDF_Templates/templateParser.php');
 require_once('modules/AOS_PDF_Templates/sendEmail.php');
 require_once('modules/AOS_PDF_Templates/AOS_PDF_Templates.php');
 // STIC-Custom 20261229 ART - New field for the PDF page background image
-// https://github.com/SinergiaTIC/SinergiaCRM/pull/
+// https://github.com/SinergiaTIC/SinergiaCRM/pull/1691
 // Note: SticGeneratePdfFunctions.php can not be loaded here because it
 // duplicates the populate_*_lines() functions declared by this file
 require_once('custom/modules/AOS_PDF_Templates/SticPdfBackgroundImageFunctions.php');
