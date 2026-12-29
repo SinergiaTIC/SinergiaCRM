@@ -48,6 +48,12 @@ if (!isset($_REQUEST['uid']) || empty($_REQUEST['uid']) || !isset($_REQUEST['tem
 require_once('modules/AOS_PDF_Templates/templateParser.php');
 require_once('modules/AOS_PDF_Templates/sendEmail.php');
 require_once('modules/AOS_PDF_Templates/AOS_PDF_Templates.php');
+// STIC-Custom 20261229 ART - New field for the PDF page background image
+// https://github.com/SinergiaTIC/SinergiaCRM/pull/
+// Note: SticGeneratePdfFunctions.php can not be loaded here because it
+// duplicates the populate_*_lines() functions declared by this file
+require_once('custom/modules/AOS_PDF_Templates/SticPdfBackgroundImageFunctions.php');
+// END STIC-Custom
 
 global $mod_strings, $sugar_config;
 
@@ -155,6 +161,11 @@ if ($task === 'pdf' || $task === 'emailpdf') {
             'margin_footer' => $template->margin_footer,
             'orientation' => $template->orientation
         ]);
+
+        // STIC-Custom 20261229 ART - New field for the PDF page background image
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+        stic_apply_template_background_image($pdf, $template);
+        // END STIC-Custom
 
         $pdf->writeHeader($header);
         $pdf->writeFooter($footer);

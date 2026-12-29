@@ -63,6 +63,10 @@ class sticGenerateSignedPdf
         
         // Required utility and function files
         require_once 'custom/modules/AOS_PDF_Templates/SticGeneratePdfFunctions.php';
+        // STIC-Custom 20261229 ART - New field for the PDF page background image
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+        require_once 'custom/modules/AOS_PDF_Templates/SticPdfBackgroundImageFunctions.php';
+        // END STIC-Custom
         require_once 'modules/stic_Signatures/Utils.php';
         require_once 'modules/stic_Signers/Utils.php';
 
@@ -124,6 +128,11 @@ class sticGenerateSignedPdf
         try {
             $pdf = PDFWrapper::getPDFEngine();
             $pdf->configurePDF($pdfConfig);
+
+            // STIC-Custom 20261229 ART - New field for the PDF page background image
+            // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+            stic_apply_template_background_image($pdf, $templateBean);
+            // END STIC-Custom
         } catch (PDFException $e) {
             LoggerManager::getLogger()->warn('PDFException: ' . $e->getMessage());
         }

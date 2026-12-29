@@ -43,6 +43,12 @@ use SuiteCRM\PDF\PDFWrapper;
 
 require_once('modules/AOS_PDF_Templates/templateParser.php');
 require_once('modules/AOS_PDF_Templates/AOS_PDF_Templates.php');
+// STIC-Custom 20261229 ART - New field for the PDF page background image
+// https://github.com/SinergiaTIC/SinergiaCRM/pull/
+// Note: SticGeneratePdfFunctions.php can not be loaded here because it
+// duplicates the populate_*_lines() functions declared by this file
+require_once('custom/modules/AOS_PDF_Templates/SticPdfBackgroundImageFunctions.php');
+// END STIC-Custom
 
 global $sugar_config, $current_user;
 
@@ -115,6 +121,11 @@ $pdfConfig = [
 try {
     $pdf = PDFWrapper::getPDFEngine();
     $pdf->configurePDF($pdfConfig);
+
+    // STIC-Custom 20261229 ART - New field for the PDF page background image
+    // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+    stic_apply_template_background_image($pdf, $template);
+    // END STIC-Custom
 } catch (PDFException $e) {
     LoggerManager::getLogger()->warn('PDFException: ' . $e->getMessage());
 }
@@ -125,6 +136,11 @@ foreach ($recordIds as $recordId) {
     try {
         $pdfHistory = PDFWrapper::getPDFEngine();
         $pdfHistory->configurePDF($pdfConfig);
+
+        // STIC-Custom 20261229 ART - New field for the PDF page background image
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+        stic_apply_template_background_image($pdfHistory, $template);
+        // END STIC-Custom
     } catch (PDFException $e) {
         LoggerManager::getLogger()->warn('PDFException: ' . $e->getMessage());
     }
