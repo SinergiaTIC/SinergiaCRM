@@ -106,9 +106,180 @@ class AOS_PDF_Templates extends AOS_PDF_Templates_sugar
      
     public function cleanBean()
     {
+        // STIC-Custom 20261222 ART - Allow background-image and other url() CSS values in template styles
+        // https://github.com/SinergiaTIC/SinergiaCRM/pull/
+    //     parent::cleanBean();
+    //     $this->pdfheader = purify_html($this->pdfheader, ['HTML.ForbiddenElements' => ['iframe' => true]]);
+    //     $this->description = purify_html($this->description, ['HTML.ForbiddenElements' => ['iframe' => true]]);
+    //     $this->pdffooter = purify_html($this->pdffooter, ['HTML.ForbiddenElements' => ['iframe' => true]]);
+    // }
+        // parent::cleanBean() also purifies the longtext fields with the stock
+        // purify_html(), which strips the url('...') values of the style attributes
+        // (its double decode + re-purification corrupts the attribute and the CSS
+        // declaration is lost). The template fields are removed from the generic
+        // cleaning and purified afterwards with sticPurifyKeepingCssUrls(), which
+        // keeps the url() values of the styles (the url() declarations are replaced
+        // by harmless 'property:inherit' placeholders that survive HTMLPurifier and
+        // are restored afterwards). Everything else keeps being sanitized the same.
+        $templateFields = ['pdfheader', 'description', 'pdffooter'];
+        $templateValues = [];
+        foreach ($templateFields as $templateField) {
+            $templateValues[$templateField] = $this->$templateField ?? '';
+            unset($this->$templateField);
+        }
         parent::cleanBean();
-        $this->pdfheader = purify_html($this->pdfheader, ['HTML.ForbiddenElements' => ['iframe' => true]]);
-        $this->description = purify_html($this->description, ['HTML.ForbiddenElements' => ['iframe' => true]]);
-        $this->pdffooter = purify_html($this->pdffooter, ['HTML.ForbiddenElements' => ['iframe' => true]]);
+        foreach ($templateFields as $templateField) {
+            $this->$templateField = $this->sticPurifyKeepingCssUrls($templateValues[$templateField]);
+        }
     }
+
+    /**
+     * Purifies an HTML template field keeping the url() values of the style attributes.
+     * Returns the value entity encoded, with the same contract as purify_html().
+     * @param string|null $value
+     * @return string
+     */
+    private function sticPurifyKeepingCssUrls(?string $value): string
+    {
+        if (($value ?? '') === '') {
+            return '';
+        }
+
+        $options = [
+            'HTML.ForbiddenElements' => ['iframe' => true],
+            // Keep duplicated CSS declarations so the ordered restoration matches
+            'CSS.AllowDuplicates' => true,
+        ];
+
+        $html = from_html((string) $value);
+
+        if (stripos($html, 'url(') === false) {
+            return purify_html((string) $value, $options);
+        }
+
+        // Normalize the double quotes of url("...") to single quotes, so no nested
+        // double quotes break the style attribute protection below
+        $html = preg_replace('/url\(\s*"(.*?)"\s*\)/i', "url('$1')", $html);
+
+        // Replace the CSS declarations that contain url() with 'property:inherit'
+        $originals = [];
+        $protected = $this->sticProtectCssUrlDeclarations($html, $originals);
+
+        // Purify with the standard mechanism (protected declarations survive untouched)
+        $purified = from_html(purify_html(to_html($protected), $options));
+
+        // Restore the original declarations in the same order
+        $restored = $this->sticRestoreCssUrlDeclarations($purified, $originals);
+
+        return to_html($restored);
+    }
+
+    /**
+     * Replaces the url() values of every style attribute by 'property:inherit'
+     * placeholders, keeping the original declarations for a later restoration.
+     * @param string $html Decoded HTML
+     * @param array $originals Collected original declarations (by reference)
+     * @return string
+     */
+    private function sticProtectCssUrlDeclarations(string $html, array &$originals): string
+    {
+        return preg_replace_callback(
+            '/(<[a-zA-Z][^>]*?\sstyle\s*=\s*)(\'[^\']*\'|"[^"]*")/is',
+            function (array $matches) use (&$originals): string {
+                $quote = $matches[2][0];
+                $style = substr($matches[2], 1, -1);
+                return $matches[1] . $quote . $this->sticProtectDeclarationsInStyle($style, $originals) . $quote;
+            },
+            $html
+        );
+    }
+
+    /**
+     * Protects the declarations of a single style attribute value. Splits the
+     * declarations respecting the CSS quoted strings, and replaces by
+     * 'property:inherit' every declaration whose value contains url().
+     * @param string $style Style attribute value
+     * @param array $originals Collected original declarations (by reference)
+     * @return string
+     */
+    private function sticProtectDeclarationsInStyle(string $style, array &$originals): string
+    {
+        // Split the declarations respecting the quoted strings
+        $declarations = [];
+        $accum = '';
+        $quote = null;
+        $length = strlen($style);
+        for ($i = 0; $i < $length; $i++) {
+            $char = $style[$i];
+            if ($quote !== null) {
+                $accum .= $char;
+                if ($char === $quote) {
+                    $quote = null;
+                }
+            } elseif ($char === '"' || $char === "'") {
+                $quote = $char;
+                $accum .= $char;
+            } elseif ($char === ';') {
+                $declarations[] = $accum;
+                $accum = '';
+            } else {
+                $accum .= $char;
+            }
+        }
+        if (trim($accum) !== '') {
+            $declarations[] = $accum;
+        }
+
+        foreach ($declarations as $index => $declaration) {
+            if (stripos($declaration, 'url(') === false) {
+                continue;
+            }
+            if (!preg_match('/^\s*([a-zA-Z-]+)\s*:\s*(.*)$/s', $declaration, $matches)) {
+                continue;
+            }
+            $property = $matches[1];
+            // Same sanitation as HTMLPurifier applies to CSS URIs, so the restored
+            // declaration can not break the style attribute structure
+            $value = str_replace(['"', '\\', "\n", "\x0c", "\r"], '', trim($matches[2]));
+            $originals[] = ['property' => $property, 'value' => $value];
+            $declarations[$index] = $property . ':inherit';
+        }
+
+        return implode(';', $declarations);
+    }
+
+    /**
+     * Restores the original declarations replaced by 'property:inherit' placeholders,
+     * in the same order they were protected.
+     * @param string $html Purified HTML
+     * @param array $originals Original declarations collected during the protection
+     * @return string
+     */
+    private function sticRestoreCssUrlDeclarations(string $html, array $originals): string
+    {
+        if (empty($originals)) {
+            return $html;
+        }
+
+        $queue = [];
+        foreach ($originals as $original) {
+            $queue[strtolower($original['property'])][] = $original['value'];
+        }
+
+        return preg_replace_callback(
+            '/([a-zA-Z-]+)\s*:\s*inherit\s*;/i',
+            function (array $matches) use (&$queue): string {
+                $property = strtolower($matches[1]);
+                if (empty($queue[$property])) {
+                    return $matches[0];
+                }
+                // The raw value is inserted because the caller encodes the whole
+                // HTML with to_html() at the end (encoding it here too would
+                // double encode the entities)
+                return $matches[1] . ':' . array_shift($queue[$property]) . ';';
+            },
+            $html
+        );
+    }
+    // END STIC-Custom
 }
