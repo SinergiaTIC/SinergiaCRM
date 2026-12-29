@@ -42,3 +42,4 @@ $mod_strings['LBL_STIC_VALIDATION_ACTIONS_SCHEDULERS_FROM_STIC_VALIDATION_ACTION
 $mod_strings['LBL_CREATEMEDICATIONLOGS'] = 'Create medication logs';
 $mod_strings['LBL_STICSENDPHONEMESSAGES'] = 'Send messages to phones';
 $mod_strings['LBL_STICAWFCANCELEXPIREDTICKETS'] = 'Advanced Web Forms: Cancel expired pending deferred processes';
+$mod_strings['LBL_VALIDATEEMAILADDRESSESBATCH'] = 'Batch validation of email addresses';

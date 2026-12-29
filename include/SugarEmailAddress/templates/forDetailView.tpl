@@ -65,6 +65,16 @@
 						{elseif $address.key === 'opt_out_invalid'}
 						    </span>&nbsp;<i class='error'>&#x28;{$app_strings.LBL_EMAIL_OPT_OUT_AND_INVALID}&#x29;&#x200E;</i>
 						{/if}
+
+						{* STIC-Custom 20261213 - Badge/tooltip with batch validation info *}
+						{if $address.validation_source === 'batch_validator' && ($address.invalid_email == 1 || $address.validation_status === 'valid' || $address.validation_status === 'catch_all')}
+							{if $address.invalid_email == 1}
+								<span class="suitepicon suitepicon-action-info" title="{$address.validation_log} [{$address.last_validated_date}]" style="color:#a94a3a;margin-left:4px;"></span>
+							{elseif $address.validation_status === 'valid' || $address.validation_status === 'catch_all'}
+								<span class="suitepicon suitepicon-action-confirm" title="{$address.validation_log} [{$address.last_validated_date}]" style="color:#3c763d;margin-left:4px;"></span>
+							{/if}
+						{/if}
+						{* END STIC-Custom *}
 					</td>
 				</tr>
 				{foreachelse}

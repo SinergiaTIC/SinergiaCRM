@@ -209,3 +209,24 @@ function sticAwfCancelExpiredTickets() {
         return false;
     }
 }
+
+// Scheduled task that batch-validates email addresses (syntax + DNS + SMTP check without sending messages)
+
+$job_strings[] = 'validateEmailAddressesBatch';
+
+/**
+ * Runs the batch email address validation: takes a queue of addresses from the
+ * email_addresses table and validates them through the strategy-resolved
+ * validator (see EmailValidatorFactory), keeping invalid_email in sync while
+ * respecting manual user decisions.
+ * Recommended frequency: every 10 minutes.
+ * @return boolean
+ */
+function validateEmailAddressesBatch() {
+    require_once 'include/SugarEmailAddress/EmailValidationService.php';
+    require_once 'include/SugarEmailAddress/EmailValidatorFactory.php';
+
+    $GLOBALS['log']->debug('Line '.__LINE__.': '.__METHOD__.':  Running the task validateEmailAddressesBatch');
+
+    return EmailValidationService::runBatch();
+}

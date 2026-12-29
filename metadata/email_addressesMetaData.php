@@ -118,7 +118,40 @@ $dictionary['email_addresses'] = array(
             'len' => 255,
             'vname' => 'LBL_CONFIRM_OPT_IN_TOKEN',
         ],
-        
+
+        'validation_status' => array(
+            'name'            => 'validation_status',
+            'type'            => 'varchar',
+            'len'             => 20,
+            'default'         => 'unverified',
+            'vname'         => 'LBL_VALIDATION_STATUS',
+            'comment'         => 'Status of the last email address validation: unverified, valid, invalid, catch_all, unknown',
+        ),
+
+        'last_validated_date' => array(
+            'name'            => 'last_validated_date',
+            'type'            => 'datetime',
+            'vname'         => 'LBL_LAST_VALIDATED_DATE',
+            'comment'         => 'UTC date and time of the last validation check executed by the validator',
+        ),
+
+        'validation_source' => array(
+            'name'            => 'validation_source',
+            'type'            => 'varchar',
+            'len'             => 20,
+            'default'         => 'manual',
+            'vname'         => 'LBL_VALIDATION_SOURCE',
+            'comment'         => 'Origin of the current validation state: manual (user) or batch_validator (scheduled job)',
+        ),
+
+        'validation_log' => array(
+            'name'            => 'validation_log',
+            'type'            => 'varchar',
+            'len'             => 255,
+            'vname'         => 'LBL_VALIDATION_LOG',
+            'comment'         => 'Technical message of the last validation result (e.g. SMTP server reply)',
+        ),
+
         'date_created' => array(
             'name'            => 'date_created',
             'type'            => 'datetime',
@@ -151,6 +184,11 @@ $dictionary['email_addresses'] = array(
             'name'            => 'idx_ea_opt_out_invalid',
             'type'            => 'index',
             'fields'        => array('email_address', 'opt_out', 'invalid_email')
+        ),
+        array(
+            'name'            => 'idx_email_validation_queue',
+            'type'            => 'index',
+            'fields'        => array('deleted', 'opt_out', 'last_validated_date')
         ),
     ),
 );
