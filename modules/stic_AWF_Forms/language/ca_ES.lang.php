@@ -278,6 +278,7 @@ $mod_strings = array (
   'LBL_ACTION_TERMINAL' => 'Acció final',
   'LBL_ACTION_TERMINAL_ADD' => 'Afegeix una acció final',
   'LBL_ACTION_TERMINAL_NEW' => 'Nova acció final',
+  'LBL_TERMINAL_UNCONDITIONAL_DUPLICATE' => "Només pot haver-hi una acció final sense condició d'execució i ha de ser l'última del flux. Configura una condició per a aquesta acció.",
   'LBL_ACTION_SELECT' => 'Selecciona una acció',
   'LBL_ACTION_TO_VIEW_DETAILS' => "Seleccioneu una acció per veure'n els detalls.",
   'LBL_ACTION_CONTINUE' => 'Continua',
