@@ -162,6 +162,11 @@ class ExternalReporting
 
         $this->info = '<span id="sda-run-date" style="display:none;">' . $fechaFormateada . '</span>';
 
+        require_once 'SticInclude/SdaSso.php';
+        if (SticSdaSso::ensureSecret()) {
+            $this->info .= '<div class="sda-card">SSO secret generated and saved in config_override.php</div>';
+        }
+
         $this->info .= '<div class="sda-debug-wrapper">';
 
         $GLOBALS['log']->info('Line ' . __LINE__ . ': ' . __METHOD__ . ': Running Createviews() function');
@@ -1835,6 +1840,12 @@ class ExternalReporting
 
         // Add the default language to the config values
         $tmpConfigValues['default_language'] = substr($sugar_config['default_language'], 0, 2);
+
+        // CRM base URL used by SinergiaDA SSO (sso_config.CRM_URL)
+        $tmpConfigValues['sso_crm_url'] = rtrim($sugar_config['site_url'] ?? '', '/');
+
+        // SSO is enabled by default (same default as SticSdaSso::isReady())
+        $tmpConfigValues['sda_sso_enabled'] = ($sugar_config['stic_sinergiada']['sso_enabled'] ?? true) ? '1' : '';
 
         // Add each gathered config value to the metadata record
         foreach ($tmpConfigValues as $key => $value) {

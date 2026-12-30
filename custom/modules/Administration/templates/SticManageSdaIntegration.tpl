@@ -100,12 +100,20 @@
 	</tr>
 	<tr>
 		<td width="25%" scope="row" valign="middle">
+			{$MOD.LBL_STIC_SINERGIADA_SSO_ENABLED_LABEL}
+			<i class="inline-help glyphicon glyphicon-info-sign"></i>
+			<div class="inline-help-content">{$MOD.LBL_STIC_SINERGIADA_SSO_ENABLED_HELP}</div>
+		</td>
+		<td width="25%" valign="middle">
+			<input type="hidden" name="sso_enabled" value="0"><input type="checkbox" name="sso_enabled" value="1" onchange="var s = this.checked ? '' : 'none'; document.getElementById('sda-sso-secret-label').style.display = s; document.getElementById('sda-sso-secret-field').style.display = s;" {if $SDA_CONFIG.sso_enabled}checked{/if}>
+		</td>
+		<td width="25%" scope="row" valign="middle" id="sda-sso-secret-label"{if !$SDA_CONFIG.sso_enabled} style="display: none;"{/if}>
 			{$MOD.LBL_STIC_SINERGIADA_SSO_SECRET_LABEL}
 			<i class="inline-help glyphicon glyphicon-info-sign"></i>
 			<div class="inline-help-content">{$MOD.LBL_STIC_SINERGIADA_SSO_SECRET_HELP}</div>
 		</td>
-		<td width="75%" colspan="3" valign="middle">
-			<input type="password" name="sso_secret" value="" size="50" autocomplete="new-password" placeholder="{if $SDA_SSO_SECRET_SET}{$MOD.LBL_STIC_SINERGIADA_SSO_SECRET_SET}{/if}">
+		<td width="25%" valign="middle" id="sda-sso-secret-field"{if !$SDA_CONFIG.sso_enabled} style="display: none;"{/if}>
+			<input type="password" name="sso_secret" value="" size="30" autocomplete="new-password" placeholder="{if $SDA_SSO_SECRET_SET}{$MOD.LBL_STIC_SINERGIADA_SSO_SECRET_SET}{/if}">
 		</td>
 	</tr>
 	<tr>

@@ -93,7 +93,7 @@ class CustomUsersController extends UsersController
             $user = BeanFactory::newBean('Users');
             $user->retrieve($_SESSION['authenticated_user_id']);
             $active = !empty($user->id) && $user->user_name === $email
-                && SticSdaSso::getAllowed($user->id) !== false;
+                && SticSdaSso::isReady() && SticSdaSso::getAllowed($user->id) !== false;
         }
 
         $sdaUrl = rtrim($sugar_config['stic_sinergiada_public']['url'] ?? '', '/');

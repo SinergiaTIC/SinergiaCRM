@@ -51,7 +51,7 @@ class SticSdaSso
     {
         global $sugar_config;
 
-        if (empty($sugar_config['stic_sinergiada']['enabled'])) {
+        if (empty($sugar_config['stic_sinergiada']['enabled']) || !($sugar_config['stic_sinergiada']['sso_enabled'] ?? true)) {
             return false;
         }
 
@@ -70,6 +70,46 @@ class SticSdaSso
         $secret = $sugar_config['stic_sinergiada']['sso_secret'] ?? '';
 
         return is_string($secret) ? trim($secret) : '';
+    }
+
+    /**
+     * Generates the signing secret when SSO is enabled and no secret exists yet, and stores it in
+     * config_override.php. Called before a SinergiaDA rebuild so the secret is published to sda_def_config.
+     *
+     * @return bool True when a new secret was generated, false otherwise.
+     */
+    public static function ensureSecret()
+    {
+        global $sugar_config;
+
+        if (!($sugar_config['stic_sinergiada']['sso_enabled'] ?? true) || self::getSecret() !== '') {
+            return false;
+        }
+
+        require_once 'modules/Configurator/Configurator.php';
+        require_once 'include/utils/array_utils.php';
+
+        try {
+            $configurator = new Configurator();
+            $secret = base64_encode(random_bytes(32));
+            $configurator->config['stic_sinergiada']['sso_secret'] = $secret;
+
+            $overrideArray = $configurator->readOverride();
+            $overrideArray['stic_sinergiada'] = $configurator->config['stic_sinergiada'];
+            $overrideString = "<?php\n/***CONFIGURATOR***/\n";
+            foreach ($overrideArray as $key => $val) {
+                $overrideString .= override_value_to_string_recursive2('sugar_config', $key, $val);
+            }
+            $overrideString .= '/***CONFIGURATOR***/';
+            $configurator->saveOverride($overrideString);
+
+            $sugar_config['stic_sinergiada']['sso_secret'] = $secret;
+            $GLOBALS['log']->info('Line ' . __LINE__ . ': ' . __METHOD__ . ': SinergiaDA SSO secret generated before rebuild (value not logged)');
+            return true;
+        } catch (Exception $e) {
+            $GLOBALS['log']->error('Line ' . __LINE__ . ': ' . __METHOD__ . ': Error generating SinergiaDA SSO secret: ' . $e->getMessage());
+            return false;
+        }
     }
 
     /**

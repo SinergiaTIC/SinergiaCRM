@@ -68,6 +68,8 @@ class ViewSticManageSdaIntegration extends SugarView
         if (!is_array($sdaConfig['publish_as_table'] ?? null)) {
             $sdaConfig['publish_as_table'] = [];
         }
+        // SSO is enabled by default until it is explicitly switched off
+        $sdaConfig['sso_enabled'] = $sdaConfig['sso_enabled'] ?? true;
         $knownCacheKeys = ['cache_enabled', 'cache_units', 'cache_quantity', 'cache_hours', 'cache_minutes'];
         $defaultCache = [
             'cache_enabled' => false,
