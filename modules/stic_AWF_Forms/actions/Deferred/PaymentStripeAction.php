@@ -39,7 +39,7 @@ class PaymentStripeAction extends AbstractPaymentPlatformAction
 
     public static function getMethodPrefixes(): array { return ["stripe"]; }
 
-    public function isImplemented(): bool { return true; }
+    public function isImplemented(): bool { return false; }
 
     // ===== Configuration =====
     /** Minimum stic_Settings configuration. The required key of each production/test pair is chosen by the TEST flag. */
