@@ -68,6 +68,12 @@
                                                     :title="utils.translate('LBL_ACTION_AUTOMATIC_TITLE')"></span>
                                             </div>
                                         </template>
+                                        <!-- Payment platform badge: lifecycle is managed from the block switch -->
+                                        <template x-if="formConfig.isPaymentActionName(action.name)">
+                                            <div class="d-flex">
+                                                <span class="badge rounded-pill bg-secondary text-white me-2" x-text="utils.translate('LBL_PAYMENT_ROUTER_MANAGED_BADGE')"></span>
+                                            </div>
+                                        </template>
                                         <!-- Condition -->
                                         <template x-if="action.conditions && action.conditions.length > 0 && action.conditions[0].field_name">
                                             <div class="d-flex">

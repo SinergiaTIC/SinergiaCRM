@@ -40,7 +40,7 @@ require_once "include/SugarQueue/SugarJobQueue.php";
  *   2. Extracts the external transaction ID (delegated to the strategy)
  *   3. Atomically finds and locks the Deferred Ticket
  *   4. Rebuilds the ExecutionContext from the ticket
- *   5. Calls PaymentRouterAction::processWebhook() → strategy->resolve()
+ *   5. Calls the concrete platform action's processWebhook() → processPlatformNotification()
  *   6. Updates the ticket status and resumes the form flow
  *
  * When no ticket is found (e.g. Stripe recurring events), the strategy's
@@ -185,7 +185,7 @@ class WebhookHandler
     /**
      * Process a webhook when a matching Deferred Ticket exists.
      * Rebuilds the execution context from the ticket, then delegates
-     * to PaymentRouterAction::processWebhook() which calls strategy->resolve().
+     * to the concrete platform action's processWebhook() which calls processPlatformNotification().
      */
     private function processWithTicket(stic_AWF_Deferred_Tickets $ticket, array $rawData, string $rawBody, $incomingEvent, ?ExecutionContext &$outContext): ActionResult
     {

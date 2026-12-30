@@ -170,6 +170,120 @@ class stic_AwfDataBlock {
       }
     }
 
+    // Payment validation for PC blocks with a payment_method field (whitelist + structural checks)
+    if ((this.fields || []).some(f => f.name === 'payment_method')) {
+      this.getPaymentValidationErrors(allDataBlocks).forEach(e => errors.push(e));
+    }
+
+    return errors;
+  }
+
+  /**
+   * Whether this block or any of its group ancestors is repeatable.
+   * Payment routing is structurally forbidden inside repeatable hierarchies (external
+   * gateways cannot handle multiple redirects in one submission).
+   * @param {stic_AwfDataBlock[]} allDataBlocks
+   * @returns {boolean}
+   */
+  isInsideRepeatableHierarchy(allDataBlocks = []) {
+    if (this.is_repeatable) return true;
+    let current = this.getParentBlock(allDataBlocks);
+    const seen = new Set([this.id]);
+    while (current && !seen.has(current.id)) {
+      seen.add(current.id);
+      if (current.is_repeatable) return true;
+      current = current.getParentBlock(allDataBlocks);
+    }
+    return false;
+  }
+
+  /**
+   * The payment_method field of this block, or null.
+   * @returns {?stic_AwfField}
+   */
+  getPaymentMethodField() {
+    return (this.fields || []).find(f => f.name === 'payment_method') || null;
+  }
+
+  /**
+   * Whether this block configures at least one GATEWAY-type payment
+   * method (card/bizum/paypal/stripe/ceca_card or prefixed variants — mirrors the PHP
+   * $strategyMap). Offline types (transfer, cash, direct_debit...) never trigger routing.
+   * For fixed-value fields the configured value is the configured type.
+   * @returns {boolean}
+   */
+  hasGatewayTypeMethods() {
+    const field = this.getPaymentMethodField();
+    if (!field) return false;
+    if (field.type_field === 'fixed' || field.value_type === 'fixed') {
+      return stic_AwfConfiguration.isGatewayTypeMethod((field.value ?? '') + '');
+    }
+    return (field.value_options || []).some(o => o.is_visible && stic_AwfConfiguration.isGatewayTypeMethod((o.value ?? '') + ''));
+  }
+
+  /**
+   * The PLATFORM ACTIONS this block requires — one entry per external
+   * platform with AVAILABLE methods configured (visible options ∩ whitelist). Offline methods
+   * need no action: the SaveRecord action stores the Payment Commitment (classic behavior).
+   * @returns {Array<{platform: {key, name, prefixes}, methods: {value, text}[]}>}
+   */
+  getPlatformCoverage() {
+    const field = this.getPaymentMethodField();
+    if (!field) return [];
+    if (typeof STIC === 'undefined' || !STIC.paymentMethodsAvailability) return [];
+    const availability = STIC.paymentMethodsAvailability;
+    const methods = (field.type_field === 'fixed' || field.value_type === 'fixed')
+      ? [{ value: (field.value ?? '') + '', text: (field.value_text ?? '') + '' }]
+      : (field.value_options || []).filter(o => o.is_visible).map(o => ({ value: (o.value ?? '') + '', text: (o.text ?? '') + '' }));
+    const byPlatform = {};
+    methods.forEach(({ value: method, text: methodText }) => {
+      if (method === '') return; // empty placeholder: no action
+      if (!availability.availableMethods.includes(method)) return; // only AVAILABLE methods
+      const platform = stic_AwfConfiguration.platformForMethod(method);
+      if (!platform) return; // offline: no action
+      const entry = byPlatform[platform.key] || { platform: platform, methods: [] };
+      entry.methods.push({ value: method, text: methodText });
+      byPlatform[platform.key] = entry;
+    });
+    return Object.values(byPlatform);
+  }
+
+  /**
+   * Payment validation errors for this block (whitelist + structural checks).
+   * Applies to every PC block with a payment_method field, regardless of routing (the
+   * published form filters unavailable options for all of them).
+   * @param {stic_AwfDataBlock[]} allDataBlocks
+   * @returns {string[]}
+   */
+  getPaymentValidationErrors(allDataBlocks = []) {
+    const errors = [];
+    const paymentField = this.getPaymentMethodField();
+    if (!paymentField) return errors;
+
+    if (this.hasGatewayTypeMethods() && this.isInsideRepeatableHierarchy(allDataBlocks)) {
+      errors.push(utils.translate('LBL_PAYMENT_ROUTING_REPEATABLE_ANCESTOR'));
+    }
+
+    // Whitelist unavailable (e.g. DetailView context): fail open
+    if (typeof STIC === 'undefined' || !STIC.paymentMethodsAvailability) {
+      return errors;
+    }
+    const availability = STIC.paymentMethodsAvailability;
+
+    if (paymentField.type_field === 'fixed' || paymentField.value_type === 'fixed') {
+      // Server field or form field with a fixed configured value: the configured value must
+      // be within the whitelist (mirrors ResponseHandler::validatePaymentRouting)
+      const value = (paymentField.value ?? '') + '';
+      if (value === '' || !availability.availableMethods.includes(value)) {
+        errors.push(utils.translate('LBL_ERROR_PAYMENT_METHOD_UNAVAILABLE'));
+      }
+      return errors;
+    }
+
+    const hasAllowed = (paymentField.value_options || []).some(o => o.is_visible && availability.availableMethods.includes((o.value ?? '') + ''));
+    if (!hasAllowed) {
+      errors.push(utils.translate('LBL_ERROR_PAYMENT_METHOD_UNAVAILABLE'));
+    }
     return errors;
   }
 
@@ -3255,6 +3369,9 @@ class stic_AwfConfiguration {
       // Update the known hash
       this._lastDataBlocksHash = currentHash;
     }
+
+    // Reconcile the router on every save — covers option visibility changes made in the customize-options modal
+    this.reconcilePaymentActions();
   }
 
   toJSONString() {
@@ -3424,16 +3541,235 @@ class stic_AwfConfiguration {
       // Remove terminal actions from main flow
       const mainFlow = this.flows.find(f => f.id == '0');
       if (mainFlow) {
-        mainFlow.actions = mainFlow.actions.filter(a => !a.is_terminal);
+        // Never silently delete the payment platform actions
+        mainFlow.actions = mainFlow.actions.filter(a => !a.is_terminal || stic_AwfConfiguration.paymentActionNames().includes(a.name));
       }  
     }
   }
 
   /**
-   * Gets a new string cleaned to be used as internal name of fields
-   * @param {string} name 
-   * @returns {string}
+   * The concrete payment action class names. An action of the main flow is a
+   * payment action iff its name is in this set — replaces the old single-class name checks.
+   * Data source: STIC.paymentPlatforms, INJECTED by the server (view.edit.php from
+   * PaymentUtils::platforms()) — the single source of truth is the PHP registry derived
+   * from the concrete actions; the JS holds NO platform data.
    */
+  static paymentActionNames() {
+    if (typeof STIC === 'undefined' || !STIC.paymentPlatforms) return [];
+    return STIC.paymentPlatforms.map(p => p.action);
+  }
+
+  /**
+   * Whether an action name is one of the payment platform actions (template helper).
+   */
+  isPaymentActionName(name) {
+    return stic_AwfConfiguration.paymentActionNames().includes(name);
+  }
+
+  /**
+   * The platform a payment method value belongs to, or null for offline methods.
+   */
+  static platformForMethod(value) {
+    const v = (value ?? '') + '';
+    if (typeof STIC === 'undefined' || !STIC.paymentPlatforms) return null;
+    return STIC.paymentPlatforms.find(p => p.prefixes.some(prefix => v === prefix || v.startsWith(prefix + '_'))) || null;
+  }
+
+  /**
+   * Whether a payment method value is a GATEWAY type (belongs to an
+   * external platform). Offline methods (transfer, cash, direct_debit...) return false.
+   */
+  static isGatewayTypeMethod(value) {
+    return !!stic_AwfConfiguration.platformForMethod(value);
+  }
+
+  /**
+   * Gets the payment actions (concrete platform action instances) of the main flow.
+   * @returns {stic_AwfAction[]}
+   */
+  getPaymentActions() {
+    const names = stic_AwfConfiguration.paymentActionNames();
+    const main = this.flows.find(f => f.id == '0');
+    return main ? main.actions.filter(a => names.includes(a.name)) : [];
+  }
+
+  /**
+   * The data block a payment action is bound to (from its data_block_id parameter).
+   * @param {stic_AwfAction} action
+   * @returns {?stic_AwfDataBlock}
+   */
+  _paymentActionBlock(action) {
+    const param = (action.parameters || []).find(p => p.name === 'data_block_id');
+    const blockId = param ? param.value : null;
+    return blockId ? (this.data_blocks.find(b => b.id === blockId) || null) : null;
+  }
+
+  /**
+   * Whether the block or any of its group ancestors is repeatable (config variant).
+   */
+  isInsideRepeatableHierarchy(block) {
+    return block.isInsideRepeatableHierarchy(this.data_blocks);
+  }
+
+  /**
+   * Whether any OTHER block with platform coverage is a descendant of
+   * the given block (cross-locks the parent's repeatability, V11).
+   */
+  hasPaymentRoutingDescendant(block) {
+    return this.data_blocks.some(b => b.id !== block.id && b.getPlatformCoverage().length > 0 && this._isDescendantOf(b, block));
+  }
+
+  _isDescendantOf(block, ancestor) {
+    let current = block.getParentBlock(this.data_blocks);
+    const seen = new Set([block.id]);
+    while (current && !seen.has(current.id)) {
+      seen.add(current.id);
+      if (current.id === ancestor.id) return true;
+      current = current.getParentBlock(this.data_blocks);
+    }
+    return false;
+  }
+
+  /**
+   * RECONCILES the payment actions with the platform coverage of every
+   * stic_Payment_Commitments block:
+   *   - ONE concrete platform action per AVAILABLE method configured, bound to
+   *     the block, with a single Equal_To condition on `payment_method` (the dispatch) and the
+   *     requisite on the block's save action.
+   *   - Actions whose platform/block is no longer covered are torn down deterministically:
+   *     their _ok actions move to the end of flow '0' and their _err actions to the error
+   *     flow (nothing configured is lost).
+   *   - Payment actions always sit BEFORE any manual terminal of flow '0' (Option A: a
+   *     terminal OK would end the flow before the payment action runs).
+   * Offline methods need NO action: the SaveRecord action stores the Payment Commitment.
+   *
+   * @param {?string} processingMode 'sync' | 'async' | null (null skips the mode check)
+   */
+  reconcilePaymentActions(processingMode = null) {
+    const main = this.flows.find(f => f.id == '0');
+    if (!main) return;
+
+    // 1. Desired coverage: one entry per (block, platform)
+    const desired = [];
+    this.data_blocks.forEach(block => {
+      if (processingMode !== null && processingMode !== 'sync') return;
+      if (this.isInsideRepeatableHierarchy(block)) return;
+      block.getPlatformCoverage().forEach(entry => {
+        entry.methods.forEach(({ value: method, text: methodText }) => {
+          desired.push({ block: block, platform: entry.platform, method: method, methodText: methodText });
+        });
+      });
+    });
+
+    // 2. Ensure the save actions of the desired blocks exist (the payment actions bind to
+    //    them); regenerate runs this reconcile again at its end and completes everything.
+    if (desired.some(d => !d.block.save_action_id)) {
+      this.regenerateAutomaticActions();
+      return;
+    }
+
+    // 3. Remove orphaned payment actions (one per available METHOD)
+    const keyOf = (blockId, method) => (blockId ?? '') + '|' + (method ?? '');
+    const desiredKeys = new Set(desired.map(d => keyOf(d.block.id, d.method)));
+    this.getPaymentActions().forEach(action => {
+      const boundBlock = this._paymentActionBlock(action);
+      const paymentField = boundBlock ? boundBlock.getPaymentMethodField() : null;
+      const conditionKey = (boundBlock && paymentField) ? boundBlock.name + '.' + paymentField.name : null;
+      const methodCondition = conditionKey ? (action.conditions || []).find(c => c.field_name === conditionKey) : null;
+      const method = methodCondition ? (methodCondition.value ?? '') + '' : null;
+      if (!desiredKeys.has(keyOf(boundBlock ? boundBlock.id : null, method))) {
+        this.teardownPaymentRouter(action);
+      }
+    });
+
+    // 4. Ensure ONE action per available METHOD (single Equal_To condition — multiple
+    //    conditions per action are deferred to a future PR)
+    desired.forEach(({ block, platform, method, methodText }) => {
+      const conditionKey = block.name + '.' + block.getPaymentMethodField().name;
+      let action = this.getPaymentActions().find(a => {
+        return (a.conditions || []).some(c => c.field_name === conditionKey && (c.value ?? '') + '' === method);
+      });
+      if (!action) {
+        const def = utils.getDefinedAction(platform.action);
+        if (!def) return;
+        action = this.addAction(def, {
+          data_block_id: { value: block.id, valueText: block.text, selectedOption: '' },
+          platform: { value: platform.key, valueText: platform.name, selectedOption: '' },
+        }, '0', null);
+        if (!action) return;
+        action.text = utils.translate('LBL_PAYMENT_ROUTER_ACTION_TITLE') + ': ' + methodText;
+      }
+
+      // Re-point the requisite and refresh the dispatch condition + title
+      action.requisite_actions = block.save_action_id ? [block.save_action_id] : [];
+      action.conditions = [new stic_AwfCondition({
+        field_name: conditionKey,
+        operator: 'Equal_To',
+        value: method,
+      })];
+      action.text = utils.translate('LBL_PAYMENT_ROUTER_ACTION_TITLE') + ': ' + methodText;
+    });
+
+    // 5. Payment actions before any manual terminal (Option A)
+    this.enforcePaymentActionsOrdering();
+  }
+
+  /**
+   * Deterministic teardown of a payment action whose platform/block is
+   * no longer covered. Nothing configured is lost: the _ok actions move to the end of flow '0'
+   * and the _err actions to the end of the error flow. The action (and its empty sub-flows) is
+   * then removed.
+   * @param {stic_AwfAction} action
+   */
+  teardownPaymentRouter(action) {
+    const main = this.flows.find(f => f.id == '0');
+    const errorFlow = this.flows.find(f => f.id == '-1');
+    const okFlow = this.flows.find(f => f.id === action.flow_success_id);
+    const errFlow = this.flows.find(f => f.id === action.flow_error_id);
+
+    if (okFlow && main) {
+      okFlow.actions.forEach(innerAction => main.actions.push(innerAction));
+      okFlow.actions = [];
+    }
+    if (errFlow && errorFlow) {
+      errFlow.actions.forEach(innerAction => errorFlow.actions.push(innerAction));
+      errFlow.actions = [];
+    }
+    this.removeAction('0', action.id);
+  }
+
+  /**
+   * Deterministic ordering guarantee: payment actions must sit BEFORE any manual terminal of
+   * flow '0' (Option A: a manual terminal OK would end the flow before the payment action
+   * runs). Runs after every reconcilePaymentActions().
+   */
+  enforcePaymentActionsOrdering() {
+    const main = this.flows.find(f => f.id == '0');
+    if (!main) return;
+    const names = stic_AwfConfiguration.paymentActionNames();
+    const paymentActions = main.actions.filter(a => names.includes(a.name));
+    if (paymentActions.length === 0) return;
+    const lastIdx = Math.max(...paymentActions.map(a => main.actions.indexOf(a)));
+    const before = main.actions.filter(a => a.is_terminal && !names.includes(a.name) && main.actions.indexOf(a) < lastIdx);
+    before.forEach(terminal => {
+      main.actions = main.actions.filter(a => a.id !== terminal.id);
+      main.actions.push(terminal);
+    });
+  }
+
+  /**
+   * Aggregated validation errors (blocking save gate, D1 / task 4.7):
+   * payment whitelist per PC block with a payment_method field.
+   * @returns {string[]}
+   */
+  getRoutingValidationErrors() {
+    const errors = [];
+    this.data_blocks.forEach(block => {
+      block.getPaymentValidationErrors(this.data_blocks).forEach(e => errors.push(e));
+    });
+    return errors;
+  }
+
   static cleanName(name){
     // Convert to lowercase and normalize accents
     name = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -3771,6 +4107,9 @@ class stic_AwfConfiguration {
 
     // Refresh group titles and remove deleted-block layout elements.
     this.refreshGroups();
+
+    // Reconcile the router with the new block set
+    this.reconcilePaymentActions();
   }
 
   deleteDataBlockField(dataBlock, field) {
@@ -3834,6 +4173,9 @@ class stic_AwfConfiguration {
       });
     });
     this.refreshGroups();
+
+    // Reconcile the router (e.g. removing payment_method turns routing off)
+    this.reconcilePaymentActions();
   }
 
   /**
@@ -5121,6 +5463,9 @@ class stic_AwfConfiguration {
     });
     this.sortFlowTopologically(mainFlow, priority);
     this.groupAutomaticActionsByRepeatBranch(mainFlow);
+
+    // Reconcile the payment router with the derived routing state
+    this.reconcilePaymentActions();
   }
 
   /**

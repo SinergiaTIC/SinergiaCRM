@@ -2758,7 +2758,7 @@ class FormHtmlGeneratorService {
                     $controlHtml .= "<div class='awf-option-group pt-1' data-required='{$groupRequired}' data-required-message='{$requiredMessage}'>" .$this->newLine('+');
                     {
                         foreach ($field->value_options as $opt) {
-                            if ($opt->is_visible) {
+                            if ($opt->is_visible && $this->isOptionRenderable($field, $opt)) {
                                 $val = htmlspecialchars($opt->value);
                                 $txt = htmlspecialchars($opt->text);
                                 $optValSuffix = '_' . preg_replace('/[^a-zA-Z0-9]/', '', $val);
@@ -2818,7 +2818,7 @@ class FormHtmlGeneratorService {
                         // Render options
                         $emptyOptionSelected = false;
                         foreach ($field->value_options as $opt) {
-                            if (!empty($opt->is_visible)) {
+                            if (!empty($opt->is_visible) && $this->isOptionRenderable($field, $opt)) {
                                 $val = htmlspecialchars((string)$opt->value, ENT_QUOTES, 'UTF-8');
                                 $txt = htmlspecialchars((string)$opt->text, ENT_QUOTES, 'UTF-8');
 
@@ -2891,6 +2891,34 @@ class FormHtmlGeneratorService {
         $html .= "</div>" .$this->newLine('-');
 
         return $html;
+    }
+
+    /**
+     * Whether an option must be rendered for the field being generated.
+     * For payment_method fields of stic_Payment_Commitments blocks, options are intersected
+     * with the backend availability whitelist (implemented + configured strategies) so
+     * published and downloaded forms always reflect the real availability. Non-destructive:
+     * the saved configuration JSON is never mutated, only the rendered output is filtered.
+     *
+     * @param FormDataBlockField $field The field being rendered
+     * @param object $opt The value option (value, is_visible, ...)
+     * @return bool
+     */
+    private function isOptionRenderable($field, $opt): bool {
+        if (($field->data_block->module ?? '') !== 'stic_Payment_Commitments' || ($field->name ?? '') !== 'payment_method') {
+            return true;
+        }
+        // The empty option is the "no selection" placeholder: always renderable 
+        if ((string)($opt->value ?? '') === '') {
+            return true;
+        }
+        static $availableMethods = null;
+        if ($availableMethods === null) {
+            require_once 'modules/stic_AWF_Forms/actions/Utils/PaymentUtils.php';
+            $availability = PaymentUtils::getPaymentMethodsAvailability();
+            $availableMethods = $availability['availableMethods'];
+        }
+        return in_array((string)$opt->value, $availableMethods, true);
     }
 
     /**
@@ -3611,7 +3639,7 @@ document.addEventListener('alpine:init', () => {
 
       // Validate required select-multiple: a selection made only of empty values
       // (e.g. the blank option of the source list) is treated as not filled,
-      // because native HTML5 validation only counts selected options (issue #1475)
+      // because native HTML5 validation only counts selected options
       formElement.querySelectorAll('select[multiple][required]').forEach(select => {
         const selected = Array.from(select.selectedOptions || []);
         if (selected.length > 0 && selected.every(option => (option.value || '').trim() === '')) {

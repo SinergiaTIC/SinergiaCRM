@@ -124,6 +124,13 @@ class stic_AWF_FormsViewEdit extends ViewEdit
         require_once "modules/stic_AWF_Forms/Utils.php";
         $this->ss->assign('enabledModules', json_encode(stic_AWF_FormsUtils::getEnabledModules()));
         $this->ss->assign('mainThemeColor', stic_AWF_FormsUtils::getCustomBaseColor());
+
+        // Expose the payment methods availability whitelist (computed in backend by
+        // the payment strategy factory) so the wizard can filter unavailable methods without
+        // duplicating resolution logic in JavaScript.
+        require_once 'modules/stic_AWF_Forms/actions/Utils/PaymentUtils.php';
+        $this->ss->assign('paymentMethodsAvailability', json_encode(PaymentUtils::getPaymentMethodsAvailability()));
+        $this->ss->assign('paymentPlatforms', json_encode(PaymentUtils::platforms()));
         $this->ss->assign('msgWarnings', $msgWarnings);
         $this->ss->assign('isAdminUser', $GLOBALS['current_user']->is_admin ? true : false);
 
