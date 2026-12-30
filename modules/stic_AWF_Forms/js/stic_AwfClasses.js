@@ -253,9 +253,45 @@ class stic_AwfDataBlock {
     }
     // FieldInformation: { name, text, type, required, options, inViews }
 
-    let availableFields = Object.values(allFieldsInfo).filter(fi => !this.fields.some(f => f.name == fi.name) );
+    // A relate field and its underlying ID field (its id_name, e.g. account_name / account_id)
+    // both drive the same relationship: only one of them can be added to the block,
+    // otherwise the form would define the same relationship twice.
+    let usedRelationshipIdNames = {};
+    this.fields.forEach(f => {
+      const idName = this.getRelationshipIdName(allFieldsInfo[f.name] || f);
+      if (idName) {
+        usedRelationshipIdNames[idName] = f.name;
+      }
+    });
+
+    let availableFields = Object.values(allFieldsInfo).filter(fi => {
+      // Field already present in the block
+      if (this.fields.some(f => f.name == fi.name)) return false;
+      // Relationship (FK) already driven by another field of the block:
+      // excludes the relate field when its ID field is present, and vice versa
+      const idName = this.getRelationshipIdName(fi);
+      if (idName && usedRelationshipIdNames[idName]) return false;
+      return true;
+    });
     availableFields.unshift({name:'', text:'', type:'', required:false, options:[], inViews:true });
     return availableFields;
+  }
+
+  /**
+   * Returns the relationship FK (id_name) driven by a field:
+   *  - relate fields drive their id_name (e.g. account_name -> account_id)
+   *  - ID type fields are the relationship FK themselves (their own name)
+   * Returns '' when the field drives no relationship (unlinked, scalar, etc.).
+   * Accepts a FieldInformation from the module catalog or a block field
+   * (when the block field is a catalog field, its information is passed instead).
+   * @param {object} fieldInfo FieldInformation or block field
+   * @returns {string}
+   */
+  getRelationshipIdName(fieldInfo) {
+    if (!fieldInfo) return '';
+    if (fieldInfo.type == 'relate') return fieldInfo.id_name || '';
+    if (fieldInfo.type == 'id') return fieldInfo.name;
+    return '';
   }
 
   /**
