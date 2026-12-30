@@ -185,6 +185,8 @@ El sistema adapta el tipo de control visual en el formulario en función del tip
 
   * **Nota de seguridad**: Los valores inyectados por URL son visibles y modificables por cualquier persona que edite el enlace. En formularios de uso interno se recomienda proteger el acceso con la acción *"Verificar sesión activa y permisos"*.
 
+  * **Validación de relaciones al guardar**: Si el valor de un campo de relación (del formulario — visible u oculto — o de servidor) no resuelve a un registro existente y no borrado del CRM, **la relación se omite y se registra un aviso (⚠) en los Vínculos de la respuesta**: el registro del bloque de datos se crea igualmente, la clave foránea no se escribe (queda vacía en relaciones 1-N) y no se genera la fila de la tabla de unión en relaciones N-M. Esto protege también las actualizaciones y ampliaciones de duplicados: un valor inválido nunca sobrescribe un vínculo válido preexistente.
+
 ##### Detección de duplicados ##### 
 *(Esta sección solo aparece en los bloques enlazados)*
 

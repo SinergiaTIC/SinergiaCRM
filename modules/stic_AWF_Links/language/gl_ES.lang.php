@@ -83,6 +83,8 @@ $mod_strings = array (
   'LBL_FIELD_CHANGE_APPLIED' => 'Actualizado',
   'LBL_FIELD_CHANGE_IGNORED_ENRICH' => 'Ignorado por non estar baleiro',
   'LBL_FIELD_CHANGE_SKIPPED_DUPLICATE' => 'Saltado por duplicado',
+  'LBL_FIELD_CHANGE_SKIPPED_INVALID_RELATION' => 'Relación omitida: o valor non corresponde a ningún rexistro existente',
+  'LBL_RELATION_NOT_CREATED' => 'Relación non creada',
   'LBL_FIELD_CHANGE_UNCHANGED' => 'Sen cambios',
   'LBL_ADDITIONAL_INFO' => 'Información adicional',
 );

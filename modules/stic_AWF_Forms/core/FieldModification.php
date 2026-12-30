@@ -31,6 +31,7 @@ enum FieldModificationStatus: string
     case UNCHANGED = 'unchanged';
     case IGNORED_ENRICH = 'ignored_enrich';
     case SKIPPED_DUPLICATE = 'skipped_duplicate';
+    case SKIPPED_INVALID_RELATION = 'skipped_invalid_relation';
 }
 
 /**
