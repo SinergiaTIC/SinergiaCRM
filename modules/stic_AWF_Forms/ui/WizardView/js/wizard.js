@@ -65,6 +65,16 @@ function wizardForm() {
       }
 
       this.$watch('bean.processing_mode', (newMode, oldMode) => {
+        // Gateway payment methods configured in a block REQUIRE synchronous processing — switching to async is BLOCKED, never silently accepted.
+        if (newMode === 'async' && oldMode !== 'async') {
+          const gatewayRouted = this.formConfig.data_blocks.some(b => b.getPlatformCoverage().length > 0);
+          if (gatewayRouted) {
+            this.bean.processing_mode = oldMode; // block the switch
+            alert(utils.translate('LBL_PAYMENT_ROUTING_ASYNC_CONFLICT'));
+            return;
+          }
+        }
+        this.formConfig.reconcilePaymentActions(newMode);
         this.formConfig.prepareProcessingMode(newMode);
       });
 
@@ -296,6 +306,110 @@ function wizardForm() {
       // Load current Step
       WizardNavigation.loadStep();
     },
+      // ===== Payment methods availability (shared helpers — defined on the root
+      // component so every nested Alpine scope reaches them through scope chaining) =====
+
+      /**
+       * Availability info of an option for the payment_method field of a
+       * stic_Payment_Commitments block, against the backend whitelist (STIC.paymentMethodsAvailability).
+       * @returns {available: boolean, reason?: 'not_implemented'|'not_configured'|'unmapped'}
+       */
+      paymentOptionAvailability(block, field, option) {
+        if (!block || !field || field.name !== 'payment_method' || !block.module || block.module !== 'stic_Payment_Commitments') {
+          return { available: true };
+        }
+        if (typeof STIC === 'undefined' || !STIC.paymentMethodsAvailability) {
+          return { available: true }; // whitelist unavailable: fail open
+        }
+        const value = (option?.value ?? '') + '';
+        if (value === '') {
+          // The empty option is the "no selection" placeholder: neutral, never classified
+          return { available: true };
+        }
+        if (STIC.paymentMethodsAvailability.availableMethods.includes(value)) {
+          return { available: true };
+        }
+        const reason = STIC.paymentMethodsAvailability.unavailableMethods[value] || 'not_implemented';
+        return { available: false, reason: reason };
+      },
+
+      paymentOptionUnavailable(block, field, option) {
+        return !this.paymentOptionAvailability(block, field, option).available;
+      },
+
+      paymentOptionReason(block, field, option) {
+        const info = this.paymentOptionAvailability(block, field, option);
+        if (info.available) return '';
+        return info.reason === 'not_configured'
+          ? utils.translate('LBL_PAYMENT_OPTION_NOT_CONFIGURED')
+          : utils.translate('LBL_PAYMENT_OPTION_PENDING_INTEGRATION');
+      },
+
+      /**
+       * DISPLAY value of the Show/Hide switch. Unavailable payment methods always
+       * DISPLAY off (and sort as hidden) WITHOUT mutating the saved is_visible — no silent
+       * JSON mutation; the published form is already filtered by the whitelist (FHG).
+       */
+      paymentOptionDisplayOn(block, field, option) {
+        if (this.paymentOptionUnavailable(block, field, option)) {
+          return false;
+        }
+        return !!(option?.is_visible);
+      },
+
+      /**
+       * Show/Hide change handler — unavailable payment methods are never mutated.
+       */
+      paymentOptionVisibilityChanged(block, field, option, checked) {
+        if (this.paymentOptionUnavailable(block, field, option)) {
+          return; // presentation-only switch: the saved is_visible stays untouched
+        }
+        option.is_visible = !!checked;
+      },
+
+      /**
+       * Contextual notice LINES for the payment_method field (rendered as a list):
+       * - instance-wide split: pending integrations / unconfigured gateways (kept)
+       * - NEW: number of methods configured in THIS FORM that are not available
+       * - NEW: number of methods whose gateway IS configured in the instance but whose
+       *   integration is not available
+       * - NEW: generic notice that the impossible methods have been disabled
+       * @returns {string[]}
+       */
+      paymentAvailabilityBannerLines(block, field) {
+        if (!block || !field || field.name !== 'payment_method' || !block.module || block.module !== 'stic_Payment_Commitments') {
+          return [];
+        }
+        if (typeof STIC === 'undefined' || !STIC.paymentMethodsAvailability) return [];
+        const availability = STIC.paymentMethodsAvailability;
+        const lines = [];
+
+        if (availability.hasPendingIntegrations || availability.hasUnconfiguredGateways) {
+          const pending = Object.values(availability.unavailableMethods).filter(r => r === 'not_implemented').length;
+          const unconfigured = Object.values(availability.unavailableMethods).filter(r => r === 'not_configured').length;
+          lines.push(utils.translate('LBL_PAYMENT_ROUTING_AVAILABLE_INFO').replace('{pending}', pending).replace('{unconfigured}', unconfigured));
+        }
+
+        // Form-level: configured (visible) options of this field that are not available
+        const formUnavailable = (field.value_options || []).filter(o =>
+            (o.value ?? '') !== '' && o.is_visible && !availability.availableMethods.includes((o.value ?? '') + '')).length;
+        if (formUnavailable > 0) {
+          lines.push(utils.translate('LBL_PAYMENT_ROUTING_FORM_UNAVAILABLE').replace('{n}', formUnavailable));
+        }
+
+        // Instance-level: methods whose gateway IS configured but whose integration is not available
+        const configuredUnavailable = (availability.configuredButUnavailableMethods || []).length;
+        if (configuredUnavailable > 0) {
+          lines.push(utils.translate('LBL_PAYMENT_ROUTING_CONFIGURED_UNAVAILABLE').replace('{n}', configuredUnavailable));
+        }
+
+        // Generic notice: the impossible methods have been disabled
+        if (lines.length > 0) {
+          lines.push(utils.translate('LBL_PAYMENT_ROUTING_DISABLED_NOTICE'));
+        }
+        return lines;
+      },
+
   };
 }
 
@@ -464,6 +578,13 @@ class WizardNavigation {
   static finish() {
     window.alpineComponent.formConfig.syncLayoutWithDataBlocks();
     if (!this.isReadOnly) {
+      // Blocking validation before saving/publishing — routed payment blocks
+      // must reference available payment methods (implemented + configured strategies).
+      const routingErrors = window.alpineComponent.formConfig.getRoutingValidationErrors();
+      if (routingErrors.length > 0) {
+        alert(utils.translate('LBL_PAYMENT_ROUTING_SAVE_BLOCKED') + '\n\n- ' + routingErrors.join('\n- '));
+        return;
+      }
       fetch("index.php?module=stic_AWF_Forms&action=finalizeConfig", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1190,6 +1311,42 @@ class WizardStep2 {
       get orderedDataBlocks() { return this.formConfig.getOrderedDataBlocks(); },
       // Recursive group tree.
       get blockTree() { return this.formConfig.getVisualTree(); },
+
+      // ===== Payment routing cardinality guards (by_type derivation) =====
+
+      /**
+       * A block (or a group containing a block with GATEWAY-type methods)
+       * cannot become repeatable. Reverts the repeatability change on conflict. Called after
+       * the max_instances blur.
+       */
+      routingAfterRepeatabilityChange(block) {
+        if (!block) return;
+        if (block.is_repeatable) {
+          if (block.hasGatewayTypeMethods()) {
+            block.max_instances = 1; // revert
+            alert(utils.translate('LBL_PAYMENT_ROUTING_REPEATABLE'));
+            return;
+          }
+          if (this.formConfig.hasPaymentRoutingDescendant(block)) {
+            block.max_instances = 1; // revert
+            alert(utils.translate('LBL_PAYMENT_ROUTING_DESCENDANT_ROUTING'));
+            return;
+          }
+        }
+        this.routingAfterCardinalityChange(block);
+      },
+
+      /**
+       * After cardinality changes on routed blocks — reconcile (the derivation may
+       * turn routing on/off) + non-blocking notice for effectively-optional routed blocks
+       * without a fallback terminal in flow '0'.
+       */
+      routingAfterCardinalityChange(block) {
+        if (!block) return;
+        this.formConfig.reconcilePaymentActions(window.alpineComponent.bean.processing_mode);
+        this.formConfig.enforcePaymentActionsOrdering();
+      },
+
       // Mark a group when any descendant block is invalid.
       groupNodeHasErrors(node) {
         const blocks = this.data_blocks;
@@ -1210,6 +1367,8 @@ class WizardStep2 {
       toggleOptional(block, isOptional, highlight = true) {
         if (!block) return;
         this.formConfig.setBlockOptional(block, isOptional);
+        // Cardinality transitions on routed blocks
+        this.routingAfterCardinalityChange(block);
         if (highlight) {
           this.highlightCard(block.id);
         } 
@@ -1220,10 +1379,23 @@ class WizardStep2 {
        */
       toggleRepeatable(block, isRepeatable, highlight = true) {
         if (!block) return;
+        // Cross-lock — repeatability is forbidden when GATEWAY-type payment
+        // methods are configured in the block or in any of its descendants
+        if (isRepeatable) {
+          if (block.hasGatewayTypeMethods()) {
+            alert(utils.translate('LBL_PAYMENT_ROUTING_REPEATABLE'));
+            return;
+          }
+          if (this.formConfig.hasPaymentRoutingDescendant(block)) {
+            alert(utils.translate('LBL_PAYMENT_ROUTING_DESCENDANT_ROUTING'));
+            return;
+          }
+        }
         this.formConfig.setBlockRepeatable(block, isRepeatable);
         if (highlight) {
           this.highlightCard(block.id);
         }
+        this.routingAfterCardinalityChange(block);
       },
 
       deleteDataBlock(dataBlock) {
@@ -1268,6 +1440,23 @@ class WizardStep2 {
 
       toggleCollapse() {
         this.isCollapsed = !this.isCollapsed;
+      },
+
+      // ===== Payment routing is DERIVED from the configured payment
+      // types — informational badge only, no user-facing switch =====
+
+      /**
+       * Badge info for the block header: gateway processing (routing active) vs classic
+       * offline processing (no router).
+       * @returns {?{label: string, tone: string}} null for non-PC blocks
+       */
+      routingBadge(block) {
+        if (!block || block.module !== 'stic_Payment_Commitments' || !block.getPaymentMethodField()) return null;
+        const platforms = block.getPlatformCoverage().map(entry => entry.platform.name);
+        if (platforms.length > 0) {
+          return { label: utils.translate('LBL_PAYMENT_ROUTING_BADGE_GATEWAY') + ': ' + platforms.join(', '), tone: 'bg-info text-dark' };
+        }
+        return { label: utils.translate('LBL_PAYMENT_ROUTING_BADGE_OFFLINE'), tone: 'bg-secondary text-white' };
       },
 
       init() {
@@ -1317,6 +1506,10 @@ class WizardStep2 {
       getSortValue(item, key) {
         const val = item?.[key];
         if (key === 'is_visible') {
+          // Unavailable payment methods always sort as hidden (display off), regardless of the saved is_visible value
+          if (this.paymentOptionUnavailable(this.dataBlock, this.field, item)) {
+            return 0;
+          }
           return val ? 1 : 0;
         }
         if (key === 'score') {
@@ -1622,6 +1815,11 @@ class WizardStep2 {
 
       handleAddDatablockModule() {
         const dataBlock = this.formConfig.addDataBlockModule(this.newDataBlock.module, true, this.newDataBlock.text);
+
+        // Reconcile the router after adding the block — it is created
+        // automatically when the block configures GATEWAY-type payment methods (sync form)
+        this.formConfig.reconcilePaymentActions(window.alpineComponent.bean.processing_mode);
+
         this.creatingDataBlock = false;
         this.newDataBlock = {module:'', text:''};
                 this.$nextTick(() => {
@@ -2250,6 +2448,11 @@ class WizardStep3 {
               // Check reumptionContext from the deferred action
               const parentDef = utils.getDefinedActions().find(d => d.name == parentAction.name);
               if (parentDef && parentDef.resumptionContext !== 'original_user') {
+                // The payment actions' _ok/_err sub-flows support front-channel
+                // terminals (ReturnHandler renders them when the user returns from the gateway)
+                if (this.formConfig.isPaymentActionName(parentAction.name)) {
+                  return true;
+                }
                 return false;
               }
               break;
@@ -2439,12 +2642,20 @@ class WizardStep3 {
               // repeatable/optional loop block — it must act on the whole
               // submission (parent level / main flow). Non-terminal deferred
               // actions (async emails, tickets) MAY run per instance.
+              // Payment actions are allowed on EFFECTIVELY
+              // OPTIONAL (0..1) blocks (the runtime resolves them natively and the 0-instance
+              // case short-circuits with SKIPPED); repeatable blocks remain prohibited (0..N).
               if (this.definition?.isTerminal) {
                 for (const param of this.action.parameters) {
                   const paramDef = (this.definition.parameters || []).find(p => p.name == param.name);
                   if (paramDef?.type !== 'dataBlock') continue;
                   const block = this.formConfig.data_blocks.find(b => b.id === param.value);
-                  if (block && block.isGroupHead(this.formConfig.data_blocks)) return false;
+                  if (block && block.isGroupHead(this.formConfig.data_blocks)) {
+                    if (this.formConfig.isPaymentActionName(this.definition.name) && block.is_optional && !block.is_repeatable) {
+                      continue;
+                    }
+                    return false;
+                  }
                 }
               }
               return true;
@@ -2823,6 +3034,14 @@ class WizardStep3 {
                 this.flow, 
                 this.isNewAction ? null : this.original_id
               );
+
+              // A manual terminal saved into flow '0' must sit AFTER
+              // the payment actions (Option A: a terminal OK would end the flow before the
+              // payment action runs). The ordering enforcement repositions it.
+              if (this.action.is_terminal && this.flow && this.flow.id == '0' && !this.formConfig.isPaymentActionName(this.action.name)) {
+                this.formConfig.enforcePaymentActionsOrdering();
+              }
+
               this.close();
             },
 

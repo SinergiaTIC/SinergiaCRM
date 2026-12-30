@@ -535,14 +535,16 @@ $mod_strings = array (
   'LBL_EMAIL_CONFIRMATION_ACTION_TEMPLATE_TEXT' => 'Plantilla de correo electrónico',
   'LBL_EMAIL_CONFIRMATION_ACTION_TEMPLATE_DESC' => 'La plantilla de correo electrónico deberá tener la variable {::confirmation_url::} en el cuerpo del mensaje para que se genere el enlace de confirmación.',
 
-  // PaymentRouterAction
-  'LBL_PAYMENT_ROUTER_ACTION_TITLE' => 'Realizar pago',
-  'LBL_PAYMENT_ROUTER_ACTION_DESC' => 'Procesa el pago correspondiente a un bloque de datos en una plataforma externa.',
-  'LBL_PAYMENT_ROUTER_ACTION_FLOW_SUCCESS' => 'Pago confirmado',
-  'LBL_PAYMENT_ROUTER_ACTION_FLOW_ERROR' => 'Error',
-  'LBL_PAYMENT_ROUTER_ACTION_PAYMENT_COMMITMENT_TEXT' => 'Compromiso de pago',
-  'LBL_PAYMENT_ROUTER_ACTION_PAYMENT_COMMITMENT_DESC' => 'Selecciona el bloque de datos que contiene el compromiso de pago del que debe realizarse el pago en una plataforma externa.',
-
+  // PaymentExternalPlatformAction
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_ACTION_TITLE' => 'Realizar pago',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_ACTION_DESC' => 'Procesa el pago correspondiente a un bloque de datos en una plataforma externa.',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_ACTION_FLOW_SUCCESS' => 'Pago confirmado',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_ACTION_FLOW_ERROR' => 'Error',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_ACTION_PAYMENT_COMMITMENT_TEXT' => 'Compromiso de pago',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_ACTION_PAYMENT_COMMITMENT_DESC' => 'Selecciona el bloque de datos que contiene el compromiso de pago del que debe realizarse el pago en una plataforma externa.',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_PARAM_PLATFORM' => 'Plataforma de pago',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_PARAM_PLATFORM_DESC' => 'Plataforma externa que procesa esta acción de pago.',
+  
   // -- VALIDATOR ACTIONS --
   // RegexValidatorAction
   'LBL_REGEX_VALIDATOR_ACTION_TITLE' => 'Validador Regex',

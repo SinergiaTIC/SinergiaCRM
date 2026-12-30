@@ -596,13 +596,15 @@ $mod_strings = array (
   'LBL_SIGNATURE_PORTAL_ACTION_TITLE' => 'Sign document on signature portal',
   'LBL_SIGNATURE_PORTAL_ACTION_DESC' => 'Adds the user as a signer to a signature process and redirects to the signature portal.',
 
-  // PaymentRouterAction
-  'LBL_PAYMENT_ROUTER_ACTION_TITLE' => 'Make payment',
-  'LBL_PAYMENT_ROUTER_ACTION_DESC' => 'Processes the payment corresponding to a data block on an external platform.',
-  'LBL_PAYMENT_ROUTER_ACTION_FLOW_SUCCESS' => 'Confirmed payment',
-  'LBL_PAYMENT_ROUTER_ACTION_FLOW_ERROR' => 'Error',
-  'LBL_PAYMENT_ROUTER_ACTION_PAYMENT_COMMITMENT_TEXT' => 'Payment Commitment',
-  'LBL_PAYMENT_ROUTER_ACTION_PAYMENT_COMMITMENT_DESC' => 'Selects the data block that contains the payment commitment for which payment must be made on an external platform.',
+  // PaymentExternalPlatformAction
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_ACTION_TITLE' => 'Make payment',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_ACTION_DESC' => 'Processes the payment corresponding to a data block on an external platform.',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_ACTION_FLOW_SUCCESS' => 'Confirmed payment',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_ACTION_FLOW_ERROR' => 'Error',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_ACTION_PAYMENT_COMMITMENT_TEXT' => 'Payment Commitment',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_ACTION_PAYMENT_COMMITMENT_DESC' => 'Selects the data block that contains the payment commitment for which payment must be made on an external platform.',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_PARAM_PLATFORM' => 'Payment Platform',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_PARAM_PLATFORM_DESC' => 'External platform that processes this payment action.',
 
   // -- VALIDATOR ACTIONS --
   // RegexValidatorAction

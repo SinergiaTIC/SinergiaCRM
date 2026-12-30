@@ -94,6 +94,17 @@ class stic_AWF_FormsController extends SugarController
 
         $data = json_decode(file_get_contents('php://input'), true);
         try {
+            // Validates that every stic_Payment_Commitments block has a
+            // routed block references an unavailable payment method (gateway not implemented or
+            // not configured in this instance), saving is rejected so the wizard can show a
+            // blocking modal instead of silently storing a broken configuration.
+            $routingError = $this->_validatePaymentRoutingConfig($data['config'] ?? '');
+            if ($routingError !== null) {
+                echo json_encode(['success' => false, 'message' => $routingError]);
+                sugar_cleanup(true);
+                return;
+            }
+
             $bean = $this->_saveBeanFromData($data);
             $redirectUrl = 'index.php?module=stic_AWF_Forms&action=DetailView&record=' . $bean->id;
             echo json_encode(['success' => true, 'id' => $bean->id, 'redirectUrl' => $redirectUrl]);
@@ -102,6 +113,66 @@ class stic_AWF_FormsController extends SugarController
         }
         
         sugar_cleanup(true);
+    }
+
+    /**
+     * Validates that every stic_Payment_Commitments block has a
+     * usable payment_method configuration: the fixed value or the visible form options must
+     * intersect the availability whitelist. Also detects routed blocks whose payment_method
+     * field was removed.
+     *
+     * @param string $configJson Raw form configuration JSON
+     * @return ?string Translated error message, or null when the configuration is valid
+     */
+    private function _validatePaymentRoutingConfig($configJson)
+    {
+        $configData = json_decode((string)$configJson, true);
+        if (!is_array($configData) || empty($configData['data_blocks'])) {
+            return null;
+        }
+
+        require_once 'modules/stic_AWF_Forms/actions/Utils/PaymentUtils.php';
+        $availability = PaymentUtils::getPaymentMethodsAvailability();
+        $availableMethods = $availability['availableMethods'];
+
+        foreach ($configData['data_blocks'] as $block) {
+            // The whitelist applies to EVERY stic_Payment_Commitments
+            // block with a payment_method field (routing is derived from the payment types)
+            if (($block['module'] ?? '') !== 'stic_Payment_Commitments') {
+                continue;
+            }
+            $paymentField = null;
+            foreach ($block['fields'] ?? [] as $field) {
+                if (($field['name'] ?? '') === 'payment_method') {
+                    $paymentField = $field;
+                    break;
+                }
+            }
+            if ($paymentField === null) {
+                return translate('LBL_ERROR_PAYMENT_METHOD_MISSING', 'stic_AWF_Forms');
+            }
+
+            $isFixed = (($paymentField['type_field'] ?? '') === 'fixed');
+            if ($isFixed) {
+                $fixedValue = (string)($paymentField['value'] ?? '');
+                if ($fixedValue === '' || !in_array($fixedValue, $availableMethods, true)) {
+                    return translate('LBL_ERROR_PAYMENT_METHOD_UNAVAILABLE', 'stic_AWF_Forms');
+                }
+                continue;
+            }
+
+            $hasAllowedOption = false;
+            foreach ($paymentField['value_options'] ?? [] as $opt) {
+                if (!empty($opt['is_visible']) && in_array((string)$opt['value'], $availableMethods, true)) {
+                    $hasAllowedOption = true;
+                    break;
+                }
+            }
+            if (!$hasAllowedOption) {
+                return translate('LBL_ERROR_PAYMENT_METHOD_UNAVAILABLE', 'stic_AWF_Forms');
+            }
+        }
+        return null;
     }
 
     /**

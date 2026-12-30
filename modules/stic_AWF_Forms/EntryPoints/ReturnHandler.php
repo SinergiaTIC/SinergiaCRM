@@ -33,9 +33,8 @@ require_once "modules/stic_AWF_Forms/core/formdefs/FormConfig.php";
  * EntryPoint: stic_AWF_returnHandler
  * Handles the user return from an external platform (e.g. a payment gateway).
  *
- * When a deferred action (like PaymentRouterAction) redirects the user to an
- * external gateway, the gateway processes the payment and redirects the user
- * back to this handler via a token-based URL.
+ * When a deferred action redirects the user to an external gateway, the gateway processes 
+ * the payment and redirects the user back to this handler via a token-based URL.
  *
  * This handler:
  *   1. Reads the token from the request

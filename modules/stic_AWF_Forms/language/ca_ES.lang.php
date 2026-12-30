@@ -596,13 +596,15 @@ $mod_strings = array (
   'LBL_SIGNATURE_PORTAL_ACTION_TITLE' => 'Signar document al portal de signatura',
   'LBL_SIGNATURE_PORTAL_ACTION_DESC' => "Afegeix l'usuari com a signant a un procés de signatura i redirigeix al portal de signatura.",
 
-  // PaymentRouterAction
-  'LBL_PAYMENT_ROUTER_ACTION_TITLE' => 'Fes un pagament',
-  'LBL_PAYMENT_ROUTER_ACTION_DESC' => 'Processa en una plataforma externa el pagament corresponent a un bloc de dades.',
-  'LBL_PAYMENT_ROUTER_ACTION_FLOW_SUCCESS' => 'Pagament confirmat',
-  'LBL_PAYMENT_ROUTER_ACTION_FLOW_ERROR' => 'Error',
-  'LBL_PAYMENT_ROUTER_ACTION_PAYMENT_COMMITMENT_TEXT' => 'Compromís de pagament',
-  'LBL_PAYMENT_ROUTER_ACTION_PAYMENT_COMMITMENT_DESC' => "Selecciona el bloc de dades que conté el compromís de pagament del qual s'haurà de fer el pagament en una plataforma externa.",
+  // PaymentExternalPlatformAction
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_ACTION_TITLE' => 'Fes un pagament',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_ACTION_DESC' => 'Processa en una plataforma externa el pagament corresponent a un bloc de dades.',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_ACTION_FLOW_SUCCESS' => 'Pagament confirmat',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_ACTION_FLOW_ERROR' => 'Error',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_ACTION_PAYMENT_COMMITMENT_TEXT' => 'Compromís de pagament',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_ACTION_PAYMENT_COMMITMENT_DESC' => "Selecciona el bloc de dades que conté el compromís de pagament del qual s'haurà de fer el pagament en una plataforma externa.",
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_PARAM_PLATFORM' => 'Plataforma de pagament',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_PARAM_PLATFORM_DESC' => 'Plataforma externa que processa aquesta acció de pagament.',
 
   // -- VALIDATOR ACTIONS --
   // RegexValidatorAction

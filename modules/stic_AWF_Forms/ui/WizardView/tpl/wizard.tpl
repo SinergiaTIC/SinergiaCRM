@@ -23,6 +23,8 @@
 <script type="text/javascript" language="JavaScript">
     STIC.enabledModules = {$enabledModules};
     STIC.mainThemeColor = '{$mainThemeColor}';
+    STIC.paymentMethodsAvailability = {$paymentMethodsAvailability};
+    STIC.paymentPlatforms = {$paymentPlatforms};
     STIC.formMsgWarnings = {$msgWarnings|json_encode};
     STIC.isAdmin = {$isAdminUser|json_encode};
     STIC.record = {$beanJson};

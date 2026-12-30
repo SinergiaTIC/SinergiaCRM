@@ -596,13 +596,34 @@ $mod_strings = array (
   'LBL_SIGNATURE_PORTAL_ACTION_TITLE' => 'Firmar documento en el portal de firma',
   'LBL_SIGNATURE_PORTAL_ACTION_DESC' => 'Añade al usuario como firmante a un proceso de firma y redirige al portal de firma.',
 
-  // PaymentRouterAction
-  'LBL_PAYMENT_ROUTER_ACTION_TITLE' => 'Realizar pago',
-  'LBL_PAYMENT_ROUTER_ACTION_DESC' => 'Procesa el pago correspondiente a un bloque de datos en una plataforma externa.',
-  'LBL_PAYMENT_ROUTER_ACTION_FLOW_SUCCESS' => 'Pago confirmado',
-  'LBL_PAYMENT_ROUTER_ACTION_FLOW_ERROR' => 'Error',
-  'LBL_PAYMENT_ROUTER_ACTION_PAYMENT_COMMITMENT_TEXT' => 'Compromiso de pago',
-  'LBL_PAYMENT_ROUTER_ACTION_PAYMENT_COMMITMENT_DESC' => 'Selecciona el bloque de datos que contiene el compromiso de pago del que debe realizarse el pago en una plataforma externa.',
+  // PaymentExternalPlatformAction
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_ACTION_TITLE' => 'Realizar pago',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_ACTION_DESC' => 'Procesa el pago correspondiente a un bloque de datos en una plataforma externa.',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_ACTION_FLOW_SUCCESS' => 'Pago confirmado',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_ACTION_FLOW_ERROR' => 'Error',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_ACTION_PAYMENT_COMMITMENT_TEXT' => 'Compromiso de pago',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_ACTION_PAYMENT_COMMITMENT_DESC' => 'Selecciona el bloque de datos que contiene el compromiso de pago del que debe realizarse el pago en una plataforma externa.',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_PARAM_PLATFORM' => 'Plataforma de pago',
+  'LBL_PAYMENT_EXTERNAL_PLATFORM_PARAM_PLATFORM_DESC' => 'Plataforma externa que procesa esta acción de pago.',
+
+  // Payment routing availability
+  'LBL_PAYMENT_ROUTING_REPEATABLE' => 'Un bloque repetible no puede activar el flujo de pago: la pasarela no soporta múltiples redirecciones en un mismo envío.',
+  'LBL_PAYMENT_ROUTING_REPEATABLE_ANCESTOR' => 'Este bloque pertenece a un grupo repetible, por lo que no puede activar el flujo de pago.',
+  'LBL_PAYMENT_ROUTING_DESCENDANT_ROUTING' => 'Este grupo contiene un bloque con el flujo de pago activado, por lo que no puede marcarse como repetible.',
+  'LBL_PAYMENT_ROUTING_ASYNC_CONFLICT' => 'No se puede cambiar a asíncrono: hay métodos de pago de pasarela configurados que requieren procesamiento síncrono.',
+  'LBL_PAYMENT_ROUTER_MANAGED_BADGE' => 'Gestionada desde el bloque',
+  'LBL_ERROR_PAYMENT_METHOD_MISSING' => 'El bloque de pago tiene el flujo de pago activado pero le falta el campo método de pago.',
+  'LBL_ERROR_PAYMENT_METHOD_REQUIRED' => 'El método de pago es obligatorio para este envío.',
+  'LBL_ERROR_PAYMENT_METHOD_UNAVAILABLE' => 'El método de pago seleccionado no está disponible en esta instancia (sin implementar o sin configurar).',
+  'LBL_PAYMENT_ROUTING_SAVE_BLOCKED' => 'No se puede guardar el formulario: los bloques de pago con flujo activo hacen referencia a métodos de pago no disponibles.',
+  'LBL_PAYMENT_ROUTING_AVAILABLE_INFO' => 'Métodos de pago no disponibles ocultos: {pending} pendiente(s) de integración, {unconfigured} sin configurar en esta instancia.',
+  'LBL_PAYMENT_ROUTING_FORM_UNAVAILABLE' => 'Métodos de pago configurados en este formulario que no están disponibles en esta instancia: {n}.',
+  'LBL_PAYMENT_ROUTING_CONFIGURED_UNAVAILABLE' => 'Métodos de pago con configuración en esta instancia cuya integración no está disponible: {n}.',
+  'LBL_PAYMENT_ROUTING_DISABLED_NOTICE' => 'Los métodos de pago no posibles se han deshabilitado (no se pueden mostrar ni seleccionar).',
+  'LBL_PAYMENT_ROUTING_BADGE_GATEWAY' => 'Pagos con pasarela',
+  'LBL_PAYMENT_ROUTING_BADGE_OFFLINE' => 'Pagos sin pasarela',
+  'LBL_PAYMENT_OPTION_PENDING_INTEGRATION' => 'Pendiente de integración',
+  'LBL_PAYMENT_OPTION_NOT_CONFIGURED' => 'Sin configurar en esta instancia',
 
   // -- VALIDATOR ACTIONS --
   // RegexValidatorAction

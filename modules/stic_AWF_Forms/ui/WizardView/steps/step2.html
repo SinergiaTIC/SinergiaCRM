@@ -151,6 +151,11 @@
 
                 <!-- Buttons -->
                 <div class="d-flex align-items-center ms-auto">
+                  <!-- Payment processing badge: DERIVED from the configured payment types -->
+                  <template x-if="routingBadge(item)">
+                    <span class="badge rounded-pill me-2" :class="routingBadge(item).tone" x-text="routingBadge(item).label"></span>
+                  </template>
+
                   <!-- Delete Button -->
                   <template x-if="!item.required">
                     <button type="button" class="btn" @click="deleteDataBlock(item)" :title="utils.translate('LBL_BUTTON_DELETE')">
@@ -549,7 +554,7 @@
                   <i class="inline-help glyphicon glyphicon-info-sign"></i>
                   <div class="inline-help-content" style="display:none;" x-text="utils.translate('LBL_DATABLOCK_MAX_REPETITIONS_DESC')"></div>
                   <input type="number" :id="`groupMaxInstances_${item.id}`" min="2" placeholder="∞" class="form-control form-control-sm" 
-                          x-model.number.lazy="item.max_instances" @blur="item.sanitizeRepeatableLimits()">
+                          x-model.number.lazy="item.max_instances" @blur="item.sanitizeRepeatableLimits(); routingAfterRepeatabilityChange(item);">
                 </div>
 
                 <!-- Element singular name -->
@@ -720,6 +725,17 @@
                               <input class="form-check-input form-switch" type="checkbox" role="switch" id="modalField_ValueOptionsConf" x-model="configValueOptions"/>
                             </div>
                             <input id="modalField_ValueOptionsDesc" type="text" disabled class="form-control" x-model="optionValuesListName"/>
+
+                            <!-- Contextual notices for payment_method availability -->
+                            <template x-if="paymentAvailabilityBannerLines(dataBlock, field).length > 0">
+                              <div class="alert alert-info p-2 mb-0 small">
+                                <ul class="mb-0 ps-3">
+                                  <template x-for="(noticeLine, noticeIdx) in paymentAvailabilityBannerLines(dataBlock, field)" :key="noticeIdx">
+                                    <li x-text="noticeLine"></li>
+                                  </template>
+                                </ul>
+                              </div>
+                            </template>
                           </div>
                         </template>
                         <!-- Value options of related -->
@@ -935,10 +951,18 @@
                                             </template>
 
                                             <!-- Show / Hide -->
-                                            <td class="text-center">
+                                            <td class="small text-center">
                                               <div class="form-check form-switch d-inline-block mb-0">
-                                                <input class="form-check-input" type="checkbox" role="switch" x-model="row.option.is_visible" :id="`modalField_ValueOptionsInclude${row.realIndex}`"/>
+                                                <!-- Unavailable payment methods DISPLAY off (saved is_visible untouched) -->
+                                                <input class="form-check-input" type="checkbox" role="switch"
+                                                       :checked="paymentOptionDisplayOn(dataBlock, field, row.option)"
+                                                       :disabled="paymentOptionUnavailable(dataBlock, field, row.option)"
+                                                       @change="paymentOptionVisibilityChanged(dataBlock, field, row.option, $event.target.checked)"
+                                                       :id="`modalField_ValueOptionsInclude${row.realIndex}`"/>
                                               </div>
+                                              <template x-if="paymentOptionUnavailable(dataBlock, field, row.option)">
+                                                <div class="small text-muted" x-text="paymentOptionReason(dataBlock, field, row.option)"></div>
+                                              </template>
                                             </td>
 
                                             <!-- Visible label -->
@@ -1039,8 +1063,9 @@
                         <template x-if="field && isFixedValueOfEnum && !isFixedValueOfRelated">
                           <div class="col-3">
                             <label for="modalField_ValFixOptions" class="form-label" x-text="utils.translateForFieldLabel('LBL_FIELD_VALUE')"></label>
+                            <!-- Fixed payment_method values are filtered against the availability whitelist -->
                             <select id="modalField_ValFixOptions" x-bind:disabled="field.value_options.length<=1;" class="form-select" x-model="field.value">
-                              <template x-for="option in field.value_options" :key="option.value">
+                              <template x-for="option in field.value_options.filter(o => paymentOptionAvailability(dataBlock, field, o).available)" :key="option.value">
                                 <option :value="option.value" x-text="option.text"></option>
                               </template>
                             </select>

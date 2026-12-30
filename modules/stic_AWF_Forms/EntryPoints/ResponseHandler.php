@@ -647,7 +647,132 @@ class ResponseHandler
             }
         }
 
+        // Validation of payment_method
+        $this->validatePaymentRouting($config, $data, $context, $errors);
+
         return $errors;
+    }
+
+    /**
+     * When a payment platform action is active in the main flow, the submitted payment_method of
+     * its routed data block must be non-empty and belong to the form's visible options AND to
+     * the availability whitelist computed by the payment strategy factory. Fixed (server)
+     * payment_method values are validated directly against the whitelist. Runs BEFORE any
+     * persistence (called from validateSubmission) so no orphan records are created.
+     *
+     * @param FormConfig $config The form configuration
+     * @param array $data The sanitized submitted data
+     * @param ExecutionContext $context Lightweight context used for instance resolution
+     * @param array $errors Error accumulator (by reference)
+     */
+    private function validatePaymentRouting(FormConfig $config, array $data, ExecutionContext $context, array &$errors): void {
+        require_once 'modules/stic_AWF_Forms/actions/Utils/PaymentUtils.php';
+        $mainFlow = $config->flows['0'] ?? null;
+        if ($mainFlow === null || empty($mainFlow->actions)) {
+            return;
+        }
+
+        // 1. Locate the data blocks with payment processing
+        $routedBlocks = array();
+        foreach ($mainFlow->actions as $action) {
+            if (!PaymentUtils::isPaymentAction($action->name ?? '')) {
+                continue;
+            }
+            foreach ($action->parameters ?? [] as $param) {
+                if (($param->name ?? '') === 'data_block_id') {
+                    $blockId = $param->value ?? null;
+                    if ($blockId !== null && isset($config->data_blocks[$blockId])) {
+                        $routedBlocks[$blockId] = $config->data_blocks[$blockId];
+                    }
+                    break;
+                }
+            }
+        }
+        if (empty($routedBlocks)) {
+            return;
+        }
+        foreach ($routedBlocks as $routerBlock) {
+            $this->validatePaymentRoutingForBlock($config, $data, $context, $errors, $routerBlock);
+        }
+    }
+
+    private function validatePaymentRoutingForBlock(FormConfig $config, array $data, ExecutionContext $context, array &$errors, FormDataBlock $routerBlock): void {
+
+        // 2. Availability whitelist (memoized per request)
+        $availability = PaymentUtils::getPaymentMethodsAvailability();
+        $availableMethods = $availability['availableMethods'];
+
+        // 3. Locate the payment_method field configuration in the routed block
+        $paymentField = null;
+        foreach ($routerBlock->fields ?? [] as $field) {
+            if (($field->name ?? '') === 'payment_method') {
+                $paymentField = $field;
+                break;
+            }
+        }
+        $errorKey = $routerBlock->name . '_payment_method';
+        if ($paymentField === null) {
+            // Routing enabled without a payment_method field
+            $this->addPaymentRoutingError($errors, $errorKey, 'LBL_ERROR_PAYMENT_METHOD_MISSING');
+            return;
+        }
+
+        // 4. Form field: validate every submitted instance of the routed block.
+        $isFixedValueType = ($paymentField->value_type === DataBlockFieldValueType::FIXED);
+        $allowedValues = array();
+        if ($paymentField->type_field === DataBlockFieldType::FIXED || $isFixedValueType) {
+            $fixedValue = (string)($paymentField->value ?? '');
+            if ($fixedValue === '' || !in_array($fixedValue, $availableMethods, true)) {
+                $this->addPaymentRoutingError($errors, $errorKey, 'LBL_ERROR_PAYMENT_METHOD_UNAVAILABLE');
+                return;
+            }
+            if ($paymentField->type_field === DataBlockFieldType::FIXED) {
+                return; // Server field: nothing is submitted for it
+            }
+            $allowedValues = array($fixedValue);
+        } else {
+            foreach ($paymentField->value_options ?? [] as $opt) {
+                if (!empty($opt->is_visible) && in_array((string)$opt->value, $availableMethods, true)) {
+                    $allowedValues[] = (string)$opt->value;
+                }
+            }
+        }
+
+        $instances = array();
+        if ($routerBlock->isRepeatable() || $routerBlock->isOptional() || $routerBlock->getLoopDepth() > 0) {
+            // Group heads / enclosed blocks: resolve every submitted instance
+            $instances = DataBlockResolved::resolveInstances($routerBlock, $data, $context, []);
+        } else {
+            // Scalar mandatory blocks: the POST is flat (mirror validateScalarBlockTree)
+            $instances = array(new DataBlockResolved($routerBlock, $data, $context, []));
+        }
+        foreach ($instances as $resolvedInstance) {
+            $value = $resolvedInstance->getFieldValue('payment_method')?->value;
+            $inputKey = $paymentField->getKeyForIdForIndexes($resolvedInstance->getLoopIndexes());
+            if ($this->isEmptySubmissionValue($value)) {
+                $this->addPaymentRoutingError($errors, $inputKey, 'LBL_ERROR_PAYMENT_METHOD_REQUIRED');
+                continue;
+            }
+            $submittedValues = is_array($value) ? $value : [$value];
+            foreach ($submittedValues as $submittedValue) {
+                if (!in_array((string)$submittedValue, $allowedValues, true)) {
+                    $this->addPaymentRoutingError($errors, $inputKey, 'LBL_ERROR_PAYMENT_METHOD_UNAVAILABLE');
+                    break;
+                }
+            }
+        }
+    }
+
+    /**
+     * Registers a payment routing validation error with the standard error structure.
+     * @param array $errors Error accumulator (by reference)
+     * @param string $key Error key (matches the input key so the UI can map it)
+     * @param string $labelKey Language label key (stic_AWF_Forms module)
+     */
+    private function addPaymentRoutingError(array &$errors, string $key, string $labelKey): void {
+        $message = translate($labelKey, 'stic_AWF_Forms');
+        $errors['errorDescriptions'][$key] = $message;
+        $errors['errors'][$key] = $message;
     }
 
 
