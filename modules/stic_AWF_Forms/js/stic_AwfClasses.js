@@ -1653,6 +1653,17 @@ class stic_AwfFlow {
   hasTerminalAction() {
     return this.actions.some(a => a.is_terminal);
   }
+
+  /**
+   * Indicates whether the flow has an unconditional terminal action
+   * @param {string} [excludeActionId] Action ID to ignore (e.g. the action being edited)
+   * @returns {boolean}
+   */
+  hasUnconditionalTerminal(excludeActionId = null) {
+    return this.actions.some(a =>
+      a.is_terminal && a.id !== excludeActionId &&
+      !(a.conditions?.length > 0 && a.conditions[0].field_name));
+  }
 }
 
 class stic_AwfCondition {
@@ -5499,9 +5510,10 @@ class stic_AwfConfiguration {
         // Look for action definition and move terminal actions if new aresumptionContext is original user browser
         const def = utils.getDefinedActions().find(d => d.name === action.name);
         if (action.is_terminal && def && def.resumptionContext === 'original_user') {
-          // Look for any action that is terminal and NOT the one we are editing to move it to the new flow
-          const terminalIndex = flow.actions.findIndex(a => a.order === 999 && a.id !== (originalId || action.id));
-          if (terminalIndex !== -1) {
+          // Move every other terminal action of the flow into the new ok sub-flow
+          // (several conditioned terminal actions are allowed: issue #1627)
+          let terminalIndex;
+          while ((terminalIndex = flow.actions.findIndex(a => a.order === 999 && a.id !== (originalId || action.id))) !== -1) {
             const terminalAction = flow.actions.splice(terminalIndex, 1)[0];
             okFlow.actions.push(terminalAction);
           }

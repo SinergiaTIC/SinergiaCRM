@@ -2235,12 +2235,12 @@ class WizardStep3 {
 
       /**
        * Indicates whether a terminal action can be added to the flow
+       * Several terminal actions are allowed when they have an execution condition
        * @param {stic_AwfFlow} flow 
        * @returns 
        */
       canAddTerminalAction(flow) {
         if (!flow) return false;
-        if (flow.hasTerminalAction()) return false; // Only one Terminal action per flow
 
         // If it is a deferred sub-flow (ex: 'awfa123_ok'), check the parent context (deferred action)
         if (flow.id !== '0' && flow.id !== '-1' && flow.id !== '1') {
@@ -2378,7 +2378,6 @@ class WizardStep3 {
 
             get validDefinitionsForCurrentFlow() {
               const parentCtx = this.parentResumptionContext;
-              const hasTerminal = this.flow?.hasTerminalAction();
               
               return this.allDefinitions.filter(d => {
                 // Form actions (UI) are only offered when the editor was opened
@@ -2392,11 +2391,6 @@ class WizardStep3 {
                 // Add Terminal button
                 if (isTerminalForUser !== this.isTerminalFilter) {
                   return false;
-                }
-
-                // If flow has any real terminal action
-                if (isTerminalForUser && hasTerminal) {
-                  if (!this.isEdit || this.action?.name !== d.name) return false;
                 }
 
                 // Parent context restrictions
@@ -2807,6 +2801,15 @@ class WizardStep3 {
                 return;
               }
 
+              // Terminal actions: several are allowed when they have an execution condition, 
+              // but there can be at most one unconditional terminal action
+              const isConditioned = this.isConditionedTerminal(this.action);
+              if (this.action.is_terminal && !isConditioned &&
+                  this.flow?.hasUnconditionalTerminal(this.isNewAction ? null : this.original_id)) {
+                alert(utils.translate('LBL_TERMINAL_UNCONDITIONAL_DUPLICATE'));
+                return;
+              }
+
               // Recalculate action before saving
               this._recalculateAction(this.action, this.definition);
 
@@ -2823,7 +2826,27 @@ class WizardStep3 {
                 this.flow, 
                 this.isNewAction ? null : this.original_id
               );
+
+              // Unconditional terminal actions act as the fallback of the flow: keep them always at the end
+              if (this.action.is_terminal && !isConditioned && this.flow) {
+                const index = this.flow.actions.findIndex(a => a.id === this.action.id);
+                if (index !== -1 && index !== this.flow.actions.length - 1) {
+                  this.flow.actions.splice(index, 1);
+                  this.flow.actions.push(this.action);
+                }
+              }
+
               this.close();
+            },
+
+            /**
+             * Indicates whether a terminal action has an execution condition
+             * configured (same rule used by the condition badge in Step 3).
+             * @param {stic_AwfAction} action The action
+             * @returns {boolean}
+             */
+            isConditionedTerminal(action) {
+              return !!(action?.conditions?.length > 0 && action.conditions[0].field_name);
             },
 
             /** 
