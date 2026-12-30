@@ -116,6 +116,17 @@ class CustomUsersController extends UsersController
         $return = SticSdaSso::sanitizeReturn($_REQUEST['return'] ?? '');
         $result = $active ? 'active' : 'inactive';
 
+        // JSON answer for the parent page of an embedded SinergiaDA (postMessage
+        // check). Same-origin XHR from the parent uses the first-party CRM cookie,
+        // which is what an iframe cannot rely on.
+        if (($_REQUEST['format'] ?? '') === 'json') {
+            header('Content-Type: application/json');
+            header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+            header('Pragma: no-cache');
+            echo json_encode(['active' => $active, 'user' => $email]);
+            die();
+        }
+
         header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
         header('Pragma: no-cache');
         header('Location: ' . $sdaBase . '/?sso_check=' . $result . ($return !== '' ? '#' . $return : '#/home'));

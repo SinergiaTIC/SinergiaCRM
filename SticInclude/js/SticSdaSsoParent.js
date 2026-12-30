@@ -56,7 +56,7 @@
 
     window.addEventListener('message', function (event) {
         var data = event && event.data;
-        if (!data || data.type !== 'sda-sso-request' || !event.source) {
+        if (!data || !event.source || (data.type !== 'sda-sso-request' && data.type !== 'sda-sso-check')) {
             return;
         }
 
@@ -67,6 +67,28 @@
 
         var expectedOrigin = originOf(frame.getAttribute('src') || '');
         if (!expectedOrigin || expectedOrigin !== event.origin) {
+            return;
+        }
+
+        if (data.type === 'sda-sso-check') {
+            // Is the CRM session of this user still open? The request is
+            // same-origin, so it uses this page's own (first-party) CRM cookie,
+            // which an embedded SinergiaDA cannot rely on inside an iframe.
+            fetch('index.php?module=Users&action=sdaSilentCheck&user='
+                    + encodeURIComponent(data.user || '') + '&format=json',
+                { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+                .then(function (response) {
+                    return response.ok ? response.json() : null;
+                })
+                .then(function (payload) {
+                    if (!payload || typeof payload.active !== 'boolean') {
+                        return;
+                    }
+                    event.source.postMessage({ type: 'sda-sso-check-result', active: payload.active }, event.origin);
+                })
+                .catch(function () {
+                    /* SinergiaDA keeps the session when there is no answer */
+                });
             return;
         }
 
