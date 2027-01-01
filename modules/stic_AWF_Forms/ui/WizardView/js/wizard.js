@@ -1671,7 +1671,16 @@ class WizardStep2 {
         if (this.isEdit) {
           return [this.dataBlock?.getModuleInformation()?.fields[this.field.name]];
         }
-        return this.showAllFields ? this.dataBlock?.getAvailableFieldsInformation() : this.dataBlock?.getAvailableFieldsInformation().filter(f => f.inViews) ?? [];
+        let fields = this.showAllFields
+          ? this.dataBlock?.getAvailableFieldsInformation() ?? []
+          : this.dataBlock?.getAvailableFieldsInformation().filter(f => f.inViews) ?? [];
+        // ID type fields (relationship foreign keys) are only offered in CRM forms:
+        // their value usually arrives via URL prefill, a channel that is only
+        // trusted when the user filling the form is authenticated in the CRM
+        if (window.alpineComponent?.bean?.form_type !== 'crm') {
+          fields = fields.filter(f => f.type !== 'id');
+        }
+        return fields;
       },
       get availableFieldsForSelect() {
         return this.availableFields.map(field => ({ id: field.name, label: field.text }));

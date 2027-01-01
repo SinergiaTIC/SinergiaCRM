@@ -232,6 +232,12 @@ function getLinkDataHtml($focus, $field, $value, $view) {
                         $finalHtml = "<em style='color:#6c757d; font-size: 0.9em;'>". translate('LBL_NOT_APPLIED', 'stic_AWF_Links') ."</em>";
                         break;
 
+                    case 'skipped_invalid_relation':
+                        $rowClass = "awf-row-warning";
+                        $statusIcon = "<span class='awf-tiny-icon awf-icon-warning' title='". translate('LBL_FIELD_CHANGE_SKIPPED_INVALID_RELATION', 'stic_AWF_Links') ."'>⚠</span>";
+                        $finalHtml = "<em style='color:#6c757d; font-size: 0.9em;'>". translate('LBL_RELATION_NOT_CREATED', 'stic_AWF_Links') ."</em>";
+                        break;
+
                     case 'unchanged':
                     default:
                         $rowClass = "awf-row-secondary";

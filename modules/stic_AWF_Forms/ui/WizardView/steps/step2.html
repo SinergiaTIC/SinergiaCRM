@@ -1214,6 +1214,19 @@
                     </div>
                   </div>
                 </template>
+                <!-- Required via URL (hidden relationship fields) -->
+                <template x-if="field && field.type_field != 'fixed' && field.type_in_form == 'hidden' && (field.type == 'id' || field.type == 'relate')">
+                  <div class="card">
+                    <div class="card-header" x-text="utils.translate('LBL_FIELD_REQUIRED_VIA_URL')"></div>
+                    <div class="card-body">
+                      <div class="form-check form-switch">
+                        <input class="form-check-input form-switch" type="checkbox" role="switch" id="modalField_ReqViaUrl" x-model="field.required_in_form"/>
+                        <label for="modalField_ReqViaUrl" class="form-label" x-text="utils.translate('LBL_FIELD_REQUIRED_IN_FORM')"></label>
+                      </div>
+                      <div class="small text-muted" x-text="utils.translate('LBL_FIELD_REQUIRED_VIA_URL_HELP')"></div>
+                    </div>
+                  </div>
+                </template>
               </form>
             </div>
 

@@ -418,7 +418,10 @@ class FormHtmlGeneratorService {
             'checkUrl' => $isPreview ? '' : $checkUrl,
             'closedFormText' => $closedFormText,
             'isPreview' => $isPreview,
-            'requiredFieldMessage' => translate('LBL_REQUIRED_FIELD_MESSAGE', 'stic_AWF_Forms')
+            'requiredFieldMessage' => translate('LBL_REQUIRED_FIELD_MESSAGE', 'stic_AWF_Forms'),
+            // Message shown when a hidden required relationship field (filled via URL)
+            // arrives empty at submission time
+            'requiredRelationMessage' => translate('LBL_REQUIRED_RELATION_MESSAGE', 'stic_AWF_Forms')
         ]);
         $safeConfig = htmlspecialchars($jsConfig, ENT_QUOTES, 'UTF-8');
 
@@ -2614,7 +2617,11 @@ class FormHtmlGeneratorService {
         // Render hidden fields differently: only input without label or wrapper
         if ($field->type_in_form === 'hidden') {
             $val = htmlspecialchars($field->value ?? '', ENT_QUOTES, 'UTF-8');
-            return "<input type='hidden' {$nameAttr} {$idExpr} {$scopeAttributes} value='{$val}'>" . $this->newLine();
+            // Hidden relationship fields can be required (their value usually arrives via
+            // URL prefill): HTML5 constraint validation ignores hidden inputs, so the
+            // submit handler checks them explicitly through this marker.
+            $requiredHiddenAttr = $field->required_in_form ? "data-awf-required-hidden='1'" : '';
+            return "<input type='hidden' {$nameAttr} {$idExpr} {$scopeAttributes} {$requiredHiddenAttr} value='{$val}'>" . $this->newLine();
         }
 
         $label = htmlspecialchars($field->label);
@@ -3622,6 +3629,18 @@ document.addEventListener('alpine:init', () => {
           }
         }
       });
+
+      // Hidden required fields (relationship values filled via URL): HTML5 constraint
+      // validation ignores hidden inputs, so check them explicitly. An empty value
+      // blocks the submission and a global message explains why (the field itself is
+      // not visible to the user).
+      const emptyRequiredHidden = Array.from(
+        formElement.querySelectorAll("input[type='hidden'][data-awf-required-hidden]")
+      ).filter(input => (input.value || '').trim() === '');
+      if (emptyRequiredHidden.length > 0) {
+        formValid = false;
+        this.showGlobalServerErrors([config.requiredRelationMessage]);
+      }
       if (!formValid) {
         formElement.classList.add('was-validated');
         // Scroll AFTER Alpine flushes the reactive pane/tab visibility changes

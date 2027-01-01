@@ -94,8 +94,12 @@ class stic_AWF_FormsUtils {
                 if ($arr['studio'] === false || $arr['studio'] === 'false') continue;
             }
 
-            // Exclude ID type fields
-            if ($arr['type'] == 'id' || (isset($arr['dbType']) && strtolower($arr['dbType']) == 'id')) continue;
+            // Exclude the primary key and the assigned user field: both are always managed by the CRM itself.
+            // The remaining ID type fields (relationship foreign keys, e.g. "..._ida" or "parent_id") are
+            // exposed so they can be added to forms as hidden fields and prefilled from the URL
+            // (see FormRenderService::prefillFieldsFromRequest). They never belong to edit/detail views,
+            // so they only show up in the wizard when "Show all fields" is enabled.
+            if ($fieldName == 'id' || $fieldName == 'assigned_user_id') continue;
 
             // Exclude system fields
             $excludedFields = ['currency_name', 'currency_symbol', 'date_entered', 'date_modified',
@@ -807,6 +811,57 @@ class stic_AWF_FormsUtils {
     }
 
     /**
+     * Returns the module of the record a relationship-driving field points to:
+     *  - relate fields: their own 'module' vardef
+     *  - ID type fields (relationship foreign keys): reverse lookup of the relate field
+     *    whose id_name references them
+     * Returns '' when the field drives no verifiable relationship (scalar fields,
+     * unlinked fields, FKs with no relate field pointing at them, relates without module).
+     *
+     * @param SugarBean $bean The bean being populated
+     * @param string $fieldName The form data field name
+     * @return string Target module name, or '' when not verifiable
+     */
+    public static function getRelationshipTargetModule(SugarBean $bean, string $fieldName): string
+    {
+        $fieldDef = $bean->field_defs[$fieldName] ?? null;
+        if (!$fieldDef) {
+            return '';
+        }
+        $type = $fieldDef['type'] ?? '';
+
+        if ($type === 'relate' && !empty($fieldDef['id_name'])) {
+            return $fieldDef['module'] ?? '';
+        }
+
+        if ($type === 'id') {
+            foreach ($bean->field_defs as $def) {
+                if (($def['type'] ?? '') === 'relate' && ($def['id_name'] ?? '') === $fieldName) {
+                    return $def['module'] ?? '';
+                }
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * Checks whether a value has the format of a SuiteCRM record ID (GUID):
+     * 36 hexadecimal characters in the canonical 8-4-4-4-12 grouping, with
+     * optional surrounding curly braces.
+     *
+     * @param mixed $value The value to check
+     * @return bool True when the value has a valid record ID format
+     */
+    public static function isValidRecordId(mixed $value): bool
+    {
+        if (!is_string($value)) {
+            return false;
+        }
+        return preg_match('/^\{?[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\}?$/', $value) === 1;
+    }
+
+    /**
      * Populates a SugarBean dynamically from a resolved AWF Data Block.
      * Compares values and returns an array of structured FieldModification objects.
      * 
@@ -841,7 +896,21 @@ class stic_AWF_FormsUtils {
             } else {
                 $oldValue = isset($bean->$targetField) ? $bean->$targetField : null;
             }
-            
+
+            // Relationship existence check: form-submitted or fixed values driving a relationship
+            // (relate fields and ID foreign keys) must resolve to an existing, non-deleted record.
+            // If not, the relation is skipped (the record is still created/updated) and the skip
+            // is recorded so it shows up in the response links log.
+            $relModule = self::getRelationshipTargetModule($bean, $fieldName);
+            if ($relModule !== '' && $newValue !== null && $newValue !== '') {
+                $relTarget = BeanFactory::getBean($relModule, $newValue);
+                if (!$relTarget || empty($relTarget->id) || !empty($relTarget->deleted)) {
+                    $modifications[$targetField] = new FieldModification($targetField, FieldModificationStatus::SKIPPED_INVALID_RELATION, $newValue, $oldValue);
+                    $GLOBALS['log']->warn('Line ' . __LINE__ . ': ' . __METHOD__ . ": Skipped invalid relationship: '{$fieldName}' = '{$newValue}' does not resolve to an existing record of '{$relModule}'.");
+                    continue;
+                }
+            }
+
             if ($oldValue != $newValue) {
                 $bean->$targetField = $newValue;
                 $modifications[$targetField] = new FieldModification($targetField, FieldModificationStatus::APPLIED, $newValue, $oldValue);
@@ -884,6 +953,19 @@ class stic_AWF_FormsUtils {
                 $oldValue = $bean->$targetField ?? null;
             } else {
                 $oldValue = isset($bean->$targetField) ? $bean->$targetField : null;
+            }
+
+            // Relationship existence check (same rule as populateBeanFromBlock): invalid
+            // relationship values are skipped and logged, so an existing valid FK is never
+            // overwritten with a value that does not resolve to an existing record.
+            $relModule = self::getRelationshipTargetModule($bean, $fieldName);
+            if ($relModule !== '' && $newValue !== null && $newValue !== '') {
+                $relTarget = BeanFactory::getBean($relModule, $newValue);
+                if (!$relTarget || empty($relTarget->id) || !empty($relTarget->deleted)) {
+                    $modifications[$targetField] = new FieldModification($targetField, FieldModificationStatus::SKIPPED_INVALID_RELATION, $newValue, $oldValue);
+                    $GLOBALS['log']->warn('Line ' . __LINE__ . ': ' . __METHOD__ . ": Skipped invalid relationship: '{$fieldName}' = '{$newValue}' does not resolve to an existing record of '{$relModule}'.");
+                    continue;
+                }
             }
 
             // Check if the field in the bean is empty or null

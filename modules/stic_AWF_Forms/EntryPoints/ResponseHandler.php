@@ -735,6 +735,20 @@ class ResponseHandler
             }
             // Skip relate fields
             if ($formField->type == 'relate') {
+                // Hidden relate fields can be required in the form (their value usually
+                // arrives via URL prefill): enforce the required check, then skip the
+                // rest of relate validations (option-list validation does not apply to
+                // them: a prefilled ID is not part of the configured record options).
+                if ($formField->required_in_form && $formField->type_in_form === 'hidden') {
+                    $inputKeyInForm = $instanceIndexes !== [] ? $formField->getKeyForIdForIndexes($instanceIndexes) : $formField->getKeyForId($instanceIndex);
+                    $relValue = $resolvedBlock->getFieldValue($formField->name)?->value;
+                    $relLabel = rtrim($formField->label, ":");
+                    if ($this->isEmptySubmissionValue($relValue)) {
+                        $errors['errorDescriptions'][$inputKeyInForm] = translate('LBL_FIELD', 'stic_AWF_Responses') ." '{$relLabel}': ".
+                                                                        translate('LBL_ERROR_REQUIRED_FIELD', 'stic_AWF_Responses');
+                        $errors['errors'][$inputKeyInForm] = translate('LBL_ERROR_REQUIRED_FIELD', 'stic_AWF_Responses');
+                    }
+                }
                 continue; 
             }
             // Skip file upload fields — validated separately via $_FILES in SaveDocumentBlockAction
