@@ -110,6 +110,14 @@ class FormRenderService {
                 }
 
                 if ($val !== null) {
+                    // Relationship fields (ID foreign keys and relates) receive record IDs
+                    // from the URL: strict GUID validation. Malformed values are dropped
+                    // so they never reach the form (the record-level existence check at
+                    // submission time remains the final authority).
+                    if ($val !== '' && in_array($field->type, ['id', 'relate'], true) && !stic_AWF_FormsUtils::isValidRecordId($val)) {
+                        $GLOBALS['log']->warn('Line ' . __LINE__ . ': ' . __METHOD__ . ": URL prefill skipped for relationship field '{$field->name}': value is not a valid record ID (GUID).");
+                        continue;
+                    }
                     // Basic sanitize to avoid XSS when injecting into input value=""
                     $safeVal = htmlspecialchars($val, ENT_QUOTES, 'UTF-8');
                     // Assign the value to the corresponding field

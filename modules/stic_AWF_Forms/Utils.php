@@ -846,6 +846,22 @@ class stic_AWF_FormsUtils {
     }
 
     /**
+     * Checks whether a value has the format of a SuiteCRM record ID (GUID):
+     * 36 hexadecimal characters in the canonical 8-4-4-4-12 grouping, with
+     * optional surrounding curly braces.
+     *
+     * @param mixed $value The value to check
+     * @return bool True when the value has a valid record ID format
+     */
+    public static function isValidRecordId(mixed $value): bool
+    {
+        if (!is_string($value)) {
+            return false;
+        }
+        return preg_match('/^\{?[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\}?$/', $value) === 1;
+    }
+
+    /**
      * Populates a SugarBean dynamically from a resolved AWF Data Block.
      * Compares values and returns an array of structured FieldModification objects.
      * 
