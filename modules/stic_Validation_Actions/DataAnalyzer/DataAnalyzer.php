@@ -103,6 +103,21 @@ class stic_DataAnalyzer
                         } else {
                             $GLOBALS['log']->error('Line ' . __LINE__ . ': ' . __METHOD__ . ": Action [{$action->id} - {$action->name}]has ended with error.");
                         }
+                    } else {
+                        // The query was an UPDATE / INSERT / DELETE and it has already done the work.
+                        // ($dbResult === false has already thrown an Exception above, so here it is always true.)
+                        // Let the function do its own post-processing (e.g. logging affected records).
+                        $result = $func->doAction(array(), $action);
+                        if ($result) {
+                            // If the action was executed correctly, the date of the last execution is updated
+                            $GLOBALS['log']->info('Line ' . __LINE__ . ': ' . __METHOD__ . ": Action [{$action->id} - {$action->name}] has been successfully completed.");
+                            global $timedate;
+                            $action->last_execution = $timedate->getInstance()->now();
+                            $GLOBALS['log']->debug('Line ' . __LINE__ . ': ' . __METHOD__ . ": Saving execution date...");
+                            $action->save();
+                        } else {
+                            $GLOBALS['log']->error('Line ' . __LINE__ . ': ' . __METHOD__ . ": Action [{$action->id} - {$action->name}]has ended with error.");
+                        }
                     }
                 } catch (Exception $e) {
                     $idError = uniqid();
